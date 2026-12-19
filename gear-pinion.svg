@@ -9,5 +9,5 @@
 <g transform="translate(-38.18 38.18)"><circle r="12" fill="#101110" stroke="url(#edge)" stroke-width="2.2"/><circle r="10" fill="#080808" stroke="#161817" stroke-width="1"/></g>
 <g transform="translate(-38.18 -38.18)"><circle r="12" fill="#101110" stroke="url(#edge)" stroke-width="2.2"/><circle r="10" fill="#080808" stroke="#161817" stroke-width="1"/></g>
 <g transform="translate(38.18 -38.18)"><circle r="12" fill="#101110" stroke="url(#edge)" stroke-width="2.2"/><circle r="10" fill="#080808" stroke="#161817" stroke-width="1"/></g><circle r="40" fill="#101111" stroke="url(#edge)" stroke-width="2.2"/><circle r="36" fill="url(#titanium)" stroke="url(#bevel)" stroke-width="2"/><circle r="26" fill="url(#gunmetal)" stroke="#0e0e0e" stroke-width="2.2"/><path fill-rule="evenodd" d="M13 0L6.5 11.26L-6.5 11.26L-13 0L-6.5 -11.26L6.5 -11.26Z" fill="#080808" stroke="url(#edge)" stroke-width="2.2" stroke-linejoin="round"/>
-<g transform="rotate(-15)"><path fill-rule="evenodd" d="M53 -5.5H81.46V5.5H53Z" fill="#ff541c" stroke="#472310" stroke-width="1" stroke-linejoin="round"/></g>
+<g transform="rotate(-15)"><path fill-rule="evenodd" d="M53 -5.5H81.46V5.5H53Z" fill="#6f493d" stroke="#211b19" stroke-width="1" stroke-linejoin="round"/></g>
 </svg>
