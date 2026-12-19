@@ -35,12 +35,6 @@
 }
 #schedule-heading {
   margin: 0 0 clamp(28px, 3.4vw, 56px);
-  font-size: clamp(44px, 6.2vw, 96px);
-  font-variation-settings: "wght" 525;
-  font-weight: 500;
-  letter-spacing: -0.058em;
-  line-height: 1;
-  text-transform: none;
 }
 #schedule-heading::after {
   content: "";
@@ -76,8 +70,7 @@
   padding: 0.78em 0;
   margin: 0;
   font-size: clamp(27px, 2.6vw, 44px);
-  font-weight: 500;
-  font-variation-settings: "wght" 515;
+  font-weight: 400;
   line-height: 1.05;
   letter-spacing: -0.03em;
   border-bottom: 1px solid #ffffff45;
@@ -104,13 +97,12 @@
 .schedule-day li {
   position: relative;
   display: grid;
-  grid-template-columns: 26% minmax(0, 1fr);
+  grid-template-columns: 7ch minmax(0, 1fr);
   align-items: baseline;
   gap: 8px;
   padding: clamp(16px, 1.45vw, 25px) 0;
-  font-size: clamp(16px, 1.36vw, 22px);
-  line-height: 1.32;
-  font-variation-settings: "wght" 430;
+  font-size: clamp(15px, 1.22vw, 20px);
+  line-height: 1.4;
   letter-spacing: -0.012em;
 }
 .schedule-day li + li {
@@ -122,7 +114,6 @@
 .schedule-day .milestone,
 .milestone .event-time {
   color: var(--accent);
-  font-variation-settings: "wght" 525;
 }
 .schedule-day li::before {
   content: "";
@@ -144,7 +135,6 @@
     --pad: 1.5vw;
   }
   .schedule-day li {
-    grid-template-columns: 29% minmax(0, 1fr);
     font-size: min(1.52vw, 16px);
   }
 }
@@ -200,7 +190,6 @@
     }
     .day-name {
       font-size: clamp(22px, 4vw, 28px);
-      font-variation-settings: "wght" 510;
       letter-spacing: -0.025em;
       line-height: 1.1;
     }
