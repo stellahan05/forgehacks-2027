@@ -102,12 +102,13 @@ svg {
   background: var(--signal);
   color: black;
 }
-/* Stacked scan-line wordmark on paper */
+/* Stacked scan-line wordmark on charcoal */
 .hero {
-  --stock: #edece7;
-  --print: #1b1b1a;
-  --spot: #dc361e;
-  --line: rgb(30 30 29 / 42%);
+  color-scheme: dark;
+  --stock: #101010;
+  --print: #eeede8;
+  --spot: #ff492a;
+  --line: rgb(244 245 240 / 33%);
   --gutter: max(5vw, (100vw - 1770px) / 2);
   --height: max(700px, 100svh, 47vw);
   position: relative;
@@ -123,7 +124,7 @@ svg {
   inset: 0;
   z-index: 1;
   background: url("type/grain.svg") repeat;
-  opacity: .116;
+  opacity: .064;
   pointer-events: none;
 }
 .arm-mount {
@@ -131,13 +132,11 @@ svg {
   bottom: 13%;
   right: max(3vw, (100vw - 1850px) / 2);
   width: min(40.5vw, var(--height) * .64, 790px);
-  mix-blend-mode: multiply;
   pointer-events: none;
 }
 .arm {
   height: auto;
-  opacity: .77;
-  filter: invert(1) grayscale(1);
+  opacity: .55;
 }
 .credits {
   position: absolute;
@@ -161,8 +160,7 @@ svg {
   border-left: 1px solid var(--line);
 }
 .credits img {
-  filter: brightness(0);
-  opacity: .88;
+  filter: brightness(0) invert(1);
 }
 .logo { width: 136px; }
 .credits .qnx { width: 75px; }
@@ -234,7 +232,7 @@ svg {
   gap: 22px;
 }
 .intro .cta svg { width: 1em; height: 1em; }
-.intro .cta:is(:hover, :focus-visible, :active) { background: var(--spot); color: white; }
+.intro .cta:is(:hover, :focus-visible, :active) { background: var(--spot); color: var(--stock); }
 .scroll {
   position: absolute;
   left: var(--gutter);
