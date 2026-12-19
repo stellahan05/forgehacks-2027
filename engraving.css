@@ -1,19 +1,4 @@
-/* One sheet under the lettering and the board. Keep all ruling quieter than the ink. */
-.hero {
-  --rule: rgb(238 237 232 / 3.6%);
-  --pitch: clamp(27px, 2.55vw, 54px);
-  background-image:
-    linear-gradient(var(--rule) 1px, transparent 1px),
-    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
-  background-size: var(--pitch) var(--pitch);
-  background-position: var(--gutter) calc(0.21 * var(--height));
-}
-.hero .drawing::before {
-  border-color: rgb(238 237 232 / 22%);
-}
-.hero .drawing::after {
-  border-color: rgb(238 237 232 / 22%);
-}
+/* The hero shares the site's continuous blueprint plane. */
 .hero-pcb {
   position: absolute;
   top: 46%;
@@ -68,8 +53,6 @@
 .hero .credits,
 .hero .scroll,
 .hero::after,
-.hero .drawing::before,
-.hero .drawing::after,
 .mlh-corner,
 main > .laser-trail {
   animation: var(--hero-details, none);

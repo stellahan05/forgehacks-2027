@@ -1,5 +1,24 @@
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 
+// The background moves at a fraction of the page's speed, giving it depth.
+const blueprintField = document.querySelector(".blueprint-field");
+if (blueprintField) {
+  let gridFrame = 0;
+  function positionGrid() {
+    gridFrame = 0;
+    const scroll = motion.matches ? 0 : window.scrollY;
+    // Both minor and major lines repeat every 200px, so wrapping is seamless.
+    blueprintField.style.setProperty("--grid-travel", `${-(scroll * .3) % 200}px`);
+    blueprintField.style.setProperty("--grid-side", `${(scroll * .075) % 200}px`);
+  }
+  function scheduleGrid() {
+    if (!gridFrame) gridFrame = requestAnimationFrame(positionGrid);
+  }
+  window.addEventListener("scroll", scheduleGrid, { passive: true });
+  motion.addEventListener("change", scheduleGrid);
+  positionGrid();
+}
+
 // A short cooling trace follows the pointer and disappears when it stops.
 (() => {
   const canvas = document.createElement("canvas");

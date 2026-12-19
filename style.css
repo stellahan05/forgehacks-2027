@@ -24,6 +24,37 @@ h1,
 h2 {
   margin: 0;
 }
+body {
+  isolation: isolate;
+  background: var(--ink);
+}
+/* A single drafting plane behind every section. The overscan keeps the
+   angled grid covering the viewport while its texture moves in depth. */
+.blueprint-field {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.blueprint-field::before {
+  content: "";
+  position: absolute;
+  inset: -65% -55%;
+  background-image:
+    linear-gradient(90deg, #e0e9e90e 1px, transparent 1px),
+    linear-gradient(#e0e9e90e 1px, transparent 1px),
+    linear-gradient(90deg, #e0e9e915 1px, transparent 1px),
+    linear-gradient(#e0e9e915 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 200px 200px, 200px 200px;
+  background-position: var(--grid-side, 0px) var(--grid-travel, 0px);
+  transform-origin: 50% 50%;
+  transform: perspective(1250px) rotateX(26deg) rotateZ(-5deg);
+  mask-image: radial-gradient(ellipse at center, #000 15%, #000 55%, #0007 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .blueprint-field::before { --grid-travel: 0px; --grid-side: 0px; }
+}
 a,
 button {
   color: inherit;
@@ -72,7 +103,7 @@ svg {
   isolation: isolate;
   overflow: hidden;
   min-height: var(--height);
-  background: var(--stock);
+  background: transparent;
   color: var(--print);
 }
 .credits {
@@ -115,20 +146,6 @@ svg {
   left: var(--gutter);
   width: min(46vw, var(--height) * 0.74, 850px);
   height: 47%;
-}
-.drawing::before,
-.drawing::after {
-  position: absolute;
-  content: "";
-  pointer-events: none;
-}
-.drawing::before {
-  inset: -2% -5%;
-  border-block: 1px solid var(--line);
-}
-.drawing::after {
-  inset: -6% -0.8%;
-  border-inline: 1px solid var(--line);
 }
 .drawing h1,
 .drawing img {
@@ -424,10 +441,9 @@ p a,
   }
 }
 
-/* One grain pattern runs beneath the sections without restarting at each edge. */
+/* The fixed drafting plane remains visible through the full page. */
 main {
-  background: #101010 url("type/grain.svg") repeat;
-  background-blend-mode: multiply;
+  background: transparent;
 }
 
 #about,
@@ -755,7 +771,7 @@ footer {
   gap: clamp(20px, 3vw, 50px);
   --gutter: max(6vw, calc((100% - 1460px) / 2));
   padding-inline: var(--gutter);
-  background: var(--ink);
+  background: transparent;
   border-top: 1px solid #ffffff26;
 }
 .event-reminder {
