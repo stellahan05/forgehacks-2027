@@ -751,6 +751,9 @@ details p {
 #sponsors .sponsor-wordmark { color: #c3cbd0; text-shadow: 0 0 18px #c3dce044; }
 #sponsors .qnx-mark { width: min(380px, 55vw); }
 #sponsors .sponsor-contact { color: #e1d5af; margin: 40px auto 0; display: flex; justify-content: center; }
+.mlh-corner { position: fixed; z-index: 20; top: 18px; right: 20px; width: 58px; filter: drop-shadow(0 3px 5px #0008); }
+.mlh-corner img { display: block; width: 100%; height: auto; }
+#sponsors .affiliate-tier, .affiliates .badge, .affiliates .league { display: none; }
 @media (max-width: 760px) { #sponsors .sponsor-intro { display: block; } #sponsors .sponsor-intro p { margin-top: 24px; } #sponsors .sponsor-roster { grid-template-columns: repeat(2, 1fr); } #sponsors .sponsor-tier, #sponsors .title-tier, #sponsors .gold-tier, #sponsors .silver-tier, #sponsors .bronze-tier, #sponsors .affiliate-tier, #sponsors .inkind-tier { grid-column: 1 / -1; min-height: 110px; padding: 24px 16px; } #sponsors .title-tier { min-height: 180px; } }
 .marks,
 .affiliates {
