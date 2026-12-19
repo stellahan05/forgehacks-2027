@@ -1,16 +1,21 @@
 #schedule {
   --rule: #ffffff26;
+  --accent: #ff8356;
+  --gutter: max(6vw, calc((100% - 1460px) / 2));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   background: #0b0c0c;
   color: var(--paper);
-  padding: clamp(48px, 5.5vw, 96px) max(6vw, calc((100% - 1460px) / 2));
+  padding: clamp(48px, 5.5vw, 96px) var(--gutter);
   border-top: 1px solid var(--rule);
 }
 #schedule-heading {
-  margin: 0 0 clamp(24px, 3vw, 48px);
+  margin: 0 0 clamp(28px, 3.4vw, 56px);
   font-size: clamp(44px, 6.2vw, 96px);
   font-variation-settings: "wght" 580;
   font-weight: 500;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.036em;
   line-height: 1;
   text-transform: none;
 }
@@ -22,243 +27,255 @@
   height: 0.115em;
   margin-left: 0.055em;
 }
+
+/* 30 and 16 teeth share a pitch, so the pinion turns 30/16 as far. */
+.schedule-gears {
+  position: absolute;
+  top: 0;
+  right: calc(var(--gutter) - 3vw);
+  width: min(42vw, 680px);
+  opacity: 0.46;
+  pointer-events: none;
+  z-index: -1;
+}
+.schedule-gears image {
+  transition: transform 680ms cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+.schedule-wheel {
+  transform-origin: 376px -2px;
+  transform: rotate(calc(5.25deg + var(--step, 0) * 12deg));
+}
+.schedule-pinion {
+  transform-origin: 218px 92px;
+  transform: rotate(calc(3deg - var(--step, 0) * 22.5deg));
+}
+
 .timetable {
-  display: grid;
-  grid-template-columns: 34% minmax(0, 1fr);
+  --pad: clamp(18px, 2.1vw, 36px);
   border: 1px solid var(--rule);
 }
 .day-picker {
-  display: grid;
-  grid-template-rows: repeat(3, 1fr);
-  border-right: 1px solid var(--rule);
+  display: none;
 }
-.day-option {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-content: center;
-  align-items: center;
-  gap: 7px;
-  padding: clamp(22px, 2.4vw, 44px);
-  color: #adadab;
-  cursor: pointer;
-  transition: color 200ms ease;
-}
-.day-option + .day-option {
-  border-top: 1px solid var(--rule);
-}
-.day-option input {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-  z-index: 1;
-}
-.day-option:has(:focus-visible) {
-  outline: 2px solid var(--signal);
-  outline-offset: -3px;
-}
-.day-name {
-  width: fit-content;
-  font-size: clamp(30px, 3.1vw, 56px);
-  line-height: 1;
-  letter-spacing: -0.052em;
-  font-variation-settings: "wght" 510;
-  transform-origin: left;
-  transition: transform 320ms cubic-bezier(0.2, 0.75, 0.2, 1);
-}
-.day-option time {
-  grid-column: 1;
-  font-size: clamp(15px, 1.2vw, 20px);
-  color: #adadab;
-  letter-spacing: -0.02em;
-}
-.day-option svg {
-  grid-area: 1 / 2 / 3;
-  width: clamp(24px, 2.5vw, 44px);
-  color: var(--signal);
-  opacity: 0;
-  transform: translateX(-10px);
-  transition:
-    opacity 210ms ease,
-    transform 320ms cubic-bezier(0.2, 0.75, 0.2, 1);
-}
-.day-option:has(:checked) {
-  color: var(--paper);
-  box-shadow: inset 3px 0 var(--signal);
-  background: radial-gradient(
-    ellipse 94% 140% at 0% 50%,
-    #ff632424,
-    transparent
-  );
-}
-.day-option:has(:checked) svg {
-  opacity: 1;
-  transform: none;
-}
-.day-option:has(:checked) time {
-  color: #ff8759;
-}
-/* Keep the timetable height stable when switching to a shorter day. */
 .day-program {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.day-program ol {
-  grid-area: 1 / 1;
-  visibility: hidden;
-  display: grid;
+.schedule-day {
+  padding: 0 var(--pad) clamp(10px, 1vw, 18px);
+}
+.schedule-day + .schedule-day {
+  border-left: 1px solid var(--rule);
+}
+.schedule-day h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4em;
+  padding: 0.78em 0;
+  margin: 0;
+  font-size: clamp(27px, 2.6vw, 44px);
+  font-weight: 500;
+  font-variation-settings: "wght" 515;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  border-bottom: 1px solid #ffffff45;
+}
+.schedule-day time,
+.day-option time {
+  color: #bcbcb9;
+  white-space: nowrap;
+  font-size: clamp(15px, 1.25vw, 21px);
+  font-variation-settings: "wght" 410;
+  letter-spacing: -0.01em;
+}
+.schedule-day ol {
   list-style: none;
   padding: 0;
   margin: 0;
 }
-.timetable:has(.day-option:nth-child(1) :checked) ol:nth-child(1),
-.timetable:has(.day-option:nth-child(2) :checked) ol:nth-child(2),
-.timetable:has(.day-option:nth-child(3) :checked) ol:nth-child(3) {
-  visibility: visible;
-  animation: show-events var(--day-transition, 260ms) ease-out;
-}
-@keyframes show-events {
-  from {
-    opacity: 0.25;
-    transform: translateY(5px);
-  }
-}
-.day-program li {
+.schedule-day li {
+  position: relative;
   display: grid;
-  grid-template-columns: 24% minmax(0, 1fr);
-  align-items: center;
+  grid-template-columns: 26% minmax(0, 1fr);
+  align-items: baseline;
   gap: 8px;
-  padding: clamp(17px, 1.55vw, 28px) clamp(22px, 3.2vw, 62px);
-  transition: background-color 180ms ease;
+  padding: clamp(16px, 1.45vw, 25px) 0;
+  font-size: clamp(16px, 1.36vw, 22px);
+  line-height: 1.32;
+  font-variation-settings: "wght" 430;
+  letter-spacing: -0.012em;
 }
-.day-program li + li {
+.schedule-day li + li {
   border-top: 1px solid var(--rule);
 }
 .event-time {
-  color: #bcbcb9;
-  font-size: clamp(15px, 1.25vw, 22px);
+  font-size: 0.88em;
+  color: #b4b5b2;
   font-variant-numeric: tabular-nums;
+  font-variation-settings: "wght" 390;
   white-space: nowrap;
-  letter-spacing: -0.015em;
-  transition: color 180ms ease;
 }
-.event-title {
-  font-size: clamp(19px, 1.65vw, 30px);
-  line-height: 1.2;
-  letter-spacing: -0.03em;
+.schedule-day .milestone,
+.milestone .event-time {
+  color: var(--accent);
+  font-variation-settings: "wght" 525;
+}
+.schedule-day li::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--pad));
+  z-index: -1;
+  background: linear-gradient(90deg, #ff5c251c, #ff5c2504);
+  border-left: 2px solid var(--signal);
+  opacity: 0;
+  transition: opacity 170ms ease;
 }
 @media (hover: hover) {
-  .day-option:hover {
-    color: var(--paper);
-    background-color: #ff632410;
-  }
-  .day-option:hover .day-name {
-    transform: scale(1.055);
-  }
-  .day-option:hover svg {
+  .schedule-day li:hover::before {
     opacity: 1;
-    transform: none;
-  }
-  .day-program li:hover {
-    background-color: #ffffff08;
-  }
-  .day-program li:hover .event-time {
-    color: #ff8759;
   }
 }
-@media (max-width: 760px) {
-  .timetable {
+@media (min-width: 901px) and (hover: hover) {
+  #schedule:has(.schedule-day:nth-child(1):hover) {
+    --step: 1;
+  }
+  #schedule:has(.schedule-day:nth-child(2):hover) {
+    --step: 2;
+  }
+  #schedule:has(.schedule-day:nth-child(3):hover) {
+    --step: 3;
+  }
+}
+
+@media (max-width: 900px) {
+  .schedule-gears {
+    width: min(50vw, 360px);
+  }
+  .day-program {
     grid-template-columns: minmax(0, 1fr);
   }
-  .day-picker {
-    grid-template-rows: auto;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .schedule-day + .schedule-day {
     border: 0;
-    border-bottom: 1px solid var(--rule);
+    border-top: 1px solid var(--rule);
   }
-  .day-option {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    gap: 5px;
-    padding: 18px 4px;
+  .schedule-day li {
+    font-size: clamp(16px, 2.55vw, 20px);
   }
-  .day-option + .day-option {
-    border-top: none;
-    border-left: 1px solid var(--rule);
+  .schedule-day {
+    padding-block-end: 0;
   }
-  .day-name {
-    font-size: 23px;
-    transform-origin: center;
+  /* Without :has(), leave all three days visible in sequence. */
+  @supports selector(:has(:checked)) {
+    .schedule-day h3 {
+      display: none;
+    }
+    .day-picker {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--rule);
+    }
+    .day-option {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      gap: 5px;
+      padding: 18px 4px;
+      color: #bcbcb9;
+      cursor: pointer;
+      transition: color 180ms ease;
+    }
+    .day-option + .day-option {
+      border-left: 1px solid var(--rule);
+    }
+    .day-option input {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .day-option:has(:focus-visible) {
+      outline: 2px solid var(--signal);
+      outline-offset: -3px;
+    }
+    .day-name {
+      font-size: clamp(22px, 4vw, 28px);
+      font-variation-settings: "wght" 510;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+    .day-option:has(:checked) {
+      color: var(--paper);
+      box-shadow: inset 0 -3px var(--signal);
+      background: linear-gradient(transparent, #ff632418);
+    }
+    .day-option:has(:checked) time {
+      color: var(--accent);
+    }
+    .schedule-day,
+    .schedule-day + .schedule-day {
+      grid-area: 1 / 1;
+      border: 0;
+      visibility: hidden;
+    }
+    .timetable:has(.day-option:nth-child(1) :checked)
+      .schedule-day:nth-child(1),
+    .timetable:has(.day-option:nth-child(2) :checked)
+      .schedule-day:nth-child(2),
+    .timetable:has(.day-option:nth-child(3) :checked)
+      .schedule-day:nth-child(3) {
+      visibility: visible;
+      animation: show-events 220ms ease-out;
+    }
+    #schedule:has(.day-option:nth-child(2) :checked) {
+      --step: 1;
+    }
+    #schedule:has(.day-option:nth-child(3) :checked) {
+      --step: 2;
+    }
   }
-  .day-option svg {
-    display: none;
-  }
-  .day-option:has(:checked) {
-    box-shadow: inset 0 -3px var(--signal);
-    background: radial-gradient(
-      ellipse 100% 100% at 50% 100%,
-      #ff632429,
-      transparent
-    );
-  }
-  .day-program li {
-    grid-template-columns: 24% 1fr;
-    padding: 17px clamp(12px, 3vw, 22px);
+}
+@keyframes show-events {
+  from {
+    opacity: 0.2;
+    transform: translateY(4px);
   }
 }
 @media (max-width: 540px) {
   #schedule-heading {
     font-size: clamp(36px, 10vw, 50px);
   }
+  .schedule-gears {
+    width: 57vw;
+    right: -5vw;
+  }
   .day-name span {
     display: none;
   }
-  .day-option time,
-  .event-time {
+  .day-option time {
     font-size: 14px;
   }
-  .day-program li {
-    grid-template-columns: 70px minmax(0, 1fr);
+  .timetable {
+    --pad: clamp(12px, 4.5vw, 22px);
   }
-  .event-title {
+  .schedule-day li {
+    grid-template-columns: 66px minmax(0, 1fr);
     font-size: clamp(15px, 4.5vw, 18px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  #schedule .schedule-day {
+    animation: none;
+  }
   .day-option,
-  .day-option svg,
-  .day-name,
-  .day-program li,
-  .event-time {
+  .schedule-day li::before,
+  .schedule-gears image {
     transition: none;
   }
-  .timetable {
-    --day-transition: 0s;
-  }
-  .day-option:hover .day-name {
-    transform: none;
-  }
-}
-
-/* Present every day on older browsers that cannot switch panels. */
-@supports not selector(:has(:checked)) {
-  .day-picker {
-    display: none;
-  }
-  .day-program {
-    grid-column: 1 / -1;
-  }
-  .day-program ol {
-    grid-area: auto;
-    visibility: visible;
-  }
-  .day-program ol::before {
-    content: attr(aria-label);
-    padding: 1em;
-    color: var(--signal);
-    border-bottom: 1px solid var(--rule);
+  #schedule .schedule-gears {
+    --step: 0;
   }
 }
