@@ -162,6 +162,7 @@
       }
     }
 
+    const coolingMs = 240;
     const sx = box.width / ink.width,
       sy = box.height / ink.height;
     return (time) => {
@@ -178,30 +179,40 @@
         const left = (x + width * cleared) * sx;
         const right = (x + width * t) * sx;
         pen.rect(left, y * sy, right - left, 20 * sy);
-        if (t < 1)
+        // Carry the heat gradient past the cut while the ink stays put.
+        // Each point cools in the same time, even on a short dash.
+        const elapsed = Math.max(0, age - duration);
+        if (elapsed < coolingMs) {
+          const speed = (width * sx) / duration;
           hot.push({
-            x: right,
+            left,
+            right,
+            head: right + speed * elapsed,
             y: y * sy,
-            tip,
+            tip: tip && t < 1,
             age,
-            span: Math.min(15, right - left),
+            span: speed * coolingMs,
           });
+        }
       }
       pen.save();
       pen.clip();
       pen.drawImage(ink, 0, 0, box.width, box.height);
       pen.globalCompositeOperation = "source-atop";
-      for (const { x, y, span } of hot) {
-        const trail = pen.createLinearGradient(x - span, 0, x, 0);
-        trail.addColorStop(0, "rgba(255,52,30,0)");
-        trail.addColorStop(0.68, "#ff492c");
+      pen.globalAlpha = clamp((end - time) / 115);
+      for (const { left, right, head, y, span } of hot) {
+        const trail = pen.createLinearGradient(head - span, 0, head, 0);
+        trail.addColorStop(0, "rgba(174,73,44,0)");
+        trail.addColorStop(0.55, "rgba(211,87,50,.24)");
+        trail.addColorStop(0.83, "rgba(245,81,41,.6)");
+        trail.addColorStop(0.96, "#ff492c");
         trail.addColorStop(1, "#fff4cf");
         pen.fillStyle = trail;
-        pen.fillRect(x, y, -span, 20 * sy);
+        pen.fillRect(left, y, right - left, 20 * sy);
       }
       pen.restore();
-      for (const { tip, x, y, age } of hot)
-        if (tip) flare(x, y + 10 * sy, 0.53, age);
+      for (const { tip, right, y, age } of hot)
+        if (tip) flare(right, y + 10 * sy, 0.53, age);
       pen.restore();
     };
   }
