@@ -95,16 +95,28 @@ body:has(.hero[data-etching]) {
   body:has(.hero[data-etched]:not([data-etching])) {
     --hero-details: reveal-details 280ms ease-out;
   }
-  /* Restore the complete artwork even if the script or wordmark fails to load. */
-  .hero:not([data-etched]) :is(.drawing img, .pcb-plot) {
-    animation: await-etch 1.6s step-end;
+  /* Cover the grid and chips from first paint. The laser canvas paints
+     above this layer as the blueprint comes up behind the first spark. */
+  .hero:not([data-etched])::before,
+  .hero[data-etching]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: #000;
   }
-  @keyframes await-etch {
-    from {
-      opacity: 0;
-    }
+  /* Fail open if the script or wordmark never loads. */
+  .hero:not([data-etched])::before {
+    position: fixed;
+    animation: lift-black 1.6s step-end forwards;
+  }
+  .hero[data-etching="printing"]::before {
+    animation: lift-black 160ms ease-out forwards;
+  }
+  @keyframes lift-black {
     to {
-      opacity: 1;
+      opacity: 0;
     }
   }
 }
