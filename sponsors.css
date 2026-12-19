@@ -53,15 +53,6 @@
 .mlh-corner ~ main .sponsor-heading {
   padding-right: max(0px, calc(94px - 6vw));
 }
-.sponsor-heading h2 {
-  margin: 0;
-  font-size: clamp(44px, 6.2vw, 96px);
-  font-variation-settings: "wght" 580;
-  font-weight: 500;
-  letter-spacing: -0.036em;
-  line-height: 1;
-  text-transform: none;
-}
 .sponsor-heading h2::after {
   content: "";
   display: inline-block;
@@ -76,7 +67,6 @@
   align-items: center;
   gap: 0.55em;
   font-size: clamp(16px, 1.4vw, 22px);
-  font-variation-settings: "wght" 480;
   letter-spacing: -0.01em;
 }
 .sponsor-contact svg {
