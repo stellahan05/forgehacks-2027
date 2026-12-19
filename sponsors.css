@@ -75,6 +75,9 @@
 .title-tier {
   --columns: 1;
   --height: clamp(134px, 14.5vw, 238px);
+  --signal: #ff2020;
+  --light-core: color-mix(in srgb, var(--signal) 28%, transparent);
+  --light-edge: color-mix(in srgb, var(--signal) 11%, transparent);
 }
 .gold-tier {
   --columns: 4;
@@ -118,8 +121,8 @@
   inset: 0;
   background: radial-gradient(
     ellipse 80% 155% at var(--light-x, 50%) var(--light-y, 50%),
-    #ff632448,
-    #fb4e141c 56%,
+    var(--light-core, #ff632448),
+    var(--light-edge, #fb4e141c) 56%,
     transparent 100%
   );
   opacity: var(--lit, 0);
@@ -157,46 +160,31 @@
   height: auto;
   filter: brightness(0) invert(1);
 }
-/* Balance the different proportions and built-in margins of the artwork. */
+/* Keep the logo and the edge fade fixed as the scale turns. */
 .qnx-mark {
   --size: min(41%, 22vw, 366px);
-  --rest: 0.88;
+  --rest: 0.92;
+  transform: none;
+  isolation: isolate;
 }
-/* The title mark sits on a calibrated dial. Only the scale rotates. */
-.qnx-mark::before,
-.qnx-mark::after {
-  content: "";
+.qnx-mark svg {
   position: absolute;
-  width: 168%;
+  width: 193%;
   aspect-ratio: 1;
-  border-radius: 50%;
-  pointer-events: none;
+  z-index: -1;
 }
-.qnx-mark::before {
-  border: 1px solid #ffffff24;
-  outline: 1px solid #ffffff0e;
-  outline-offset: 5px;
+.dial-ticks {
+  height: var(--height);
+  mask-image: linear-gradient(transparent, #000 30% 70%, transparent);
 }
-.qnx-mark::after {
-  background:
-    conic-gradient(
-      from 75deg,
-      var(--signal) 0deg 1deg,
-      transparent 1deg 180deg,
-      var(--signal) 180deg 181deg,
-      transparent 181deg
-    ),
-    repeating-conic-gradient(#ffffff66 0deg 0.38deg, transparent 0.38deg 15deg),
-    repeating-conic-gradient(#ffffff30 0deg 0.25deg, transparent 0.25deg 3deg);
-  mask: radial-gradient(
-    closest-side,
-    transparent 93%,
-    #000 93.5% 97.5%,
-    transparent 98%
-  );
+.dial-scale {
+  transform-box: fill-box;
+  transform-origin: center;
   transform: rotate(var(--turn, 0deg));
-  transition: transform 620ms cubic-bezier(0.22, 0.7, 0.2, 1);
+  transition: transform 820ms cubic-bezier(0.22, 0.72, 0.25, 1.08);
 }
+
+/* Balance the different proportions and built-in margins of the artwork. */
 .cognition,
 .deepspace {
   width: auto;
@@ -287,7 +275,7 @@
     --height: clamp(118px, 20vw, 176px);
   }
   .qnx-mark {
-    --size: min(40%, 224px);
+    --size: min(35vw, 224px);
   }
   .gold-tier {
     --columns: 2;
@@ -342,12 +330,12 @@
 @media (prefers-reduced-motion: reduce) {
   .brand-link::before,
   .brand-link::after,
-  .qnx-mark::after,
+  .dial-scale,
   .sponsor-mark,
   .sponsor-contact svg {
     transition: none;
   }
-  .qnx-mark::after,
+  .dial-scale,
   .sponsor-mark,
   .sponsor-contact:is(:hover, :focus-visible) svg {
     transform: none;
