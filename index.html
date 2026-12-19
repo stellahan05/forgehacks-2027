@@ -44,8 +44,16 @@
       <g id="pcb-bank">
         <use href="#pcb-pad"/><use href="#pcb-pad" y="16"/><use href="#pcb-pad" y="32"/>
       </g>
+      <!-- A light pass of the wordmark's horizontal ink across each die. -->
+      <g id="pcb-ink" stroke-linecap="round" stroke-width="2.6">
+        <path d="M-70 0Q-42 -1 -8 0T69 -.3M-72 21Q-38 22 6 21T67 21" opacity=".66"/>
+        <path d="M-67 7Q-50 6 -29 7M-24 7Q11 8 43 7T72 7" stroke-width="3.2"/>
+        <path d="M-71 14Q-35 15 2 14T71 14" stroke-width="1.8" opacity=".72"/>
+        <path d="M-69 28Q-24 27 18 28T57 28M62 28H70"/>
+      </g>
       <g id="pcb-small">
-        <rect x="-26" y="-26" width="52" height="52" rx="2"/>
+        <path d="M-26 -9V-24Q-26 -26 -24 -26Q1 -25 24 -26Q26 -26 26 -24V24Q26 26 24 26Q-4 25 -24 26Q-26 26 -26 24V-6" stroke-linecap="round"/>
+        <use href="#pcb-ink" transform="translate(0 -12) scale(.29 1)" opacity=".2"/>
         <circle cx="-18" cy="-18" r="2"/>
         <path id="pcb-legs" d="M-19-27v-8m6 8v-8m6 8v-8m6 8v-8m6 8v-8m6 8v-8m6 8v-8" stroke-width="1.5"/>
         <use href="#pcb-legs" transform="rotate(90)"/><use href="#pcb-legs" transform="rotate(180)"/><use href="#pcb-legs" transform="rotate(270)"/>
@@ -69,13 +77,21 @@
     </g>
     <g class="pcb-plot">
       <g class="pcb-core">
-        <path data-tip="" d="M200 270H361V442H189V281Z" stroke-width="1.4"/>
+        <path data-tip="" stroke-width="1.5" d="M200 270Q222 269 243 270T303 270T361 270
+          Q362 296 361 317T361 381T361 442Q335 441 308 442T253 442T189 442
+          Q188 419 189 397T189 330T189 281Z"/>
       </g>
       <g class="pcb-pins">
           <g transform="translate(275 356)">
             <path id="pcb-side" d="M-75-97H75" stroke-dasharray="1.5 4.5" stroke-width="14"/>
             <use href="#pcb-side" transform="rotate(90)"/><use href="#pcb-side" transform="rotate(180)"/><use href="#pcb-side" transform="rotate(270)"/>
-            <rect x="-79" y="-79" width="158" height="158" rx="4" stroke-width=".75" opacity=".58"/>
+            <g opacity=".19">
+              <use href="#pcb-ink" y="-63"/>
+              <use href="#pcb-ink" transform="translate(0 -28) scale(-1 1)"/>
+              <use href="#pcb-ink" transform="translate(0 35) scale(1 -1)"/>
+              <use href="#pcb-ink" transform="translate(0 70) scale(-1 -1)"/>
+            </g>
+            <path d="M-79 51V-75Q-79 -79 -75 -79H32M36 -79H75Q79 -79 79 -75V75Q79 79 75 79H-75Q-79 79 -79 75V56" stroke-width=".8" opacity=".62"/>
             <circle cx="-67" cy="-67" r="3"/>
             <path d="M-9 0H9M0-9V9" opacity=".35" stroke-width=".8"/>
           </g>
@@ -83,37 +99,37 @@
       <!-- Every trace starts at a pin on the processor. -->
       <g class="pcb-traces" stroke-width=".82" opacity=".52">
         <g data-start="610">
-          <path d="M254 251V139l-34-34H168"/>
+          <path d="M254 251Q255 212 254 187T254 139L220 105H168" stroke-width=".98"/>
           <path d="M248 251V142l-31-31h-56"/>
-          <path d="M242 251V145l-28-28h-60"/>
+          <path d="M242 251Q241 221 242 192T242 146L214 118H151" stroke-width=".72"/>
         </g>
         <g data-start="730">
           <path d="M316 251v-52l16-16v-23l25-25h26"/>
-          <path d="M322 251v-49l16-16v-23l22-22h23"/>
+          <path d="M322 251V203L338 187V164L361 141H385" stroke-width="1"/>
           <path d="M328 251v-46l16-16v-23l19-19h20"/>
         </g>
         <g data-start="485">
-          <path d="M170 296h-53l-33-33H65"/>
+          <path d="M170 296Q144 295 117 296L83 262H63" stroke-width="1"/>
           <path d="M170 302h-56l-33-33H65"/>
           <path d="M170 308h-59l-32-32H65"/>
         </g>
         <g data-start="590">
           <path d="M380 307h46l32-32h31l36 36"/>
           <path d="M380 313h49l32-32h25l36 36"/>
-          <path d="M380 319h52l32-32h19l34 34"/>
+          <path d="M380 319Q408 320 433 319L465 287H483L518 322" stroke-width=".7"/>
         </g>
         <g data-start="765">
           <path d="M380 379h34l44 44v70l29 29"/>
-          <path d="M380 385h31l41 41v70l32 32"/>
+          <path d="M380 385H412L453 426Q452 459 453 496L484 527" stroke-width="1"/>
           <path d="M380 391h28l38 38v70l35 35"/>
         </g>
         <g data-start="715">
           <path d="M170 389h-18l-51 51v48"/>
           <path d="M170 395h-15l-48 48v45"/>
-          <path d="M170 401h-12l-45 45v42"/>
+          <path d="M170 401H159L114 446Q113 465 114 488" stroke-width="1"/>
         </g>
         <g data-start="635">
-          <path d="M310 461v48l36 36v48l-12 12v42"/>
+          <path d="M310 461V510L345 545V593L334 604Q335 628 334 647" stroke-width="1"/>
           <path d="M316 461v45l36 36v54l-12 12v39"/>
           <path d="M322 461v42l36 36v60l-12 12v38"/>
         </g>
@@ -150,20 +166,20 @@
       <!-- Meet at the four corners as the engraving reaches the outer edges. -->
       <g class="pcb-rim" stroke-width="1.35">
         <g data-start="1280">
-          <path data-tip="" d="M282 44H39L29 54"/>
-          <path d="M282 44H529L541 56"/>
+          <path data-tip="" d="M282 44Q264 43 236 44T179 44T132 44T87 44T39 44L29 54"/>
+          <path d="M282 44Q311 45 337 44T392 44T433 44T477 44T529 44L541 56" stroke-width="1.2"/>
         </g>
         <g data-start="1210">
-          <path d="M29 350V54"/>
-          <path data-tip="" d="M29 350V678"/>
+          <path d="M29 350Q28 333 29 302T29 241T29 194T29 142T29 101T29 54" stroke-width="1.5"/>
+          <path data-tip="" d="M29 350Q30 374 29 401T29 443T29 507T29 550T29 604T29 647T29 678"/>
         </g>
         <g data-start="1310">
-          <path d="M554 354V305L565 291V168L541 144V56"/>
-          <path data-tip="" d="M554 354V498L524 528V674"/>
+          <path d="M554 354Q555 331 554 305L565 291Q564 252 565 229T565 168L541 144Q540 121 541 95T541 56"/>
+          <path data-tip="" d="M554 354Q553 372 554 407T554 452T554 498L524 528Q525 546 524 580T524 629T524 674" stroke-width="1.2"/>
         </g>
         <g data-start="1320">
-          <path d="M235 688H39L29 678"/>
-          <path data-tip="" d="M235 688H510L524 674"/>
+          <path d="M235 688Q205 687 180 688T121 688T76 688T39 688L29 678"/>
+          <path data-tip="" d="M235 688Q255 689 282 688T344 688T391 688T453 688T510 688L524 674" stroke-width="1.5"/>
         </g>
       </g>
       <g class="pcb-details">
