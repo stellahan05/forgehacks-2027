@@ -3,6 +3,8 @@
 <body id="top">
 <a class="mlh-corner" href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
 <main>
+<link rel="stylesheet" href="engraving.css?v=1">
+<script defer src="engraving.js?v=1"></script>
 <section class="hero" aria-label="ForgeHacks 2027">
 <div class="intro">
 <div class="drawing">
@@ -12,6 +14,122 @@
 <div class="meta">February 26–28, 2027 <i></i> UBC Vancouver</div>
 <a class="cta calendar" href="https://forgehacks.ubcbiztech.com/ForgeHacks-2027.ics"><span>Save the date</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10" /></svg></a>
 </div>
+<button type="button" class="hero-pcb" aria-label="Replay laser engraving" disabled>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" class="etch-board" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round">
+    <defs>
+      <g id="pcb-bore">
+        <circle r="16"/><circle r="11.5"/>
+        <path opacity=".55" d="M-24 0h48M0-24v48" stroke-width=".65"/>
+      </g>
+      <g id="pcb-pin">
+        <circle r="3.1"/><circle r="1" fill="currentColor" stroke="none"/>
+      </g>
+      <g id="pcb-four">
+        <use href="#pcb-pin"/><use href="#pcb-pin" x="14"/><use href="#pcb-pin" x="28"/><use href="#pcb-pin" x="42"/>
+      </g>
+      <g id="pcb-header">
+        <rect x="-9" y="-8" width="228" height="30"/>
+        <path d="M-5 0h10M0-5v10" opacity=".55"/>
+        <g id="pcb-row">
+          <use href="#pcb-four"/><use href="#pcb-four" x="56"/><use href="#pcb-four" x="112"/><use href="#pcb-four" x="168"/>
+        </g>
+        <use href="#pcb-row" y="14"/>
+      </g>
+      <g id="pcb-pad">
+        <path d="M0 0h18v8H0zM4 0v8M14 0v8"/>
+        <path d="M-2-3h22M-2 11h22" opacity=".4" stroke-width=".7"/>
+      </g>
+      <g id="pcb-bank">
+        <use href="#pcb-pad"/><use href="#pcb-pad" y="16"/><use href="#pcb-pad" y="32"/>
+      </g>
+      <g id="pcb-small">
+        <rect x="-26" y="-26" width="52" height="52" rx="2"/>
+        <circle cx="-18" cy="-18" r="2"/>
+        <path id="pcb-legs" d="M-19-27v-8m6 8v-8m6 8v-8m6 8v-8m6 8v-8m6 8v-8m6 8v-8" stroke-width="1.5"/>
+        <use href="#pcb-legs" transform="rotate(90)"/><use href="#pcb-legs" transform="rotate(180)"/><use href="#pcb-legs" transform="rotate(270)"/>
+      </g>
+      <g id="pcb-port">
+        <path d="M0 0h75v76H0zM5 3h65v56h-5v8H10v-8H5zM12 10h13v15H12zM50 10h13v15H50z"/>
+        <path d="M15 77v9m7-9v9m7-9v9m7-9v9m7-9v9m7-9v9m7-9v9" stroke-width="1.5"/>
+        <path d="M-5 30h5m75 0h5M-5 55h5m75 0h5"/>
+      </g>
+    </defs>
+    <!-- Datum lines through the fixing holes. -->
+    <g data-stage="50" opacity=".33" stroke-width=".8">
+      <path d="M0 71H592M0 660H592M57 0V708M508 0V708" stroke-dasharray="20 5 3 5"/>
+      <path d="M57 695H501M49 703l16-16m435 16 16-16M11 71v589M5 77l12-12M5 666l12-12"/>
+      <path d="M-9 356h625M275 0v720" stroke-width=".65" stroke-dasharray="6 6"/>
+    </g>
+    <g stroke-width="1.35">
+      <path data-cut="60 970" d="M103 44H39L29 54V678L39 688H510L524 674V528L554 498V305"/>
+      <path data-cut="60 970" d="M103 44H529L541 56V144L565 168V291L554 305"/>
+    </g>
+    <g data-stage="340">
+      <use href="#pcb-bore" x="57" y="71"/><use href="#pcb-bore" x="508" y="71"/>
+      <use href="#pcb-bore" x="57" y="660"/><use href="#pcb-bore" x="501" y="660"/>
+      <g fill="var(--stock,black)">
+        <use href="#pcb-port" x="103" y="20"/>
+        <use href="#pcb-port" transform="translate(584 181) rotate(90)"/>
+        <use href="#pcb-port" transform="translate(476 696) rotate(180)"/>
+        <rect x="226" y="32" width="64" height="32" rx="7"/>
+        <rect x="231" y="37" width="54" height="22" rx="6"/>
+        <path d="M240 48h36" stroke-dasharray="2 4"/>
+        <path d="M364 23h73v62h-73zM369 27h63v52h-12V59h-39v20h-12zM381 86v9m7-9v9m7-9v9m7-9v9m7-9v9m7-9v9"/>
+      </g>
+      <use href="#pcb-header" transform="translate(65 167) rotate(90)"/>
+      <use href="#pcb-header" x="152" y="647"/>
+    </g>
+    <!-- Fine fan-out under the red signal paths. -->
+    <g data-stage="910" stroke-width=".82" opacity=".52">
+      <path d="M254 251V139l-34-34H168M248 251V142l-31-31h-56M242 251V145l-28-28h-60
+      M316 251v-52l16-16v-23l25-25h26M322 251v-49l16-16v-23l22-22h23M328 251v-46l16-16v-23l19-19h20
+      M170 296h-53l-33-33H65M170 302h-56l-33-33H65M170 308h-59l-32-32H65
+      M380 307h46l32-32h31l36 36M380 313h49l32-32h25l36 36M380 319h52l32-32h19l34 34
+      M380 379h34l44 44v70l29 29M380 385h31l41 41v70l32 32M380 391h28l38 38v70l35 35
+      M170 389h-18l-51 51v48M170 395h-15l-48 48v45M170 401h-12l-45 45v42
+      M310 461v48l36 36v48l-12 12v42M316 461v45l36 36v54l-12 12v39M322 461v42l36 36v60l-12 12v38"/>
+    </g>
+    <g data-stage="680">
+      <use href="#pcb-small" x="137" y="177"/><use href="#pcb-small" x="417" y="147"/>
+      <use href="#pcb-small" x="467" y="354"/><use href="#pcb-small" x="111" y="525"/>
+      <use href="#pcb-small" x="274" y="571"/>
+      <use href="#pcb-four" x="402" y="224"/><use href="#pcb-four" x="402" y="238"/>
+      <use href="#pcb-four" x="107" y="242"/><use href="#pcb-four" x="178" y="570"/>
+      <use href="#pcb-four" x="451" y="105"/><use href="#pcb-four" x="414" y="601"/>
+      <use href="#pcb-four" transform="translate(66 492) rotate(90)"/>
+    </g>
+    <g data-stage="1060" opacity=".84">
+      <use href="#pcb-bank" x="200" y="157"/><use href="#pcb-bank" x="476" y="167"/>
+      <use href="#pcb-bank" x="492" y="428"/><use href="#pcb-bank" x="47" y="412"/>
+      <use href="#pcb-bank" x="510" y="349"/><use href="#pcb-bank" x="172" y="480"/>
+      <use href="#pcb-bank" x="388" y="484"/><use href="#pcb-bank" x="413" y="484"/>
+      <use href="#pcb-bank" transform="translate(152 593) rotate(90)"/>
+      <use href="#pcb-bank" transform="translate(354 71) rotate(90)"/>
+      <use href="#pcb-bank" transform="translate(170 315) rotate(90)"/>
+      <use href="#pcb-bank" transform="translate(475 550) rotate(90)"/>
+    </g>
+    <g data-stage="960" transform="translate(275 356)">
+      <path id="pcb-side" d="M-75-97H75" stroke-dasharray="1.5 4.5" stroke-width="14"/>
+      <use href="#pcb-side" transform="rotate(90)"/><use href="#pcb-side" transform="rotate(180)"/><use href="#pcb-side" transform="rotate(270)"/>
+      <rect x="-79" y="-79" width="158" height="158" rx="4" stroke-width=".75" opacity=".58"/>
+      <circle cx="-67" cy="-67" r="3"/>
+      <path d="M-9 0H9M0-9V9" opacity=".35" stroke-width=".8"/>
+    </g>
+    <path data-cut="740 720" d="M200 270H361V442H189V281Z" stroke-width="1.4"/>
+    <g stroke="#db3832" stroke-width="1.5">
+      <path data-cut="1250 540" d="M278 249V141l30-30h74"/>
+      <path data-cut="1280 530" d="M284 249V144l27-27h71"/>
+      <path data-cut="1310 520" d="M290 249V147l24-24h68"/>
+      <path data-cut="1430 450" d="M168 344h-31l-28 28H75"/>
+      <path data-cut="1460 450" d="M168 350h-28l-28 28H75"/>
+      <path data-cut="1490 450" d="M168 356h-25l-28 28H75"/>
+      <path data-cut="1630 520" d="M253 463v36l-24 24v116"/>
+      <path data-cut="1660 520" d="M259 463v39l-24 24v113"/>
+      <path data-cut="1740 600" d="M382 403h16l38 38v67l29 29h31"/>
+      <path data-cut="1770 600" d="M382 409h13l35 35v67l32 32h34"/>
+    </g>
+  </svg>
+</button>
 <div class="credits">
 <a href="https://ubcbiztech.com/">Organized by<img class="logo" src="biztech-logo.svg" alt="UBC BizTech"></a>
 <a href="https://qnx.software/en">In partnership with<img class="qnx" src="qnx.svg" alt="QNX"></a>
