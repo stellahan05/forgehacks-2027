@@ -23,7 +23,9 @@
   display: block;
   width: min(39.6vw, var(--height) * 0.619, 765px);
   aspect-ratio: 5/6;
-  color: var(--print);
+  /* Mix the wordmark's matte fill with its heat tint for the fine linework. */
+  color: #e8e4da;
+  color: color-mix(in srgb, #e8e4da 86%, #874734);
   opacity: 0.78;
   transition: opacity 0.35s;
   -webkit-tap-highlight-color: transparent;
