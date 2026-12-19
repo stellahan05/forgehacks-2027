@@ -666,6 +666,33 @@ h1 img { filter: grayscale(1) contrast(1.5); }
 @media (prefers-reduced-motion: reduce) {
   .hero .intro, .hero .arm-mount, .hero .credits, .hero .scroll, .hero .mlh-corner { animation: none; clip-path: none; }
 }
+
+/* Imperfect industrial display lettering */
+.hero h1 { position: relative; width: min(760px, 78vw); }
+.hero h1 img { display: none; }
+.hero h1::after {
+  content: "FORGEHACKS";
+  display: block;
+  color: #e8ece9;
+  font-family: var(--plotter);
+  font-size: clamp(42px, 9vw, 142px);
+  font-weight: 700;
+  letter-spacing: -.11em;
+  line-height: .82;
+  text-shadow: 2px 0 #b9c2bd, -1px 0 #fff;
+  background: repeating-linear-gradient(0deg, transparent 0 5px, #050606 5px 7px);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.hero .intro,
+.hero .arm-mount,
+.hero .credits,
+.hero .scroll { animation-name: laser-scan; }
+@keyframes laser-scan {
+  0% { clip-path: inset(0 0 100% 0); filter: brightness(2.8) drop-shadow(0 0 16px #f4ffff); }
+  8% { filter: brightness(3.2) drop-shadow(0 8px 18px #f4ffff); }
+  100% { clip-path: inset(0); filter: none; }
+}
 .marks,
 .affiliates {
   gap: clamp(18px, 4vw, 68px);
