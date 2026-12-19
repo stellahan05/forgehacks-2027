@@ -28,35 +28,15 @@ let audio
  $('#keys').append(b)
 })
 
-const svg=$('#drive'),tau=Math.PI*2,deg=180/Math.PI
-const distance=Math.hypot(256,155),axis=Math.atan2(155,256)*deg
-let ratio=2,theta=0,ax,ay,down=null,running=!matchMedia('(prefers-reduced-motion: reduce)').matches
-function gear(n,r,id){
- const repeat=(count,fn)=>Array.from({length:count},(_,i)=>fn(i*tau/count)).join('')
- const point=(a,d)=>[Math.cos(a)*d,Math.sin(a)*d].map(v=>v.toFixed(2)).join(',')
- const path='M'+repeat(n,a=>[[-.5,-7],[-.29,-7],[-.17,5],[-.13,6],[.13,6],[.17,5],[.29,-7]].map(([u,h])=>point(a+u*tau/n,r+h)).join(' ')+' ')+'Z'
- const holes=repeat(6,a=>{const w=.34,p=r*.46,q=r*.78
- return 'M'+point(a-w,p)+' L'+point(a-w,q)+' A'+q+' '+q+' 0 0 1 '+point(a+w,q)+' L'+point(a+w,p)+' A'+p+' '+p+' 0 0 0 '+point(a-w,p)+'Z'})
- const small = id === 'bGear'
- return `<g id="${id}"><g class="cog ${small?'pinion':'wheel'}">
-   <defs><path id="shape${id}" fill-rule="evenodd" d="${path+holes}"/></defs>
-   <use href="#shape${id}" y="4" class="cog-depth"/>
-   <use href="#shape${id}" class="cog-face"/>
-   <use href="#shape${id}" class="machined"/>
-   <circle r="${r*.88}" opacity=".58"/>
-   <circle r="${r*.37}" class="cog-hub"/>
-   <polygon points="${repeat(6,a=>point(a,r*.18)+' ')}" class="cog-bore"/>
-   <path class="cog-index" transform="rotate(${small?-11.25:0})" d="M${r*.79} -6 H${r+(small?-7:6)} v12 H${r*.79}Z"/>
- </g></g>`
-}
-function assemble(){
- ax=465-256*(ratio+1)/3;ay=380-155*(ratio+1)/3
- $('#cogs').innerHTML=gear(16*ratio,distance*ratio/3,'aGear')+gear(16,distance/3,'bGear')
- paint()
-}
+const svg=$('#drive'), deg=180/Math.PI
+const ax=209, ay=225, axis=Math.atan2(155,256)*deg
+// The small gear turns twice as far, starting half a tooth out of phase.
+const ratio=2, pinionPhase=axis+180+360/24
+const wheel=$('#aGear'), pinion=$('#bGear')
+let theta=0, down=null, running=!matchMedia('(prefers-reduced-motion: reduce)').matches
 function paint(){
- $('#aGear').setAttribute('transform','translate('+ax+' '+ay+') rotate('+(axis+theta)+')')
- $('#bGear').setAttribute('transform','translate(465 380) rotate('+(axis+180+180/16-theta*ratio)+')')
+ wheel.setAttribute('transform','translate('+ax+' '+ay+') rotate('+(axis+theta)+')')
+ pinion.setAttribute('transform','translate(465 380) rotate('+(pinionPhase-theta*ratio)+')')
 }
 function sync(){
  schedule()
@@ -108,7 +88,7 @@ new IntersectionObserver(([entry])=>{
  visible=entry.isIntersecting
  schedule()
 }).observe($('.hero'))
-assemble();sync()
+paint();sync()
 Promise.allSettled($('.machine').getAnimations().map(a=>a.finished)).then(()=>{
  opening=false
  schedule()

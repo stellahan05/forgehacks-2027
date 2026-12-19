@@ -282,43 +282,46 @@ footer,
 .qnx {
   width: 75px;
 }
+.hero {
+  --rig-width: min(43vw, 63svh, 790px);
+  --rig-right: max(1.5vw, calc((100vw - 1880px) / 2));
+  --rig-bottom: 13%;
+}
 .arm-mount, .machine {
-  width: min(43vw, 63svh, 790px);
   position: absolute;
-  right: max(1.5vw, calc((100vw - 1880px) / 2));
-  bottom: 13%;
-  aspect-ratio: 736 / 1313;
   z-index: -1;
+  pointer-events: none;
 }
 .arm-mount {
-  pointer-events: none;
+  width: var(--rig-width);
+  right: var(--rig-right);
+  bottom: var(--rig-bottom);
+  aspect-ratio: 736 / 1313;
 }
 .arm {
-  opacity: 0.6;
-  position: absolute;
+  opacity: .6;
+}
+.machine {
   inset: 0;
-  width: 100%;
-  height: auto;
-  pointer-events: none;
 }
 .mechanism {
-  width: 67%;
+  width: calc(.67 * var(--rig-width));
   position: absolute;
-  /* Wheel centre at the jaw (16.2% of the cover illustration). */
-  right: 61.2%;
-  top: 68.6%;
+  /* Keep the axle under the claw at all breakpoints. */
+  right: calc(var(--rig-right) + .612 * var(--rig-width));
+  bottom: calc(var(--rig-bottom) - .018 * var(--rig-width));
+  overflow: visible;
   transform: scaleX(-1);
+  pointer-events: auto;
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
-  color: #bcbcb9;
 }
 .mechanism:active {
   cursor: grabbing;
 }
-.mechanism:hover,
-.mechanism:focus-visible {
-  color: white;
+.mechanism image {
+  pointer-events: none;
 }
 .scroll,
 .controls {
@@ -377,9 +380,9 @@ footer a:hover,
   .meta {
     gap: 10px;
   }
-  .arm-mount, .machine {
-    right: 0;
-    width: min(45vw, 61svh);
+  .hero {
+    --rig-right: 0px;
+    --rig-width: min(45vw, 61svh);
   }
 }
 @media (max-width: 760px) {
@@ -430,10 +433,10 @@ footer a:hover,
     width: 6px;
     height: 6px;
   }
-  .arm-mount, .machine {
-    width: calc(var(--arm-height) * 736 / 1313);
-    right: 5vw;
-    bottom: 74px;
+  .hero {
+    --rig-width: calc(var(--arm-height) * 736 / 1313);
+    --rig-right: 5vw;
+    --rig-bottom: 74px;
   }
   .grid {
     mask-image: linear-gradient(180deg, black, transparent 82%);
@@ -732,98 +735,64 @@ footer {
 h1 {
   aspect-ratio: 253 / 126;
 }
-.mechanism {
-  overflow: visible;
-}
-.cog {
-  stroke: currentColor;
-  fill: none;
-  stroke-linejoin: round;
-}
-.cog-face {
-  fill: url(#steel);
-  stroke-width: 1.8;
-}
-.cog-depth {
-  fill: #101010;
-  stroke: #575757;
-  stroke-width: 1.8;
-}
-.machined {
-  fill: url(#mill);
-  stroke: #f5f4ee;
-  stroke-width: 1.7;
-  opacity: 0;
-}
-.cog-hub {
-  stroke-width: 1.7;
-  fill: #161616;
-}
-.cog-bore {
-  fill: var(--ink);
-  stroke-width: 1.8;
-}
-.cog-index {
-  fill: var(--signal);
-  stroke: none;
-}
+/* Only composite transforms and opacity. The interactive drawing keeps
+   its final dimensions from the first frame to the last. */
 @media (prefers-reduced-motion: no-preference) {
-  /* The interactive gears are the opening. The drawing is mirrored, so
-     the wheel centre is 83.79% from the right and 17.77% from the bottom. */
   .machine {
-    --open-width: clamp(254px, min(31vw, 44svh), 466px);
-    --turn: 805ms;
-    --dock: 900ms;
-    animation: dock 450ms cubic-bezier(.65, 0, .19, 1) var(--dock) backwards;
+    --zoom: 1;
+    --travel: 540ms cubic-bezier(.5, 0, .18, 1) 920ms backwards;
+    --engage: 300ms cubic-bezier(.37, .02, .26, 1) 145ms backwards;
+    /* The centre of the pair is (273, 264) in the mirrored 620 x 535 drawing.
+       Express its offset from the bottom right in units of the arm width. */
+    --start-x: calc(-50% + var(--rig-right) + .907 * var(--rig-width));
+    --start-y: calc(50svh - 100% + var(--rig-bottom) + .2749 * var(--rig-width));
+    animation: dock var(--travel);
   }
-  .mechanism {
-    animation: balance 250ms cubic-bezier(.32, .08, .2, 1) 100ms backwards;
+  @media (max-width: 760px) {
+    .machine { --zoom: 1.68; }
+    .mechanism { animation: fit-drive var(--travel); }
   }
-  /* Both timing marks arrive at contact together after seven teeth.
-     The smaller wheel has half the teeth and rotates twice as far. */
-  .cog {
+  #assembly {
+    animation: balance var(--engage);
+  }
+  .feed {
+    animation: engage var(--engage);
+  }
+  .wheel, .pinion {
     transform-origin: 0 0;
-    --spin: drive var(--turn) cubic-bezier(.46, .04, .27, 1) backwards;
-    animation: var(--spin);
+    animation: drive 840ms cubic-bezier(.46, .045, .32, 1);
   }
-  .wheel { --angle: 78.75deg; }
-  .pinion {
-    --angle: -157.5deg;
-    animation: var(--spin), engage 250ms cubic-bezier(.32, .08, .2, 1) 100ms backwards;
-  }
-  .machined {
-    animation: polish 390ms ease-in-out var(--dock) backwards;
-  }
-  @keyframes polish {
-    from { opacity: 1; }
-  }
+  .wheel { --angle: 105deg; }
+  .pinion { --angle: -210deg; }
   @keyframes drive {
     from { transform: rotate(var(--angle)); }
     to { transform: rotate(0deg); }
   }
   @keyframes engage {
-    0% { translate: -148px 29.44px; opacity: 0; }
-    40% { opacity: 1; }
-    100% { translate: 0 0; opacity: 1; }
+    from { transform: translate(110px, 66.6px); opacity: 0; }
+    45% { opacity: 1; }
+    to { transform: translate(0, 0); }
   }
   @keyframes balance {
-    from { translate: -10.3% 7.24%; }
-    to { translate: 0 0; }
+    from { transform: translate(64px, 39px); }
+    to { transform: translate(0, 0); }
   }
   @keyframes dock {
+    from { transform: translate3d(var(--start-x), var(--start-y), 0); }
+    to { transform: translate3d(0, 0, 0); }
+  }
+  @keyframes fit-drive {
     from {
-      right: 50%;
-      bottom: calc(100% - 50svh);
-      width: var(--open-width);
-      translate: 90.7% 15.42%;
+      scale: var(--zoom);
+      translate: calc((1 - var(--zoom)) * 5.968%) calc((var(--zoom) - 1) * .654%);
     }
-    to { translate: 0 0; }
+    to { scale: 1; translate: 0 0; }
   }
   .arm, .guides {
-    animation: reveal 300ms ease-out 1060ms backwards;
+    animation: reveal 350ms ease-out 1110ms backwards;
   }
   .intro, .credits, .controls, .grid, .scroll, .hero::after {
-    animation: reveal 330ms cubic-bezier(.33, 0, .23, 1) 980ms backwards;
+    animation: reveal 360ms cubic-bezier(.33, 0, .23, 1) 1060ms backwards;
   }
   @keyframes reveal {
     from { opacity: 0; }
