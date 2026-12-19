@@ -875,7 +875,11 @@ h1 {
 #sponsors .gold-tier .brand-link { width: min(17vw, 185px); }
 #sponsors .cognition { font: 500 clamp(17px, 1.95vw, 26px)/1 Arial,sans-serif; letter-spacing: -.045em; }
 #sponsors .brand-link.cognition img { width: 1.25em; }
-#sponsors .tesla { width: min(210px, 48vw); }
+#sponsors .silver-tier .logo-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  max-width: 410px;
+}
 #sponsors .bronze-tier .brand-link { width: min(10.5vw, 130px); }
 #sponsors .bronze-tier .ntop { width: min(8vw, 100px); }
 #sponsors .inkind-tier .brand-link { width: 108px; }
