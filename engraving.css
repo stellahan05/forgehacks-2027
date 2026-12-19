@@ -53,8 +53,11 @@
 .hero[data-etching] .pcb-pins {
   clip-path: url(#pcb-pin-window);
 }
-.hero[data-etching] .pcb-details {
+.hero[data-etching] :is(.pcb-details, .pcb-chips) {
   clip-path: url(#pcb-field);
+}
+.hero:not([data-etching]) .hero-pcb:enabled:is(:hover, :focus-visible) .pcb-core {
+  color: #ff7855;
 }
 .hero[data-etching] .drawing img {
   opacity: 0;

@@ -127,7 +127,14 @@
     ink.height = 998;
     const ctx = ink.getContext("2d", { willReadFrequently: true });
     ctx.drawImage(mark, 0, 0, ink.width, ink.height);
-    const pixels = ctx.getImageData(0, 0, ink.width, ink.height).data;
+    // A file:// preview may disallow reading pixels even though drawing the
+    // image is permitted. The fallback still clips the actual artwork.
+    let pixels = null;
+    try {
+      pixels = ctx.getImageData(0, 0, ink.width, ink.height).data;
+    } catch (error) {
+      if (error.name !== "SecurityError") throw error;
+    }
     // Share uneven bursts across the entire wordmark. Only the motion of
     // each dash has a direction. Its position never determines its start.
     const bursts = Array.from(
@@ -142,7 +149,7 @@
         70 + width * 0.36 + Math.random() * 110,
         end - start - 40,
       );
-      strokes.push({ x, y, width, start, duration, tip: Math.random() < 0.06 });
+      strokes.push({ x, y, width, start, duration, tip: pixels && Math.random() < 0.06 });
 
       // A few early passes clear from the left before the permanent cut.
       if (start > 900 && Math.random() < 0.09) {
@@ -160,6 +167,12 @@
     for (let word = 0; word < 2; word++) {
       for (let row = 0; row < 24; row++) {
         const y = word * 518 + row * 20;
+        if (!pixels) {
+          for (let x = 0; x < ink.width; x += 48) {
+            scheduleDash(x, y, Math.min(48, ink.width - x));
+          }
+          continue;
+        }
         const offset = (y + 10) * ink.width;
         let left = -1;
         for (let x = 0; x <= ink.width; x++) {
@@ -271,13 +284,22 @@
     }
   }
 
-  async function play(event) {
-    if (light.isConnected) finish();
+  async function play({ autoplay = false } = {}) {
+    if (autoplay && reduced.matches) return finish();
+    finish();
     const id = ++current;
     try {
+      if (autoplay) window.scrollTo({ top: 0, behavior: "instant" });
+      hero.dataset.etching = "";
+      pins.setAttribute("transform", "translate(275 356) scale(0)");
+      field.setAttribute("r", "0");
+      for (const { path, length } of cuts) {
+        path.style.strokeDasharray = String(length);
+        path.style.strokeDashoffset = String(length);
+      }
       await mark.decode();
       if (id !== current || !hero.isConnected) return;
-      if (!event && (reduced.matches || scrollY > 0)) return finish();
+      if (autoplay && reduced.matches) return finish();
       const root = hero.getBoundingClientRect();
       if (root.bottom <= 0) return finish();
       const local = (el) => {
@@ -292,8 +314,6 @@
       const pcb = local(board);
       const scale = Math.min(devicePixelRatio || 1, 2, 3200 / root.width);
       const letters = prepareType(local(mark));
-      for (const { path, length } of cuts)
-        path.style.strokeDasharray = String(length);
       light.width = Math.round(root.width * scale);
       light.height = Math.round(root.height * scale);
       pen.scale(scale, scale);
@@ -329,15 +349,15 @@
     }
   }
   trigger.disabled = false;
-  trigger.addEventListener("click", play);
-  if (reduced.matches || (location.hash && location.hash !== "#top")) {
+  trigger.addEventListener("click", () => play());
+
+  // The root page always plays on a new visit or a refresh, even if the
+  // browser was about to restore a previous scroll position.
+  const isLandingPage = !location.hash || location.hash === "#top";
+  const navigation = performance.getEntriesByType("navigation")[0];
+  if (!reduced.matches && (isLandingPage || navigation?.type === "reload")) {
+    play({ autoplay: true });
+  } else {
     finish();
-    return;
   }
-  // Reload the homepage from the opening shot. Preserve history navigation.
-  if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }
-  if (scrollY < 1) play();
-  else finish();
 })();
