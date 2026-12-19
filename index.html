@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — Hacker Preview</title><link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg"><link rel="stylesheet" href="style.css?v=blueprint-draw-1"><link rel="stylesheet" href="sponsors.css?v=blueprint-2"><link rel="stylesheet" href="schedule.css?v=blueprint-2"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — Hacker Preview</title><link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg"><link rel="stylesheet" href="style.css?v=blueprint-draw-1"><link rel="stylesheet" href="sponsors.css?v=blueprint-2"><link rel="stylesheet" href="schedule.css?v=blueprint-2">
+<link rel="stylesheet" href="laser.css">
+<script defer src="laser.js"></script>
+</head>
 <body id="top">
 <a class="mlh-corner" href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
 <main>
@@ -407,6 +410,32 @@
     </svg>
   </a>
 </section>
+<svg class="laser-trail" fill="none" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="laser-heat" gradientUnits="userSpaceOnUse">
+      <stop stop-color="var(--laser-red)" stop-opacity="0" />
+      <stop offset=".65" stop-color="var(--laser-red)" stop-opacity=".85" />
+      <stop offset="1" stop-color="var(--laser-red)" />
+    </linearGradient>
+    <radialGradient id="cut-light">
+      <stop stop-color="#ffcdc4" />
+      <stop offset=".14" stop-color="#fa655e" />
+      <stop offset=".26" stop-color="var(--laser-red)" stop-opacity=".62" />
+      <stop offset="1" stop-color="var(--laser-red)" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke="#050303" stroke-width="3.5">
+    <path id="laser-groove" />
+    <use href="#laser-groove" stroke="#824a32" stroke-width="1.8" y=".65" />
+    <use href="#laser-groove" stroke="#4f2b20" stroke-width="1.2" />
+  </g>
+  <circle class="laser-origin" r="2.5" fill="currentColor" />
+  <path class="laser-beam" stroke="url(#laser-heat)" />
+  <g class="laser-tip">
+    <circle r="2.2" fill="currentColor" />
+    <circle class="laser-light" r="9" fill="url(#cut-light)" />
+  </g>
+</svg>
 </main>
 <footer>
   <a href="https://ubcbiztech.com/">© UBC BizTech</a>
