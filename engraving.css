@@ -28,14 +28,23 @@
 .hero-pcb:disabled {
   cursor: default;
 }
-.hero-pcb:enabled:is(:hover, :focus-visible) {
-  opacity: 0.97;
+.hero:not([data-etching]) .hero-pcb:enabled:is(:hover, :focus-visible) {
+  opacity: 1;
+  color: #fff0dc;
+}
+.hero:not([data-etching]) .hero-pcb:enabled:is(:hover, :focus-visible) .etch-board {
+  filter: brightness(1.32) drop-shadow(0 0 1px #fff0dc)
+    drop-shadow(0 0 6px #ff492cbb) drop-shadow(0 0 18px #dc22256e);
 }
 .etch-board {
   width: 100%;
   height: auto;
   overflow: visible;
   display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .etch-board { transition: filter 260ms ease-out; }
+  .hero-pcb { transition: opacity 260ms, color 260ms; }
 }
 .etch-light {
   position: absolute;

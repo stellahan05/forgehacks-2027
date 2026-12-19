@@ -143,6 +143,18 @@ svg {
 .credits img {
   filter: brightness(0) invert(1);
 }
+.credits a:is(:hover, :focus-visible) {
+  color: #fff3e9;
+  text-shadow: 0 0 6px #ff7855aa;
+}
+.credits a:is(:hover, :focus-visible) img {
+  filter: brightness(0) invert(1) drop-shadow(0 0 2px #fff0dc)
+    drop-shadow(0 0 8px #ff492caa);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .credits a { transition: color 200ms, text-shadow 200ms; }
+  .credits img { transition: filter 220ms ease-out; }
+}
 .logo {
   width: 136px;
 }
@@ -194,36 +206,42 @@ svg {
   position: absolute;
   bottom: 13%;
   left: var(--gutter);
-  color: var(--stock);
-  background: var(--print);
   padding: 0 22px;
   min-height: clamp(48px, 3.65vw, 68px);
   font-size: clamp(17px, 1.35vw, 24px);
   gap: 22px;
 }
-.intro .cta svg {
-  width: 1em;
-  height: 1em;
-}
 .scroll {
   position: absolute;
   left: max(64px, var(--gutter));
   bottom: clamp(15px, 3vh, 42px);
+  width: 56px;
   height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font: 400 12px var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.045em;
+  display: grid;
+  place-items: center;
+  color: var(--paper);
 }
-.scroll span {
-  font: 22px Arial;
+.scroll svg { width: 42px; height: 42px; overflow: visible; }
+.scroll-echo { color: var(--signal); opacity: .65; }
+.scroll-arrow { filter: drop-shadow(0 0 5px #ff492c80); }
+.scroll:is(:hover, :focus-visible) { color: #ff7855; }
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-arrow { animation: invite-scroll 1.85s ease-in-out infinite; }
+  .scroll-echo { animation: scroll-echo 1.85s ease-in-out infinite; }
+  .scroll:is(:hover, :focus-visible) :is(.scroll-arrow, .scroll-echo) { animation-duration: .8s; }
+  @keyframes invite-scroll {
+    0%, 100% { transform: translateY(-2px); }
+    50% { transform: translateY(6px); }
+  }
+  @keyframes scroll-echo {
+    0%, 100% { opacity: .2; transform: translateY(-5px); }
+    50% { opacity: .85; transform: translateY(4px); }
+  }
 }
 .hero::after {
   content: "";
   position: absolute;
-  left: calc(max(64px, var(--gutter)) + 185px);
+  left: calc(max(64px, var(--gutter)) + 72px);
   right: var(--gutter);
   bottom: calc(clamp(15px, 3vh, 42px) + 22px);
   height: 1px;
@@ -285,13 +303,11 @@ svg {
     font-size: 16px;
   }
   .scroll {
-    font-size: 10px;
-    gap: 8px;
     bottom: 13px;
   }
   .hero::after {
     bottom: 35px;
-    left: calc(max(64px, var(--gutter)) + 145px);
+    left: calc(max(64px, var(--gutter)) + 72px);
   }
 }
 
@@ -316,35 +332,51 @@ small,
   gap: 26px;
 }
 .cta {
+  position: relative;
   min-height: 50px;
   padding: 0 20px;
   gap: 12px;
-  background: var(--paper);
-  color: var(--ink);
+  background: #0a0b0bc7;
+  color: var(--paper);
+  border: 1px solid #d7e0e05c;
   font-size: 17px;
   line-height: 1.15;
-  letter-spacing: -0.01em;
   white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: .015em;
 }
+.cta::before,
+.cta::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  border: 1px solid var(--signal);
+}
+.cta::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+.cta::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
 .cta svg {
-  width: 16px;
-  height: 16px;
+  width: 1.15em;
+  height: 1.15em;
+  color: #ff7855;
 }
 .intro .cta:is(:hover, :focus-visible, :active),
 .cta:is(:hover, :focus-visible, :active) {
-  background: var(--signal);
-  color: white;
+  background: #dc22251c;
+  border-color: #ff7855;
+  color: #fff8f2;
+  box-shadow: 0 0 16px #dc222522, inset 0 0 12px #dc222514;
 }
 @media (prefers-reduced-motion: no-preference) {
   .cta {
-    transition: background-color 150ms ease-out;
+    transition: background-color 180ms ease-out, border-color 180ms ease-out,
+      box-shadow 180ms ease-out, color 180ms ease-out;
   }
 }
 .plain b {
   font: 22px Arial;
 }
-.credits a:hover,
-.scroll:hover,
 .plain:hover,
 footer a:hover,
 .affiliates a:hover,
