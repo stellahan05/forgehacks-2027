@@ -1,12 +1,7 @@
 @font-face {
-  font-family: "Space Grotesk";
-  src: url("type/SpaceGrotesk.ttf") format("truetype");
-  font-weight: 300 700;
-  font-display: swap;
-}
-@font-face {
   font-family: "IBM Plex Mono";
   src: url("type/PlexMono.ttf") format("truetype");
+  font-weight: 400;
   font-display: swap;
 }
 
@@ -60,10 +55,7 @@ body {
   --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   background: var(--ink);
   color: var(--paper);
-  font:
-    17px "Space Grotesk",
-    Arial,
-    sans-serif;
+  font: 400 17px var(--mono);
   scroll-behavior: smooth;
 }
 * {
@@ -197,10 +189,9 @@ svg {
   top: 14.9%;
   left: var(--gutter);
   margin: 0;
-  font-size: clamp(18px, 2vw, 38px);
-  font-weight: 520;
-  letter-spacing: -.04em;
-  line-height: 1;
+  font-size: clamp(18px, 1.8vw, 34px);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 .meta {
   position: absolute;
@@ -227,8 +218,6 @@ svg {
   padding: 0 22px;
   min-height: clamp(48px, 3.65vw, 68px);
   font-size: clamp(17px, 1.35vw, 24px);
-  font-variation-settings: "wght" 530;
-  letter-spacing: -.04em;
   gap: 22px;
 }
 .intro .cta svg { width: 1em; height: 1em; }
@@ -268,7 +257,7 @@ svg {
   .credits a + a { padding-left: 12px; }
   .logo { width: min(29vw, 115px); }
   .credits .qnx { width: min(17vw, 65px); }
-  .lead { top: 83px; font-size: clamp(16px, 4.65vw, 23px); }
+  .lead { top: 83px; font-size: clamp(15px, 4.2vw, 23px); }
   .drawing {
     top: 120px;
     width: auto;
@@ -298,29 +287,6 @@ svg {
   .hero::after { bottom: 35px; left: calc(var(--gutter) + 145px); }
 }
 
-/* Keep the stepped scan, with a static first frame for reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  .hero :is(.intro, .arm-mount, .credits, .scroll) {
-    animation: laser-scan 2600ms steps(1, end) var(--delay) backwards;
-  }
-  .hero:focus-within > * { clip-path: none !important; }
-  .intro { --delay: 120ms; }
-  .arm-mount { --delay: 260ms; }
-  .credits { --delay: 420ms; }
-  .scroll { --delay: 620ms; }
-}
-@keyframes laser-scan {
-  0% { clip-path: inset(0 0 100% 0); }
-  13% { clip-path: inset(0 0 84% 0); }
-  25% { clip-path: inset(0 0 85% 0); }
-  39% { clip-path: inset(0 0 57% 0); }
-  53% { clip-path: inset(0 0 61% 0); }
-  68% { clip-path: inset(0 0 29% 0); }
-  81% { clip-path: inset(0 0 33% 0); }
-  92% { clip-path: inset(0 0 7% 0); }
-  100% { clip-path: inset(0); }
-}
-
 .cta,
 .plain,
 .affiliates,
@@ -348,10 +314,8 @@ small,
   background: var(--paper);
   color: var(--ink);
   font-size: 17px;
-  font-weight: 500;
-  font-variation-settings: "wght" 500;
   line-height: 1.15;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 .cta svg {
@@ -392,12 +356,10 @@ footer a:hover,
   align-items: center;
 }
 h2 {
-  font-size: clamp(44px, 5.7vw, 104px);
-  font-weight: 800;
-  line-height: 0.93;
-  letter-spacing: -0.06em;
-  text-transform: uppercase;
-  margin: 0.38em 0;
+  font-size: clamp(44px, 6.2vw, 96px);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.045em;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -412,6 +374,9 @@ small:before {
   height: 10px;
   margin-right: 10px;
 }
+.split h2 {
+  margin: 0.38em 0;
+}
 .split p {
   max-width: 43ch;
   line-height: 1.5;
@@ -423,12 +388,12 @@ p a,
 }
 .prizes { padding: clamp(56px, 7vw, 124px) max(6vw, calc((100% - 1460px) / 2)); border-top: 2px solid #080909; background: linear-gradient(135deg, #b9b8ad1a, transparent 35%), #171a1a; }
 .prizes-intro { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 40px; }
-.prizes h2 { margin: 0; max-width: 8ch; }
+.prizes h2 { margin: 0; max-width: 9ch; }
 .prizes-intro p { max-width: 30ch; margin: 0; }
 .prize-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #aeb0aa66; border-left: 1px solid #aeb0aa66; }
 .prize-grid article { min-height: 170px; padding: 22px; border-right: 1px solid #aeb0aa66; border-bottom: 1px solid #aeb0aa66; display: flex; flex-direction: column; justify-content: space-between; }
 .prize-grid .prize-feature { grid-column: 1 / -1; min-height: 230px; background: radial-gradient(circle at 80% 20%, #b49a6c33, transparent 35%), #242828; }
-.prize-grid strong { font-size: clamp(22px, 2.6vw, 42px); line-height: .98; max-width: 12ch; margin: 20px 0; }
+.prize-grid strong { font-size: clamp(22px, 2.6vw, 42px); line-height: 1.12; max-width: 14ch; margin: 20px 0; }
 .prize-grid span { color: #bfc4c2; font: 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; }
 @media (max-width: 760px) { .prizes-intro { display: block; }.prizes-intro p { margin-top: 22px; }.prize-grid { grid-template-columns: 1fr; }.prize-grid .prize-feature { grid-column: auto; min-height: 190px; } }
 .mlh-corner { position: fixed; z-index: 20; top: 18px; right: 20px; width: 58px; filter: drop-shadow(0 3px 5px #0008); }
@@ -515,19 +480,9 @@ p a,
     "link assembly";
   view-timeline-name: --assembly;
 }
-#about-heading,
-#faq-heading {
-  margin: 0;
-  font-size: clamp(44px, 6.2vw, 96px);
-  font-weight: 500;
-  font-variation-settings: "wght" 525;
-  letter-spacing: -0.058em;
-  line-height: 1;
-  text-transform: none;
-}
 #about-heading {
   grid-area: title;
-  font-size: min(5.22vw, 86px);
+  font-size: min(4.7vw, 78px);
 }
 #about-heading::after,
 #faq-heading::after {
@@ -547,7 +502,6 @@ p a,
   gap: 0.55em;
   margin-top: clamp(18px, 2vw, 32px);
   font-size: clamp(16px, 1.4vw, 22px);
-  font-variation-settings: "wght" 480;
   letter-spacing: -0.01em;
 }
 .about-schedule {
@@ -571,19 +525,16 @@ p a,
 .about-intro p {
   margin: 0;
   text-wrap: balance;
-  font-size: clamp(24px, 2.35vw, 41px);
-  font-variation-settings: "wght" 475;
-  line-height: 1.18;
-  letter-spacing: -0.032em;
+  font-size: clamp(21px, 2vw, 34px);
+  line-height: 1.28;
+  letter-spacing: -0.02em;
 }
 .about-intro p + p,
 .resources dd {
   margin: 1em 0 0;
   color: #bcbcb9;
-  font-size: clamp(16px, 1.24vw, 20px);
-  font-variation-settings: "wght" 410;
-  line-height: 1.42;
-  letter-spacing: -0.012em;
+  font-size: clamp(15px, 1.15vw, 19px);
+  line-height: 1.5;
   text-wrap: pretty;
 }
 .resources {
@@ -601,10 +552,9 @@ p a,
   border-top: 1px solid var(--rule);
 }
 .resources dt {
-  font-size: clamp(18px, 1.58vw, 26px);
-  font-variation-settings: "wght" 515;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
+  font-size: clamp(17px, 1.4vw, 23px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 .resources dd {
@@ -695,7 +645,7 @@ p a,
     padding-block: 62px 40px;
   }
   #about-heading {
-    font-size: clamp(30px, 9.6vw, 66px);
+    font-size: clamp(30px, 9.25vw, 66px);
   }
   .about-intro,
   .resources {
@@ -762,9 +712,8 @@ p a,
   padding-right: 2em;
   text-wrap: balance;
   cursor: pointer;
-  font-size: clamp(18px, 1.8vw, 30px);
-  font-variation-settings: "wght" 490;
-  line-height: 1.25;
+  font-size: clamp(18px, 1.6vw, 26px);
+  line-height: 1.35;
   letter-spacing: -0.02em;
 }
 .faq-list summary::-webkit-details-marker {
@@ -860,11 +809,8 @@ footer {
 #event-dates {
   margin: 0;
   font-size: clamp(28px, 4vw, 66px);
-  font-weight: 500;
-  font-variation-settings: "wght" 550;
   line-height: 1.08;
   letter-spacing: -0.035em;
-  text-transform: none;
 }
 .event-reminder p {
   margin: 0.45em 0 0;
@@ -903,7 +849,7 @@ footer svg {
     gap: 24px;
   }
   #event-dates {
-    font-size: clamp(23px, 7.4vw, 44px);
+    font-size: clamp(23px, 7.5vw, 44px);
   }
   footer {
     display: grid;
