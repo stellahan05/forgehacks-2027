@@ -108,21 +108,6 @@ h1 {
   margin: 0;
   width: 100%;
 }
-.dimension {
-  position: absolute;
-  right: calc(100% + 1.3vw);
-  top: 0;
-  height: 47.28%;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  color: #c6c6c6;
-  font: 11px var(--mono);
-}
-.dimension:before,
-.dimension:after,
 .lead:before,
 .lead:after {
   content: "";
@@ -145,7 +130,6 @@ h1 {
       )
       left top / 50% 6px no-repeat;
 }
-.dimension:after,
 .lead:after {
   transform: rotate(180deg);
 }
@@ -235,16 +219,24 @@ footer,
   background: var(--paper);
   color: var(--ink);
   font-weight: 700;
-  padding-left: 22px;
-  gap: 36px;
+  padding-left: 20px;
+  gap: 20px;
+  white-space: nowrap;
 }
 .cta b {
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
-  font: 26px Arial;
+  width: 48px;
+  height: 48px;
   background: var(--signal);
+}
+.calendar b:empty::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
 }
 .cta:hover b {
   background: var(--ink);
@@ -416,11 +408,6 @@ footer a:hover,
   .drawing:after {
     inset: -41px 0 -10px;
   }
-  .dimension {
-    font-size: 8px;
-    right: calc(100% + 2.8vw);
-    gap: 4px;
-  }
   .meta {
     font-size: clamp(13px, 4.25vw, 24px);
     margin: 18px 0;
@@ -439,7 +426,7 @@ footer a:hover,
     mask-image: linear-gradient(180deg, black, transparent 82%);
   }
   .cta {
-    gap: 18px;
+    gap: 16px;
     font-size: 12px;
     padding-left: 16px;
   }
