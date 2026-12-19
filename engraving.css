@@ -1,0 +1,87 @@
+/* One sheet under the lettering and the board. Keep all ruling quieter than the ink. */
+.hero {
+  --rule: rgb(238 237 232 / 3.6%);
+  --pitch: clamp(27px, 2.55vw, 54px);
+  background-image:
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: var(--pitch) var(--pitch);
+  background-position: var(--gutter) calc(0.21 * var(--height));
+}
+.hero .drawing::before {
+  border-color: rgb(238 237 232 / 22%);
+}
+.hero .drawing::after {
+  border-color: rgb(238 237 232 / 22%);
+}
+.hero-pcb {
+  position: absolute;
+  top: 46%;
+  left: calc(50% + min(23vw, 445px));
+  transform: translate(-50%, -50%);
+  display: block;
+  width: min(39.6vw, var(--height) * 0.619, 765px);
+  aspect-ratio: 5/6;
+  color: var(--print);
+  opacity: 0.78;
+  transition: opacity 0.35s;
+  -webkit-tap-highlight-color: transparent;
+}
+.hero-pcb:disabled {
+  cursor: default;
+}
+.hero-pcb:enabled:is(:hover, :focus-visible) {
+  opacity: 0.97;
+}
+.etch-board {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  display: block;
+}
+.etch-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+.hero[data-etching] .drawing img {
+  opacity: 0;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* Restore the complete artwork even if the script or wordmark fails to load. */
+  .hero:not([data-etched]) :is(.drawing img, .etch-board) {
+    animation: await-etch 1.6s step-end;
+  }
+  @keyframes await-etch {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+@media (max-width: 760px) {
+  .hero:has(.hero-pcb) {
+    --pcb-size: min(46vw, 244px);
+    --height: max(
+      100svh,
+      calc(262px + var(--title-height) + var(--pcb-size) * 1.2)
+    );
+  }
+  .hero-pcb {
+    width: var(--pcb-size);
+    left: auto;
+    right: 4vw;
+    transform: none;
+    top: calc(173px + var(--title-height));
+  }
+  .hero:has(.hero-pcb) .intro .cta {
+    font-size: clamp(12px, 3.65vw, 16px);
+    padding-inline: clamp(10px, 2.8vw, 15px);
+    gap: clamp(8px, 2.2vw, 14px);
+  }
+}
