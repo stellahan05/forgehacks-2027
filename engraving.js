@@ -20,6 +20,7 @@
   const field = board.querySelector("#pcb-field circle");
   const pins = board.querySelector("#pcb-pin-window rect");
   if (!field || !pins) return;
+  const openingMs = 500;
   const end = 2030;
   const coolingMs = 240;
   const heatStops = [
@@ -298,27 +299,45 @@
       pen.scale(scale, scale);
       hero.append(light);
       hero.dataset.etched = "";
-      hero.dataset.etching = "";
+      hero.dataset.etching = "black";
       window.addEventListener("resize", finish);
       window.addEventListener("pagehide", finish);
       reduced.addEventListener("change", finish);
-      const start = performance.now();
+      // Start the pause on the first visible frame, including when the page
+      // was opened in a background tab. Keep the print timeline unchanged.
+      let start;
       function draw(now) {
         if (id !== current) return;
-        const time = Math.max(0, now - start);
-        if (time >= end || !hero.isConnected) return finish();
+        if (!hero.isConnected) return finish();
+        if (start === undefined && !document.hidden)
+          start = now + (reduced.matches ? 0 : openingMs);
+        if (start === undefined || now < start) {
+          frame = requestAnimationFrame(draw);
+          return;
+        }
+        if (hero.dataset.etching === "black") hero.dataset.etching = "printing";
+        const time = now - start;
+        if (time >= end) return finish();
         pen.clearRect(0, 0, root.width, root.height);
         letters(time);
         plotBoard(time, pcb);
         frame = requestAnimationFrame(draw);
       }
-      draw(start);
+      frame = requestAnimationFrame(draw);
     } catch {
       if (id === current) finish();
     }
   }
   trigger.disabled = false;
   trigger.addEventListener("click", play);
-  if (!location.hash && scrollY < 1 && !reduced.matches) play();
+  if (reduced.matches || (location.hash && location.hash !== "#top")) {
+    finish();
+    return;
+  }
+  // Reload the homepage from the opening shot. Preserve history navigation.
+  if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  if (scrollY < 1) play();
   else finish();
 })();
