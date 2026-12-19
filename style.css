@@ -857,3 +857,37 @@ h1 {
   line-height: 1.4;
   color: #dcddd9;
 }
+
+/* Partner artwork */
+#sponsors .sponsor-tier, #sponsors .logo-row { min-width: 0; }
+#sponsors .logo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 24px clamp(22px, 3vw, 52px); }
+#sponsors .brand-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .32em;
+  color: #fff;
+  text-decoration: none;
+  max-width: 100%;
+  min-height: 44px;
+}
+#sponsors .brand-link img { display: block; width: 100%; height: auto; max-height: 46px; object-fit: contain; }
+#sponsors .gold-tier .brand-link { width: min(17vw, 185px); }
+#sponsors .cognition { font: 500 clamp(17px, 1.95vw, 26px)/1 Arial,sans-serif; letter-spacing: -.045em; }
+#sponsors .brand-link.cognition img { width: 1.25em; }
+#sponsors .tesla { width: min(210px, 48vw); }
+#sponsors .bronze-tier .brand-link { width: min(10.5vw, 130px); }
+#sponsors .bronze-tier .ntop { width: min(8vw, 100px); }
+#sponsors .inkind-tier .brand-link { width: 108px; }
+#sponsors .inkind-tier .brand-link img { max-height: 38px; }
+#sponsors .brand-link.hitec img, #sponsors .brand-link.apify-logo img { background: white; padding: 5px; }
+#sponsors .brand-link.apify-logo img { padding: 0; width: 96px; }
+#sponsors .deepspace { font: 300 16px/1 system-ui,sans-serif; letter-spacing: -.045em; }
+#sponsors .brand-link.deepspace img { width: 23px; }
+#sponsors .brand-link:focus-visible { outline: 2px solid white; outline-offset: 5px; }
+@media (max-width: 760px) {
+  #sponsors .logo-row { gap: 14px 22px; }
+  #sponsors .gold-tier .brand-link { width: min(calc(50% - 11px), 165px); }
+  #sponsors .bronze-tier .brand-link, #sponsors .inkind-tier .brand-link { width: min(calc(50% - 11px), 112px); }
+  #sponsors .brand-link.ntop img { width: 85px; }
+}

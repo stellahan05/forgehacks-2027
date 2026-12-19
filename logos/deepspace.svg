@@ -1,0 +1,29 @@
+<svg width="2934" height="2934" viewBox="0 0 2934 2934" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<path d="M369.679 1488.74L1460.24 1545.38L1460.24 1432.09L369.679 1488.74Z" fill="url(#paint0_linear_225_122)"/>
+<path d="M2550.8 1488.75L1460.24 1432.11L1460.24 1545.39L2550.8 1488.75Z" fill="url(#paint1_linear_225_122)"/>
+<circle cx="1470.49" cy="1478.61" r="169.403" fill="#FEFFFF"/>
+<g id="star-ray">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M1382.33 1020.73C1363.01 1244.23 1352.46 1334.16 1294.06 1334.55H1639.9C1581.5 1334.16 1568.68 1244.23 1549.35 1020.73L1466.38 10.2266L1382.33 1020.73Z" fill="url(#paint2_linear_225_122)"/>
+</g>
+<use xlink:href="#star-ray" transform="translate(2003.93 -536.951) rotate(60)"/>
+<use xlink:href="#star-ray" transform="translate(3470.91 930.027) rotate(120)"/>
+<use xlink:href="#star-ray" transform="translate(2933.96 2933.96) rotate(-180)"/>
+<use xlink:href="#star-ray" transform="translate(930.027 3470.91) rotate(-120)"/>
+<use xlink:href="#star-ray" transform="translate(-536.951 2003.93) rotate(-60)"/>
+<defs>
+<linearGradient id="paint0_linear_225_122" x1="369.679" y1="1488.74" x2="1823.76" y2="1488.74" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E28700"/>
+<stop offset="0.331731" stop-color="#F645E6"/>
+<stop offset="0.9375" stop-color="#1B37F7"/>
+</linearGradient>
+<linearGradient id="paint1_linear_225_122" x1="2550.8" y1="1488.75" x2="1096.72" y2="1488.75" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E28700"/>
+<stop offset="0.331731" stop-color="#F645E6"/>
+<stop offset="0.9375" stop-color="#1B37F7"/>
+</linearGradient>
+<linearGradient id="paint2_linear_225_122" x1="1465.22" y1="10.2266" x2="1465.22" y2="1336.04" gradientUnits="userSpaceOnUse">
+<stop stop-color="#C7C7C7" stop-opacity="0.2"/>
+<stop offset="0.836538" stop-color="white"/>
+</linearGradient>
+</defs>
+</svg>
