@@ -89,8 +89,31 @@ new IntersectionObserver(([entry])=>{
  schedule()
 }).observe($('.hero'))
 paint();sync()
-Promise.allSettled($('.machine').getAnimations().map(a=>a.finished)).then(()=>{
- opening=false
- schedule()
-})
 
+const cover=$('.vault')
+
+const controller = new AbortController();
+const { signal } = controller;
+function dismiss() {
+  if (signal.aborted) return;
+  controller.abort();
+  cover.hidden = true;
+  opening = false;
+  schedule();
+}
+if (window.scrollY || location.hash || getComputedStyle(cover).display === "none" ||
+    getComputedStyle(cover).visibility === "hidden") {
+  dismiss();
+} else {
+  for (const event of ["scroll", "wheel", "pointerdown", "keydown"]) {
+    window.addEventListener(event, dismiss, { passive: true, signal });
+  }
+  cover.addEventListener("animationend", event => {
+    if (event.target === cover && !event.pseudoElement) dismiss();
+  }, { signal });
+  matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", dismiss, { signal });
+  const layers = Array.from(cover.querySelectorAll("img"));
+  Promise.all(layers.map(layer => layer.decode())).then(() => {
+    if (!signal.aborted) cover.dataset.ready = "";
+  }, dismiss);
+}

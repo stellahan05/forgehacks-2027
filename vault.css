@@ -1,0 +1,194 @@
+/* Nothing covers the page in a reduced-motion or non-animating browser. */
+.vault {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vault:not([hidden]) {
+    --diameter: min(44svh, 67vw, 540px);
+    --release: 604ms;
+    --unlock: 995ms;
+    --travel: 1530ms;
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100dvh;
+    display: block;
+    z-index: 5;
+    overflow: hidden;
+    isolation: isolate;
+    background: transparent;
+    user-select: none;
+    animation: vault-finish calc(var(--unlock) + var(--travel)) step-end forwards;
+  }
+  /* Start the turn only once both layers are decoded. On a slow
+     connection, uncover the live page instead of keeping people waiting. */
+  .vault:not([hidden]):not([data-ready]) {
+    background: #090a0b;
+    animation: vault-timeout 600ms step-end forwards;
+  }
+  .vault:not([data-ready]) > *, .vault:not([data-ready])::before {
+    visibility: hidden;
+  }
+  .vault:not([data-ready]) *, .vault:not([data-ready])::before {
+    animation: none;
+  }
+  .vault[data-ready]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #090a0b;
+    pointer-events: none;
+    animation: vault-expose 170ms ease-out both;
+  }
+  body:has(:target) .hero .vault:not([hidden]),
+  .hero:focus-within .vault:not([hidden]) {
+    display: none;
+  }
+  .vault::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #050505;
+    animation: vault-light var(--travel) ease-out var(--unlock) both;
+  }
+  .vault-panel {
+    position: absolute;
+    inset-block: 0;
+    width: 50%;
+    background:
+      url(vault-grain.webp) repeat 0 0 / 290px 144px,
+      radial-gradient(ellipse farthest-corner at var(--light) 13%, #434649 0%, #282a2c 36%, #161719 78%, #101113 100%);
+    background-blend-mode: soft-light;
+    box-shadow: 0 0 35px 8px #000a;
+    animation: vault-slide var(--travel) cubic-bezier(.57, .04, .24, 1) var(--unlock) both;
+  }
+  .vault-left {
+    --edge: 100%;
+    --light: 88%;
+    --exit: calc(-100% - var(--diameter) * .55 - 45px);
+    --direction: 1;
+    left: 0;
+  }
+  .vault-right {
+    --edge: 0%;
+    --light: -12%;
+    --exit: calc(100% + 45px);
+    --direction: -1;
+    right: 0;
+  }
+  /* The narrow raised edges on either side of the join catch the light. */
+  .vault-panel::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    width: calc(var(--diameter) * .16);
+    left: var(--edge);
+    transform: translateX(calc(-50% - var(--direction) * 50%)) scaleX(var(--direction));
+    background: linear-gradient(90deg, #0006, #ffffff17 2%, #0002 3%, #0001 65%, #ffffff0c 82%, #0002 91%, #ffffff4a 92%, #0008 95%, #000e);
+    border-right: 2px solid #080909;
+    box-sizing: border-box;
+  }
+  .vault-panel::after {
+    content: "";
+    position: absolute;
+    inset: 7vh 0;
+    width: clamp(9px, var(--diameter) * .035, 20px);
+    left: calc(var(--edge) - var(--direction) * min(42vw, 74svh));
+    transform: translateX(-50%);
+    --screw: radial-gradient(circle closest-side, #070707 38%, #2b2b2c 40%, #65676a 56%, #111 61%, #080809 84%, #ffffff40 91%, transparent 97%);
+    background: var(--screw) center top, var(--screw) center bottom;
+    background-size: 100% clamp(9px, var(--diameter) * .035, 20px);
+    background-repeat: no-repeat;
+  }
+  .vault-lock {
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: var(--diameter);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+
+  }
+  .vault-lock::before {
+    content: "";
+    position: absolute;
+    inset: 1.6%;
+    border-radius: 50%;
+    box-shadow: 0 2px 2px 2px #020304, 0 8px 0 2px #0c0d0e, 3px 17px 17px #000b, 5px 22px 42px #0007;
+  }
+  .vault-lock img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+  .vault-wheel {
+
+    animation: vault-turn 850ms 80ms both;
+  }
+  .vault-latch {
+    position: absolute;
+    left: var(--edge);
+    top: calc(50% + var(--level) * var(--diameter));
+    width: calc(.4 * var(--diameter));
+    aspect-ratio: 3.65;
+    transform: translate(calc(-50% - var(--direction) * 58%), -50%) scaleX(var(--direction));
+    background: linear-gradient(#0b0b0c, #191b1d 12%, #262829 52%, #0b0c0c 94%);
+    border-radius: 3px;
+    box-shadow: inset 1px 2px 4px #000, 0 1px 1px #eee4, 0 -1px 1px #111;
+  }
+  .vault-top { --level: -.665; }
+  .vault-bottom { --level: .665; }
+  /* The mirrored bolt halves meet at the seam and withdraw into their own sleeves. */
+  .vault-latch::before, .vault-latch i {
+    content: "";
+    position: absolute;
+    inset: 21% 2%;
+    border-radius: 2px;
+    background: linear-gradient(#151617, #393b3d 40%, #141617 82%, #202122);
+  }
+  .vault-latch i {
+    left: 47%;
+    width: 61%;
+    background:
+      linear-gradient(90deg, #0005, transparent 20% 94%, #10111288 95% 96%, #ffffff44 97%, #0008),
+      linear-gradient(#303033, #888a8b 14%, #c4c5c2 29%, #787a7b 47%, #333536 74%, #1a1c1d 86%, #55585a);
+    box-shadow: 0 3px 4px #000b;
+    animation: vault-release 330ms cubic-bezier(.45, 0, .28, 1) var(--release) both;
+  }
+  .vault-latch::after {
+    content: "";
+    position: absolute;
+    inset: -11% 12% -11% auto;
+    width: 24%;
+    border-radius: 2px;
+    background:
+      linear-gradient(90deg, #08090980, #ffffff25 5%, #0000 13% 90%, #0008 98%),
+      linear-gradient(#393939, #646669 4%, #3c3e40 16%, #494c4e 29%, #1a1b1c 84%, #111213 94%, #242526);
+    border-top: 1px solid #989b9b;
+    box-shadow: 0 3px 3px #000b, 0 0 0 1px #090a0a;
+  }
+  @keyframes vault-turn {
+    0% { transform: rotate(-218deg); animation-timing-function: cubic-bezier(.5,.01,.25,1); }
+    89% { transform: rotate(1.6deg); animation-timing-function: ease-out; }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes vault-release {
+    to { transform: translateX(-72%); }
+  }
+  @keyframes vault-slide {
+    to { transform: translate3d(var(--exit), 0, 0); }
+  }
+  @keyframes vault-light {
+    0% { opacity: .72; }
+    78%, 100% { opacity: 0; }
+  }
+  @keyframes vault-expose {
+    to { opacity: 0; }
+  }
+  @keyframes vault-timeout {
+    to { visibility: hidden; }
+  }
+  @keyframes vault-finish {
+    from { visibility: visible; }
+    to { visibility: hidden; }
+  }
+}
