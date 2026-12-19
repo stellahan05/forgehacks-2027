@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — Hacker Preview</title><link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg"><link rel="stylesheet" href="style.css?v=b90365ee43"><link rel="stylesheet" href="sponsors.css?v=blueprint-2"><link rel="stylesheet" href="schedule.css?v=blueprint-2"></head>
 <body id="top">
-<link rel="stylesheet" href="engraving.css?v=3">
+<link rel="stylesheet" href="engraving.css?v=4">
 <a class="mlh-corner" href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
 <main>
 <link rel="stylesheet" href="laser.css">
 <script defer src="laser.js"></script>
-<script defer src="engraving.js?v=3"></script>
+<script defer src="engraving.js?v=4"></script>
 <section class="hero" aria-label="ForgeHacks 2027">
 <div class="intro">
 <div class="drawing">
@@ -55,29 +55,123 @@
         <path d="M15 77v9m7-9v9m7-9v9m7-9v9m7-9v9m7-9v9m7-9v9" stroke-width="1.5"/>
         <path d="M-5 30h5m75 0h5M-5 55h5m75 0h5"/>
       </g>
-      <clipPath id="pcb-window">
-        <path d="M-800-10H.6L-43.8 730H-800Z"/>
+      <clipPath id="pcb-pin-window">
+        <rect x="-110" y="-110" width="220" height="220" transform="translate(275 356)"/>
       </clipPath>
-      <linearGradient id="pcb-tail" gradientUnits="userSpaceOnUse" x1="-26" x2="0">
-        <stop stop-color="white" stop-opacity="0"/>
-        <stop offset=".8" stop-color="white" stop-opacity=".85"/>
-        <stop offset="1" stop-color="white"/>
-      </linearGradient>
-      <mask id="pcb-heat" maskUnits="userSpaceOnUse" x="-15" y="-10" width="640" height="740">
-        <rect x="-15" y="-10" width="640" height="740" fill="url(#pcb-tail)" stroke="none"/>
-      </mask>
+      <clipPath id="pcb-field">
+        <circle cx="275" cy="356" r="480"/>
+      </clipPath>
     </defs>
+    <g class="pcb-chips">
+      <use href="#pcb-small" x="137" y="177"/><use href="#pcb-small" x="417" y="147"/>
+      <use href="#pcb-small" x="467" y="354"/><use href="#pcb-small" x="111" y="525"/>
+      <use href="#pcb-small" x="274" y="571"/>
+    </g>
     <g class="pcb-plot">
-      <g id="pcb-wiring">
+      <g class="pcb-core">
+        <path data-tip="" d="M200 270H361V442H189V281Z" stroke-width="1.4"/>
+      </g>
+      <g class="pcb-pins">
+          <g transform="translate(275 356)">
+            <path id="pcb-side" d="M-75-97H75" stroke-dasharray="1.5 4.5" stroke-width="14"/>
+            <use href="#pcb-side" transform="rotate(90)"/><use href="#pcb-side" transform="rotate(180)"/><use href="#pcb-side" transform="rotate(270)"/>
+            <rect x="-79" y="-79" width="158" height="158" rx="4" stroke-width=".75" opacity=".58"/>
+            <circle cx="-67" cy="-67" r="3"/>
+            <path d="M-9 0H9M0-9V9" opacity=".35" stroke-width=".8"/>
+          </g>
+      </g>
+      <!-- Every trace starts at a pin on the processor. -->
+      <g class="pcb-traces" stroke-width=".82" opacity=".52">
+        <g data-start="610">
+          <path d="M254 251V139l-34-34H168"/>
+          <path d="M248 251V142l-31-31h-56"/>
+          <path d="M242 251V145l-28-28h-60"/>
+        </g>
+        <g data-start="730">
+          <path d="M316 251v-52l16-16v-23l25-25h26"/>
+          <path d="M322 251v-49l16-16v-23l22-22h23"/>
+          <path d="M328 251v-46l16-16v-23l19-19h20"/>
+        </g>
+        <g data-start="485">
+          <path d="M170 296h-53l-33-33H65"/>
+          <path d="M170 302h-56l-33-33H65"/>
+          <path d="M170 308h-59l-32-32H65"/>
+        </g>
+        <g data-start="590">
+          <path d="M380 307h46l32-32h31l36 36"/>
+          <path d="M380 313h49l32-32h25l36 36"/>
+          <path d="M380 319h52l32-32h19l34 34"/>
+        </g>
+        <g data-start="765">
+          <path d="M380 379h34l44 44v70l29 29"/>
+          <path d="M380 385h31l41 41v70l32 32"/>
+          <path d="M380 391h28l38 38v70l35 35"/>
+        </g>
+        <g data-start="715">
+          <path d="M170 389h-18l-51 51v48"/>
+          <path d="M170 395h-15l-48 48v45"/>
+          <path d="M170 401h-12l-45 45v42"/>
+        </g>
+        <g data-start="635">
+          <path d="M310 461v48l36 36v48l-12 12v42"/>
+          <path d="M316 461v45l36 36v54l-12 12v39"/>
+          <path d="M322 461v42l36 36v60l-12 12v38"/>
+        </g>
+        <g data-start="575">
+          <path d="M218 252V231L172 185"/>
+        </g>
+        <g data-start="525">
+          <path d="M379 355H432"/>
+        </g>
+        <g data-start="660">
+          <path d="M277 460V491L260 508V536"/>
+        </g>
+      </g>
+      <g class="pcb-signals" stroke="#db3832" stroke-width="1.5">
+        <g data-start="467">
+          <path data-tip="" d="M278 249V141l30-30h74"/>
+          <path d="M284 249V144l27-27h71"/>
+          <path d="M290 249V147l24-24h68"/>
+        </g>
+        <g data-start="515">
+          <path data-tip="" d="M168 344h-31l-28 28H75"/>
+          <path d="M168 350h-28l-28 28H75"/>
+          <path d="M168 356h-25l-28 28H75"/>
+        </g>
+        <g data-start="570">
+          <path data-tip="" d="M253 463v36l-24 24v116"/>
+          <path d="M259 463v39l-24 24v113"/>
+        </g>
+        <g data-start="645">
+          <path data-tip="" d="M382 403h16l38 38v67l29 29h31"/>
+          <path d="M382 409h13l35 35v67l32 32h34"/>
+        </g>
+      </g>
+      <!-- Meet at the four corners as the engraving reaches the outer edges. -->
+      <g class="pcb-rim" stroke-width="1.35">
+        <g data-start="1280">
+          <path data-tip="" d="M282 44H39L29 54"/>
+          <path d="M282 44H529L541 56"/>
+        </g>
+        <g data-start="1210">
+          <path d="M29 350V54"/>
+          <path data-tip="" d="M29 350V678"/>
+        </g>
+        <g data-start="1310">
+          <path d="M554 354V305L565 291V168L541 144V56"/>
+          <path data-tip="" d="M554 354V498L524 528V674"/>
+        </g>
+        <g data-start="1320">
+          <path d="M235 688H39L29 678"/>
+          <path data-tip="" d="M235 688H510L524 674"/>
+        </g>
+      </g>
+      <g class="pcb-details">
         <!-- Datum lines through the fixing holes. -->
         <g opacity=".33" stroke-width=".8">
           <path d="M0 71H592M0 660H592M57 0V708M508 0V708" stroke-dasharray="20 5 3 5"/>
           <path d="M57 695H501M49 703l16-16m435 16 16-16M11 71v589M5 77l12-12M5 666l12-12"/>
           <path d="M-9 356h625M275 0v720" stroke-width=".65" stroke-dasharray="6 6"/>
-        </g>
-        <g stroke-width="1.35">
-          <path d="M103 44H39L29 54V678L39 688H510L524 674V528L554 498V305"/>
-          <path d="M103 44H529L541 56V144L565 168V291L554 305"/>
         </g>
         <g>
           <use href="#pcb-bore" x="57" y="71"/><use href="#pcb-bore" x="508" y="71"/>
@@ -93,16 +187,6 @@
           </g>
           <use href="#pcb-header" transform="translate(65 167) rotate(90)"/>
           <use href="#pcb-header" x="152" y="647"/>
-        </g>
-        <!-- Fine fan-out under the red signal paths. -->
-        <g stroke-width=".82" opacity=".52">
-          <path d="M254 251V139l-34-34H168M248 251V142l-31-31h-56M242 251V145l-28-28h-60
-          M316 251v-52l16-16v-23l25-25h26M322 251v-49l16-16v-23l22-22h23M328 251v-46l16-16v-23l19-19h20
-          M170 296h-53l-33-33H65M170 302h-56l-33-33H65M170 308h-59l-32-32H65
-          M380 307h46l32-32h31l36 36M380 313h49l32-32h25l36 36M380 319h52l32-32h19l34 34
-          M380 379h34l44 44v70l29 29M380 385h31l41 41v70l32 32M380 391h28l38 38v70l35 35
-          M170 389h-18l-51 51v48M170 395h-15l-48 48v45M170 401h-12l-45 45v42
-          M310 461v48l36 36v48l-12 12v42M316 461v45l36 36v54l-12 12v39M322 461v42l36 36v60l-12 12v38"/>
         </g>
         <g>
           <use href="#pcb-four" x="402" y="224"/><use href="#pcb-four" x="402" y="238"/>
@@ -120,33 +204,7 @@
           <use href="#pcb-bank" transform="translate(170 315) rotate(90)"/>
           <use href="#pcb-bank" transform="translate(475 550) rotate(90)"/>
         </g>
-        <g class="pcb-signals" stroke="#db3832" stroke-width="1.5">
-          <path d="M278 249V141l30-30h74"/>
-          <path d="M284 249V144l27-27h71"/>
-          <path d="M290 249V147l24-24h68"/>
-          <path d="M168 344h-31l-28 28H75"/>
-          <path d="M168 350h-28l-28 28H75"/>
-          <path d="M168 356h-25l-28 28H75"/>
-          <path d="M253 463v36l-24 24v116"/>
-          <path d="M259 463v39l-24 24v113"/>
-          <path d="M382 403h16l38 38v67l29 29h31"/>
-          <path d="M382 409h13l35 35v67l32 32h34"/>
-        </g>
       </g>
-      <use class="pcb-hot" href="#pcb-wiring" mask="url(#pcb-heat)" stroke="#ff4630" display="none"/>
-    </g>
-    <g class="pcb-chips">
-      <use href="#pcb-small" x="137" y="177"/><use href="#pcb-small" x="417" y="147"/>
-      <use href="#pcb-small" x="467" y="354"/><use href="#pcb-small" x="111" y="525"/>
-      <use href="#pcb-small" x="274" y="571"/>
-      <g transform="translate(275 356)">
-        <path id="pcb-side" d="M-75-97H75" stroke-dasharray="1.5 4.5" stroke-width="14"/>
-        <use href="#pcb-side" transform="rotate(90)"/><use href="#pcb-side" transform="rotate(180)"/><use href="#pcb-side" transform="rotate(270)"/>
-        <rect x="-79" y="-79" width="158" height="158" rx="4" stroke-width=".75" opacity=".58"/>
-        <circle cx="-67" cy="-67" r="3"/>
-        <path d="M-9 0H9M0-9V9" opacity=".35" stroke-width=".8"/>
-      </g>
-      <path d="M200 270H361V442H189V281Z" stroke-width="1.4"/>
     </g>
   </svg>
 </button>
