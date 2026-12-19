@@ -670,8 +670,12 @@ h1 img { filter: grayscale(1) contrast(1.5); }
 /* Imperfect industrial display lettering */
 .hero h1 { position: relative; width: min(760px, 78vw); }
 .hero h1 img { display: none; }
-.hero h1::after {
-  content: "FORGE\\A HACKS";
+.hero h1::after { display: none; }
+.hero h1 .wordmark-line {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  color: transparent;
   display: block;
   color: transparent;
   font-family: var(--plotter);
@@ -679,13 +683,13 @@ h1 img { filter: grayscale(1) contrast(1.5); }
   font-weight: 900;
   letter-spacing: -.1em;
   line-height: .72;
-  white-space: pre;
   -webkit-text-stroke: .8px #dfe7e3;
   text-shadow: 2px 0 #b9c2bd, -1px 0 #fff;
   background: radial-gradient(circle, #e8eeeb 0 1px, transparent 1.5px) 0 0 / 6px 6px;
   -webkit-background-clip: text;
   background-clip: text;
 }
+.hero h1 .wordmark-line + .wordmark-line { margin-top: -.08em; }
 .hero .intro,
 .hero .arm-mount,
 .hero .credits,
