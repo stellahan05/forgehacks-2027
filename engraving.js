@@ -17,20 +17,42 @@
     return;
   }
 
-  const gate = board.querySelector("#pcb-window path");
-  const heat = board.querySelector("#pcb-tail");
-  if (!gate || !heat) return;
-  const wordDuration = 950;
-  const handoff = 70;
-  const first = 40;
-  const second = first + wordDuration + handoff;
-  const end = second + wordDuration;
+  const field = board.querySelector("#pcb-field circle");
+  const pins = board.querySelector("#pcb-pin-window rect");
+  if (!field || !pins) return;
+  const end = 2030;
   const clamp = (x) => Math.max(0, Math.min(x, 1));
-  // Constant cutting speed through most of a pass, with a gentle start and stop.
-  function travel(t) {
-    const u = clamp(t);
-    return u * (0.72 + 0.28 * u * (3 - 2 * u));
+  function progress(time, start, duration) {
+    const t = clamp((time - start) / duration);
+    return t * (0.72 + 0.28 * t * (3 - 2 * t));
   }
+
+  // The center and the branches use real path lengths. The adjacent wires in
+  // each bundle leave the same IC side a few milliseconds apart.
+  const cuts = [
+    ...board.querySelectorAll(".pcb-core path, [data-start] path"),
+  ].map((path) => {
+    const main = path.closest(".pcb-core");
+    const rim = path.closest(".pcb-rim");
+    const length = path.getTotalLength();
+    const bundle = path.parentElement;
+    const lane = Array.prototype.indexOf.call(bundle.children, path);
+    const start = main
+      ? 15
+      : Number(bundle.dataset.start) + (rim ? 0 : lane * 32);
+    const duration = main
+      ? 365
+      : rim
+        ? 625
+        : Math.min(640, 210 + length * 1.67);
+    return {
+      path,
+      length,
+      start,
+      duration,
+      tip: path.hasAttribute("data-tip"),
+    };
+  });
   let frame,
     current = 0;
 
@@ -39,8 +61,12 @@
     current++;
     hero.dataset.etched = "";
     hero.removeAttribute("data-etching");
-    gate.removeAttribute("transform");
-    heat.removeAttribute("gradientTransform");
+    pins.setAttribute("transform", "translate(275 356)");
+    field.setAttribute("r", "480");
+    for (const { path } of cuts) {
+      path.style.strokeDasharray = "";
+      path.style.strokeDashoffset = "";
+    }
     light.remove();
     light.width = light.height = 0;
     window.removeEventListener("resize", finish);
@@ -81,106 +107,126 @@
     pen.restore();
   }
 
-  function prepareType(box, scale) {
+  function prepareType(box) {
+    // Read the actual engraved dashes at 2x. The two words have 24 horizontal
+    // rows each, but an individual dash is the unit of motion.
     const ink = document.createElement("canvas");
-    // Cache at the target resolution, aligned to the 680 by 499 SVG's scan lines.
-    ink.width = Math.max(680, Math.round(box.width * scale));
-    ink.height = Math.max(499, Math.round(box.height * scale));
+    ink.width = 1360;
+    ink.height = 998;
     const ctx = ink.getContext("2d", { willReadFrequently: true });
     ctx.drawImage(mark, 0, 0, ink.width, ink.height);
     const pixels = ctx.getImageData(0, 0, ink.width, ink.height).data;
-    const sw = box.width / ink.width;
-    // The source has two 240-unit words, with a 19-unit gap. Both passes start
-    // at the left edge. A slight rake exposes tall vertical stems progressively.
-    const words = [
-      { start: first, top: 0 },
-      { start: second, top: 259 },
-    ];
-    return (time) => {
-      for (const { start, top } of words) {
-        if (time <= start) continue;
-        const y = box.y + (top * box.height) / 499;
-        const height = (240 * box.height) / 499;
-        const t = travel((time - start) / wordDuration);
-        const slant = height * 0.12;
-        const edge = t * (box.width + slant + 30);
-        pen.save();
-        pen.translate(box.x, y);
-        pen.save();
-        pen.beginPath();
-        pen.moveTo(-slant, 0);
-        pen.lineTo(edge, 0);
-        pen.lineTo(edge - slant, height);
-        pen.lineTo(-slant, height);
-        pen.closePath();
-        pen.clip();
-        pen.drawImage(
-          ink,
-          0,
-          (top * ink.height) / 499,
-          ink.width,
-          (240 * ink.height) / 499,
-          0,
-          0,
-          box.width,
-          height,
-        );
-        if (t < 1) {
-          // Heat only the ink that has just been cut, never the counter of a letter.
-          const trail = pen.createLinearGradient(edge - 30, 0, edge, 3.6);
-          trail.addColorStop(0, "rgba(245,38,21,0)");
-          trail.addColorStop(0.75, "#ff4430");
-          trail.addColorStop(0.91, "#ff9871");
-          trail.addColorStop(1, "#fff8ee");
-          pen.globalCompositeOperation = "source-atop";
-          pen.fillStyle = trail;
-          pen.fillRect(edge - slant - 32, 0, slant + 32, height);
-        }
-        pen.restore();
-        if (t < 1) {
-          // Fixed scan lines keep the contact points from jumping up and down.
-          for (const line of [15, 115, 225]) {
-            const v = (line * height) / 240;
-            const x = edge - 0.12 * v;
-            if (x < 0 || x >= box.width) continue;
-            const col = Math.floor(x / sw);
-            const row = Math.floor(((top + line) * ink.height) / 499);
-            const alpha = pixels[(row * ink.width + col) * 4 + 3] / 255;
-            if (!alpha) continue;
-            pen.save();
-            pen.translate(x, v);
-            pen.scale(0.72, 0.72);
-            flare(0, 0, alpha * 0.88, time + line);
-            pen.restore();
+    const letters = Array.from({ length: 10 }, () => []);
+    for (let word = 0; word < 2; word++) {
+      for (let row = 0; row < 24; row++) {
+        const y = word * 518 + row * 20;
+        const offset = (y + 10) * ink.width;
+        let left = -1;
+        for (let x = 0; x <= ink.width; x++) {
+          if (x < ink.width && pixels[(offset + x) * 4 + 3] > 32) {
+            if (left === -1) left = x;
+          } else if (left !== -1) {
+            const glyph = Math.floor(((left + x) * 2.5) / ink.width);
+            const x0 = Math.max(0, left - 5);
+            letters[word * 5 + glyph].push({
+              x: x0,
+              y,
+              width: Math.min(x + 5, ink.width) - x0,
+            });
+            left = -1;
           }
         }
-        pen.restore();
       }
+    }
+
+    const strokes = [];
+    for (const [index, letter] of letters.entries()) {
+      // Both words sweep left to right. Overlap neighboring letters, shuffling
+      // strokes within each one without ever reversing the laser.
+      const arrival = 40 + (index % 5) * 245;
+      for (let i = letter.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [letter[i], letter[j]] = [letter[j], letter[i]];
+      }
+      letter.forEach((dash, i) => {
+        const rank = (i + Math.random()) / letter.length;
+        const duration = 90 + dash.width * 0.38 + Math.random() * 55;
+        const start = arrival + 690 * rank ** 1.28;
+        strokes.push({ ...dash, start, duration, tip: i % 17 === 2 });
+        // A few early passes clear from the left before the permanent cut.
+        if (rank > 0.78 && i % 6 === 0) {
+          strokes.push({
+            ...dash,
+            start: arrival + 10 + Math.random() * 80,
+            duration: 125,
+            temporary: true,
+          });
+        }
+      });
+    }
+
+    const sx = box.width / ink.width,
+      sy = box.height / ink.height;
+    return (time) => {
+      const hot = [];
+      pen.save();
+      pen.translate(box.x, box.y);
+      pen.beginPath();
+      for (const stroke of strokes) {
+        const { x, y, width, start, duration, temporary, tip } = stroke;
+        const age = time - start;
+        if (age <= 0 || (temporary && age >= 3 * duration)) continue;
+        const t = progress(age, 0, duration);
+        const cleared = temporary ? progress(age, 2 * duration, duration) : 0;
+        const left = (x + width * cleared) * sx;
+        const right = (x + width * t) * sx;
+        pen.rect(left, y * sy, right - left, 20 * sy);
+        if (t < 1)
+          hot.push({
+            x: right,
+            y: y * sy,
+            tip,
+            age,
+            span: Math.min(15, right - left),
+          });
+      }
+      pen.save();
+      pen.clip();
+      pen.drawImage(ink, 0, 0, box.width, box.height);
+      pen.globalCompositeOperation = "source-atop";
+      for (const { x, y, span } of hot) {
+        const trail = pen.createLinearGradient(x - span, 0, x, 0);
+        trail.addColorStop(0, "rgba(255,52,30,0)");
+        trail.addColorStop(0.68, "#ff492c");
+        trail.addColorStop(1, "#fff4cf");
+        pen.fillStyle = trail;
+        pen.fillRect(x, y, -span, 20 * sy);
+      }
+      pen.restore();
+      for (const { tip, x, y, age } of hot)
+        if (tip) flare(x, y + 10 * sy, 0.53, age);
+      pen.restore();
     };
   }
 
   function plotBoard(time, box) {
-    // One continuous pass. Only the routing layer is clipped, so the processor
-    // and five IC packages are visible throughout, including before hydration.
-    const x = -18 + 706 * travel((time - first) / (end - first));
-    gate.setAttribute("transform", `translate(${x} 0)`);
-    heat.setAttribute("gradientTransform", `matrix(1 0 -.06 1 ${x} 0)`);
-    // Follow the horizontal copper runs. The angled edge also cuts vertical traces.
-    for (const [y, from, to] of [
-      [44, 39, 529],
-      [688, 39, 510],
-      [350, 141, 168],
-      [117, 313, 382],
-      [537, 468, 496],
-    ]) {
-      const tip = x - y * 0.06;
-      if (tip <= from || tip >= to) continue;
-      const glow = clamp(Math.min(tip - from, to - tip) / 14);
+    // Seat the pins as the core closes, then cut the components and pads
+    // progressively from the socket out. Never fade in a group of hardware.
+    const reach = progress(time, 270, 265);
+    pins.setAttribute("transform", `translate(275 356) scale(${reach})`);
+    field.setAttribute("r", String(480 * progress(time, 415, 1560)));
+    for (const { path, length, start, duration, tip } of cuts) {
+      const t = progress(time, start, duration);
+      const distance = length * t;
+      path.style.strokeDashoffset = String(length - distance);
+      if (!tip || t <= 0 || t >= 1) continue;
+      const p = path.getPointAtLength(distance);
+      const intensity = clamp(Math.min(t, 1 - t) * 11);
       flare(
-        box.x + (tip * box.width) / 600,
-        box.y + (y * box.height) / 720,
-        glow * 0.74,
-        time + y,
+        box.x + (p.x * box.width) / 600,
+        box.y + (p.y * box.height) / 720,
+        0.88 * intensity,
+        time + start,
       );
     }
   }
@@ -205,7 +251,9 @@
       };
       const pcb = local(board);
       const scale = Math.min(devicePixelRatio || 1, 2, 3200 / root.width);
-      const letters = prepareType(local(mark), scale);
+      const letters = prepareType(local(mark));
+      for (const { path, length } of cuts)
+        path.style.strokeDasharray = String(length);
       light.width = Math.round(root.width * scale);
       light.height = Math.round(root.height * scale);
       pen.scale(scale, scale);
@@ -219,7 +267,7 @@
       function draw(now) {
         if (id !== current) return;
         const time = Math.max(0, now - start);
-        if (time >= end + 20 || !hero.isConnected) return finish();
+        if (time >= end || !hero.isConnected) return finish();
         pen.clearRect(0, 0, root.width, root.height);
         letters(time);
         plotBoard(time, pcb);
