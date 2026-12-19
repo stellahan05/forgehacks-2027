@@ -10,45 +10,95 @@ for (const link of document.querySelectorAll(".brand-link")) {
   });
 }
 
-// One scroll position corresponds to one drafting state, in either direction.
-// Finish borders within the bottom fifth of the viewport. BizBot keeps its longer draw.
-if (!motion.matches) {
-  const drawings = [];
+// Each divider tracks its own edge, not the section or its content height.
+// A little space outside the viewport prevents trackpad jitter from replaying it.
+function watchDividers() {
+  const drawMs = 1200;
+  const liftMs = 90;
+  const holdMs = 100;
+  const fadeMs = 450;
+  const duration = drawMs + liftMs + holdMs + fadeMs;
+  const roster = document.querySelector(".sponsor-roster");
+  const lines = Array.from(
+    document.querySelectorAll(
+      ".resources div, .brand-link, .schedule-day li + li, .faq-list details + details",
+    ),
+    (line) => ({
+      line,
+      bottom: line.matches(".brand-link"),
+      entry: 0,
+      animation: null,
+    }),
+  );
 
-  const edges = [
-    [".sponsor-roster", "M0 100 V0 H100"],
-    [".brand-link", "M100 0 V100 H0"],
-    [".timetable", "M0 0 H100 V100 H0 Z"],
-    [".resources div, .schedule-day li + li, .faq-list details + details", "M0 0 H100"],
-    [".faq-list", "M0 0 H100 M0 100 H100"]
-  ];
-  const svgNamespace = "http://www.w3.org/2000/svg";
-
-  for (const [selector, outline] of edges) {
-    for (const panel of document.querySelectorAll(selector)) {
-      const drawing = document.createElementNS(svgNamespace, "svg");
-      drawing.setAttribute("viewBox", "0 0 100 100");
-      drawing.setAttribute("preserveAspectRatio", "none");
-      drawing.setAttribute("aria-hidden", "true");
-      drawing.classList.add("draft-outline");
-
-      const path = document.createElementNS(svgNamespace, "path");
-      path.setAttribute("d", outline);
-      path.setAttribute("pathLength", "1");
-      path.setAttribute("vector-effect", "non-scaling-stroke");
-      drawing.append(path);
-      // A closed FAQ only renders its summary, including its drafting line.
-      const drawingHost = panel.matches("details") ? panel.querySelector("summary") : panel;
-      drawingHost.append(drawing);
-      panel.dataset.draft = "scrub";
-      drawings.push(panel);
-    }
+  function reset(item) {
+    item.animation?.cancel();
+    item.animation = null;
+    delete item.line.dataset.sweep;
   }
 
-  for (const illustration of document.querySelectorAll(".assembly, .event-reminder")) {
-    illustration.dataset.draft = "scrub";
-    drawings.push(illustration);
+  function update(height, reduced) {
+    // Measure first so starting an animation never forces another layout.
+    const rosterBottom = roster?.getBoundingClientRect().bottom ?? Infinity;
+    const positions = lines.map(({ line, bottom }) => {
+      const rect = line.getBoundingClientRect();
+      // Keep the outer frame fixed even when the sponsor grid wraps.
+      if (!rect.width || (bottom && rect.bottom >= rosterBottom - 1))
+        return null;
+      return bottom ? rect.bottom - 1 : rect.top;
+    });
+    const inset = Math.min(48, height * 0.05);
+    const band = Math.min(190, height * 0.26);
+    lines.forEach((item, index) => {
+      const y = positions[index];
+      if (reduced || y === null || y < -8 || y > height + 8) {
+        if (item.animation) reset(item);
+        item.entry = reduced || y === null ? 0 : y < 0 ? -1 : 1;
+        return;
+      }
+      if (!item.entry) return;
+      const distance = item.entry < 0 ? y : height - y;
+      if (distance < inset) return;
+      item.entry = 0;
+      // Large jumps should not light up every row in the viewport at once.
+      if (distance > band) return;
+
+      item.line.dataset.sweep = item.bottom ? "bottom" : "top";
+      // After the tip clears the edge, the gradient is already the resting
+      // line. Add a faint silver wash over that same pixel, then let it settle.
+      const edge = item.bottom ? "borderBottomColor" : "borderTopColor";
+      const settled = { backgroundPositionX: "0%", [edge]: "transparent" };
+      const shimmer = { ...settled, [edge]: "rgb(215 225 230 / 18%)" };
+      const animation = item.line.animate(
+        [
+          {
+            backgroundPositionX: "100%",
+            [edge]: "transparent",
+            easing: "cubic-bezier(.32,.17,.35,1)",
+          },
+          { ...settled, offset: drawMs / duration, easing: "ease-in-out" },
+          { ...shimmer, offset: (drawMs + liftMs) / duration },
+          {
+            ...shimmer,
+            offset: (drawMs + liftMs + holdMs) / duration,
+            easing: "ease-out",
+          },
+          settled,
+        ],
+        { duration, fill: "both" },
+      );
+      item.animation = animation;
+      animation.onfinish = () => {
+        if (item.animation === animation) reset(item);
+      };
+    });
   }
+  return { update };
+}
+
+{
+  const dividers = watchDividers();
+  const assembly = document.querySelector(".assembly");
 
   // Draw the real vector geometry, sequencing the components and their strokes.
   // Existing patterned strokes retain their original dash patterns.
@@ -67,28 +117,24 @@ if (!motion.matches) {
     }
   }
 
-  let scheduled = false;
+  let frame = 0;
   function updateDrawings() {
-    scheduled = false;
-    const height = window.innerHeight;
-    const atEnd = window.scrollY + height >= document.documentElement.scrollHeight - 2;
-    const progress = drawings.map(element => {
-      const top = element.getBoundingClientRect().top;
-      const start = height * 1.18;
-      const finish = height * (element.classList.contains("assembly") ? 0.43 : 0.8);
-      return motion.matches || (atEnd && top < height) ? 1 : Math.max(0, Math.min(1, (start - top) / (start - finish)));
-    });
-    drawings.forEach((element, index) => {
-      const value = progress[index];
-      element.style.setProperty("--draft-progress", value.toFixed(4));
-      element.dataset.draftComplete = String(value >= 1);
-    });
+    frame = 0;
+    const top = assembly?.getBoundingClientRect().top;
+    dividers.update(window.innerHeight, motion.matches);
+    if (!assembly || top === undefined) return;
+    const value = motion.matches
+      ? 1
+      : Math.max(0, Math.min(1, (1.18 - top / window.innerHeight) / 0.75));
+    const next = value.toFixed(4);
+    if (assembly.style.getPropertyValue("--draft-progress") === next) return;
+    assembly.style.setProperty("--draft-progress", next);
+    assembly.dataset.draftComplete = String(value >= 1);
   }
   function scheduleDrawings() {
-    if (scheduled) return;
-    scheduled = true;
-    requestAnimationFrame(updateDrawings);
+    if (!frame) frame = requestAnimationFrame(updateDrawings);
   }
+
   window.addEventListener("scroll", scheduleDrawings, { passive: true });
   window.addEventListener("resize", scheduleDrawings, { passive: true });
   window.addEventListener("load", scheduleDrawings);
