@@ -633,22 +633,14 @@ details[data-draft-complete="true"] > summary > .draft-outline {
     .bizbot :is(.housing, .board, .face, .screws, .guides) {
       animation: seat-hardware 1s ease-in-out both;
       animation-timeline: --bizbot;
-      animation-range: cover 52% cover 65%;
+      animation-range: cover 31% cover 44%;
     }
     .bizbot .guides {
       animation-name: fade-guides;
     }
+    /* Seat the screws just before the drawing reaches the viewport center. */
     .bizbot .screws {
-      animation-range: cover 62% cover 68%;
-    }
-    /* Finish while the antennae are still in view on shorter screens. */
-    @media (min-aspect-ratio: 3/2) {
-      .bizbot :is(.housing, .board, .face, .guides) {
-        animation-range: cover 45% cover 57%;
-      }
-      .bizbot .screws {
-        animation-range: cover 55% cover 60%;
-      }
+      animation-range: cover 41% cover 47%;
     }
   }
 }
