@@ -14,7 +14,8 @@
     const reminder = sections.pop();
     const box = main.getBoundingClientRect();
     const cue = hero.querySelector(".scroll")?.getBoundingClientRect();
-    const gutter = parseFloat(getComputedStyle(reminder).paddingLeft);
+    const rulerStyle = getComputedStyle(reminder);
+    const gutter = parseFloat(rulerStyle.paddingLeft);
     const edge = Math.max(13, gutter - Math.min(56, gutter * 0.6));
     const bend = Math.min(32, gutter * 0.5);
     const top = (el) => el.getBoundingClientRect().top - box.top;
@@ -73,10 +74,26 @@
       line(across, seam + bend + step);
       stop(center + sweep);
     });
-    // Meet the date ruler on the side where the last crossing ended.
-    const endX = x < box.width / 2 ? gutter + 1 : box.width - gutter;
-    line(x, last - Math.abs(endX - x));
-    line(endX, last);
+    // The ruler repeats its red ticks from the same gutter on every screen.
+    // Choose the tick nearest the last crossing, then approach vertically.
+    const rulerBox = reminder.getBoundingClientRect();
+    const tickPitch = parseFloat(rulerStyle.getPropertyValue("--ruler-red-pitch")) || 480;
+    const tickWidth = parseFloat(rulerStyle.getPropertyValue("--ruler-red-width")) || 2;
+    const rulerLeft = rulerBox.left - box.left;
+    const firstTick = rulerLeft + gutter + tickWidth / 2;
+    const minTick = Math.ceil((rulerLeft + tickWidth / 2 - firstTick) / tickPitch);
+    const maxTick = Math.floor((rulerLeft + rulerBox.width - tickWidth / 2 - firstTick) / tickPitch);
+    const nearestTick = Math.max(minTick, Math.min(maxTick, Math.round((x - firstTick) / tickPitch)));
+    const endX = firstTick + nearestTick * tickPitch;
+    const endY = last + (parseFloat(rulerStyle.borderTopWidth) || 0) + 0.5;
+    const direction = Math.sign(endX - x);
+    const turn = Math.min(bend, Math.abs(endX - x) / 2);
+    const lane = last - turn - 8;
+    line(x, lane - turn);
+    line(x + direction * turn, lane);
+    line(endX - direction * turn, lane);
+    line(endX, last - 8);
+    line(endX, endY);
     stop(bottom);
     const d = "M" + points.map(({ x, y }) => `${x} ${y}`).join(" L");
     const tailLength = Math.min(172, Math.max(84, box.width * 0.14));
