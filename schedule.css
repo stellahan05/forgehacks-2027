@@ -148,6 +148,15 @@
   }
 }
 
+@media (min-width: 901px) and (max-width: 1140px) {
+  .timetable {
+    --pad: 1.5vw;
+  }
+  .schedule-day li {
+    grid-template-columns: 23% minmax(0, 1fr);
+    font-size: min(1.52vw, 16px);
+  }
+}
 @media (max-width: 900px) {
   .schedule-gears {
     width: min(50vw, 360px);
@@ -249,8 +258,8 @@
     font-size: clamp(36px, 10vw, 50px);
   }
   .schedule-gears {
-    width: 57vw;
-    right: -5vw;
+    width: 52vw;
+    right: 0;
   }
   .day-name span {
     display: none;
