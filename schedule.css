@@ -21,6 +21,8 @@
 
 .timetable {
   --pad: clamp(18px, 2.1vw, 36px);
+  /* The time column is measured in monospaced characters. */
+  font-family: var(--mono);
 }
 .day-picker {
   display: none;
@@ -111,11 +113,13 @@
   align-content: center;
   gap: 8px;
   padding: clamp(16px, 1.45vw, 25px) 0;
-  font-size: clamp(15px, 1.22vw, 20px);
+  font-size: clamp(16px, 1.28vw, 20px);
   line-height: 1.4;
   letter-spacing: -0.012em;
 }
 .event-title {
+  font-family: var(--sans);
+  font-weight: 450;
   text-wrap: balance;
 }
 .schedule-day li + li {
@@ -152,7 +156,7 @@
     --pad: 1.5vw;
   }
   .schedule-day li {
-    font-size: min(1.52vw, 16px);
+    font-size: clamp(15px, 1.52vw, 16px);
   }
 }
 @media (max-width: 900px) {
