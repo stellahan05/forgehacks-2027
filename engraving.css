@@ -57,7 +57,42 @@
 .hero[data-etching] .drawing img {
   opacity: 0;
 }
+/* Keep the layout measurable for the scroll laser, but hide links from
+   pointer and keyboard navigation until the last engraving stroke. */
+.hero .intro > :not(.drawing),
+.hero .credits,
+.hero .scroll,
+.hero::after,
+.hero .drawing::before,
+.hero .drawing::after,
+.mlh-corner,
+main > .laser-trail {
+  animation: var(--hero-details, none);
+}
+@keyframes hold-details {
+  from,
+  to {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+@keyframes reveal-details {
+  from {
+    opacity: 0;
+  }
+}
+/* Follow the actual print state on both autoplay and replay. */
+body:has(.hero[data-etching]) {
+  --hero-details: hold-details 1ms both;
+}
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* Time out only the pre-script hide, never the active print. */
+  body:has(.hero:not([data-etched])) {
+    --hero-details: hold-details 1.6s;
+  }
+  body:has(.hero[data-etched]:not([data-etching])) {
+    --hero-details: reveal-details 280ms ease-out;
+  }
   /* Restore the complete artwork even if the script or wordmark fails to load. */
   .hero:not([data-etched]) :is(.drawing img, .pcb-plot) {
     animation: await-etch 1.6s step-end;
