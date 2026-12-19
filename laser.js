@@ -19,7 +19,12 @@
     const bend = Math.min(32, gutter * 0.5);
     const top = (el) => el.getBoundingClientRect().top - box.top;
     const first = top(sections[0]);
-    const startX = cue ? cue.right - box.left + 6 : gutter;
+    const rule = parseFloat(getComputedStyle(hero, "::after").left);
+    const startX = Number.isFinite(rule)
+      ? rule
+      : cue
+        ? cue.right - box.left + 16
+        : gutter;
     const startY = cue ? cue.top + cue.height / 2 - box.top : first;
     const last = top(reminder);
     const height = window.innerHeight;
@@ -57,7 +62,7 @@
       );
       const direction = index % 2 === 0 ? -1 : 1;
       const across = direction < 0 ? edge : box.width - edge;
-      const elbow = box.width * ([0.36, 0.68, 0.55, 0.32, 0.61][index] ?? 0.5);
+      const elbow = box.width * ([0.36, 0.68, 0.55][index] ?? 0.5);
       const step = bend * 0.36;
       line(x, seam - bend - step);
       stop(center - sweep);

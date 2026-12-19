@@ -6,11 +6,11 @@
 }
 
 :root {
-  --ink: #000;
-  --blueprint-rule: #ffffff36;
+  --ink: #080808;
   --paper: #f6f6f3;
-  --signal: #fc5420;
-  --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --signal: #dc2225;
+  --mono:
+    "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   background: var(--ink);
   color: var(--paper);
   font: 400 17px var(--mono);
@@ -50,14 +50,21 @@ svg {
 }
 ::selection {
   background: var(--signal);
-  color: black;
+  color: white;
+}
+.mlh-corner {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  right: clamp(16px, 1.6vw, 28px);
+  width: clamp(46px, 4.6vw, 58px);
+  filter: drop-shadow(0 3px 5px #0008);
 }
 /* Stacked scan-line wordmark */
 .hero {
   color-scheme: dark;
   --stock: var(--ink);
   --print: #eeede8;
-  --spot: #ff492a;
   --line: rgb(244 245 240 / 33%);
   --gutter: max(5vw, (100vw - 1770px) / 2);
   --height: max(700px, 100svh, 47vw);
@@ -77,7 +84,7 @@ svg {
   gap: 24px;
   font: 400 11px/1.1 var(--mono);
   text-transform: uppercase;
-  letter-spacing: .03em;
+  letter-spacing: 0.03em;
 }
 .credits a {
   display: grid;
@@ -92,8 +99,12 @@ svg {
 .credits img {
   filter: brightness(0) invert(1);
 }
-.logo { width: 136px; }
-.credits .qnx { width: 75px; }
+.logo {
+  width: 136px;
+}
+.credits .qnx {
+  width: 75px;
+}
 .intro {
   position: absolute;
   inset: 0;
@@ -102,10 +113,11 @@ svg {
   position: absolute;
   top: 21%;
   left: var(--gutter);
-  width: min(46vw, var(--height) * .74, 850px);
+  width: min(46vw, var(--height) * 0.74, 850px);
   height: 47%;
 }
-.drawing::before, .drawing::after {
+.drawing::before,
+.drawing::after {
   position: absolute;
   content: "";
   pointer-events: none;
@@ -115,10 +127,11 @@ svg {
   border-block: 1px solid var(--line);
 }
 .drawing::after {
-  inset: -6% -.8%;
+  inset: -6% -0.8%;
   border-inline: 1px solid var(--line);
 }
-.drawing h1, .drawing img {
+.drawing h1,
+.drawing img {
   width: 100%;
   height: 100%;
 }
@@ -139,13 +152,13 @@ svg {
   align-items: center;
   gap: 1em;
   font: 400 clamp(12px, 1.23vw, 24px)/1.48 var(--mono);
-  letter-spacing: .012em;
+  letter-spacing: 0.012em;
   text-transform: uppercase;
 }
 .meta i {
   width: 8px;
   height: 8px;
-  background: var(--spot);
+  background: var(--signal);
 }
 .intro .cta {
   position: absolute;
@@ -158,48 +171,34 @@ svg {
   font-size: clamp(17px, 1.35vw, 24px);
   gap: 22px;
 }
-.intro .cta svg { width: 1em; height: 1em; }
-.intro .cta:is(:hover, :focus-visible, :active) { background: var(--spot); color: var(--stock); }
+.intro .cta svg {
+  width: 1em;
+  height: 1em;
+}
 .scroll {
   position: absolute;
-  z-index: 2;
-  left: 50%;
+  left: max(64px, var(--gutter));
   bottom: clamp(15px, 3vh, 42px);
-  width: 64px;
-  height: 56px;
-  transform: translateX(-50%);
-  display: grid;
-  place-items: center;
-  color: var(--print);
-  background: var(--stock);
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font: 400 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
 }
-.scroll svg { width: 44px; height: 44px; overflow: visible; }
-.scroll-arrow-trace { opacity: .3; }
-.scroll:is(:hover, :focus-visible) { color: var(--spot); }
-.scroll:is(:hover, :focus-visible) .scroll-arrow-trace { opacity: .8; }
+.scroll span {
+  font: 22px Arial;
+}
 .hero::after {
   content: "";
   position: absolute;
-  left: var(--gutter);
+  left: calc(max(64px, var(--gutter)) + 185px);
   right: var(--gutter);
-  bottom: calc(clamp(15px, 3vh, 42px) + 28px);
+  bottom: calc(clamp(15px, 3vh, 42px) + 22px);
   height: 1px;
   background: var(--line);
   pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .scroll-arrow-main { animation: arrow-invite 2.2s ease-in-out infinite; }
-  .scroll-arrow-trace { animation: arrow-trace 2.2s ease-in-out infinite; }
-  .scroll:is(:hover, :focus-visible) .scroll-arrow-main { animation-duration: .85s; }
-  @keyframes arrow-invite {
-    0%, 100% { transform: translateY(-2px); }
-    50% { transform: translateY(7px); }
-  }
-  @keyframes arrow-trace {
-    0%, 100% { transform: translateY(-5px); opacity: .12; }
-    45% { opacity: .6; }
-    75% { transform: translateY(8px); opacity: .08; }
-  }
 }
 @media (max-width: 760px) {
   .hero {
@@ -207,13 +206,31 @@ svg {
     --title-height: min(64vw, 381px);
     --height: max(100svh, 320px + var(--title-height));
   }
-  a.mlh-corner { width: 42px; right: 6vw; }
-  .credits { top: 23px; gap: 12px; font-size: clamp(8px, 2.35vw, 9px); }
-  .credits a { gap: 3px; }
-  .credits a + a { padding-left: 12px; }
-  .logo { width: min(29vw, 115px); }
-  .credits .qnx { width: min(17vw, 65px); }
-  .lead { top: 83px; font-size: clamp(15px, 4.2vw, 23px); }
+  .mlh-corner {
+    width: 42px;
+    right: 6vw;
+  }
+  .credits {
+    top: 23px;
+    gap: 12px;
+    font-size: clamp(8px, 2.35vw, 9px);
+  }
+  .credits a {
+    gap: 3px;
+  }
+  .credits a + a {
+    padding-left: 12px;
+  }
+  .logo {
+    width: min(29vw, 115px);
+  }
+  .credits .qnx {
+    width: min(17vw, 65px);
+  }
+  .lead {
+    top: 83px;
+    font-size: clamp(15px, 4.2vw, 23px);
+  }
   .drawing {
     top: 120px;
     width: auto;
@@ -225,7 +242,10 @@ svg {
     gap: 2.6vw;
     font-size: clamp(11px, 3.37vw, 18px);
   }
-  .meta i { width: 6px; height: 6px; }
+  .meta i {
+    width: 6px;
+    height: 6px;
+  }
   .intro .cta {
     top: calc(180px + var(--title-height));
     bottom: auto;
@@ -234,8 +254,15 @@ svg {
     gap: 14px;
     font-size: 16px;
   }
-  .scroll { bottom: 9px; }
-  .hero::after { bottom: 37px; }
+  .scroll {
+    font-size: 10px;
+    gap: 8px;
+    bottom: 13px;
+  }
+  .hero::after {
+    bottom: 35px;
+    left: calc(max(64px, var(--gutter)) + 145px);
+  }
 }
 
 .cta,
@@ -273,18 +300,21 @@ small,
   width: 16px;
   height: 16px;
 }
-.cta:hover,
-.cta:focus-visible,
-.cta:active {
+.intro .cta:is(:hover, :focus-visible, :active),
+.cta:is(:hover, :focus-visible, :active) {
   background: var(--signal);
+  color: white;
 }
 @media (prefers-reduced-motion: no-preference) {
   .cta {
     transition: background-color 150ms ease-out;
   }
 }
-.plain b { font: 22px Arial; }
+.plain b {
+  font: 22px Arial;
+}
 .credits a:hover,
+.scroll:hover,
 .plain:hover,
 footer a:hover,
 .affiliates a:hover,
@@ -293,14 +323,18 @@ footer a:hover,
   text-underline-offset: 4px;
 }
 @media (max-width: 760px) {
-  .cta { min-height: 44px; padding: 0 16px; gap: 10px; font-size: 16px; }
+  .cta {
+    min-height: 44px;
+    padding: 0 16px;
+    gap: 10px;
+    font-size: 16px;
+  }
 }
 
 /* Full-width sections */
 .split {
   padding: clamp(56px, 7vw, 124px) max(6vw, calc((100% - 1460px) / 2));
-  background: var(--ink);
-  border-top: 1px solid var(--blueprint-rule);
+  border-top: 2px solid var(--ink);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 6vw;
@@ -325,9 +359,6 @@ small:before {
   height: 10px;
   margin-right: 10px;
 }
-.split h2 {
-  margin: 0.38em 0;
-}
 .split p {
   max-width: 43ch;
   line-height: 1.5;
@@ -337,22 +368,6 @@ p a,
 .plain {
   border-bottom: 1px solid;
 }
-.prizes { padding: clamp(56px, 7vw, 124px) max(6vw, calc((100% - 1460px) / 2)); border-top: 1px solid var(--blueprint-rule); background: var(--ink); }
-.prizes-intro { display: grid; grid-template-columns: 1fr minmax(0, 30ch); align-items: end; gap: 12px 30px; margin-bottom: 40px; }
-.prizes-intro small { grid-column: 1 / -1; }
-.prizes h2 { margin: 0; max-width: 14ch; font-weight: 500; text-transform: none; }
-.prizes-intro p { max-width: 30ch; margin: 0; }
-.prize-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #aeb0aa66; border-left: 1px solid #aeb0aa66; }
-.prize-grid article { position: relative; min-height: 170px; padding: 22px; border-right: 1px solid #aeb0aa66; border-bottom: 1px solid #aeb0aa66; display: flex; flex-direction: column; justify-content: space-between; }
-.prize-grid .prize-feature { grid-column: 1 / -1; min-height: 230px; background: var(--ink); }
-.prize-grid strong { font: 400 clamp(19px, 2.1vw, 32px)/1.2 var(--mono); max-width: 24ch; margin: 20px 0; }
-.prize-grid span { color: #bfc4c2; font: 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; }
-@media (max-width: 760px) { .prizes-intro { display: block; }.prizes-intro p { margin-top: 22px; }.prize-grid { grid-template-columns: 1fr; }.prize-grid .prize-feature { grid-column: auto; min-height: 190px; } }
-.mlh-corner { position: fixed; z-index: 20; top: 0; right: clamp(16px, 1.6vw, 28px); width: clamp(46px, 4.6vw, 58px); filter: drop-shadow(0 3px 5px #0008); }
-.mlh-corner img { display: block; width: 100%; height: auto; }
-#sponsors .affiliate-tier, .affiliates .badge, .affiliates .league { display: none; }
-@media (max-width: 760px) { #sponsors .sponsor-intro { display: block; } #sponsors .sponsor-intro p { margin-top: 24px; } #sponsors .sponsor-roster { grid-template-columns: repeat(2, 1fr); } #sponsors .sponsor-tier, #sponsors .title-tier, #sponsors .gold-tier, #sponsors .silver-tier, #sponsors .bronze-tier, #sponsors .affiliate-tier, #sponsors .inkind-tier { grid-column: 1 / -1; min-height: 86px; padding: 18px 14px; } #sponsors .title-tier { min-height: 128px; } }
-
 .marks,
 .affiliates {
   gap: clamp(18px, 4vw, 68px);
@@ -409,27 +424,27 @@ p a,
   }
 }
 
-/* Open drafting area. Only the drawing moves with the scroll. */
+/* One grain pattern runs beneath the sections without restarting at each edge. */
+main {
+  background: #101010 url("type/grain.svg") repeat;
+  background-blend-mode: multiply;
+}
+
 #about,
 #faq {
-  --rule: var(--blueprint-rule);
+  --rule: #ffffff29;
   --gutter: max(6vw, (100% - 1460px) / 2);
   --pad: clamp(18px, 2.1vw, 36px);
   display: grid;
   padding: clamp(64px, 7vw, 120px) var(--gutter);
-  background: var(--ink);
   color: var(--paper);
 }
 #about {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
   grid-template-columns: 50% 50%;
   grid-template-areas:
-    "title assembly"
-    "intro assembly"
-    "resources assembly"
-    "link assembly";
+    "title bizbot"
+    "intro bizbot"
+    "resources bizbot";
 }
 #about-heading {
   grid-area: title;
@@ -444,7 +459,6 @@ p a,
   height: 0.115em;
   margin-left: 0.055em;
 }
-.about-schedule,
 .faq-contact {
   display: inline-flex;
   align-items: center;
@@ -455,25 +469,9 @@ p a,
   font-size: clamp(16px, 1.4vw, 22px);
   letter-spacing: -0.01em;
 }
-.about-schedule {
-  grid-area: link;
-  gap: 20px;
-  padding: 0 12px 0 0;
-  border-bottom: 1px solid var(--blueprint-rule);
-  min-height: 48px;
-}
 .faq-contact svg {
   width: 0.85em;
   color: var(--signal);
-}
-.about-schedule .schedule-link-track {
-  width: clamp(64px, 7vw, 92px);
-  height: auto;
-  color: var(--signal);
-}
-.about-schedule:is(:hover, :focus-visible) {
-  border-bottom-color: var(--signal);
-  color: var(--paper);
 }
 .faq-contact:is(:hover, :focus-visible) {
   text-decoration: underline;
@@ -523,31 +521,16 @@ p a,
   margin: 0;
 }
 .assembly {
-  position: relative;
-  z-index: -1;
-  grid-area: assembly;
+  grid-area: bizbot;
   place-self: center;
   width: 100%;
   pointer-events: none;
 }
-.assembly::before {
-  content: "";
-  position: absolute;
-  inset: -40% -20%;
-  z-index: -1;
-  background-image:
-    linear-gradient(#ffffff0e 1px, transparent 1px),
-    linear-gradient(90deg, #ffffff0e 1px, transparent 1px);
-  background-size: 42px 42px;
-  background-position: center;
-  mask-image: radial-gradient(ellipse closest-side, #000 28%, transparent);
-}
 .bizbot {
-  view-timeline-name: --bizbot;
-  overflow: visible;
   color: #e4e5e2;
+  overflow: visible;
+  view-timeline-name: --bizbot;
 }
-
 /* The face and PCB meet at x=358. The rear shell seats against the
    32-unit bevel, projected onto the same (0.86, -0.4) mounting axis. */
 .bizbot .housing {
@@ -569,66 +552,7 @@ p a,
 .bizbot :is(.housing, .board, .face, .screws) {
   transform: translate(var(--open), calc(var(--open) * -0.4 / 0.86));
 }
-
-/* Scroll-scrubbed drafting. The original edges take over at full progress. */
-.draft-outline {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-  z-index: 1;
-}
-.draft-outline path {
-  fill: none;
-  stroke: #d7e2df;
-  stroke-width: 1;
-  stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--draft-progress, 1));
-}
-[data-draft-complete="true"] > .draft-outline,
-details[data-draft-complete="true"] > summary > .draft-outline {
-  visibility: hidden;
-}
 @media (prefers-reduced-motion: no-preference) {
-  [data-draft]:not(.assembly, .event-reminder) { position: relative; }
-  [data-draft-complete="false"]:not(.assembly, .event-reminder) {
-    border-color: transparent;
-  }
-
-  .brand-link[data-draft-complete="false"] .sponsor-mark,
-  .event-reminder[data-draft-complete="false"]::before {
-    clip-path: inset(0 calc((1 - var(--draft-progress, 0)) * 100%) 0 0);
-  }
-  .brand-link:focus-visible .sponsor-mark { clip-path: none; }
-
-  /* Every BizBot stroke has its own distance along the scroll timeline.
-     The line length is normalized, so even tiny fasteners draw accurately. */
-  .assembly[data-draft-complete="false"] :is(.draft-stroke, .draft-detail) {
-    --line-progress: clamp(0, calc((var(--draft-progress, 0) - var(--line-start, 0)) / .2), 1);
-  }
-  .assembly[data-draft-complete="false"] .draft-stroke {
-    stroke-dasharray: 1;
-    stroke-dashoffset: calc(1 - var(--line-progress));
-    fill-opacity: var(--line-progress);
-  }
-  .assembly[data-draft-complete="false"] .draft-detail {
-    opacity: var(--line-progress);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .draft-outline { display: none; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .schedule-link-marker { animation: schedule-marker 3s ease-in-out infinite; }
-  .about-schedule:is(:hover, :focus-visible) .schedule-link-marker { animation-duration: .9s; }
-  @keyframes schedule-marker {
-    0%, 16% { transform: translateX(0); }
-    36%, 48% { transform: translateX(20px); }
-    68%, 84% { transform: translateX(40px); }
-    100% { transform: translateX(0); }
-  }
   @supports (animation-timeline: view()) {
     .bizbot :is(.housing, .board, .face, .screws, .guides) {
       animation: seat-hardware 1s ease-in-out both;
@@ -657,7 +581,7 @@ details[data-draft-complete="true"] > summary > .draft-outline {
 @media (max-width: 900px) {
   #about {
     grid-template-columns: 100%;
-    grid-template-areas: "title" "intro" "assembly" "resources" "link";
+    grid-template-areas: "title" "intro" "bizbot" "resources";
     padding-block: 62px 40px;
   }
   #about-heading {
@@ -674,10 +598,6 @@ details[data-draft-complete="true"] > summary > .draft-outline {
     width: min(100%, 500px);
     margin-block: 20px;
   }
-  .assembly::before {
-    inset: -15% -22%;
-    background-size: 30px 30px;
-  }
   .bizbot {
     stroke-width: 2.6;
   }
@@ -692,13 +612,68 @@ details[data-draft-complete="true"] > summary > .draft-outline {
   }
 }
 
+/* Scroll-scrubbed drafting. The original edges take over at full progress. */
+.draft-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+.draft-outline path {
+  fill: none;
+  stroke: #d7e2df;
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--draft-progress, 1));
+}
+[data-draft-complete="true"] > .draft-outline,
+details[data-draft-complete="true"] > summary > .draft-outline {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-draft]:not(.assembly, .event-reminder) {
+    position: relative;
+  }
+  [data-draft-complete="false"]:not(.assembly, .event-reminder) {
+    border-color: transparent;
+  }
+
+  .event-reminder[data-draft-complete="false"]::before {
+    clip-path: inset(0 calc((1 - var(--draft-progress, 0)) * 100%) 0 0);
+  }
+
+  /* Every BizBot stroke has its own distance along the scroll timeline.
+     The line length is normalized, so even tiny fasteners draw accurately. */
+  .assembly[data-draft-complete="false"] :is(.draft-stroke, .draft-detail) {
+    --line-progress: clamp(
+      0,
+      calc((var(--draft-progress, 0) - var(--line-start, 0)) / 0.2),
+      1
+    );
+  }
+  .assembly[data-draft-complete="false"] .draft-stroke {
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--line-progress));
+    fill-opacity: var(--line-progress);
+  }
+  .assembly[data-draft-complete="false"] .draft-detail {
+    opacity: var(--line-progress);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draft-outline {
+    display: none;
+  }
+}
+
 /* Unboxed FAQ, with a stationary heading when an answer opens. */
 #faq {
-  background: var(--ink);
   grid-template-columns: 36% minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   align-items: start;
-  border-top: 1px solid var(--rule);
 }
 /* Leave the expand controls outside the fixed ribbon's path. */
 @media (min-width: 761px) {
@@ -848,8 +823,10 @@ footer svg {
   width: 0.9em;
   color: var(--signal);
 }
-.mlh-corner ~ main #faq {
-  scroll-margin-top: 88px;
+@media (min-width: 701px) and (max-width: 1066px) {
+  footer {
+    padding-left: 64px;
+  }
 }
 @media (max-width: 700px) {
   .event-reminder {
@@ -910,17 +887,4 @@ footer svg {
       height: auto;
     }
   }
-}
-
-/* Drafting registration marks on prize panels. */
-.prize-grid article::after {
-  content: "";
-  position: absolute;
-  top: 9px;
-  right: 9px;
-  width: 12px;
-  height: 12px;
-  border-top: 1px solid #ffffff70;
-  border-right: 1px solid #ffffff70;
-  pointer-events: none;
 }

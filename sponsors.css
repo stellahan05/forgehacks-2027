@@ -1,46 +1,8 @@
 /* Sponsor wall */
 .sponsors {
-  --rule: var(--blueprint-rule);
-  position: relative;
-  z-index: 1;
+  --rule: #ffffff26;
   padding: clamp(48px, 5.5vw, 96px) max(6vw, calc((100% - 1460px) / 2));
-  background: var(--ink);
-  border-top: 1px solid #ffffff20;
-  box-shadow: 0 -14px 30px #0005;
   color: var(--paper);
-}
-.sponsors::before,
-.sponsors::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-}
-.sponsors::before {
-  background: url("type/grain.svg") repeat;
-  opacity: 0.025;
-  mask-image: linear-gradient(#000, #0009 65%, transparent);
-}
-/* Fine tool marks pick up light at the edges, away from the logos. */
-.sponsors::after {
-  background: repeating-radial-gradient(
-    circle at 67% 134%,
-    #ffffff1c 0,
-    transparent 1.45px 5px
-  );
-  mask-image:
-    linear-gradient(
-      116deg,
-      #0003,
-      #000 15%,
-      transparent 42%,
-      transparent 57%,
-      #000a 75%,
-      transparent 90%
-    ),
-    linear-gradient(#000 75%, transparent);
-  mask-composite: intersect;
 }
 .sponsor-heading {
   display: flex;
@@ -83,7 +45,6 @@
 }
 .sponsor-roster {
   display: grid;
-  background: var(--ink);
   grid-template-columns: 44fr 56fr;
   border-top: 1px solid var(--rule);
   border-left: 1px solid var(--rule);
@@ -101,9 +62,6 @@
 .title-tier {
   --columns: 1;
   --height: clamp(134px, 14.5vw, 238px);
-  --signal: #ff2020;
-  --light-core: color-mix(in srgb, var(--signal) 28%, transparent);
-  --light-edge: color-mix(in srgb, var(--signal) 11%, transparent);
 }
 .gold-tier {
   --columns: 4;
@@ -144,8 +102,12 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(#ffffff12 1px, transparent 1px), linear-gradient(90deg, #ffffff12 1px, transparent 1px);
-  background-size: 24px 24px;
+  background: radial-gradient(
+    ellipse 80% 155% at var(--light-x, 50%) var(--light-y, 50%),
+    color-mix(in srgb, var(--signal) 28%, transparent),
+    color-mix(in srgb, var(--signal) 11%, transparent) 56%,
+    transparent 100%
+  );
   opacity: var(--lit, 0);
   transition: opacity 260ms ease;
 }
@@ -306,7 +268,7 @@
     --height: clamp(118px, 20vw, 176px);
   }
   .qnx-mark {
-    --size: min(35vw, 224px);
+    --size: min(40%, 224px);
   }
   .gold-tier {
     --columns: 2;

@@ -11,15 +11,15 @@ for (const link of document.querySelectorAll(".brand-link")) {
 }
 
 // One scroll position corresponds to one drafting state, in either direction.
-// Begin just below the viewport and complete before the content reaches its center.
+// Finish borders within the bottom fifth of the viewport. BizBot keeps its longer draw.
 if (!motion.matches) {
   const drawings = [];
 
   const edges = [
-    [".sponsor-roster, .prize-grid", "M0 100 V0 H100"],
-    [".brand-link, .prize-grid article", "M100 0 V100 H0"],
+    [".sponsor-roster", "M0 100 V0 H100"],
+    [".brand-link", "M100 0 V100 H0"],
     [".timetable", "M0 0 H100 V100 H0 Z"],
-    [".resources div, .schedule-day li + li, .faq-list details + details, #partners", "M0 0 H100"],
+    [".resources div, .schedule-day li + li, .faq-list details + details", "M0 0 H100"],
     [".faq-list", "M0 0 H100 M0 100 H100"]
   ];
   const svgNamespace = "http://www.w3.org/2000/svg";
@@ -75,7 +75,7 @@ if (!motion.matches) {
     const progress = drawings.map(element => {
       const top = element.getBoundingClientRect().top;
       const start = height * 1.18;
-      const finish = height * .43;
+      const finish = height * (element.classList.contains("assembly") ? 0.43 : 0.8);
       return motion.matches || (atEnd && top < height) ? 1 : Math.max(0, Math.min(1, (start - top) / (start - finish)));
     });
     drawings.forEach((element, index) => {
@@ -92,6 +92,8 @@ if (!motion.matches) {
   window.addEventListener("scroll", scheduleDrawings, { passive: true });
   window.addEventListener("resize", scheduleDrawings, { passive: true });
   window.addEventListener("load", scheduleDrawings);
+  const layout = new ResizeObserver(scheduleDrawings);
+  layout.observe(document.body);
   document.fonts?.ready.then(scheduleDrawings);
   motion.addEventListener("change", scheduleDrawings);
   updateDrawings();
