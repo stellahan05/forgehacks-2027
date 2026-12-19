@@ -37,18 +37,17 @@ function gear(n,r,id){
  const path='M'+repeat(n,a=>[[-.5,-7],[-.29,-7],[-.17,5],[-.13,6],[.13,6],[.17,5],[.29,-7]].map(([u,h])=>point(a+u*tau/n,r+h)).join(' ')+' ')+'Z'
  const holes=repeat(6,a=>{const w=.34,p=r*.46,q=r*.78
  return 'M'+point(a-w,p)+' L'+point(a-w,q)+' A'+q+' '+q+' 0 0 1 '+point(a+w,q)+' L'+point(a+w,p)+' A'+p+' '+p+' 0 0 0 '+point(a-w,p)+'Z'})
- const ring=(radius,width=1)=>'<circle r="'+radius+'" stroke-width="'+width+'"/>'
- return `<g id="${id}" fill="none" stroke="currentColor">
+ const small = id === 'bGear'
+ return `<g id="${id}"><g class="cog ${small?'pinion':'wheel'}">
    <defs><path id="shape${id}" fill-rule="evenodd" d="${path+holes}"/></defs>
-   <use href="#shape${id}" y="10" stroke-width="2" opacity=".48"/>
-   <use href="#shape${id}" y="5" opacity=".35"/>
-   <use href="#shape${id}" stroke-width="2.2" fill="#0d0d0d"/>
-   ${ring(r*.88,1.6)}<circle r="${r*.84}" stroke-dasharray="1 4"/>
-   ${ring(r*.4,2)}${ring(r*.36)}
-   ${repeat(6,a=>'<g transform="translate('+point(a,r*.3)+')">'+ring(r*.024,2)+'</g>')}
-   ${ring(r*.225,2)}<polygon points="${repeat(6,a=>point(a,r*.135)+' ')}" stroke-width="2"/>
-   <path d="M0 ${-r*.81}v${-r*.117}" stroke="var(--signal)" stroke-width="7"/>
- </g>`
+   <use href="#shape${id}" y="4" class="cog-depth"/>
+   <use href="#shape${id}" class="cog-face"/>
+   <use href="#shape${id}" class="machined"/>
+   <circle r="${r*.88}" opacity=".58"/>
+   <circle r="${r*.37}" class="cog-hub"/>
+   <polygon points="${repeat(6,a=>point(a,r*.18)+' ')}" class="cog-bore"/>
+   <path class="cog-index" transform="rotate(${small?-11.25:0})" d="M${r*.79} -6 H${r+(small?-7:6)} v12 H${r*.79}Z"/>
+ </g></g>`
 }
 function assemble(){
  ax=465-256*(ratio+1)/3;ay=380-155*(ratio+1)/3
@@ -86,12 +85,12 @@ surface.onlostpointercapture=()=>down=null
 }
 svg.setAttribute('tabindex',0)
 svg.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();theta+=e.key==='ArrowRight'?-10:10;paint()}}
-let last=0,visible=false,scrollPos=0,raf=0
+let last=0,visible=false,scrollPos=0,raf=0,opening=true
 function schedule(){
  cancelAnimationFrame(raf)
  last=0
  scrollPos=scrollY
- if(visible&&running)raf=requestAnimationFrame(frame)
+ if(visible&&running&&!opening)raf=requestAnimationFrame(frame)
 }
 function frame(t){
  const dt=last?Math.min(50,t-last):0
@@ -110,4 +109,8 @@ new IntersectionObserver(([entry])=>{
  schedule()
 }).observe($('.hero'))
 assemble();sync()
+Promise.allSettled($('.machine').getAnimations().map(a=>a.finished)).then(()=>{
+ opening=false
+ schedule()
+})
 

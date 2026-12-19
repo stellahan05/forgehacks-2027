@@ -52,7 +52,7 @@ svg {
   background: var(--signal);
   color: black;
 }
-/* The masthead is a drawing sheet, with the centre of the O as its datum. */
+/* Masthead drawing sheet */
 .hero {
   --gutter: max(7vw, calc((100vw - 1700px) / 2));
   --plate: min(46vw, 80svh, 870px);
@@ -428,8 +428,7 @@ footer a:hover,
     height: 6px;
   }
   .machine {
-    height: var(--arm-height);
-    width: auto;
+    width: calc(var(--arm-height) * 736 / 1313);
     right: 5vw;
     bottom: 74px;
   }
@@ -720,162 +719,107 @@ footer {
   }
 }
 
-/* Pivot on the actual O of the 253 x 126 wordmark. */
 h1 {
   aspect-ratio: 253 / 126;
-  --hub: 28.1277% 23.642%;
+}
+.mechanism {
+  overflow: visible;
+}
+.cog {
+  stroke: currentColor;
+  fill: none;
+  stroke-linejoin: round;
+}
+.cog-face {
+  fill: url(#steel);
+  stroke-width: 1.8;
+}
+.cog-depth {
+  fill: #101010;
+  stroke: #575757;
+  stroke-width: 1.8;
+}
+.machined {
+  fill: url(#mill);
+  stroke: #f5f4ee;
+  stroke-width: 1.7;
+  opacity: 0;
+}
+.cog-hub {
+  stroke-width: 1.7;
+  fill: #161616;
+}
+.cog-bore {
+  fill: var(--ink);
+  stroke-width: 1.8;
+}
+.cog-index {
+  fill: var(--signal);
+  stroke: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero {
-    --lift: calc(50% - 16px);
-    --travel: 710ms cubic-bezier(0.65, 0, 0.16, 1) 330ms backwards;
-    --arrive: 470ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  }
-  @media (max-width: 760px) {
-    .hero {
-      --lift: calc(50svh - 135px);
-    }
-  }
-  /* Cancel the hero padding offset and start the axle at screen centre. */
-  .intro {
-    animation: lift var(--travel);
-  }
-  h1 {
-    animation: align-hub var(--travel);
-  }
-  @keyframes lift {
-    from {
-      transform: translateY(var(--lift));
-    }
-  }
-  @keyframes align-hub {
-    from {
-      transform: translate(calc(50vw - var(--gutter) - 28.1277%), -23.642%);
-    }
-  }
-  h1::before,
-  h1::after {
-    content: "";
-    position: absolute;
-    pointer-events: none;
-    visibility: hidden;
-  }
-  h1::before {
-    left: 28.1277%;
-    top: 23.642%;
-    width: 31.62055%;
-    aspect-ratio: 1;
-    translate: -50% -50%;
-    background: center / contain no-repeat
-      url("data:image/svg+xml,%3Csvg%20fill%3D'%23f8f7f3'%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'-40%20-40%2080%2080'%3E%3Cpath%20fill%3D'%23fc5420'%20transform%3D'rotate(0)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(30)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(60)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(90)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(120)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(150)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(180)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(210)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(240)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(270)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(300)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(330)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3C%2Fsvg%3E");
-    animation:
-      wind 835ms cubic-bezier(0.37, 0.04, 0.28, 1),
-      retract 310ms 490ms both;
-  }
-  @keyframes wind {
-    from {
-      rotate: -210deg;
-    }
-    to {
-      rotate: 30deg;
-    }
-  }
-  @keyframes retract {
-    from {
-      visibility: visible;
-      scale: 1;
-    }
-    to {
-      visibility: hidden;
-      scale: 0.71;
-    }
-  }
-  /* Isolate the original letter so it registers exactly when the type opens. */
-  h1::after {
-    inset: 0;
-    background: center / 100% 100% no-repeat url(forge-stacked.svg);
-    clip-path: inset(0 60% 51% 16.6%);
-    transform-origin: var(--hub);
-    animation: hub 945ms backwards;
-  }
-  @keyframes hub {
-    0%,
-    52% {
-      visibility: visible;
-      transform: scale(1.025, 0.93);
-    }
-    82%,
-    100% {
-      visibility: visible;
-      transform: scale(1);
-    }
-  }
-  h1 img {
-    animation: unfold 535ms 729ms backwards;
-  }
-  @keyframes unfold {
-    0% {
-      clip-path: inset(0 71.8723% 51% 28.1277%);
-    }
-    52% {
-      clip-path: inset(0 0 51% 0);
-    }
-    100% {
-      clip-path: inset(0);
-    }
-  }
+  /* The interactive gears are the opening. The drawing is mirrored, so
+     the wheel centre is 83.79% from the right and 17.77% from the bottom. */
   .machine {
-    animation: transfer 825ms cubic-bezier(0.2, 0.72, 0.2, 1) 580ms backwards;
+    --open-width: clamp(254px, min(31vw, 44svh), 466px);
+    --turn: 805ms;
+    --dock: 900ms;
+    animation: dock 450ms cubic-bezier(.65, 0, .19, 1) var(--dock) backwards;
   }
-  @keyframes transfer {
+  .mechanism {
+    animation: balance 250ms cubic-bezier(.32, .08, .2, 1) 100ms backwards;
+  }
+  /* Both timing marks arrive at contact together after seven teeth.
+     The smaller wheel has half the teeth and rotates twice as far. */
+  .cog {
+    transform-origin: 0 0;
+    --spin: drive var(--turn) cubic-bezier(.46, .04, .27, 1) backwards;
+    animation: var(--spin);
+  }
+  .wheel { --angle: 78.75deg; }
+  .pinion {
+    --angle: -157.5deg;
+    animation: var(--spin), engage 250ms cubic-bezier(.32, .08, .2, 1) 100ms backwards;
+  }
+  .machined {
+    animation: polish 390ms ease-in-out var(--dock) backwards;
+  }
+  @keyframes polish {
+    from { opacity: 1; }
+  }
+  @keyframes drive {
+    from { transform: rotate(var(--angle)); }
+    to { transform: rotate(0deg); }
+  }
+  @keyframes engage {
+    0% { translate: -148px 29.44px; opacity: 0; }
+    40% { opacity: 1; }
+    100% { translate: 0 0; opacity: 1; }
+  }
+  @keyframes balance {
+    from { translate: -10.3% 7.24%; }
+    to { translate: 0 0; }
+  }
+  @keyframes dock {
     from {
-      opacity: 0;
-      translate: 0 -42px;
+      right: 50%;
+      bottom: calc(100% - 50svh);
+      width: var(--open-width);
+      translate: 90.7% 15.42%;
     }
+    to { translate: 0 0; }
   }
-  .drawing::before,
-  .drawing::after,
-  .hero::after {
-    animation: measure 760ms 510ms backwards;
+  .arm, .guides {
+    animation: reveal 300ms ease-out 1060ms backwards;
   }
-  @keyframes measure {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-    to {
-      clip-path: inset(0);
-    }
+  .intro, .credits, .controls, .grid, .scroll, .hero::after {
+    animation: reveal 330ms cubic-bezier(.33, 0, .23, 1) 980ms backwards;
   }
-  .grid,
-  .credits,
-  .scroll,
-  .dimension,
-  .controls {
-    animation: develop 530ms 850ms backwards;
+  @keyframes reveal {
+    from { opacity: 0; }
   }
-  @keyframes develop {
-    from {
-      opacity: 0;
-    }
-  }
-  .lead {
-    animation: rise var(--arrive) 940ms;
-  }
-  .meta {
-    animation: rise var(--arrive) 1010ms;
-  }
-  .hero .cta {
-    animation: rise var(--arrive) 1080ms;
-  }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      translate: 0 12px;
-    }
-  }
-  .hero:focus-within *,
-  .hero:focus-within h1::before,
-  .hero:focus-within h1::after {
+  .hero:focus-within *, .hero:focus-within::after,
+  body:has(:target) .hero *, body:has(:target) .hero::after {
     animation-duration: 0s;
     animation-delay: 0s;
   }
