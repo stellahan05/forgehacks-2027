@@ -4,17 +4,30 @@
   font-weight: 400;
   font-display: swap;
 }
+@font-face {
+  font-family: "Geist Sans";
+  src: url("type/GeistSans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
 
 :root {
   --ink: #080808;
   --paper: #f6f6f3;
   --signal: #dc2225;
+  /* Plex covers symbols outside the Latin subset, including the FAQ arrow. */
+  --sans: "Geist Sans", "IBM Plex Mono", system-ui, sans-serif;
   --mono:
     "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   background: var(--ink);
   color: var(--paper);
-  font: 400 17px var(--mono);
+  font: 400 17px var(--sans);
   scroll-behavior: smooth;
+}
+.hero,
+h2,
+.cta {
+  font-family: var(--mono);
 }
 * {
   box-sizing: border-box;
@@ -509,8 +522,9 @@ main {
 .resources dd {
   margin: 1em 0 0;
   color: #bcbcb9;
-  font-size: clamp(15px, 1.15vw, 19px);
-  line-height: 1.5;
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.55;
+  letter-spacing: -0.005em;
   text-wrap: pretty;
 }
 .resources {
@@ -529,6 +543,7 @@ main {
 }
 .resources dt {
   font-size: clamp(17px, 1.4vw, 23px);
+  font-weight: 500;
   line-height: 1.25;
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -702,6 +717,7 @@ main {
   text-wrap: balance;
   cursor: pointer;
   font-size: clamp(18px, 1.6vw, 26px);
+  font-weight: 475;
   line-height: 1.35;
   letter-spacing: -0.02em;
 }
@@ -729,8 +745,8 @@ main {
   padding-bottom: var(--pad);
   color: #c4c5c2;
   font-size: clamp(16px, 1.36vw, 22px);
-  letter-spacing: -0.012em;
-  line-height: 1.5;
+  letter-spacing: -0.005em;
+  line-height: 1.55;
   text-wrap: pretty;
 }
 .faq-list a {
