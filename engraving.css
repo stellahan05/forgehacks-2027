@@ -17,7 +17,8 @@
 .hero-pcb {
   position: absolute;
   top: 46%;
-  left: calc(50% + min(23vw, 445px));
+  /* Follow the wordmark as it narrows on short, wide screens. */
+  left: calc(50% + min(485px, clamp(23.5vw, var(--height) * 0.4, 25vw)));
   transform: translate(-50%, -50%);
   display: block;
   width: min(39.6vw, var(--height) * 0.619, 765px);
