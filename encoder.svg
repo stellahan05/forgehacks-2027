@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 580">
+  <title>Exploded view of a rotary encoder</title>
+  <!-- The front planes share a projection. One unit of depth moves
+       the drawing 0.8 units to the right and 0.375 units up. -->
+  <defs>
+    <g id="hole" stroke-width="1.3">
+      <circle r="10" fill="#101112"/>
+      <circle r="6.5" fill="#080909"/>
+      <path d="M-6 3q1-9 11-6"/>
+    </g>
+    <g id="screw">
+      <path fill="#151616" d="M-4-5.3 26-28a6.7 6.7 0 0 1 8 10.7L4 5.3Z"/>
+      <path stroke="#9b9e9d" d="m6-13 8 10.6m-4-13.6 8 10.6m-4-13.6 8 10.6m-4-13.6 8 10.6m-4-13.6 8 10.6"/>
+      <path fill="#232526" d="m-8.4-11.2 8-6a14 14 0 0 1 16.8 22.4l-8 6Z"/>
+      <circle fill="#101111" r="14"/>
+      <path d="m0-7 6 3.5v7L0 7l-6-3.5v-7Z"/>
+    </g>
+    <g id="post">
+      <path d="M-7.2-9.6 30-37.5a12 12 0 0 1 14.4 19.2L7.2 9.6Z" fill="#202223"/>
+      <circle r="12" fill="#0e1010"/><circle r="7"/>
+    </g>
+    <g id="chip" stroke-width="1.2">
+      <path stroke-width="6" stroke-dasharray="2.4 2.6" d="M-24-14h48M-24 14h48"/>
+      <rect x="-25" y="-11" width="50" height="22" rx="2" fill="#0c0e0e"/>
+      <path d="M-21-7h42M-21-3h23" opacity=".5"/>
+      <circle cx="-19" cy="5" r="1.4"/>
+    </g>
+    <g id="pads">
+      <circle r="4"/><circle cx="13" r="4"/><circle cx="26" r="4"/>
+      <circle cx="39" r="4"/><circle cx="52" r="4"/><circle cx="65" r="4"/>
+    </g>
+    <g id="vent"><rect x="-8" y="0" width="16" height="102" rx="8"/><path d="M-4 99V10q0-7 9-7"/></g>
+    <g id="vent-bank" stroke="#8d9392" fill="#0a0b0b" stroke-width="1.3">
+      <use href="#vent"/><use href="#vent" x="25"/><use href="#vent" x="50"/><use href="#vent" x="75"/><use href="#vent" x="100"/><use href="#vent" x="125"/>
+    </g>
+    <g id="fasteners">
+      <use href="#hole" x="-110" y="-110"/><use href="#hole" x="110" y="-110"/>
+      <use href="#hole" x="-110" y="110"/><use href="#hole" x="110" y="110"/>
+    </g>
+  </defs>
+  <g id="guides" stroke="#aeb1b1" stroke-width="1">
+    <path opacity=".56" stroke-dasharray="17 6 3 6" d="M0 463.44 760 107.19"/>
+    <path opacity=".44" stroke-dasharray="5 6" d="M96 225.94 510 31.88M272 308.44 686 114.38M96 445.94 510 251.88M272 528.44 686 334.38"/>
+    <path opacity=".55" d="M78 244v-18h18m584 106h18v-18M148 480v39m-21-19h42M630 52v40m-20-20h40"/>
+  </g>
+  <g id="housing" transform="matrix(.8 .375 0 1 566 198.125)">
+    <path fill="#222526" d="m-126.8-130.4 42-31.5Q-80-165.5-74-165.5h232a18 18 0 0 1 18 18v232q0 9-7.2 14.4l-42 31.5Z"/>
+    <path d="M-115-138h237a18 18 0 0 1 18 18v239m-243-265h237a18 18 0 0 1 18 18v239" stroke="#878b8b" stroke-width="1.2"/>
+    <path d="M134-116 176-147.5m-42 263.5 42-31.5m-60-218.5 42-31.5"/>
+    <rect x="-134" y="-134" width="268" height="268" rx="18" fill="#17191a"/>
+    <rect x="-126" y="-126" width="252" height="252" rx="13" fill="#0e1011"/>
+    <path d="M-109 125V-115h232" stroke="#828888"/>
+    <use href="#vent-bank" x="-56" y="-56"/>
+    <path d="M-86 83H87m-173-7H87M-86-88H87" stroke="#747877"/>
+    <use href="#post" x="-110" y="-110"/><use href="#post" x="110" y="-110"/>
+    <use href="#post" x="-110" y="110"/><use href="#post" x="110" y="110"/>
+    <g transform="translate(155 -16) skewY(-36.87)">
+      <rect x="-12" y="-25" width="24" height="50" rx="10" fill="#0a0b0c"/>
+      <path d="M0-14V14" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g id="circuit" transform="matrix(.8 .375 0 1 435 259.53125)">
+    <rect x="-120" y="-130" width="250" height="250" rx="10" fill="#333637"/>
+    <rect x="-125" y="-125" width="250" height="250" rx="10" fill="#101313"/>
+    <use href="#fasteners"/>
+    <g stroke-width="1.5" stroke="#919997">
+      <path d="M-82-92h58l15 15h54l18 18V0L86 23v63m-185-59h15l14-14h36m-65 20h19l14-14h32m-65 20h23l14-14h28M-78-60v20l20 20h22M-71-60v17l17 17h18M-64-60v14l14 14h14M-23 34v13l-17 17v34m24-64v17l-17 17v30M-9 34v20l-17 17v27M38-18h16l26-26h30M38-24h12l26-26h34M0-35v-34l-42-42M-6-35v-31l-45-45M-12-35v-28l-48-48"/>
+      <path d="M20 30v18l30 30v24M13 30v21l30 30v21M6 30v24l30 30v18M-97 55h24l14 14v34"/>
+      <use href="#pads" x="11" y="-105"/><use href="#pads" x="11" y="-92"/>
+      <use href="#pads" x="-13" y="107"/><use href="#pads" transform="translate(109 9) rotate(90)"/>
+    </g>
+    <use href="#chip" x="-72" y="-76"/><use href="#chip" x="-79" y="76"/>
+    <use href="#chip" transform="translate(73 33) rotate(90)"/>
+    <path d="M-65 0h-11m5.5-5.5v11M90-83h15m-15 6h15M-12 77h22m-22 7h22" stroke="#f44331" stroke-width="3"/>
+    <path fill="#26292a" d="M-62-14-28-40h65v68l-34 26Z"/>
+    <path d="M-62-14H3l34-26M3-14v68"/>
+    <rect x="-62" y="-14" width="65" height="68" fill="#101111"/>
+    <circle cx="-29" cy="21.75" r="26"/>
+    <path fill="#222525" d="m-64.6 26.2 26-19.5a16 16 0 0 1 19.2 25.6l-26 19.5Z"/>
+    <circle cx="-55" cy="39" r="16" fill="#0c0d0e"/>
+    <path fill="#131515" d="m-93 56.75 32-24a10 10 0 0 1 12 16l-32 24Z"/>
+    <circle cx="-87" cy="64.75" r="10" fill="#272929"/>
+  </g>
+  <g id="bezel" transform="matrix(.8 .375 0 1 282 331.25)">
+    <path d="m-126.8-130.4 16-12Q-106-146-100-146h232a18 18 0 0 1 18 18v232q0 9-7.2 14.4l-16 12Z" fill="#282b2c"/>
+    <path d="M134-116l16-12M134 116l16-12M116-134l16-12"/>
+    <rect x="-134" y="-134" width="268" height="268" rx="18" fill="#111313"/>
+    <rect x="-129" y="-129" width="258" height="258" rx="14" stroke="#838888" stroke-width="1"/>
+    <use href="#fasteners"/>
+    <circle r="92" stroke="#95999a"/>
+    <circle r="101" pathLength="100" stroke-width="9" stroke-dasharray=".18 .82"/>
+    <circle r="106" pathLength="20" stroke-width="17" stroke-dasharray=".042 .958"/>
+    <path stroke="#ff4130" stroke-width="6" d="M0-118v24"/>
+    <circle r="30" fill="#070808"/>
+    <circle r="23" stroke="#939999"/>
+    <path d="M-55 0h110M0-55V55" stroke="#858888" stroke-dasharray="9 4 2 4"/>
+  </g>
+  <g id="bolts" transform="matrix(.8 .375 0 1 212 364.0625)">
+    <use href="#screw" x="-110" y="-110"/><use href="#screw" x="110" y="-110"/>
+    <use href="#screw" x="-110" y="110"/><use href="#screw" x="110" y="110"/>
+  </g>
+  <g id="dial" transform="matrix(.8 .375 0 1 115 409.53125)">
+    <path d="m-49.2-65.6 55-41.25a82 82 0 0 1 98.4 131.2l-55 41.25Z" fill="#181a1b"/>
+    <g stroke="#aaafae" stroke-width="1.35">
+      <path d="M-33-75 13-109.5M-27-77 19-111.5M-17-80 29-114.5M-9-82 37-116.5M-1-82 45-116.5M7-82 53-116.5M15-81 61-115.5M23-79 69-113.5M31-76 77-110.5M39-72 85-106.5M46-68 92-102.5M53-63 99-97.5M59-57 105-91.5M64-51 110-85.5M69-44 115-78.5M73-37 119-71.5M77-29 123-63.5M79-21 125-55.5M81-13 127-47.5M82-5 128-39.5M82 3 128-31.5M81 11 127-23.5M80 19 126-15.5M77 27 123-7.5M74 35 120 .5M70 43 116 8.5M65 50 111 15.5M59 57 105 22.5"/>
+    </g>
+    <circle r="82" fill="#17191a"/>
+    <circle r="75" fill="#0c0d0e"/>
+    <circle r="69" stroke="#828686" stroke-width="1"/>
+    <path d="M0-73v33" stroke="#ff4130" stroke-width="7"/>
+    <path d="M-13 0h26M0-13v26" stroke-width="1.5"/>
+  </g>
+</svg>
