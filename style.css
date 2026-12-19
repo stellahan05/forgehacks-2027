@@ -94,10 +94,10 @@ svg {
   background: var(--signal);
   color: black;
 }
-/* Stacked scan-line wordmark on charcoal */
+/* Stacked scan-line wordmark */
 .hero {
   color-scheme: dark;
-  --stock: #101010;
+  --stock: var(--ink);
   --print: #eeede8;
   --spot: #ff492a;
   --line: rgb(244 245 240 / 33%);
@@ -109,15 +109,6 @@ svg {
   min-height: var(--height);
   background: var(--stock);
   color: var(--print);
-}
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: url("type/grain.svg") repeat;
-  opacity: .064;
-  pointer-events: none;
 }
 .arm-mount {
   position: absolute;
