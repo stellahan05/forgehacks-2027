@@ -282,13 +282,16 @@ footer,
 .qnx {
   width: 75px;
 }
-.machine {
+.arm-mount, .machine {
   width: min(43vw, 63svh, 790px);
   position: absolute;
   right: max(1.5vw, calc((100vw - 1880px) / 2));
   bottom: 13%;
   aspect-ratio: 736 / 1313;
   z-index: -1;
+}
+.arm-mount {
+  pointer-events: none;
 }
 .arm {
   opacity: 0.6;
@@ -374,7 +377,7 @@ footer a:hover,
   .meta {
     gap: 10px;
   }
-  .machine {
+  .arm-mount, .machine {
     right: 0;
     width: min(45vw, 61svh);
   }
@@ -427,7 +430,7 @@ footer a:hover,
     width: 6px;
     height: 6px;
   }
-  .machine {
+  .arm-mount, .machine {
     width: calc(var(--arm-height) * 736 / 1313);
     right: 5vw;
     bottom: 74px;
