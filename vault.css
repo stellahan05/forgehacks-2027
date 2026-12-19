@@ -2,6 +2,10 @@
 .vault {
   display: none;
 }
+/* Blueprint direction: the vault door is intentionally disabled. */
+@media (prefers-reduced-motion: no-preference) {
+  .vault { display: none !important; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .vault:not([hidden]) {
     --diameter: min(44svh, 67vw, 540px);
