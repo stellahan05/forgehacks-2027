@@ -17,5 +17,5 @@
 <g transform="translate(-86 0)"><circle r="4.8" fill="#090a0a" stroke="url(#edge)" stroke-width="1.55"/></g>
 <g transform="translate(-43 -74.48)"><circle r="4.8" fill="#090a0a" stroke="url(#edge)" stroke-width="1.55"/></g>
 <g transform="translate(43 -74.48)"><circle r="4.8" fill="#090a0a" stroke="url(#edge)" stroke-width="1.55"/></g><circle r="63" fill="#101111" stroke="url(#edge)" stroke-width="2.2"/><circle r="59" fill="url(#titanium)" stroke="url(#bevel)" stroke-width="2"/><circle r="49" fill="url(#gunmetal)" stroke="#0e0e0e" stroke-width="2.2"/><path fill-rule="evenodd" d="M25 0L12.5 21.65L-12.5 21.65L-25 0L-12.5 -21.65L12.5 -21.65Z" fill="#080808" stroke="url(#edge)" stroke-width="2.2" stroke-linejoin="round"/>
-<g transform="rotate(0)"><path fill-rule="evenodd" d="M143 -5.5H211.65V5.5H143Z" fill="#ff541c" stroke="#472310" stroke-width="1" stroke-linejoin="round"/></g>
+<g transform="rotate(0)"><path fill-rule="evenodd" d="M143 -5.5H211.65V5.5H143Z" fill="#6f493d" stroke="#211b19" stroke-width="1" stroke-linejoin="round"/></g>
 </svg>

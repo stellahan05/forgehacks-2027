@@ -726,6 +726,32 @@ details p {
 .gold-tier { padding-top: 24px; }.silver-tier { padding-top: 22px; }.bronze-tier { padding-top: 20px; }
 .sponsor-contact { display: inline-flex; margin-top: 20px; }
 @media (max-width: 760px) { .sponsor-intro { margin-bottom: 40px; }.sponsor-tier { padding-bottom: 26px; }.logo-row { gap: 18px 24px; } }
+
+/* Sponsor wall */
+#sponsors {
+  overflow: hidden;
+  background: radial-gradient(circle at 82% 10%, #465f6c55 0 2px, transparent 3px), radial-gradient(circle at 18% 76%, #d0a86c55 0 2px, transparent 3px), radial-gradient(circle at 70% 50%, #344e5c44 0 1px, transparent 2px), #06151b;
+  background-size: 170px 170px, 240px 240px, 110px 110px, auto;
+}
+#sponsors::before { opacity: .32; background-image: radial-gradient(#ffffff99 1px, transparent 1.5px); background-size: 93px 93px; }
+#sponsors .sponsor-intro { max-width: none; text-align: left; display: flex; justify-content: space-between; align-items: end; gap: 30px; border-bottom: 1px solid #89a0a533; padding-bottom: 34px; }
+#sponsors .sponsor-intro h2 { font-size: 0; margin: 0; }
+#sponsors .sponsor-intro h2::after { content: "Sponsors"; font-size: clamp(54px, 8vw, 128px); font-weight: 400; letter-spacing: -.07em; text-transform: none; }
+#sponsors .sponsor-intro p { max-width: 32ch; margin: 0; color: #c3d0d0; }
+#sponsors .sponsor-roster { display: grid; grid-template-columns: repeat(4, 1fr); border-left: 1px solid #89a0a533; border-top: 1px solid #89a0a533; }
+#sponsors .sponsor-tier { min-height: 126px; padding: 30px 24px; border-right: 1px solid #89a0a533; border-bottom: 1px solid #89a0a533; border-top: 0; display: flex; align-items: center; }
+#sponsors .sponsor-tier::after { display: none; }
+#sponsors .title-tier { grid-column: 1 / -1; min-height: 240px; justify-content: center; }
+#sponsors .gold-tier { grid-column: 1 / -1; min-height: 160px; justify-content: center; }
+#sponsors .silver-tier { grid-column: span 2; justify-content: center; }
+#sponsors .bronze-tier { grid-column: span 2; justify-content: center; }
+#sponsors .affiliate-tier { grid-column: 1 / -1; justify-content: center; }
+#sponsors .inkind-tier { grid-column: 1 / -1; }
+#sponsors .logo-row { justify-content: center; width: 100%; }
+#sponsors .sponsor-wordmark { color: #c3cbd0; text-shadow: 0 0 18px #c3dce044; }
+#sponsors .qnx-mark { width: min(380px, 55vw); }
+#sponsors .sponsor-contact { color: #e1d5af; margin: 40px auto 0; display: flex; justify-content: center; }
+@media (max-width: 760px) { #sponsors .sponsor-intro { display: block; } #sponsors .sponsor-intro p { margin-top: 24px; } #sponsors .sponsor-roster { grid-template-columns: repeat(2, 1fr); } #sponsors .sponsor-tier, #sponsors .title-tier, #sponsors .gold-tier, #sponsors .silver-tier, #sponsors .bronze-tier, #sponsors .affiliate-tier, #sponsors .inkind-tier { grid-column: 1 / -1; min-height: 110px; padding: 24px 16px; } #sponsors .title-tier { min-height: 180px; } }
 .marks,
 .affiliates {
   gap: clamp(18px, 4vw, 68px);
@@ -814,4 +840,25 @@ footer {
 
 h1 {
   aspect-ratio: 253 / 126;
+}
+
+#about h2 {
+  font-size: clamp(34px, 4.3vw, 80px);
+}
+#about .resources {
+  margin: 26px 0;
+}
+#about .resources div {
+  border-top: 1px solid #ffffff40;
+  padding: 14px 0;
+}
+#about dt {
+  font: 700 14px/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .035em;
+}
+#about dd {
+  margin: 4px 0 0;
+  line-height: 1.4;
+  color: #dcddd9;
 }
