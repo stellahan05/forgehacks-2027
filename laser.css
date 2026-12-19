@@ -23,12 +23,21 @@ main:has(> .laser-trail) {
   opacity: 1;
   transition: none;
 }
+.cursor-laser {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
+  pointer-events: none;
+}
 @media (max-width: 760px) {
   .laser-beam {
     stroke-width: 1.2;
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .cursor-laser { display: none; }
   .laser-beam,
   .laser-light {
     display: none;
