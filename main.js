@@ -1,23 +1,4 @@
 const $=s=>document.querySelector(s)
-let audio
-;['C','D','E','F','G','A','B','C′'].forEach((key,i)=>{
- const b=document.createElement('button')
- b.textContent=key
- b.onclick=()=>{
-  audio??=new AudioContext()
-  audio.resume()
-  const tone=audio.createOscillator(),vol=audio.createGain(),t=audio.currentTime
-  tone.frequency.value=261.63*2**([0,2,4,5,7,9,11,12][i]/12)
-  tone.type='triangle'
-  tone.connect(vol).connect(audio.destination)
-  vol.gain.setValueAtTime(0,t);vol.gain.linearRampToValueAtTime(.23,t+.015);vol.gain.exponentialRampToValueAtTime(.0001,t+.65)
-  tone.start();tone.stop(t+.67)
-  b.classList.add('active');setTimeout(()=>b.classList.remove('active'),220)
-  $('#note').textContent=key+' / '+tone.frequency.value.toFixed(1)+' Hz'
- }
- $('#keys').append(b)
-})
-
 const svg=$('#drive'), deg=180/Math.PI
 const ax=209, ay=225, axis=Math.atan2(155,256)*deg
 // The small gear turns twice as far, starting half a tooth out of phase.
