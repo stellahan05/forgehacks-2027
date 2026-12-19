@@ -189,7 +189,7 @@ svg {
     --title-height: min(64vw, 381px);
     --height: max(100svh, 320px + var(--title-height));
   }
-  a.mlh-corner { width: min(10vw, 42px); top: 13px; right: 4vw; }
+  a.mlh-corner { width: 42px; right: 6vw; }
   .credits { top: 23px; gap: 12px; font-size: clamp(8px, 2.35vw, 9px); }
   .credits a { gap: 3px; }
   .credits a + a { padding-left: 12px; }
@@ -331,7 +331,7 @@ p a,
 .prize-grid strong { font: 400 clamp(19px, 2.1vw, 32px)/1.2 var(--mono); max-width: 24ch; margin: 20px 0; }
 .prize-grid span { color: #bfc4c2; font: 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; }
 @media (max-width: 760px) { .prizes-intro { display: block; }.prizes-intro p { margin-top: 22px; }.prize-grid { grid-template-columns: 1fr; }.prize-grid .prize-feature { grid-column: auto; min-height: 190px; } }
-.mlh-corner { position: fixed; z-index: 20; top: 18px; right: 20px; width: 58px; filter: drop-shadow(0 3px 5px #0008); }
+.mlh-corner { position: fixed; z-index: 20; top: 0; right: clamp(16px, 1.6vw, 28px); width: clamp(46px, 4.6vw, 58px); filter: drop-shadow(0 3px 5px #0008); }
 .mlh-corner img { display: block; width: 100%; height: auto; }
 #sponsors .affiliate-tier, .affiliates .badge, .affiliates .league { display: none; }
 @media (max-width: 760px) { #sponsors .sponsor-intro { display: block; } #sponsors .sponsor-intro p { margin-top: 24px; } #sponsors .sponsor-roster { grid-template-columns: repeat(2, 1fr); } #sponsors .sponsor-tier, #sponsors .title-tier, #sponsors .gold-tier, #sponsors .silver-tier, #sponsors .bronze-tier, #sponsors .affiliate-tier, #sponsors .inkind-tier { grid-column: 1 / -1; min-height: 86px; padding: 18px 14px; } #sponsors .title-tier { min-height: 128px; } }
