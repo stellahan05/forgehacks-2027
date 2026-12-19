@@ -68,17 +68,6 @@ svg {
   background: var(--stock);
   color: var(--print);
 }
-.arm-mount {
-  position: absolute;
-  bottom: 13%;
-  right: max(3vw, (100vw - 1850px) / 2);
-  width: min(40.5vw, var(--height) * .64, 790px);
-  pointer-events: none;
-}
-.arm {
-  height: auto;
-  opacity: .55;
-}
 .credits {
   position: absolute;
   top: 5%;
@@ -198,7 +187,7 @@ svg {
   .hero {
     --gutter: 6vw;
     --title-height: min(64vw, 381px);
-    --height: max(100svh, 460px + 76vw);
+    --height: max(100svh, 320px + var(--title-height));
   }
   a.mlh-corner { width: min(10vw, 42px); top: 13px; right: 4vw; }
   .credits { top: 23px; gap: 12px; font-size: clamp(8px, 2.35vw, 9px); }
@@ -226,11 +215,6 @@ svg {
     min-height: 44px;
     gap: 14px;
     font-size: 16px;
-  }
-  .arm-mount {
-    right: var(--gutter);
-    bottom: 65px;
-    width: min(46vw, (var(--height) - 226px - var(--title-height)) * .56);
   }
   .scroll { font-size: 10px; gap: 8px; bottom: 13px; }
   .hero::after { bottom: 35px; left: calc(var(--gutter) + 145px); }
