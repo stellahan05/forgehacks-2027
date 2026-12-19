@@ -11,10 +11,12 @@ function paint(){
 }
 function sync(){
  schedule()
- $('#pause').textContent=running?'Ⅱ':'▶'
- $('#pause').setAttribute('aria-label',running?'Pause gears':'Play gears')
+ const pause=$('#pause')
+ if(!pause)return
+ pause.textContent=running?'Ⅱ':'▶'
+ pause.setAttribute('aria-label',running?'Pause gears':'Play gears')
 }
-$('#pause').onclick=()=>{running=!running;sync()}
+if($('#pause'))$('#pause').onclick=()=>{running=!running;sync()}
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 motion.onchange=()=>{if(motion.matches){running=false;sync()}}
 {
