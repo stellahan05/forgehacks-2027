@@ -671,17 +671,18 @@ h1 img { filter: grayscale(1) contrast(1.5); }
 .hero h1 { position: relative; width: min(760px, 78vw); }
 .hero h1 img { display: none; }
 .hero h1::after {
-  content: "FORGEHACKS";
+  content: "FORGE\\A HACKS";
   display: block;
   color: transparent;
   font-family: var(--plotter);
-  font-size: clamp(42px, 9vw, 142px);
-  font-weight: 700;
-  letter-spacing: -.08em;
-  line-height: .82;
-  -webkit-text-stroke: 1px #dfe7e3;
+  font-size: clamp(56px, 11vw, 168px);
+  font-weight: 900;
+  letter-spacing: -.1em;
+  line-height: .72;
+  white-space: pre;
+  -webkit-text-stroke: .8px #dfe7e3;
   text-shadow: 2px 0 #b9c2bd, -1px 0 #fff;
-  background: repeating-linear-gradient(0deg, #e8eeeb 0 3px, #e8eeeb 3px 5px, #172022 5px 6px);
+  background: radial-gradient(circle, #e8eeeb 0 1px, transparent 1.5px) 0 0 / 6px 6px;
   -webkit-background-clip: text;
   background-clip: text;
 }
