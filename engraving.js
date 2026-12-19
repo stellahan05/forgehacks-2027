@@ -21,6 +21,14 @@
   const pins = board.querySelector("#pcb-pin-window rect");
   if (!field || !pins) return;
   const end = 2030;
+  const coolingMs = 240;
+  const heatStops = [
+    [0, "rgba(174,73,44,0)"],
+    [0.55, "rgba(211,87,50,.24)"],
+    [0.83, "rgba(245,81,41,.6)"],
+    [0.96, "#ff492c"],
+    [1, "#fff4cf"],
+  ];
   const clamp = (x) => Math.max(0, Math.min(x, 1));
   function progress(time, start, duration) {
     const t = clamp((time - start) / duration);
@@ -47,6 +55,9 @@
         : Math.min(640, 210 + length * 1.67);
     return {
       path,
+      route: new Path2D(path.getAttribute("d")),
+      width: parseFloat(getComputedStyle(path).strokeWidth),
+      heat: path.closest(".pcb-traces") ? 0.42 : 0.8,
       length,
       start,
       duration,
@@ -162,7 +173,6 @@
       }
     }
 
-    const coolingMs = 240;
     const sx = box.width / ink.width,
       sy = box.height / ink.height;
     return (time) => {
@@ -202,11 +212,8 @@
       pen.globalAlpha = clamp((end - time) / 115);
       for (const { left, right, head, y, span } of hot) {
         const trail = pen.createLinearGradient(head - span, 0, head, 0);
-        trail.addColorStop(0, "rgba(174,73,44,0)");
-        trail.addColorStop(0.55, "rgba(211,87,50,.24)");
-        trail.addColorStop(0.83, "rgba(245,81,41,.6)");
-        trail.addColorStop(0.96, "#ff492c");
-        trail.addColorStop(1, "#fff4cf");
+        for (const [offset, color] of heatStops)
+          trail.addColorStop(offset, color);
         pen.fillStyle = trail;
         pen.fillRect(left, y, right - left, 20 * sy);
       }
@@ -217,16 +224,40 @@
     };
   }
 
+  function heatTrace(cut, time, distance, box) {
+    const { route, width, heat, start, duration, length } = cut;
+    if (!distance || time >= start + duration + coolingMs) return;
+    pen.save();
+    pen.translate(box.x, box.y);
+    pen.scale(box.width / 600, box.height / 720);
+    pen.lineWidth = width;
+    pen.globalAlpha = heat * clamp((end - time) / 115);
+    // Layer shorter sections of the same path so heat follows corners and
+    // cools behind the tip without changing the underlying trace color.
+    for (let i = 1; i < heatStops.length; i++) {
+      const age = (1 - heatStops[i - 1][0]) * coolingMs;
+      const from = length * progress(time - age, start, duration);
+      if (from >= distance) break;
+      pen.setLineDash([distance - from, length + 1]);
+      pen.lineDashOffset = -from;
+      pen.strokeStyle = heatStops[i][1];
+      pen.stroke(route);
+    }
+    pen.restore();
+  }
+
   function plotBoard(time, box) {
     // Seat the pins as the core closes, then cut the components and pads
     // progressively from the socket out. Never fade in a group of hardware.
     const reach = progress(time, 270, 265);
     pins.setAttribute("transform", `translate(275 356) scale(${reach})`);
     field.setAttribute("r", String(480 * progress(time, 415, 1560)));
-    for (const { path, length, start, duration, tip } of cuts) {
+    for (const cut of cuts) {
+      const { path, length, start, duration, tip } = cut;
       const t = progress(time, start, duration);
       const distance = length * t;
       path.style.strokeDashoffset = String(length - distance);
+      heatTrace(cut, time, distance, box);
       if (!tip || t <= 0 || t >= 1) continue;
       const p = path.getPointAtLength(distance);
       const intensity = clamp(Math.min(t, 1 - t) * 11);
