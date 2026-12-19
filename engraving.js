@@ -20,7 +20,7 @@
   const field = board.querySelector("#pcb-field circle");
   const pins = board.querySelector("#pcb-pin-window rect");
   if (!field || !pins) return;
-  const openingMs = 500;
+  const openingMs = 300;
   const end = 2030;
   const coolingMs = 240;
   const heatStops = [
