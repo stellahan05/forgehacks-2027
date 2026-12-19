@@ -44,10 +44,17 @@
 }
 .sponsor-roster {
   --hairline: 1px;
-  --rule: rgb(225 230 232 / 11%);
-  --seam: rgb(225 230 232 / 9%);
+  --rule: rgb(225 230 232 / 20%);
+  --seam: rgb(225 230 232 / 16%);
   display: grid;
   grid-template-columns: 2fr 3fr;
+  /* A continuous haze beneath the entire roster keeps the logos on one sheet. */
+  background:
+    radial-gradient(ellipse 46% 56% at 16% 14%, #aab5bf1c, transparent 74%),
+    radial-gradient(ellipse 52% 38% at 79% 30%, #818d971a, transparent 80%),
+    radial-gradient(ellipse 43% 55% at 42% 89%, #b4b9bd14, transparent 78%),
+    radial-gradient(ellipse 28% 40% at 96% 86%, #9ca4aa12, transparent 78%),
+    linear-gradient(135deg, #111416b0, #08090aa0 52%, #141719ad);
   /* Each edge is drawn once. Links supply the right and bottom edges. */
   border-top: var(--hairline) solid var(--rule);
   border-left: var(--hairline) solid var(--seam);
@@ -55,8 +62,8 @@
 @media (min-resolution: 2dppx) {
   .sponsor-roster {
     --hairline: 0.5px;
-    --rule: rgb(225 230 232 / 16%);
-    --seam: rgb(225 230 232 / 13%);
+    --rule: rgb(225 230 232 / 28%);
+    --seam: rgb(225 230 232 / 23%);
   }
 }
 .sponsor-tier {
