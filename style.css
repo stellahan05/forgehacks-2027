@@ -669,6 +669,29 @@ details p {
 .hero .mechanism { filter: grayscale(.95) contrast(1.2) drop-shadow(0 16px 20px #000); }
 .hero .guides { stroke: #c8d0d033; }
 .hero .machine { display: none !important; }
+
+/* Plotter / laser-print typography and reveal */
+:root { --plotter: "Courier New", "SFMono-Regular", Consolas, monospace; }
+body, button, input, summary { font-family: var(--plotter); }
+h1, h2, .lead, .meta, .sponsor-wordmark, .prize-grid strong { font-family: var(--plotter); font-weight: 700; letter-spacing: -.06em; }
+h1 img { filter: grayscale(1) contrast(1.5); }
+.hero .intro,
+.hero .arm-mount,
+.hero .credits,
+.hero .scroll,
+.hero .mlh-corner { clip-path: inset(0 50% 0 50%); animation: laser-print 1150ms cubic-bezier(.18,.72,.2,1) forwards; }
+.hero .intro { animation-delay: 120ms; }
+.hero .arm-mount { animation-delay: 260ms; }
+.hero .credits { animation-delay: 420ms; }
+.hero .scroll { animation-delay: 620ms; }
+@keyframes laser-print {
+  0% { clip-path: inset(0 50% 0 50%); filter: brightness(2.6) drop-shadow(0 0 12px #d9e8e8); }
+  35% { filter: brightness(1.8) drop-shadow(0 0 8px #d9e8e8); }
+  100% { clip-path: inset(0); filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero .intro, .hero .arm-mount, .hero .credits, .hero .scroll, .hero .mlh-corner { animation: none; clip-path: none; }
+}
 .marks,
 .affiliates {
   gap: clamp(18px, 4vw, 68px);
