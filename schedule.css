@@ -3,31 +3,16 @@
   --accent: #ff8356;
   --gutter: max(6vw, calc((100% - 1460px) / 2));
   isolation: isolate;
-  position: relative;
-  background: #080909;
+  --grid-line: #ffffff0b;
+  background-color: #080909;
+  background-image:
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: var(--gutter) top;
   color: var(--paper);
   padding-inline: var(--gutter);
   padding-block: clamp(64px, 7vw, 120px);
-}
-/* Keep the drafting lines behind the margins, clear of the event text. */
-#schedule::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(90deg, #ffffff13 1px, transparent 1px),
-    linear-gradient(#ffffff13 1px, transparent 1px);
-  background-size: 32px 32px;
-  background-position: var(--gutter) center;
-  mask-image: linear-gradient(
-    90deg,
-    #000,
-    transparent var(--gutter),
-    transparent calc(100% - var(--gutter)),
-    #000
-  );
 }
 .timetable {
   position: relative;
