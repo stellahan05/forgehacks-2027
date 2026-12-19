@@ -185,12 +185,18 @@
   height: auto;
   filter: brightness(0) invert(1);
 }
-/* Keep the logo and the edge fade fixed as the scale turns. */
+/* Scale only the wordmark so the rotating dial keeps its radius. */
 .qnx-mark {
   --size: min(41%, 22vw, 366px);
   --rest: 0.92;
   transform: none;
   isolation: isolate;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .qnx-mark img {
+    transform: scale(var(--zoom, 1));
+    transition: inherit;
+  }
 }
 .qnx-mark svg {
   position: absolute;
