@@ -116,7 +116,35 @@
     const ctx = ink.getContext("2d", { willReadFrequently: true });
     ctx.drawImage(mark, 0, 0, ink.width, ink.height);
     const pixels = ctx.getImageData(0, 0, ink.width, ink.height).data;
-    const letters = Array.from({ length: 10 }, () => []);
+    // Share uneven bursts across the entire wordmark. Only the motion of
+    // each dash has a direction. Its position never determines its start.
+    const bursts = Array.from(
+      { length: 12 },
+      (_, i) => 30 + (i + Math.random() * 0.85) * 130,
+    );
+    const strokes = [];
+    function scheduleDash(x, y, width) {
+      const burst = bursts[Math.floor(Math.random() * bursts.length)];
+      const start = burst + Math.random() * 120;
+      const duration = Math.min(
+        70 + width * 0.36 + Math.random() * 110,
+        end - start - 40,
+      );
+      strokes.push({ x, y, width, start, duration, tip: Math.random() < 0.06 });
+
+      // A few early passes clear from the left before the permanent cut.
+      if (start > 900 && Math.random() < 0.09) {
+        strokes.push({
+          x,
+          y,
+          width,
+          start: 50 + Math.random() * 430,
+          duration: 125,
+          temporary: true,
+        });
+      }
+    }
+
     for (let word = 0; word < 2; word++) {
       for (let row = 0; row < 24; row++) {
         const y = word * 518 + row * 20;
@@ -126,43 +154,12 @@
           if (x < ink.width && pixels[(offset + x) * 4 + 3] > 32) {
             if (left === -1) left = x;
           } else if (left !== -1) {
-            const glyph = Math.floor(((left + x) * 2.5) / ink.width);
             const x0 = Math.max(0, left - 5);
-            letters[word * 5 + glyph].push({
-              x: x0,
-              y,
-              width: Math.min(x + 5, ink.width) - x0,
-            });
+            scheduleDash(x0, y, Math.min(x + 5, ink.width) - x0);
             left = -1;
           }
         }
       }
-    }
-
-    const strokes = [];
-    for (const [index, letter] of letters.entries()) {
-      // Both words sweep left to right. Overlap neighboring letters, shuffling
-      // strokes within each one without ever reversing the laser.
-      const arrival = 40 + (index % 5) * 245;
-      for (let i = letter.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [letter[i], letter[j]] = [letter[j], letter[i]];
-      }
-      letter.forEach((dash, i) => {
-        const rank = (i + Math.random()) / letter.length;
-        const duration = 90 + dash.width * 0.38 + Math.random() * 55;
-        const start = arrival + 690 * rank ** 1.28;
-        strokes.push({ ...dash, start, duration, tip: i % 17 === 2 });
-        // A few early passes clear from the left before the permanent cut.
-        if (rank > 0.78 && i % 6 === 0) {
-          strokes.push({
-            ...dash,
-            start: arrival + 10 + Math.random() * 80,
-            duration: 125,
-            temporary: true,
-          });
-        }
-      });
     }
 
     const sx = box.width / ink.width,
