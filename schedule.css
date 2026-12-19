@@ -261,6 +261,14 @@
     width: 52vw;
     right: 0;
   }
+  /* Leave room for the fixed MLH ribbon when entering via #schedule. */
+  .mlh-corner ~ main #schedule {
+    padding-top: 70px;
+  }
+  .mlh-corner ~ main .schedule-gears {
+    right: 72px;
+    width: min(44vw, calc(100vw - 220px));
+  }
   .day-name span {
     display: none;
   }
