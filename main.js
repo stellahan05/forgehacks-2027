@@ -56,6 +56,7 @@ function paint(){
  $('#bGear').setAttribute('transform','translate(465 380) rotate('+(axis+180+180/16-theta*ratio)+')')
 }
 function sync(){
+ schedule()
  $('#pause').textContent=running?'Ⅱ':'▶'
  $('#pause').setAttribute('aria-label',running?'Pause gears':'Play gears')
 }
@@ -78,17 +79,29 @@ surface.onpointermove=e=>{
 }
 surface.onlostpointercapture=()=>down=null
 }
-let scrollPos=0
-addEventListener('scroll',()=>{
- if(!motion.matches&&running&&visible){theta+=(scrollY-scrollPos)*.085;paint()}
- scrollPos=scrollY
-},{passive:true})
 svg.setAttribute('tabindex',0)
 svg.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();theta+=e.key==='ArrowRight'?10:-10;paint()}}
-let last=0,visible=true
-new IntersectionObserver(([e])=>visible=e.isIntersecting).observe($('.hero'))
-function frame(t){
- if(t-last>30){if(visible&&running&&!down){theta+=Math.min(50,t-last)*.004;paint()}last=t}
- requestAnimationFrame(frame)
+let last=0,visible=false,scrollPos=0,raf=0
+function schedule(){
+ cancelAnimationFrame(raf)
+ last=0
+ scrollPos=scrollY
+ if(visible&&running)raf=requestAnimationFrame(frame)
 }
-assemble();sync();requestAnimationFrame(frame)
+function frame(t){
+ const dt=last?Math.min(50,t-last):0
+ last=t
+ const travel=(scrollY-scrollPos)*(1-Math.exp(-dt/80))
+ scrollPos+=travel
+ if(down||motion.matches)scrollPos=scrollY
+ if(!down){
+  theta+=dt*.004+(motion.matches?0:travel*.085)
+  paint()
+ }
+ raf=requestAnimationFrame(frame)
+}
+new IntersectionObserver(([entry])=>{
+ visible=entry.isIntersecting
+ schedule()
+}).observe($('.hero'))
+assemble();sync()
