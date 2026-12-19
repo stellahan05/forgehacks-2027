@@ -3,6 +3,97 @@
   src: url(funnel-display-latin.woff2);
   font-display: swap;
 }
+
+/* Forged metal landing-page treatment */
+:root {
+  --steel-0: #111416;
+  --steel-1: #252a2c;
+  --steel-2: #9ba0a0;
+  --rust: #754334;
+}
+body {
+  background: #111313;
+  background-image: radial-gradient(#d9d1c320 1px, transparent 1px), linear-gradient(105deg, #111313, #272b2b 46%, #111313);
+  background-size: 17px 17px, 100% 100%;
+}
+.hero,
+.split,
+.sponsors,
+.end,
+footer {
+  position: relative;
+  isolation: isolate;
+}
+.hero::before,
+.split::before,
+.sponsors::before,
+.end::before,
+footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .7;
+  background: linear-gradient(115deg, #c7c7bd18 0 8%, transparent 8% 46%, #00000020 46% 100%), repeating-linear-gradient(0deg, transparent 0 3px, #ffffff08 4px, transparent 5px 9px);
+  pointer-events: none;
+}
+.hero {
+  border: 1px solid #b5b8b533;
+  box-shadow: inset 0 0 0 8px #05060655, inset 0 0 80px #000b;
+  background: linear-gradient(135deg, #222728, #747977 48%, #202424 78%, #0c0e0e);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  z-index: -1;
+  border: 1px solid #d6d4ca44;
+  box-shadow: inset 0 0 0 2px #10121299;
+  pointer-events: none;
+}
+.split,
+.sponsors,
+.end,
+footer {
+  background: linear-gradient(125deg, #b8b9b022, transparent 22% 70%, #05060655), #171a1a;
+  box-shadow: inset 0 14px 24px #0003;
+}
+.split > div,
+.sponsor-roster,
+.sponsor-intro {
+  text-shadow: 0 1px #0008;
+}
+.sponsor-tier,
+.row,
+details {
+  border-color: #aeb0aa66;
+}
+.hero .grid {
+  opacity: .28;
+}
+.hero .mechanism {
+  filter: grayscale(.75) contrast(1.12) drop-shadow(0 18px 18px #000b);
+}
+.hero .cta,
+.sponsor-contact {
+  box-shadow: 4px 4px 0 #0a0b0b, inset 0 0 0 1px #fff8;
+}
+.hero .cta:hover,
+.sponsor-contact:hover {
+  box-shadow: 7px 7px 0 #080909;
+}
+.sponsor-tier::after,
+.split::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #d6d9d8, #333 38%, #090a0a 65%);
+  box-shadow: 0 0 0 2px #080909, 0 1px 4px #000;
+  top: 18px;
+  right: 18px;
+}
 :root {
   --ink: #080808;
   --paper: #f6f6f3;
@@ -625,6 +716,8 @@ details p {
 .logo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 42px; }
 .sponsor-wordmark { font-weight: 800; letter-spacing: -.06em; line-height: .95; }
 .qnx-mark { font-size: clamp(72px, 13vw, 190px); }
+.official-logo { display: block; width: min(420px, 55vw); height: auto; filter: brightness(0) invert(1); }
+.mlh-banner { display: block; width: min(260px, 45vw); height: auto; }
 .gold-mark { font-size: clamp(35px, 5vw, 72px); }
 .silver-mark { font-size: clamp(30px, 4vw, 56px); }
 .bronze-mark { font-size: clamp(24px, 3vw, 42px); }
