@@ -20,7 +20,7 @@
   const gate = board.querySelector("#pcb-window path");
   const heat = board.querySelector("#pcb-tail");
   if (!gate || !heat) return;
-  const wordDuration = 1080;
+  const wordDuration = 950;
   const handoff = 70;
   const first = 40;
   const second = first + wordDuration + handoff;
