@@ -690,9 +690,16 @@ h1 img { filter: grayscale(1) contrast(1.5); }
 .hero .scroll { animation-name: laser-scan; }
 @keyframes laser-scan {
   0% { clip-path: inset(0 0 100% 0); filter: brightness(2.8) drop-shadow(0 0 16px #f4ffff); }
-  8% { filter: brightness(3.2) drop-shadow(0 8px 18px #f4ffff); }
+  13% { clip-path: inset(0 0 84% 0); filter: brightness(3.2) drop-shadow(0 7px 18px #f4ffff); }
+  25% { clip-path: inset(0 0 85% 0); filter: brightness(1.5) drop-shadow(0 0 5px #f4ffff); }
+  39% { clip-path: inset(0 0 57% 0); filter: brightness(2.5) drop-shadow(0 12px 14px #f4ffff); }
+  53% { clip-path: inset(0 0 61% 0); filter: brightness(1.35); }
+  68% { clip-path: inset(0 0 29% 0); filter: brightness(2.2) drop-shadow(0 8px 12px #f4ffff); }
+  81% { clip-path: inset(0 0 33% 0); filter: brightness(1.4); }
+  92% { clip-path: inset(0 0 7% 0); filter: brightness(2); }
   100% { clip-path: inset(0); filter: none; }
 }
+.hero .intro, .hero .arm-mount, .hero .credits, .hero .scroll { animation-duration: 2600ms; animation-timing-function: steps(1, end); }
 .marks,
 .affiliates {
   gap: clamp(18px, 4vw, 68px);
