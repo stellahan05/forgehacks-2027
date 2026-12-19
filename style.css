@@ -162,26 +162,44 @@ svg {
 .intro .cta:is(:hover, :focus-visible, :active) { background: var(--spot); color: var(--stock); }
 .scroll {
   position: absolute;
-  left: var(--gutter);
+  z-index: 2;
+  left: 50%;
   bottom: clamp(15px, 3vh, 42px);
-  height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font: 400 12px var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .045em;
+  width: 64px;
+  height: 56px;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  color: var(--print);
+  background: var(--stock);
 }
-.scroll span { font: 22px Arial; }
+.scroll svg { width: 44px; height: 44px; overflow: visible; }
+.scroll-arrow-trace { opacity: .3; }
+.scroll:is(:hover, :focus-visible) { color: var(--spot); }
+.scroll:is(:hover, :focus-visible) .scroll-arrow-trace { opacity: .8; }
 .hero::after {
   content: "";
   position: absolute;
-  left: calc(var(--gutter) + 185px);
+  left: var(--gutter);
   right: var(--gutter);
-  bottom: calc(clamp(15px, 3vh, 42px) + 22px);
+  bottom: calc(clamp(15px, 3vh, 42px) + 28px);
   height: 1px;
   background: var(--line);
   pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-arrow-main { animation: arrow-invite 2.2s ease-in-out infinite; }
+  .scroll-arrow-trace { animation: arrow-trace 2.2s ease-in-out infinite; }
+  .scroll:is(:hover, :focus-visible) .scroll-arrow-main { animation-duration: .85s; }
+  @keyframes arrow-invite {
+    0%, 100% { transform: translateY(-2px); }
+    50% { transform: translateY(7px); }
+  }
+  @keyframes arrow-trace {
+    0%, 100% { transform: translateY(-5px); opacity: .12; }
+    45% { opacity: .6; }
+    75% { transform: translateY(8px); opacity: .08; }
+  }
 }
 @media (max-width: 760px) {
   .hero {
@@ -216,8 +234,8 @@ svg {
     gap: 14px;
     font-size: 16px;
   }
-  .scroll { font-size: 10px; gap: 8px; bottom: 13px; }
-  .hero::after { bottom: 35px; left: calc(var(--gutter) + 145px); }
+  .scroll { bottom: 9px; }
+  .hero::after { bottom: 37px; }
 }
 
 .cta,
@@ -267,7 +285,6 @@ small,
 }
 .plain b { font: 22px Arial; }
 .credits a:hover,
-.scroll:hover,
 .plain:hover,
 footer a:hover,
 .affiliates a:hover,
@@ -441,13 +458,24 @@ p a,
 }
 .about-schedule {
   grid-area: link;
+  gap: 20px;
+  padding: 0 12px 0 0;
+  border-bottom: 1px solid var(--blueprint-rule);
+  min-height: 48px;
 }
-.about-schedule svg,
 .faq-contact svg {
   width: 0.85em;
   color: var(--signal);
 }
-.about-schedule:is(:hover, :focus-visible),
+.about-schedule .schedule-link-track {
+  width: clamp(64px, 7vw, 92px);
+  height: auto;
+  color: var(--signal);
+}
+.about-schedule:is(:hover, :focus-visible) {
+  border-bottom-color: var(--signal);
+  color: var(--paper);
+}
 .faq-contact:is(:hover, :focus-visible) {
   text-decoration: underline;
   text-underline-offset: 0.22em;
@@ -520,11 +548,13 @@ p a,
   color: #e4e5e2;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .about-schedule svg {
-    transition: transform 220ms ease;
-  }
-  .about-schedule:is(:hover, :focus-visible) svg {
-    transform: translateY(3px);
+  .schedule-link-marker { animation: schedule-marker 3s ease-in-out infinite; }
+  .about-schedule:is(:hover, :focus-visible) .schedule-link-marker { animation-duration: .9s; }
+  @keyframes schedule-marker {
+    0%, 16% { transform: translateX(0); }
+    36%, 48% { transform: translateX(20px); }
+    68%, 84% { transform: translateX(40px); }
+    100% { transform: translateX(0); }
   }
   @supports (animation-timeline: view()) {
     /* Move on the same projected axis as the screw holes. The measured
