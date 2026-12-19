@@ -4,28 +4,30 @@
 <main>
 <section class="hero" aria-label="ForgeHacks 2027">
 <div class="grid"></div>
-<svg id="drive" class="mechanism left" viewBox="0 0 620 535" role="img" aria-label="Drag the gears or use the arrow keys to turn them.">
-<defs><linearGradient id="iron" x2="0.9" y2="1"><stop stop-color="#454746"/><stop offset=".42" stop-color="#222322"/><stop offset=".8" stop-color="#171818"/><stop offset="1" stop-color="#323333"/></linearGradient><linearGradient id="copper" x2=".8" y2="1"><stop stop-color="#ffa06d"/><stop offset=".45" stop-color="#ff6437"/><stop offset="1" stop-color="#e54113"/></linearGradient></defs>
+<div class="machine">
+<img class="arm" alt="" fetchpriority="high" src="manipulator.webp">
+<svg id="drive" class="mechanism" viewBox="0 0 620 535" role="img" aria-label="Drag the gears or use the arrow keys to turn them.">
 <g id="assembly">
-<g fill="none" stroke="#50514e" stroke-width=".8">
+<g fill="none" stroke="#92928e" stroke-width="1.5">
 <path d="M0 225H620M209 0V535M0 380H620M465 0V535" stroke-dasharray="9 6 1 6"/>
 <circle cx="209" cy="225" r="203"/><circle cx="209" cy="225" r="193" stroke-dasharray="2 5"/>
 <circle cx="465" cy="380" r="115"/><path d="M209 225L465 380M0 15h14m-7 -7v14M600 510h14m-7 -7v14M562 320h42V116h-66"/>
 </g>
 <g id="cogs"></g></g></svg>
 
-<svg id="mirror" viewBox="0 0 620 535" class="mechanism right" aria-hidden="true"><use href="#assembly" width="620" height="535"/></svg>
+</div>
+<div class="controls"><span>Drag to turn</span><button id="pause" aria-label="Pause gears">Ⅱ</button></div>
 <div class="intro">
-<h1><img src="forge-stacked.svg" alt="ForgeHacks"></h1>
+<div class="drawing"><span class="dimension" aria-hidden="true">20 mm</span><h1><img src="forge-stacked.svg" alt="ForgeHacks"></h1></div>
 <p class="lead">UBC’s 36-hour hardware hackathon</p>
 <div class="meta">February 26–28, 2027 <i></i> UBC Vancouver</div>
 <a class="cta calendar" href="https://forgehacks.ubcbiztech.com/ForgeHacks-2027.ics">Save the date <b>＋</b></a>
+</div>
 <div class="credits">
 <a href="https://ubcbiztech.com/">Organized by<img class="logo" src="biztech-logo.svg" alt="UBC BizTech"></a>
 <a href="https://qnx.software/en">In partnership with<img class="qnx" src="qnx.svg" alt="QNX"></a>
-</div></div>
+</div>
 <a class="scroll" href="#about">Scroll to explore<span>↓</span></a>
-<button id="pause" aria-label="Pause gears">Ⅱ</button>
 </section>
 <section class="split" id="about"><div><small>01 &nbsp; / &nbsp; About</small><h2>What’s ForgeHacks?</h2><p>It’s UBC BizTech’s first hardware hackathon. Meet your team on Friday, spend 36 hours building a physical prototype and show it off on Sunday at the University of British Columbia.</p><p>We’re expecting 400 students from engineering, computer science, business and beyond.</p><a class="plain" href="#schedule">See the weekend <b>↓</b></a></div><img class="art" loading="lazy" src="robot-arm.webp" alt="Robotic arm placing a processor onto a board"></section>
 <section class="split" id="hardware"><div><small>02 &nbsp; / &nbsp; Hardware</small><h2>Play a prototype.</h2><p>What could you build in a weekend? Try this pocket synth. Each key sends a different signal to a speaker. A microcontroller turns each button press into a pitch.</p><div id="keys" aria-label="Eight-key synthesizer"></div><small id="note">Tap a key to play</small><p>Bring your own idea. We’ll post the parts list, loan details and prize challenges here when they’re confirmed.</p></div><img class="art" loading="lazy" src="exploded-hardware.webp" alt="Exploded view of the pocket synth"></section>
@@ -40,3 +42,4 @@
 <section class="end"><h2>February 26–28, 2027</h2><a class="cta calendar" href="https://forgehacks.ubcbiztech.com/ForgeHacks-2027.ics">Save the date <b>＋</b></a></section></main>
 <footer><a href="https://ubcbiztech.com/">© UBC BizTech</a><a href="https://github.com/MLH/mlh-policies/blob/main/code-of-conduct.md">Code of conduct</a><a href="#top">Back to top ↑</a></footer>
 <script src="main.js"></script></body></html>
+

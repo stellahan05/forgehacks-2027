@@ -4,8 +4,8 @@
   font-display: swap;
 }
 :root {
-  --ink: #101110;
-  --paper: #e9e9e3;
+  --ink: #080808;
+  --paper: #f6f6f3;
   --signal: #fc5420;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   background: var(--ink);
@@ -52,102 +52,137 @@ svg {
   background: var(--signal);
   color: black;
 }
+/* The masthead is a drawing sheet, with the centre of the O as its datum. */
 .hero {
+  --gutter: max(7vw, calc((100vw - 1700px) / 2));
+  --plate: min(46vw, 80svh, 870px);
+  --grid: clamp(42px, 5vw, 88px);
+  --line: #ffffff24;
   position: relative;
   isolation: isolate;
   overflow: hidden;
   display: grid;
-  place-items: center;
-  min-height: max(620px, 100svh);
-  padding: 52px 0 100px;
-  background: var(--paper);
-  color: var(--ink);
+  align-items: center;
+  min-height: max(670px, 100svh);
+  padding: 154px var(--gutter) 122px;
+  background: var(--ink);
+  color: var(--paper);
 }
 .grid {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: radial-gradient(#15151542 0.8px, transparent 1px) center / 18px
-    18px;
-  mask-image: linear-gradient(90deg, black, transparent 36% 64%, black);
-}
-.hero:before,
-.hero:after {
-  content: "";
-  position: absolute;
-  left: 2vw;
-  right: 2vw;
-  height: 10px;
-  background: repeating-linear-gradient(
-    90deg,
-    currentColor 0 1px,
-    transparent 1px 11px
-  );
-  border-top: 1px solid;
-  pointer-events: none;
-}
-.hero:before {
-  top: 16px;
-}
-.hero:after {
-  bottom: 16px;
-  transform: rotate(180deg);
-}
-.mechanism {
-  position: absolute;
-  width: 49vw;
-  z-index: -1;
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
-  filter: grayscale(1) contrast(1.34);
-}
-.mechanism:active {
-  cursor: grabbing;
-}
-.left {
-  left: -19vw;
-  top: 56%;
-  transform: translateY(-50%);
-}
-.right {
-  right: -19vw;
-  top: 44%;
-  transform: translateY(-50%) rotate(180deg);
+  background-image:
+    linear-gradient(#ffffff09 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff09 1px, transparent 1px);
+  background-size: var(--grid) var(--grid);
+  background-position: var(--gutter) center;
+  mask-image: linear-gradient(90deg, black 0%, #0009 46%, transparent 76%);
 }
 .intro {
-  text-align: center;
-}
-h1 {
-  width: min(38vw, 56svh, 670px);
-  margin: auto;
+  width: var(--plate);
   position: relative;
 }
-h1 img,
-.logo,
-.qnx {
-  filter: brightness(0);
+.drawing {
+  position: relative;
+}
+.drawing::before,
+.drawing::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+.drawing::before {
+  left: calc(-1 * var(--gutter));
+  right: -1.5vw;
+  inset-block: 0;
+  border-block: 1px solid var(--line);
+}
+.drawing::after {
+  inset: -65px 0 -24px;
+  border-inline: 1px solid var(--line);
+}
+h1 {
+  position: relative;
+  margin: 0;
+  width: 100%;
+}
+.dimension {
+  position: absolute;
+  right: calc(100% + 1.3vw);
+  top: 0;
+  height: 47.28%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  color: #c6c6c6;
+  font: 11px var(--mono);
+}
+.dimension:before,
+.dimension:after,
+.lead:before,
+.lead:after {
+  content: "";
+  flex: 1;
+  width: 100%;
+  background:
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(
+        45deg,
+        transparent 44%,
+        currentColor 45% 54%,
+        transparent 55%
+      )
+      right top / 50% 6px no-repeat,
+    linear-gradient(
+        -45deg,
+        transparent 44%,
+        currentColor 45% 54%,
+        transparent 55%
+      )
+      left top / 50% 6px no-repeat;
+}
+.dimension:after,
+.lead:after {
+  transform: rotate(180deg);
 }
 .lead {
-  font-weight: 650;
-  font-size: clamp(20px, 2vw, 36px);
-  letter-spacing: -0.045em;
-  line-height: 1.12;
-  margin: clamp(20px, 3.4vh, 40px) auto 14px;
+  display: flex;
+  position: absolute;
+  bottom: calc(100% + 19px);
+  left: 0;
+  width: 100%;
+  margin: 0;
+  gap: 16px;
+  align-items: center;
+  font:
+    500 clamp(14px, 1.55vw, 30px)/1.1 Funnel,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.025em;
 }
-.meta,
-.credits,
-.scroll,
-small,
-.cta,
-.plain,
-#days button,
-.row span,
-footer,
-.marks span {
-  font: 600 13px/1.4 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.lead:before,
+.lead:after {
+  height: 12px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
+    linear-gradient(
+        -45deg,
+        transparent 44%,
+        currentColor 45% 54%,
+        transparent 55%
+      )
+      left top / 6px 50% no-repeat,
+    linear-gradient(
+        45deg,
+        transparent 44%,
+        currentColor 45% 54%,
+        transparent 55%
+      )
+      left bottom / 6px 50% no-repeat;
 }
 .meta,
 .credits,
@@ -158,23 +193,37 @@ footer,
 .end,
 .row,
 .affiliates,
-.marks {
+.marks,
+.controls {
   display: flex;
   align-items: center;
 }
-.meta,
-.credits,
-.scroll,
-.marks {
-  justify-content: center;
-}
 .meta {
-  gap: 14px;
+  gap: clamp(12px, 1.4vw, 25px);
+  margin: clamp(22px, 3.4vh, 46px) 0;
+  font-size: clamp(17px, 1.8vw, 36px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
 }
 .meta i {
   width: 8px;
   height: 8px;
   background: var(--signal);
+}
+.credits,
+.scroll,
+small,
+.cta,
+.plain,
+#days button,
+.row span,
+footer,
+.marks span,
+.controls {
+  font: 500 13px/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 .cta,
 .plain {
@@ -183,80 +232,122 @@ footer,
   gap: 26px;
 }
 .cta {
-  background: var(--ink);
-  color: var(--paper);
-  border: 2px solid var(--ink);
-  padding: 0 0 0 22px;
-  box-shadow: 4px 4px var(--signal);
-}
-.hero .cta {
-  margin-top: clamp(23px, 3.8vh, 40px);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+  padding-left: 22px;
+  gap: 36px;
 }
 .cta b {
   display: grid;
   place-items: center;
-  border-left: 1px solid;
-  width: 48px;
-  height: 48px;
-  font: 24px Arial;
+  width: 54px;
+  height: 54px;
+  font: 26px Arial;
+  background: var(--signal);
 }
-.cta:hover,
-#pause:hover {
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 4px 4px var(--ink);
+.cta:hover b {
+  background: var(--ink);
+  color: var(--paper);
+  outline: 1px solid;
+  outline-offset: -1px;
 }
 .cta:active {
-  transform: translate(3px, 3px);
-  box-shadow: none;
+  transform: translateY(2px);
 }
 .credits {
-  margin-top: clamp(32px, 6vh, 72px);
-  font-size: 11px;
+  position: absolute;
+  left: var(--gutter);
+  top: clamp(24px, 5vh, 72px);
+  font-size: 10px;
+  gap: 24px;
 }
 .credits a {
   display: grid;
-  justify-items: center;
   align-items: center;
-  gap: 9px;
+  gap: 6px;
   grid-template-rows: auto 26px;
-  padding: 0 22px;
+  color: #bcbcbc;
 }
 .credits a + a {
-  border-left: 1px solid;
+  padding-left: 24px;
+  border-left: 1px solid var(--line);
 }
-.logo {
-  width: 122px;
+.logo,
+.qnx {
+  width: 136px;
   height: auto;
+  filter: brightness(0) invert(1);
 }
 .qnx {
-  width: 76px;
+  width: 75px;
+}
+.machine {
+  width: min(43vw, 63svh, 790px);
+  position: absolute;
+  right: max(1.5vw, calc((100vw - 1880px) / 2));
+  bottom: 13%;
+  aspect-ratio: 736 / 1313;
+  z-index: -1;
+}
+.arm {
+  opacity: 0.6;
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: auto;
+  pointer-events: none;
+}
+.mechanism {
+  width: 67%;
+  position: absolute;
+  /* Wheel centre at the jaw (16.2% of the cover illustration). */
+  right: 61.2%;
+  top: 68.6%;
+  transform: scaleX(-1);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  color: #bcbcb9;
+}
+.mechanism:active {
+  cursor: grabbing;
+}
+.mechanism:hover,
+.mechanism:focus-visible {
+  color: white;
 }
 .scroll,
-#pause {
+.controls {
   position: absolute;
-  bottom: 38px;
+  bottom: clamp(16px, 3.5vh, 52px);
+  height: 44px;
+  gap: 16px;
+  font-size: 12px;
 }
 .scroll {
-  gap: 12px;
-  font-size: 12px;
-  min-height: 44px;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
+  left: var(--gutter);
+}
+.controls {
+  right: var(--gutter);
+}
+.controls span {
+  color: #bdbdbd;
 }
 .scroll span,
 .plain b {
   font: 22px Arial;
 }
 #pause {
-  right: 3vw;
-  border: 2px solid;
+  border: 1px solid #aaa;
   width: 44px;
   height: 44px;
+  background: var(--ink);
+  font-size: 16px;
+}
+#pause:hover {
   background: var(--paper);
-  font-size: 15px;
+  color: var(--ink);
 }
 .credits a:hover,
 .scroll:hover,
@@ -267,68 +358,101 @@ footer a:hover,
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-@media (max-width: 900px) {
+.hero::after {
+  content: "";
+  position: absolute;
+  bottom: calc(clamp(16px, 3.5vh, 52px) + 22px);
+  left: calc(var(--gutter) + 188px);
+  right: calc(var(--gutter) + 184px);
+  height: 1px;
+  background: #ffffff55;
+}
+@media (max-width: 1100px) {
+  .hero {
+    --plate: 45vw;
+  }
   .meta {
-    font-size: 11px;
+    gap: 10px;
   }
-  .credits a {
-    padding: 0 14px;
-  }
-  .mechanism {
-    width: 53vw;
-  }
-  .left {
-    left: -24vw;
-  }
-  .right {
-    right: -24vw;
+  .machine {
+    right: 0;
+    width: min(45vw, 61svh);
   }
 }
 @media (max-width: 760px) {
   .hero {
-    min-height: max(670px, 100svh);
-    padding: 114px 0 130px;
-  }
-  .mechanism {
-    width: min(64vw, 320px);
-  }
-  .left {
-    left: max(-37vw, -185px);
-    top: auto;
-    bottom: -8%;
-    transform: rotate(180deg);
-  }
-  .right {
-    right: max(-37vw, -185px);
-    top: -8%;
-    transform: none;
-  }
-  h1 {
-    width: min(68vw, 340px);
-  }
-  .lead {
-    font-size: clamp(17px, 5vw, 23px);
-  }
-  .meta {
-    gap: 9px;
-    letter-spacing: 0;
+    --gutter: 9vw;
+    --plate: 82vw;
+    --arm-height: min(105vw, max(260px, 100svh - 41vw - 332px));
+    min-height: max(100svh, calc(332px + 41vw + var(--arm-height)));
+    padding: 135px var(--gutter) 0;
+    align-items: start;
   }
   .credits {
-    font-size: 10px;
-    margin-top: 32px;
+    top: 20px;
+    gap: 16px;
+    font-size: 9px;
   }
   .credits a {
-    padding: 0 10px;
+    gap: 3px;
+  }
+  .credits a + a {
+    padding-left: 16px;
   }
   .logo {
-    width: 104px;
+    width: 115px;
   }
   .qnx {
     width: 65px;
   }
-  .scroll {
+  .lead {
+    font-size: clamp(13px, 3.85vw, 22px);
+    bottom: calc(100% + 13px);
+    gap: 10px;
+  }
+  .drawing:after {
+    inset: -41px 0 -10px;
+  }
+  .dimension {
+    font-size: 8px;
+    right: calc(100% + 2.8vw);
+    gap: 4px;
+  }
+  .meta {
+    font-size: clamp(13px, 4.25vw, 24px);
+    margin: 18px 0;
+    gap: 10px;
+  }
+  .meta i {
+    width: 6px;
+    height: 6px;
+  }
+  .machine {
+    height: var(--arm-height);
+    width: auto;
+    right: 5vw;
+    bottom: 74px;
+  }
+  .grid {
+    mask-image: linear-gradient(180deg, black, transparent 82%);
+  }
+  .cta {
+    gap: 18px;
+    font-size: 12px;
+    padding-left: 16px;
+  }
+  .cta b {
+    width: 44px;
+    height: 44px;
+  }
+  .scroll,
+  .controls {
+    bottom: 14px;
     font-size: 10px;
     gap: 6px;
+  }
+  .hero::after {
+    display: none;
   }
 }
 
@@ -485,6 +609,7 @@ details p {
   flex-wrap: wrap;
 }
 .marks {
+  justify-content: center;
   margin: 44px 0;
 }
 .marks a {
@@ -571,23 +696,34 @@ h1 {
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero {
-    --lift: 24px;
-    --travel: 710ms cubic-bezier(.65,0,.16,1) 330ms backwards;
-    --arrive: 470ms cubic-bezier(.16,1,.3,1) backwards;
+    --lift: calc(50% - 16px);
+    --travel: 710ms cubic-bezier(0.65, 0, 0.16, 1) 330ms backwards;
+    --arrive: 470ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
   @media (max-width: 760px) {
-    .hero { --lift: 8px }
+    .hero {
+      --lift: calc(50svh - 135px);
+    }
   }
   /* Cancel the hero padding offset and start the axle at screen centre. */
-  .intro { animation: lift var(--travel) }
-  h1 { animation: align-hub var(--travel) }
+  .intro {
+    animation: lift var(--travel);
+  }
+  h1 {
+    animation: align-hub var(--travel);
+  }
   @keyframes lift {
-    from { transform: translateY(calc(50% + var(--lift))) }
+    from {
+      transform: translateY(var(--lift));
+    }
   }
   @keyframes align-hub {
-    from { transform: translate(21.8723%, -23.642%) }
+    from {
+      transform: translate(calc(50vw - var(--gutter) - 28.1277%), -23.642%);
+    }
   }
-  h1::before, h1::after {
+  h1::before,
+  h1::after {
     content: "";
     position: absolute;
     pointer-events: none;
@@ -599,56 +735,116 @@ h1 {
     width: 31.62055%;
     aspect-ratio: 1;
     translate: -50% -50%;
-    background: center / contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'-40%20-40%2080%2080'%3E%3Cpath%20fill%3D'%23fc5420'%20transform%3D'rotate(0)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(30)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(60)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(90)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(120)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(150)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(180)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(210)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(240)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(270)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(300)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(330)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3C%2Fsvg%3E");
-    animation: wind 835ms cubic-bezier(.37,.04,.28,1), retract 310ms 490ms both;
+    background: center / contain no-repeat
+      url("data:image/svg+xml,%3Csvg%20fill%3D'%23f8f7f3'%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'-40%20-40%2080%2080'%3E%3Cpath%20fill%3D'%23fc5420'%20transform%3D'rotate(0)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(30)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(60)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(90)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(120)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(150)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(180)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(210)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(240)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(270)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(300)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(330)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3C%2Fsvg%3E");
+    animation:
+      wind 835ms cubic-bezier(0.37, 0.04, 0.28, 1),
+      retract 310ms 490ms both;
   }
   @keyframes wind {
-    from { rotate: -210deg }
-    to { rotate: 30deg }
+    from {
+      rotate: -210deg;
+    }
+    to {
+      rotate: 30deg;
+    }
   }
   @keyframes retract {
-    from { visibility: visible; scale: 1 }
-    to { visibility: hidden; scale: .71 }
+    from {
+      visibility: visible;
+      scale: 1;
+    }
+    to {
+      visibility: hidden;
+      scale: 0.71;
+    }
   }
   /* Isolate the original letter so it registers exactly when the type opens. */
   h1::after {
     inset: 0;
     background: center / 100% 100% no-repeat url(forge-stacked.svg);
     clip-path: inset(0 60% 51% 16.6%);
-    filter: brightness(0);
     transform-origin: var(--hub);
     animation: hub 945ms backwards;
   }
   @keyframes hub {
-    0%, 52% { visibility: visible; transform: scale(1.025,.93) }
-    82%, 100% { visibility: visible; transform: scale(1) }
+    0%,
+    52% {
+      visibility: visible;
+      transform: scale(1.025, 0.93);
+    }
+    82%,
+    100% {
+      visibility: visible;
+      transform: scale(1);
+    }
   }
-  h1 img { animation: unfold 535ms 729ms backwards }
+  h1 img {
+    animation: unfold 535ms 729ms backwards;
+  }
   @keyframes unfold {
-    0% { clip-path: inset(0 71.8723% 51% 28.1277%) }
-    52% { clip-path: inset(0 0 51% 0) }
-    100% { clip-path: inset(0) }
+    0% {
+      clip-path: inset(0 71.8723% 51% 28.1277%);
+    }
+    52% {
+      clip-path: inset(0 0 51% 0);
+    }
+    100% {
+      clip-path: inset(0);
+    }
   }
-  .left { --entry: -105% }
-  .right { --entry: 105% }
-  .hero .mechanism { animation: engage 730ms cubic-bezier(.2,.75,.18,1) 735ms backwards }
-  @keyframes engage {
-    from { translate: var(--entry) 0 }
+  .machine {
+    animation: transfer 825ms cubic-bezier(0.2, 0.72, 0.2, 1) 580ms backwards;
   }
-  .hero::before, .hero::after { animation: measure 750ms 515ms backwards }
+  @keyframes transfer {
+    from {
+      opacity: 0;
+      translate: 0 -42px;
+    }
+  }
+  .drawing::before,
+  .drawing::after,
+  .hero::after {
+    animation: measure 760ms 510ms backwards;
+  }
   @keyframes measure {
-    from { clip-path: inset(0 50%) }
-    to { clip-path: inset(0) }
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
   }
-  .grid, .credits, .scroll, #pause { animation: develop 445ms 995ms backwards }
-  @keyframes develop { from { opacity: 0 } }
-  .lead { animation: rise var(--arrive) 940ms }
-  .meta { animation: rise var(--arrive) 1010ms }
-  .hero .cta { animation: rise var(--arrive) 1080ms }
+  .grid,
+  .credits,
+  .scroll,
+  .dimension,
+  .controls {
+    animation: develop 530ms 850ms backwards;
+  }
+  @keyframes develop {
+    from {
+      opacity: 0;
+    }
+  }
+  .lead {
+    animation: rise var(--arrive) 940ms;
+  }
+  .meta {
+    animation: rise var(--arrive) 1010ms;
+  }
+  .hero .cta {
+    animation: rise var(--arrive) 1080ms;
+  }
   @keyframes rise {
-    from { opacity: 0; translate: 0 12px }
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
   }
-  .hero:focus-within *, .hero:focus-within h1::before, .hero:focus-within h1::after {
+  .hero:focus-within *,
+  .hero:focus-within h1::before,
+  .hero:focus-within h1::after {
     animation-duration: 0s;
     animation-delay: 0s;
   }

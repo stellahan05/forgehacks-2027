@@ -31,24 +31,28 @@ let audio
 const svg=$('#drive'),tau=Math.PI*2,deg=180/Math.PI
 const distance=Math.hypot(256,155),axis=Math.atan2(155,256)*deg
 let ratio=2,theta=0,ax,ay,down=null,running=!matchMedia('(prefers-reduced-motion: reduce)').matches
-function gear(n,r,hot,id){
+function gear(n,r,id){
  const repeat=(count,fn)=>Array.from({length:count},(_,i)=>fn(i*tau/count)).join('')
  const point=(a,d)=>[Math.cos(a)*d,Math.sin(a)*d].map(v=>v.toFixed(2)).join(',')
  const path='M'+repeat(n,a=>[[-.5,-7],[-.29,-7],[-.17,5],[-.13,6],[.13,6],[.17,5],[.29,-7]].map(([u,h])=>point(a+u*tau/n,r+h)).join(' ')+' ')+'Z'
  const holes=repeat(6,a=>{const w=.34,p=r*.46,q=r*.78
  return 'M'+point(a-w,p)+' L'+point(a-w,q)+' A'+q+' '+q+' 0 0 1 '+point(a+w,q)+' L'+point(a+w,p)+' A'+p+' '+p+' 0 0 0 '+point(a-w,p)+'Z'})
- const edge=hot?'#ffaf85':'#c9c8bf',shade=hot?'#822909':'#121313'
- const ring=(radius,stroke,width=1,fill='none')=>'<circle r="'+radius+'" stroke="'+stroke+'" stroke-width="'+width+'" fill="'+fill+'"/>'
- return '<g id="'+id+'"><path id="shape'+id+'" fill-rule="evenodd" d="'+path+holes+'"/>'+repeat(11,a=>'<use href="#shape'+id+'" y="'+(11-Math.round(a*11/tau))+'" fill="'+shade+'" stroke="'+(hot?'#ad3912':'#565654')+'" stroke-width=".55"/>')+
- '<use href="#shape'+id+'" fill="url(#'+(hot?'copper':'iron')+')" stroke="'+edge+'" stroke-width="1.3"/>'+
- ring(r*.88,shade,2)+ring(r*.86,edge,.75)+ring(r*.39,edge,1,'#181918')+ring(r*.35,'#737370')+
- repeat(6,a=>'<g transform="translate('+point(a,r*.3)+')">'+ring(r*.021,'#a7a69c',1,'#090909')+'</g>')+
- ring(r*.225,'#ff7145',2,'#232424')+'<polygon points="'+repeat(6,a=>point(a,r*.135)+' ')+'" fill="#0c0c0c" stroke="#aaa"/>'+
- '<path d="M0 '+(-r*.8)+'v'+(-r*.104)+'" stroke="'+(hot?'white':'#ff6538')+'" stroke-width="5"/></g>'
+ const ring=(radius,width=1)=>'<circle r="'+radius+'" stroke-width="'+width+'"/>'
+ return `<g id="${id}" fill="none" stroke="currentColor">
+   <defs><path id="shape${id}" fill-rule="evenodd" d="${path+holes}"/></defs>
+   <use href="#shape${id}" y="10" stroke-width="2" opacity=".48"/>
+   <use href="#shape${id}" y="5" opacity=".35"/>
+   <use href="#shape${id}" stroke-width="2.2" fill="#0d0d0d"/>
+   ${ring(r*.88,1.6)}<circle r="${r*.84}" stroke-dasharray="1 4"/>
+   ${ring(r*.4,2)}${ring(r*.36)}
+   ${repeat(6,a=>'<g transform="translate('+point(a,r*.3)+')">'+ring(r*.024,2)+'</g>')}
+   ${ring(r*.225,2)}<polygon points="${repeat(6,a=>point(a,r*.135)+' ')}" stroke-width="2"/>
+   <path d="M0 ${-r*.81}v${-r*.117}" stroke="var(--signal)" stroke-width="7"/>
+ </g>`
 }
 function assemble(){
  ax=465-256*(ratio+1)/3;ay=380-155*(ratio+1)/3
- $('#cogs').innerHTML=gear(16*ratio,distance*ratio/3,false,'aGear')+gear(16,distance/3,true,'bGear')
+ $('#cogs').innerHTML=gear(16*ratio,distance*ratio/3,'aGear')+gear(16,distance/3,'bGear')
  paint()
 }
 function paint(){
@@ -63,7 +67,8 @@ function sync(){
 $('#pause').onclick=()=>{running=!running;sync()}
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 motion.onchange=()=>{if(motion.matches){running=false;sync()}}
-for(const surface of [svg,$('#mirror')]){
+{
+const surface=svg
 const xy=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(surface.getScreenCTM().inverse())
 surface.onpointerdown=e=>{
  if(down)return
@@ -105,3 +110,4 @@ new IntersectionObserver(([entry])=>{
  schedule()
 }).observe($('.hero'))
 assemble();sync()
+
