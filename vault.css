@@ -55,8 +55,12 @@
     inset-block: 0;
     width: 50%;
     background:
+      radial-gradient(circle at 14% 14%, #d6d8d733 0 2px, #101112 3px, transparent 5px),
+      radial-gradient(circle at 86% 26%, #d6d8d733 0 2px, #101112 3px, transparent 5px),
+      radial-gradient(circle at 18% 76%, #d6d8d733 0 2px, #101112 3px, transparent 5px),
+      radial-gradient(circle at 82% 84%, #d6d8d733 0 2px, #101112 3px, transparent 5px),
       url(vault-grain.webp) repeat 0 0 / 290px 144px,
-      radial-gradient(ellipse farthest-corner at var(--light) 13%, #434649 0%, #282a2c 36%, #161719 78%, #101113 100%);
+      radial-gradient(ellipse farthest-corner at var(--light) 13%, #55595a 0%, #292d2e 36%, #151718 78%, #0d0f10 100%);
     background-blend-mode: soft-light;
     box-shadow: 0 0 35px 8px #000a;
     animation: vault-slide var(--travel) cubic-bezier(.57, .04, .24, 1) var(--unlock) both;
