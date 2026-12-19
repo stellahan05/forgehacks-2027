@@ -17,13 +17,20 @@
     return;
   }
 
-  const cuts = [...board.querySelectorAll("[data-cut]")].map((path) => {
-    const [start, duration] = path.dataset.cut.split(" ").map(Number);
-    return { path, start, duration, length: path.getTotalLength() };
-  });
-  const details = [...board.querySelectorAll("[data-stage]")];
+  const gate = board.querySelector("#pcb-window path");
+  const heat = board.querySelector("#pcb-tail");
+  if (!gate || !heat) return;
+  const wordDuration = 1080;
+  const handoff = 70;
+  const first = 40;
+  const second = first + wordDuration + handoff;
+  const end = second + wordDuration;
   const clamp = (x) => Math.max(0, Math.min(x, 1));
-  const smooth = (x) => x * x * (3 - 2 * x);
+  // Constant cutting speed through most of a pass, with a gentle start and stop.
+  function travel(t) {
+    const u = clamp(t);
+    return u * (0.72 + 0.28 * u * (3 - 2 * u));
+  }
   let frame,
     current = 0;
 
@@ -32,11 +39,8 @@
     current++;
     hero.dataset.etched = "";
     hero.removeAttribute("data-etching");
-    for (const { path } of cuts) {
-      path.style.strokeDasharray = "";
-      path.style.strokeDashoffset = "";
-    }
-    for (const group of details) group.style.opacity = "";
+    gate.removeAttribute("transform");
+    heat.removeAttribute("gradientTransform");
     light.remove();
     light.width = light.height = 0;
     window.removeEventListener("resize", finish);
@@ -85,62 +89,100 @@
     const ctx = ink.getContext("2d", { willReadFrequently: true });
     ctx.drawImage(mark, 0, 0, ink.width, ink.height);
     const pixels = ctx.getImageData(0, 0, ink.width, ink.height).data;
-    const hot = document.createElement("canvas");
-    hot.width = ink.width;
-    hot.height = ink.height;
-    const heat = hot.getContext("2d");
-    heat.drawImage(ink, 0, 0);
-    heat.globalCompositeOperation = "source-in";
-    heat.fillStyle = "#ff4934";
-    heat.fillRect(0, 0, ink.width, ink.height);
-    const sw = box.width / ink.width,
-      sh = box.height / ink.height;
-    const rows = Array.from({ length: 48 }, (_, i) => {
-      const top = (i % 24) * 10 + (i < 24 ? 0 : 259);
-      const y = Math.round((top * ink.height) / 499);
-      const h = Math.round(((top + 10) * ink.height) / 499) - y;
-      return {
-        y,
-        h,
-        pass: Math.floor(i / 12),
-        start: 55 + Math.floor(i / 12) * 565 + (i % 12) * 10,
-      };
-    });
+    const sw = box.width / ink.width;
+    // The source has two 240-unit words, with a 19-unit gap. Both passes start
+    // at the left edge. A slight rake exposes tall vertical stems progressively.
+    const words = [
+      { start: first, top: 0 },
+      { start: second, top: 259 },
+    ];
     return (time) => {
-      let point;
-      for (const { y, h, pass, start } of rows) {
-        const u = clamp((time - start) / 480);
-        if (!u) continue;
-        const forward = pass % 2 === 1;
-        const width = Math.round(ink.width * (0.68 * u + 0.32 * smooth(u)));
-        if (width < 1) continue;
-        const left = forward ? 0 : ink.width - width;
-        const strip = (image, x, w) =>
-          pen.drawImage(
-            image,
-            x,
-            y,
-            w,
-            h,
-            box.x + x * sw,
-            box.y + y * sh,
-            w * sw,
-            h * sh,
-          );
-        strip(ink, left, width);
-        if (u === 1) continue;
-        const edge = forward ? width - 1 : left;
-        // Each stroke keeps a red tail for a few milliseconds after contact.
-        const tail = Math.min(width, Math.round(ink.width * 0.034));
-        pen.globalAlpha = 0.78 * clamp((1 - u) * 10);
-        strip(hot, forward ? width - tail : left, tail);
-        pen.globalAlpha = 1;
-        const mid = y + Math.floor(h / 2);
-        if (!point && pixels[4 * (ink.width * mid + edge) + 3] > 120)
-          point = { x: box.x + edge * sw, y: box.y + mid * sh };
+      for (const { start, top } of words) {
+        if (time <= start) continue;
+        const y = box.y + (top * box.height) / 499;
+        const height = (240 * box.height) / 499;
+        const t = travel((time - start) / wordDuration);
+        const slant = height * 0.12;
+        const edge = t * (box.width + slant + 30);
+        pen.save();
+        pen.translate(box.x, y);
+        pen.save();
+        pen.beginPath();
+        pen.moveTo(-slant, 0);
+        pen.lineTo(edge, 0);
+        pen.lineTo(edge - slant, height);
+        pen.lineTo(-slant, height);
+        pen.closePath();
+        pen.clip();
+        pen.drawImage(
+          ink,
+          0,
+          (top * ink.height) / 499,
+          ink.width,
+          (240 * ink.height) / 499,
+          0,
+          0,
+          box.width,
+          height,
+        );
+        if (t < 1) {
+          // Heat only the ink that has just been cut, never the counter of a letter.
+          const trail = pen.createLinearGradient(edge - 30, 0, edge, 3.6);
+          trail.addColorStop(0, "rgba(245,38,21,0)");
+          trail.addColorStop(0.75, "#ff4430");
+          trail.addColorStop(0.91, "#ff9871");
+          trail.addColorStop(1, "#fff8ee");
+          pen.globalCompositeOperation = "source-atop";
+          pen.fillStyle = trail;
+          pen.fillRect(edge - slant - 32, 0, slant + 32, height);
+        }
+        pen.restore();
+        if (t < 1) {
+          // Fixed scan lines keep the contact points from jumping up and down.
+          for (const line of [15, 115, 225]) {
+            const v = (line * height) / 240;
+            const x = edge - 0.12 * v;
+            if (x < 0 || x >= box.width) continue;
+            const col = Math.floor(x / sw);
+            const row = Math.floor(((top + line) * ink.height) / 499);
+            const alpha = pixels[(row * ink.width + col) * 4 + 3] / 255;
+            if (!alpha) continue;
+            pen.save();
+            pen.translate(x, v);
+            pen.scale(0.72, 0.72);
+            flare(0, 0, alpha * 0.88, time + line);
+            pen.restore();
+          }
+        }
+        pen.restore();
       }
-      if (point) flare(point.x, point.y, 0.97, time);
     };
+  }
+
+  function plotBoard(time, box) {
+    // One continuous pass. Only the routing layer is clipped, so the processor
+    // and five IC packages are visible throughout, including before hydration.
+    const x = -18 + 706 * travel((time - first) / (end - first));
+    gate.setAttribute("transform", `translate(${x} 0)`);
+    heat.setAttribute("gradientTransform", `matrix(1 0 -.06 1 ${x} 0)`);
+    // Follow the horizontal copper runs. The angled edge also cuts vertical traces.
+    for (const [y, from, to] of [
+      [44, 39, 529],
+      [688, 39, 510],
+      [350, 141, 168],
+      [117, 313, 382],
+      [537, 468, 496],
+    ]) {
+      const tip = x - y * 0.06;
+      if (tip <= from || tip >= to) continue;
+      const glow = clamp(Math.min(tip - from, to - tip) / 14);
+      flare(
+        box.x + (tip * box.width) / 600,
+        box.y + (y * box.height) / 720,
+        glow * 0.74,
+        time + y,
+      );
+    }
   }
 
   async function play(event) {
@@ -170,8 +212,6 @@
       hero.append(light);
       hero.dataset.etched = "";
       hero.dataset.etching = "";
-      for (const cut of cuts)
-        cut.path.style.strokeDasharray = String(cut.length);
       window.addEventListener("resize", finish);
       window.addEventListener("pagehide", finish);
       reduced.addEventListener("change", finish);
@@ -179,28 +219,10 @@
       function draw(now) {
         if (id !== current) return;
         const time = Math.max(0, now - start);
-        if (time >= 2470 || !hero.isConnected) return finish();
+        if (time >= end + 20 || !hero.isConnected) return finish();
         pen.clearRect(0, 0, root.width, root.height);
         letters(time);
-        for (const group of details) {
-          const alpha = Number(group.getAttribute("opacity") || 1);
-          group.style.opacity = String(
-            alpha * smooth(clamp((time - Number(group.dataset.stage)) / 430)),
-          );
-        }
-        for (const { path, length, start, duration } of cuts) {
-          const t = clamp((time - start) / duration);
-          const distance = length * (0.65 * t + 0.35 * smooth(t));
-          path.style.strokeDashoffset = String(length - distance);
-          if (t === 0 || t === 1) continue;
-          const p = path.getPointAtLength(distance);
-          flare(
-            pcb.x + (p.x * pcb.width) / 600,
-            pcb.y + (p.y * pcb.height) / 720,
-            0.84,
-            time,
-          );
-        }
+        plotBoard(time, pcb);
         frame = requestAnimationFrame(draw);
       }
       draw(start);
