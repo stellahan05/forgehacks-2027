@@ -1,14 +1,4 @@
 const $=s=>document.querySelector(s)
-const agenda=[
-[['5 PM','Check-in & sponsor booths'],['6 PM','Team formation'],['7 PM','Dinner'],['8 PM','Opening ceremony'],['8:30 PM','CAD workshop'],['9:15 PM','Electronics workshop'],['10 PM','Build starts']],
-[['All day','Build time & mentorship'],['8 AM','Breakfast'],['Daytime','Optional workshops'],['Noon','Lunch'],['6 PM','Dinner']],
-[['8 AM','Breakfast'],['9 AM','3D printing cutoff'],['10 AM','Submissions due'],['11 AM','Demos & judging'],['1 PM','Lunch'],['2 PM','Awards'],['3 PM','Equipment return']]]
-const days=[...document.querySelectorAll('#days button')]
-days.forEach((button,i)=>button.onclick=()=>{
- days.forEach(b=>b.setAttribute('aria-pressed',b===button))
- $('#agenda').innerHTML=agenda[i].map(([time,title])=>'<div class="row"><span>'+time+'</span>'+title+'</div>').join('')
-})
-days[0].click()
 let audio
 ;['C','D','E','F','G','A','B','C′'].forEach((key,i)=>{
  const b=document.createElement('button')

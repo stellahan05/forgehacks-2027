@@ -58,7 +58,6 @@ footer {
 .split > div {
   text-shadow: 0 1px #0008;
 }
-.row,
 details {
   border-color: #aeb0aa66;
 }
@@ -251,7 +250,6 @@ h1 {
 .plain,
 footer,
 .end,
-.row,
 .affiliates,
 .marks,
 .controls {
@@ -275,8 +273,6 @@ footer,
 .scroll,
 small,
 .plain,
-#days button,
-.row span,
 footer,
 .marks span,
 .controls {
@@ -590,11 +586,8 @@ p a,
   background: #101110;
   padding: 6%;
 }
-#keys,
-#days {
-  display: flex;
-}
 #keys {
+  display: flex;
   gap: 3px;
   margin: 24px 0 12px;
 }
@@ -613,43 +606,14 @@ p a,
   color: var(--ink);
   transform: translateY(3px);
 }
-#days {
-  border: 1px solid;
-}
-#days button {
-  flex: 1;
-  padding: 16px 0;
-  font-size: 16px;
-}
-#days button + button {
-  border-left: 1px solid var(--paper);
-}
-#days button:hover {
-  box-shadow: inset 0 -4px var(--signal);
-}
-#days [aria-pressed="true"] {
-  background: var(--paper);
-  color: var(--ink);
-}
-.row,
 details {
   padding: 18px 0;
   border-bottom: 1px solid;
 }
-.row,
 .end,
 footer {
   justify-content: space-between;
   gap: 16px;
-}
-.row {
-  text-align: right;
-}
-.row span {
-  flex-shrink: 0;
-}
-#agenda {
-  min-height: 390px;
 }
 summary {
   cursor: pointer;
@@ -758,12 +722,6 @@ footer {
   }
   .marks .qnx {
     width: 90%;
-  }
-  #agenda {
-    min-height: 0;
-  }
-  .row {
-    font-size: 15px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
