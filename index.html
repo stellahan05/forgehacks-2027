@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — Hacker Preview</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — Hacker Preview</title><link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="gear-wheel.svg"><link rel="preload" as="image" href="gear-pinion.svg"><link rel="stylesheet" href="style.css"></head>
 <body id="top">
 <main>
 <section class="hero" aria-label="ForgeHacks 2027">
@@ -9,29 +9,20 @@
 </div>
 <div class="machine">
 <svg id="drive" class="mechanism" viewBox="0 0 620 535" role="img" aria-label="Drag the gears or use the arrow keys to turn them.">
-<defs>
-  <linearGradient id="steel" x1="0%" y1="0%" x2="80%" y2="100%">
-    <stop stop-color="#666863"/>
-    <stop offset=".25" stop-color="#363733"/>
-    <stop offset=".61" stop-color="#191a19"/>
-    <stop offset="1" stop-color="#41423f"/>
-  </linearGradient>
-  <linearGradient id="mill" x1="16%" y1="0%" x2="74%" y2="100%">
-    <stop stop-color="#f9f8f4"/>
-    <stop offset=".25" stop-color="#b1b1ac"/>
-    <stop offset=".48" stop-color="#ecece8"/>
-    <stop offset=".64" stop-color="#d5d5cf"/>
-    <stop offset=".9" stop-color="#93938e"/>
-    <stop offset="1" stop-color="#c3c3be"/>
-  </linearGradient>
-</defs>
 <g id="assembly">
 <g class="guides" fill="none" stroke="#92928e" stroke-width="1.5">
 <path d="M0 225H620M209 0V535M0 380H620M465 0V535" stroke-dasharray="9 6 1 6"/>
-<circle cx="209" cy="225" r="203"/><circle cx="209" cy="225" r="193" stroke-dasharray="2 5"/>
-<circle cx="465" cy="380" r="115"/><path d="M209 225L465 380M0 15h14m-7 -7v14M600 510h14m-7 -7v14M562 320h42V116h-66"/>
+<circle cx="209" cy="225" r="220"/><circle cx="209" cy="225" r="226" stroke-dasharray="2 5"/>
+<circle cx="465" cy="380" r="120"/><path d="M209 225L465 380M0 15h14m-7 -7v14M600 510h14m-7 -7v14M562 320h42V116h-66"/>
 </g>
-<g id="cogs"></g></g></svg>
+<g id="aGear" transform="translate(209 225) rotate(31.194)">
+  <g class="wheel"><image href="gear-wheel.svg" x="-216" y="-216" width="432" height="432"/></g>
+</g>
+<g class="feed">
+  <g id="bGear" transform="translate(465 380) rotate(226.194)">
+    <g class="pinion"><image href="gear-pinion.svg" x="-116" y="-116" width="232" height="232"/></g>
+  </g>
+</g></g></svg>
 
 </div>
 <div class="controls"><span>Drag to turn</span><button id="pause" aria-label="Pause gears">Ⅱ</button></div>
