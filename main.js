@@ -52,7 +52,7 @@ if (!motion.matches) {
 
   // Draw the real vector geometry, sequencing the components and their strokes.
   // Existing patterned strokes retain their original dash patterns.
-  const components = document.querySelectorAll("#encoder-drawing > .encoder-component");
+  const components = document.querySelectorAll(".bizbot > g");
   for (const [componentIndex, component] of [...components].entries()) {
     const lines = component.querySelectorAll("path, circle, rect, line, polyline, polygon, use");
     for (const [lineIndex, line] of [...lines].entries()) {

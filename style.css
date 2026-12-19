@@ -430,7 +430,6 @@ p a,
     "intro assembly"
     "resources assembly"
     "link assembly";
-  view-timeline-name: --assembly;
 }
 #about-heading {
   grid-area: title;
@@ -527,8 +526,8 @@ p a,
   position: relative;
   z-index: -1;
   grid-area: assembly;
-  align-self: center;
-  width: 112%;
+  place-self: center;
+  width: 100%;
   pointer-events: none;
 }
 .assembly::before {
@@ -543,9 +542,32 @@ p a,
   background-position: center;
   mask-image: radial-gradient(ellipse closest-side, #000 28%, transparent);
 }
-.assembly svg {
+.bizbot {
+  view-timeline-name: --bizbot;
   overflow: visible;
   color: #e4e5e2;
+}
+
+/* The face and PCB meet at x=358. The rear shell seats against the
+   32-unit bevel, projected onto the same (0.86, -0.4) mounting axis. */
+.bizbot .housing {
+  --open: -43px;
+  --closed: -180.48px;
+}
+.bizbot .board {
+  --open: -21.5px;
+  --closed: -66px;
+}
+.bizbot .face {
+  --open: 0px;
+  --closed: 146px;
+}
+.bizbot .screws {
+  --open: 26.66px;
+  --closed: 53.32px;
+}
+.bizbot :is(.housing, .board, .face, .screws) {
+  transform: translate(var(--open), calc(var(--open) * -0.4 / 0.86));
 }
 
 /* Scroll-scrubbed drafting. The original edges take over at full progress. */
@@ -581,7 +603,7 @@ details[data-draft-complete="true"] > summary > .draft-outline {
   }
   .brand-link:focus-visible .sponsor-mark { clip-path: none; }
 
-  /* Every encoder stroke has its own distance along the scroll timeline.
+  /* Every BizBot stroke has its own distance along the scroll timeline.
      The line length is normalized, so even tiny fasteners draw accurately. */
   .assembly[data-draft-complete="false"] :is(.draft-stroke, .draft-detail) {
     --line-progress: clamp(0, calc((var(--draft-progress, 0) - var(--line-start, 0)) / .2), 1);
@@ -608,50 +630,36 @@ details[data-draft-complete="true"] > summary > .draft-outline {
     100% { transform: translateX(0); }
   }
   @supports (animation-timeline: view()) {
-    /* Move on the same projected axis as the screw holes. The measured
-       offsets are in SVG units relative to the stationary circuit board. */
-    .assembly .encoder-component:not(.circuit) {
-      animation: fit-part 1s cubic-bezier(0.68, 0, 0.46, 1) both;
-      animation-timeline: --assembly;
-      animation-range: entry 72% exit 30%;
+    .bizbot :is(.housing, .board, .face, .screws, .guides) {
+      animation: seat-hardware 1s ease-in-out both;
+      animation-timeline: --bizbot;
+      animation-range: cover 52% cover 65%;
     }
-    .assembly .housing {
-      --travel: -123px;
+    .bizbot .guides {
+      animation-name: fade-guides;
     }
-    .assembly .bezel {
-      --travel: 140px;
+    .bizbot .screws {
+      animation-range: cover 62% cover 68%;
     }
-    .assembly .bolts {
-      --travel: 203.6px;
-    }
-    .assembly .dial {
-      --travel: 263px;
-    }
-    .assembly .encoder-component.guides {
-      animation-name: hide-guides;
-    }
-    @media (min-width: 901px) {
-      .assembly {
-        animation: pass-under 1s linear both;
-        animation-timeline: --assembly;
-        animation-range: exit 0% exit 100%;
+    /* Finish while the antennae are still in view on shorter screens. */
+    @media (min-aspect-ratio: 3/2) {
+      .bizbot :is(.housing, .board, .face, .guides) {
+        animation-range: cover 45% cover 57%;
+      }
+      .bizbot .screws {
+        animation-range: cover 55% cover 60%;
       }
     }
   }
 }
-@keyframes fit-part {
+@keyframes seat-hardware {
   to {
-    transform: translate(var(--travel), calc(var(--travel) * -0.46875));
+    transform: translate(var(--closed), calc(var(--closed) * -0.4 / 0.86));
   }
 }
-@keyframes hide-guides {
+@keyframes fade-guides {
   to {
     opacity: 0;
-  }
-}
-@keyframes pass-under {
-  to {
-    transform: translateY(min(76svh, 49vw, 810px));
   }
 }
 @media (max-width: 900px) {
@@ -671,22 +679,15 @@ details[data-draft-complete="true"] > summary > .draft-outline {
     margin-bottom: 0;
   }
   .assembly {
-    width: min(106%, 520px);
-    justify-self: center;
+    width: min(100%, 500px);
     margin-block: 20px;
-    view-timeline-name: --component;
   }
   .assembly::before {
     inset: -15% -22%;
     background-size: 30px 30px;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .assembly .encoder-component:not(.circuit) {
-        animation-timeline: --component;
-        animation-range: cover 30% cover 81%;
-      }
-    }
+  .bizbot {
+    stroke-width: 2.6;
   }
 }
 @media (max-width: 540px) {
