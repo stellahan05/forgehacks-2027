@@ -1,8 +1,9 @@
 /* Sponsor wall */
 .sponsors {
+  --surface: #0b0c0c;
   --rule: #ffffff26;
   padding: clamp(48px, 5.5vw, 96px) max(6vw, calc((100% - 1460px) / 2));
-  background: #0b0c0c;
+  background: var(--surface);
   border-top: 1px solid var(--rule);
   color: var(--paper);
 }
@@ -14,12 +15,15 @@
   justify-content: space-between;
   margin-bottom: clamp(24px, 3vw, 48px);
 }
+.mlh-corner ~ main .sponsor-heading {
+  padding-right: max(0px, calc(94px - 6vw));
+}
 .sponsor-heading h2 {
   margin: 0;
   font-size: clamp(44px, 6.2vw, 96px);
   font-variation-settings: "wght" 580;
   font-weight: 500;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.036em;
   line-height: 1;
   text-transform: none;
 }
@@ -38,7 +42,7 @@
   gap: 0.55em;
   font-size: clamp(16px, 1.4vw, 22px);
   font-variation-settings: "wght" 480;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
 }
 .sponsor-contact svg {
   color: var(--signal);
@@ -99,16 +103,23 @@
   overflow: hidden;
   border-right: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
-  outline-offset: -3px;
+  background: var(--surface);
+}
+.brand-link:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
+}
+.brand-link:focus-visible::after {
+  display: none;
 }
 .brand-link::before {
   content: "";
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    ellipse min(85%, 440px) 155% at var(--light-x, 50%) var(--light-y, 50%),
-    #ff632439,
-    #fb4e1416 58%,
+    ellipse 80% 155% at var(--light-x, 50%) var(--light-y, 50%),
+    #ff632448,
+    #fb4e141c 56%,
     transparent 100%
   );
   opacity: var(--lit, 0);
@@ -149,7 +160,42 @@
 /* Balance the different proportions and built-in margins of the artwork. */
 .qnx-mark {
   --size: min(41%, 22vw, 366px);
-  --rest: 0.92;
+  --rest: 0.88;
+}
+/* The title mark sits on a calibrated dial. Only the scale rotates. */
+.qnx-mark::before,
+.qnx-mark::after {
+  content: "";
+  position: absolute;
+  width: 168%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.qnx-mark::before {
+  border: 1px solid #ffffff24;
+  outline: 1px solid #ffffff0e;
+  outline-offset: 5px;
+}
+.qnx-mark::after {
+  background:
+    conic-gradient(
+      from 75deg,
+      var(--signal) 0deg 1deg,
+      transparent 1deg 180deg,
+      var(--signal) 180deg 181deg,
+      transparent 181deg
+    ),
+    repeating-conic-gradient(#ffffff66 0deg 0.38deg, transparent 0.38deg 15deg),
+    repeating-conic-gradient(#ffffff30 0deg 0.25deg, transparent 0.25deg 3deg);
+  mask: radial-gradient(
+    closest-side,
+    transparent 93%,
+    #000 93.5% 97.5%,
+    transparent 98%
+  );
+  transform: rotate(var(--turn, 0deg));
+  transition: transform 620ms cubic-bezier(0.22, 0.7, 0.2, 1);
 }
 .cognition,
 .deepspace {
@@ -164,10 +210,11 @@
   width: 1.25em;
 }
 .ombligo {
-  --size: 62%;
+  --size: 66%;
 }
 .joescan {
-  --size: 61%;
+  --size: 57%;
+  top: -2%;
   mix-blend-mode: screen;
 }
 .joescan img {
@@ -188,7 +235,7 @@
   filter: grayscale(1);
 }
 .tech-access {
-  --size: 72%;
+  --size: 74%;
 }
 .ntop {
   --size: 41%;
@@ -218,12 +265,14 @@
   .brand-link:hover {
     --lit: 1;
     --zoom: 1.12;
+    --turn: 30deg;
     --strength: 1;
   }
 }
 .brand-link:is(:focus-visible, :active) {
   --lit: 1;
   --zoom: 1.12;
+  --turn: 30deg;
   --strength: 1;
 }
 .brand-link:focus-visible::before {
@@ -255,13 +304,13 @@
   }
   .inkind-tier {
     --columns: 3;
-    --height: clamp(64px, 12vw, 96px);
+    --height: clamp(72px, 13vw, 106px);
   }
 }
 @media (max-width: 540px) {
   .sponsor-heading {
     align-items: center;
-    gap: 4px;
+    gap: 0 4px;
   }
   .sponsor-heading h2 {
     font-size: clamp(36px, 10vw, 50px);
@@ -271,7 +320,7 @@
     gap: 0.35em;
   }
   .bronze-tier {
-    --height: 68px;
+    --height: 72px;
   }
   .bronze-tier .notability,
   .bronze-tier .tech-access {
@@ -284,19 +333,21 @@
     --columns: 2;
   }
   .inkind-tier .sponsor-mark {
-    max-width: 52%;
+    max-width: 56%;
   }
   .inkind-tier .deepspace {
-    font-size: 8cqi;
+    font-size: 8.6cqi;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .brand-link::before,
   .brand-link::after,
+  .qnx-mark::after,
   .sponsor-mark,
   .sponsor-contact svg {
     transition: none;
   }
+  .qnx-mark::after,
   .sponsor-mark,
   .sponsor-contact:is(:hover, :focus-visible) svg {
     transform: none;
