@@ -668,6 +668,7 @@ details p {
 .hero .arm-mount { filter: drop-shadow(0 0 10px #fff2); }
 .hero .mechanism { filter: grayscale(.95) contrast(1.2) drop-shadow(0 16px 20px #000); }
 .hero .guides { stroke: #c8d0d033; }
+.hero .machine { display: none !important; }
 .marks,
 .affiliates {
   gap: clamp(18px, 4vw, 68px);
