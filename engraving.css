@@ -47,12 +47,11 @@
   height: 100%;
   z-index: 1;
 }
-.hero[data-etching] .pcb-plot {
-  clip-path: url(#pcb-window);
+.hero[data-etching] .pcb-pins {
+  clip-path: url(#pcb-pin-window);
 }
-.hero[data-etching] .pcb-hot {
-  display: inline;
-  filter: drop-shadow(0 0 3px #ff3929);
+.hero[data-etching] .pcb-details {
+  clip-path: url(#pcb-field);
 }
 .hero[data-etching] .drawing img {
   opacity: 0;
