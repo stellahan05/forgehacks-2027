@@ -548,8 +548,7 @@ p a,
   color: #e4e5e2;
 }
 
-/* Scroll-activated drafting. The SVG lines occupy the existing panel edges,
-   so nothing shifts as the plotter completes each section. */
+/* Scroll-scrubbed drafting. The original edges take over at full progress. */
 .draft-outline {
   position: absolute;
   inset: 0;
@@ -564,66 +563,40 @@ p a,
   stroke: #d7e2df;
   stroke-width: 1;
   stroke-dasharray: 1;
-  stroke-dashoffset: 1;
+  stroke-dashoffset: calc(1 - var(--draft-progress, 1));
+}
+[data-draft-complete="true"] > .draft-outline,
+details[data-draft-complete="true"] > summary > .draft-outline {
+  visibility: hidden;
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-draft]:not(.assembly, .event-reminder) { position: relative; }
-  [data-draft="pending"]:not(.assembly, .event-reminder),
-  [data-draft="drawing"]:not(.assembly, .event-reminder) {
+  [data-draft-complete="false"]:not(.assembly, .event-reminder) {
     border-color: transparent;
   }
-  [data-draft="drawing"] > .draft-outline path,
-  details[data-draft="drawing"] > summary > .draft-outline path {
-    animation: plot-outline 920ms cubic-bezier(.3,.1,.35,1) var(--draft-delay, 0ms) both;
-  }
-  @keyframes plot-outline {
-    0% { stroke-dashoffset: 1; stroke: #d7e2df; }
-    78% { stroke-dashoffset: 0; stroke: #d7e2df; }
-    100% { stroke-dashoffset: 0; stroke: #ffffff36; }
-  }
 
-  .brand-link[data-draft="pending"] .sponsor-mark,
-  .assembly[data-draft="pending"] svg {
-    clip-path: inset(0 100% 0 0);
+  .brand-link[data-draft-complete="false"] .sponsor-mark,
+  .event-reminder[data-draft-complete="false"]::before {
+    clip-path: inset(0 calc((1 - var(--draft-progress, 0)) * 100%) 0 0);
   }
-  .brand-link[data-draft="drawing"] .sponsor-mark {
-    animation: plot-mark 620ms ease-out calc(var(--draft-delay, 0ms) + 180ms) both;
+  .brand-link:focus-visible .sponsor-mark { clip-path: none; }
+
+  /* Every encoder stroke has its own distance along the scroll timeline.
+     The line length is normalized, so even tiny fasteners draw accurately. */
+  .assembly[data-draft-complete="false"] :is(.draft-stroke, .draft-detail) {
+    --line-progress: clamp(0, calc((var(--draft-progress, 0) - var(--line-start, 0)) / .2), 1);
   }
-  .assembly[data-draft="drawing"] svg {
-    animation: plot-assembly 1550ms cubic-bezier(.24,.05,.33,1) both;
+  .assembly[data-draft-complete="false"] .draft-stroke {
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--line-progress));
+    fill-opacity: var(--line-progress);
   }
-  .assembly[data-draft="drawing"]::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: #e3f2ee;
-    box-shadow: 0 0 12px #d7f0eb99;
-    pointer-events: none;
-    animation: plot-beam 1550ms cubic-bezier(.24,.05,.33,1) both;
+  .assembly[data-draft-complete="false"] .draft-detail {
+    opacity: var(--line-progress);
   }
-  .event-reminder[data-draft="pending"]::before { clip-path: inset(0 100% 0 0); }
-  .event-reminder[data-draft="drawing"]::before { animation: plot-mark 1100ms ease-out both; }
-  @keyframes plot-mark {
-    from { clip-path: inset(0 100% 0 0); }
-    to { clip-path: inset(0); }
-  }
-  @keyframes plot-assembly {
-    0% { clip-path: inset(-12% 100% -12% -12%); }
-    35% { clip-path: inset(-12% 69% -12% -12%); }
-    59% { clip-path: inset(-12% 30% -12% -12%); }
-    100% { clip-path: inset(-12% -12% -12% -12%); }
-  }
-  @keyframes plot-beam {
-    0% { left: 0; opacity: 0; }
-    8% { opacity: .8; }
-    35% { left: 31%; }
-    59% { left: 70%; }
-    95% { opacity: .8; }
-    100% { left: 100%; opacity: 0; }
-  }
-  .brand-link:focus-visible .sponsor-mark { clip-path: none; animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draft-outline { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .schedule-link-marker { animation: schedule-marker 3s ease-in-out infinite; }
@@ -637,7 +610,7 @@ p a,
   @supports (animation-timeline: view()) {
     /* Move on the same projected axis as the screw holes. The measured
        offsets are in SVG units relative to the stationary circuit board. */
-    .assembly use[class] {
+    .assembly .encoder-component:not(.circuit) {
       animation: fit-part 1s cubic-bezier(0.68, 0, 0.46, 1) both;
       animation-timeline: --assembly;
       animation-range: entry 72% exit 30%;
@@ -654,7 +627,7 @@ p a,
     .assembly .dial {
       --travel: 263px;
     }
-    .assembly use.guides {
+    .assembly .encoder-component.guides {
       animation-name: hide-guides;
     }
     @media (min-width: 901px) {
@@ -709,7 +682,7 @@ p a,
   }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      .assembly use[class] {
+      .assembly .encoder-component:not(.circuit) {
         animation-timeline: --component;
         animation-range: cover 30% cover 81%;
       }

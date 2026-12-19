@@ -10,16 +10,10 @@ for (const link of document.querySelectorAll(".brand-link")) {
   });
 }
 
-// Plot the actual panel edges when they enter the viewport. Content stays readable
-// during the drawing, and the original borders take over after the last stroke.
-if (!motion.matches && "IntersectionObserver" in window) {
-  const drawingObserver = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.dataset.draft = "drawing";
-      drawingObserver.unobserve(entry.target);
-    }
-  }, { rootMargin: "0px 0px -9% 0px", threshold: 0 });
+// One scroll position corresponds to one drafting state, in either direction.
+// Begin just below the viewport and complete before the content reaches its center.
+if (!motion.matches) {
+  const drawings = [];
 
   const edges = [
     [".sponsor-roster, .prize-grid", "M0 100 V0 H100"],
@@ -31,7 +25,7 @@ if (!motion.matches && "IntersectionObserver" in window) {
   const svgNamespace = "http://www.w3.org/2000/svg";
 
   for (const [selector, outline] of edges) {
-    for (const [index, panel] of [...document.querySelectorAll(selector)].entries()) {
+    for (const panel of document.querySelectorAll(selector)) {
       const drawing = document.createElementNS(svgNamespace, "svg");
       drawing.setAttribute("viewBox", "0 0 100 100");
       drawing.setAttribute("preserveAspectRatio", "none");
@@ -46,34 +40,59 @@ if (!motion.matches && "IntersectionObserver" in window) {
       // A closed FAQ only renders its summary, including its drafting line.
       const drawingHost = panel.matches("details") ? panel.querySelector("summary") : panel;
       drawingHost.append(drawing);
-      panel.style.setProperty("--draft-delay", `${index % 4 * 85}ms`);
-      panel.dataset.draft = "pending";
-      path.addEventListener("animationend", event => {
-        if (event.animationName !== "plot-outline") return;
-        panel.dataset.draft = "complete";
-        drawing.remove();
-      });
-      drawingObserver.observe(panel);
+      panel.dataset.draft = "scrub";
+      drawings.push(panel);
     }
   }
 
   for (const illustration of document.querySelectorAll(".assembly, .event-reminder")) {
-    illustration.dataset.draft = "pending";
-    illustration.addEventListener("animationend", event => {
-      if (["plot-assembly", "plot-beam", "plot-mark"].includes(event.animationName)) {
-        illustration.dataset.draft = "complete";
-      }
-    });
-    drawingObserver.observe(illustration);
+    illustration.dataset.draft = "scrub";
+    drawings.push(illustration);
   }
 
-  function revealAll() {
-    if (!motion.matches) return;
-    drawingObserver.disconnect();
-    for (const element of document.querySelectorAll("[data-draft]")) {
-      element.dataset.draft = "complete";
+  // Draw the real vector geometry, sequencing the components and their strokes.
+  // Existing patterned strokes retain their original dash patterns.
+  const components = document.querySelectorAll("#encoder-drawing > .encoder-component");
+  for (const [componentIndex, component] of [...components].entries()) {
+    const lines = component.querySelectorAll("path, circle, rect, line, polyline, polygon, use");
+    for (const [lineIndex, line] of [...lines].entries()) {
+      const start = componentIndex * .095 + lineIndex / Math.max(1, lines.length) * .30;
+      line.style.setProperty("--line-start", start.toFixed(3));
+      if (line.localName === "use" || line.closest("[stroke-dasharray]")) {
+        line.classList.add("draft-detail");
+      } else {
+        if (!line.hasAttribute("pathLength")) line.setAttribute("pathLength", "1");
+        line.classList.add("draft-stroke");
+      }
     }
-    document.querySelectorAll(".draft-outline").forEach(drawing => drawing.remove());
   }
-  motion.addEventListener("change", revealAll);
+
+  let scheduled = false;
+  function updateDrawings() {
+    scheduled = false;
+    const height = window.innerHeight;
+    const atEnd = window.scrollY + height >= document.documentElement.scrollHeight - 2;
+    const progress = drawings.map(element => {
+      const top = element.getBoundingClientRect().top;
+      const start = height * 1.18;
+      const finish = height * .43;
+      return motion.matches || (atEnd && top < height) ? 1 : Math.max(0, Math.min(1, (start - top) / (start - finish)));
+    });
+    drawings.forEach((element, index) => {
+      const value = progress[index];
+      element.style.setProperty("--draft-progress", value.toFixed(4));
+      element.dataset.draftComplete = String(value >= 1);
+    });
+  }
+  function scheduleDrawings() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(updateDrawings);
+  }
+  window.addEventListener("scroll", scheduleDrawings, { passive: true });
+  window.addEventListener("resize", scheduleDrawings, { passive: true });
+  window.addEventListener("load", scheduleDrawings);
+  document.fonts?.ready.then(scheduleDrawings);
+  motion.addEventListener("change", scheduleDrawings);
+  updateDrawings();
 }

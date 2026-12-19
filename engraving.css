@@ -47,12 +47,19 @@
   height: 100%;
   z-index: 1;
 }
+.hero[data-etching] .pcb-plot {
+  clip-path: url(#pcb-window);
+}
+.hero[data-etching] .pcb-hot {
+  display: inline;
+  filter: drop-shadow(0 0 3px #ff3929);
+}
 .hero[data-etching] .drawing img {
   opacity: 0;
 }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   /* Restore the complete artwork even if the script or wordmark fails to load. */
-  .hero:not([data-etched]) :is(.drawing img, .etch-board) {
+  .hero:not([data-etched]) :is(.drawing img, .pcb-plot) {
     animation: await-etch 1.6s step-end;
   }
   @keyframes await-etch {
