@@ -1,10 +1,10 @@
 #schedule {
-  --rule: #ffffff26;
+  --rule: var(--blueprint-rule);
   --accent: #ff8356;
   --gutter: max(6vw, calc((100% - 1460px) / 2));
   isolation: isolate;
   --grid-line: #ffffff0b;
-  background-color: #080909;
+  background-color: var(--ink);
   background-image:
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
     linear-gradient(var(--grid-line) 1px, transparent 1px);
@@ -120,7 +120,7 @@
   position: absolute;
   inset: 0 calc(-1 * var(--pad));
   z-index: -1;
-  background: linear-gradient(90deg, #ff5c251c, #ff5c2504);
+  background: transparent;
   border-left: 2px solid var(--signal);
   opacity: 0;
   transition: opacity 170ms ease;
@@ -196,7 +196,7 @@
     .day-option:has(:checked) {
       color: var(--paper);
       box-shadow: inset 0 -3px var(--signal);
-      background: linear-gradient(transparent, #ff632418);
+      background: transparent;
     }
     .day-option:has(:checked) time {
       color: var(--accent);

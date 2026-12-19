@@ -5,51 +5,9 @@
   font-display: swap;
 }
 
-/* Forged metal landing-page treatment */
 :root {
-  --steel-0: #111416;
-  --steel-1: #252a2c;
-  --steel-2: #9ba0a0;
-  --rust: #754334;
-}
-body {
-  background: #111313;
-  background-image: radial-gradient(#d9d1c320 1px, transparent 1px), linear-gradient(105deg, #111313, #272b2b 46%, #111313);
-  background-size: 17px 17px, 100% 100%;
-}
-.split {
-  position: relative;
-  isolation: isolate;
-}
-.split::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: .7;
-  background: linear-gradient(115deg, #c7c7bd18 0 8%, transparent 8% 46%, #00000020 46% 100%), repeating-linear-gradient(0deg, transparent 0 3px, #ffffff08 4px, transparent 5px 9px);
-  pointer-events: none;
-}
-.split {
-  background: linear-gradient(125deg, #b8b9b022, transparent 22% 70%, #05060655), #171a1a;
-  box-shadow: inset 0 14px 24px #0003;
-}
-.split > div {
-  text-shadow: 0 1px #0008;
-}
-.split::after {
-  content: "";
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #d6d9d8, #333 38%, #090a0a 65%);
-  box-shadow: 0 0 0 2px #080909, 0 1px 4px #000;
-  top: 18px;
-  right: 18px;
-}
-:root {
-  --ink: #080808;
+  --ink: #000;
+  --blueprint-rule: #ffffff36;
   --paper: #f6f6f3;
   --signal: #fc5420;
   --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
@@ -340,7 +298,8 @@ footer a:hover,
 /* Full-width sections */
 .split {
   padding: clamp(56px, 7vw, 124px) max(6vw, calc((100% - 1460px) / 2));
-  border-top: 2px solid var(--ink);
+  background: var(--ink);
+  border-top: 1px solid var(--blueprint-rule);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 6vw;
@@ -377,14 +336,15 @@ p a,
 .plain {
   border-bottom: 1px solid;
 }
-.prizes { padding: clamp(56px, 7vw, 124px) max(6vw, calc((100% - 1460px) / 2)); border-top: 2px solid #080909; background: linear-gradient(135deg, #b9b8ad1a, transparent 35%), #171a1a; }
-.prizes-intro { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 40px; }
-.prizes h2 { margin: 0; max-width: 9ch; }
+.prizes { padding: clamp(56px, 7vw, 124px) max(6vw, calc((100% - 1460px) / 2)); border-top: 1px solid var(--blueprint-rule); background: var(--ink); }
+.prizes-intro { display: grid; grid-template-columns: 1fr minmax(0, 30ch); align-items: end; gap: 12px 30px; margin-bottom: 40px; }
+.prizes-intro small { grid-column: 1 / -1; }
+.prizes h2 { margin: 0; max-width: 14ch; font-weight: 500; text-transform: none; }
 .prizes-intro p { max-width: 30ch; margin: 0; }
 .prize-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #aeb0aa66; border-left: 1px solid #aeb0aa66; }
-.prize-grid article { min-height: 170px; padding: 22px; border-right: 1px solid #aeb0aa66; border-bottom: 1px solid #aeb0aa66; display: flex; flex-direction: column; justify-content: space-between; }
-.prize-grid .prize-feature { grid-column: 1 / -1; min-height: 230px; background: radial-gradient(circle at 80% 20%, #b49a6c33, transparent 35%), #242828; }
-.prize-grid strong { font-size: clamp(22px, 2.6vw, 42px); line-height: 1.12; max-width: 14ch; margin: 20px 0; }
+.prize-grid article { position: relative; min-height: 170px; padding: 22px; border-right: 1px solid #aeb0aa66; border-bottom: 1px solid #aeb0aa66; display: flex; flex-direction: column; justify-content: space-between; }
+.prize-grid .prize-feature { grid-column: 1 / -1; min-height: 230px; background: var(--ink); }
+.prize-grid strong { font: 400 clamp(19px, 2.1vw, 32px)/1.2 var(--mono); max-width: 24ch; margin: 20px 0; }
 .prize-grid span { color: #bfc4c2; font: 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; }
 @media (max-width: 760px) { .prizes-intro { display: block; }.prizes-intro p { margin-top: 22px; }.prize-grid { grid-template-columns: 1fr; }.prize-grid .prize-feature { grid-column: auto; min-height: 190px; } }
 .mlh-corner { position: fixed; z-index: 20; top: 18px; right: 20px; width: 58px; filter: drop-shadow(0 3px 5px #0008); }
@@ -451,12 +411,12 @@ p a,
 /* Open drafting area. Only the drawing moves with the scroll. */
 #about,
 #faq {
-  --rule: #ffffff29;
+  --rule: var(--blueprint-rule);
   --gutter: max(6vw, (100% - 1460px) / 2);
   --pad: clamp(18px, 2.1vw, 36px);
   display: grid;
   padding: clamp(64px, 7vw, 120px) var(--gutter);
-  background: #101111;
+  background: var(--ink);
   color: var(--paper);
 }
 #about {
@@ -676,7 +636,7 @@ p a,
 
 /* Unboxed FAQ, with a stationary heading when an answer opens. */
 #faq {
-  background: #080909;
+  background: var(--ink);
   grid-template-columns: 36% minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   align-items: start;
@@ -892,4 +852,17 @@ footer svg {
       height: auto;
     }
   }
+}
+
+/* Drafting registration marks on prize panels. */
+.prize-grid article::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 12px;
+  height: 12px;
+  border-top: 1px solid #ffffff70;
+  border-right: 1px solid #ffffff70;
+  pointer-events: none;
 }

@@ -1,10 +1,10 @@
 /* Sponsor wall */
 .sponsors {
-  --rule: #ffffff26;
+  --rule: var(--blueprint-rule);
   position: relative;
   z-index: 1;
   padding: clamp(48px, 5.5vw, 96px) max(6vw, calc((100% - 1460px) / 2));
-  background: linear-gradient(#040505 72%, #080909);
+  background: var(--ink);
   border-top: 1px solid #ffffff20;
   box-shadow: 0 -14px 30px #0005;
   color: var(--paper);
@@ -19,7 +19,7 @@
 }
 .sponsors::before {
   background: url("type/grain.svg") repeat;
-  opacity: 0.085;
+  opacity: 0.025;
   mask-image: linear-gradient(#000, #0009 65%, transparent);
 }
 /* Fine tool marks pick up light at the edges, away from the logos. */
@@ -83,7 +83,7 @@
 }
 .sponsor-roster {
   display: grid;
-  background: #02030380;
+  background: var(--ink);
   grid-template-columns: 44fr 56fr;
   border-top: 1px solid var(--rule);
   border-left: 1px solid var(--rule);
@@ -144,12 +144,8 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    ellipse 80% 155% at var(--light-x, 50%) var(--light-y, 50%),
-    var(--light-core, #ff632448),
-    var(--light-edge, #fb4e141c) 56%,
-    transparent 100%
-  );
+  background: linear-gradient(#ffffff12 1px, transparent 1px), linear-gradient(90deg, #ffffff12 1px, transparent 1px);
+  background-size: 24px 24px;
   opacity: var(--lit, 0);
   transition: opacity 260ms ease;
 }
