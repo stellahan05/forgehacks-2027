@@ -1,4 +1,14 @@
 /* The hero shares the site's continuous blueprint plane. */
+/* Illuminate the engraved marks themselves, including the gaps between rows. */
+@media (hover: hover) {
+  .hero:not([data-etching]) .drawing:hover img {
+    filter: brightness(1.22) drop-shadow(0 0 1px #fff1df)
+      drop-shadow(0 0 7px #ff492c99) drop-shadow(0 0 16px #dc222555);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero .drawing img { transition: filter 260ms ease-out; }
+}
 .hero-pcb {
   position: absolute;
   top: 46%;
