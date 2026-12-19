@@ -85,7 +85,7 @@ surface.onpointermove=e=>{
 surface.onlostpointercapture=()=>down=null
 }
 svg.setAttribute('tabindex',0)
-svg.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();theta+=e.key==='ArrowRight'?10:-10;paint()}}
+svg.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();theta+=e.key==='ArrowRight'?-10:10;paint()}}
 let last=0,visible=false,scrollPos=0,raf=0
 function schedule(){
  cancelAnimationFrame(raf)
