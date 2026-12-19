@@ -564,71 +564,91 @@ footer {
   }
 }
 
-/* The O sits at (71.163, 29.789) in the 253 x 126 logo.
-   Start at the centre of the mark and register the gear over the letter. */
+/* Pivot on the actual O of the 253 x 126 wordmark. */
 h1 {
-  aspect-ratio: 253/126;
+  aspect-ratio: 253 / 126;
+  --hub: 28.1277% 23.642%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  h1::before {
+  .hero {
+    --lift: 24px;
+    --travel: 710ms cubic-bezier(.65,0,.16,1) 330ms backwards;
+    --arrive: 470ms cubic-bezier(.16,1,.3,1) backwards;
+  }
+  @media (max-width: 760px) {
+    .hero { --lift: 8px }
+  }
+  /* Cancel the hero padding offset and start the axle at screen centre. */
+  .intro { animation: lift var(--travel) }
+  h1 { animation: align-hub var(--travel) }
+  @keyframes lift {
+    from { transform: translateY(calc(50% + var(--lift))) }
+  }
+  @keyframes align-hub {
+    from { transform: translate(21.8723%, -23.642%) }
+  }
+  h1::before, h1::after {
     content: "";
     position: absolute;
-    z-index: 1;
     pointer-events: none;
-    width: 23.7154%;
-    aspect-ratio: 1;
+    visibility: hidden;
+  }
+  h1::before {
     left: 28.1277%;
     top: 23.642%;
-    background: center/contain no-repeat
-      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-30%20-30%2060%2060%22%3E%3Crect%20x%3D%22-4%22%20y%3D%22-30%22%20width%3D%228%22%20height%3D%2210%22%20transform%3D%22rotate(0)%22%2F%3E%3Crect%20x%3D%22-4%22%20y%3D%22-30%22%20width%3D%228%22%20height%3D%2210%22%20transform%3D%22rotate(30)%22%2F%3E%3Crect%20x%3D%22-4%22%20y%3D%22-30%22%20width%3D%228%22%20height%3D%2210%22%20transform%3D%22rotate(60)%22%2F%3E%3Crect%20x%3D%22-4%22%20y%3D%22-30%22%20width%3D%228%22%20height%3D%2210%22%20transform%3D%22rotate(90)%22%2F%3E%3Crect%20x%3D%22-4%22%20y%3D%22-30%22%20width%3D%228%22%20height%3D%2210%22%20transform%3D%22rotate(120)%22%2F%3E%3Crect%20x%3D%22-4%22%20y%3D%22-30%22%20width%3D%228%22%20height%3D%2210%22%20transform%3D%22rotate(150)%22%2F%3E%3Crect%20x%3D%22-4%22%20y%3D%22-30%22%20width%3D%228%22%20height%3D%2210%22%20transform%3D%22rotate(180)%22%2F%3E%3Crect%20x%3D%22-4%22%20y%3D%22-30%22%20width%3D%228%22%20height%3D%2210%22%20transform%3D%22rotate(210)%22%2F%3E%3Crect%20x%3D%22-4%22%20y%3D%22-30%22%20width%3D%228%22%20height%3D%2210%22%20transform%3D%22rotate(240)%22%2F%3E%3Crect%20x%3D%22-4%22%20y%3D%22-30%22%20width%3D%228%22%20height%3D%2210%22%20transform%3D%22rotate(270)%22%2F%3E%3Crect%20x%3D%22-4%22%20y%3D%22-30%22%20width%3D%228%22%20height%3D%2210%22%20transform%3D%22rotate(300)%22%2F%3E%3Crect%20x%3D%22-4%22%20y%3D%22-30%22%20width%3D%228%22%20height%3D%2210%22%20transform%3D%22rotate(330)%22%2F%3E%3Ccircle%20r%3D%2218.5%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%2211%22%2F%3E%3Cpath%20fill%3D%22%23fc5420%22%20d%3D%22M-4-30h8v7h-8z%22%2F%3E%3C%2Fsvg%3E");
-    animation: seat-gear 960ms both;
+    width: 31.62055%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: center / contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'-40%20-40%2080%2080'%3E%3Cpath%20fill%3D'%23fc5420'%20transform%3D'rotate(0)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(30)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(60)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(90)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(120)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(150)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(180)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(210)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(240)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(270)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(300)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3Cpath%20transform%3D'rotate(330)'%20d%3D'M-6%20-26L-4.5%20-36H4.5L6%20-26Z'%2F%3E%3C%2Fsvg%3E");
+    animation: wind 835ms cubic-bezier(.37,.04,.28,1), retract 310ms 490ms both;
   }
-  @keyframes seat-gear {
-    0% {
-      transform: translate(42.23%, 5.35%) rotate(-195deg) scale(0.78);
-      animation-timing-function: cubic-bezier(0.33, 0, 0.2, 1);
-    }
-    64% {
-      transform: translate(-50%, -50%) rotate(0);
-      animation-timing-function: ease-out;
-    }
-    77% {
-      transform: translate(-50%, -50%) rotate(0);
-      opacity: 1;
-    }
-    100% {
-      transform: translate(-50%, -50%) scale(0.89);
-      opacity: 0;
-      visibility: hidden;
-    }
+  @keyframes wind {
+    from { rotate: -210deg }
+    to { rotate: 30deg }
   }
-  h1 img {
-    animation: ink-in 300ms 500ms both;
+  @keyframes retract {
+    from { visibility: visible; scale: 1 }
+    to { visibility: hidden; scale: .71 }
   }
-  .lead,
-  .meta {
-    animation: ink-in 290ms 490ms both;
+  /* Isolate the original letter so it registers exactly when the type opens. */
+  h1::after {
+    inset: 0;
+    background: center / 100% 100% no-repeat url(forge-stacked.svg);
+    clip-path: inset(0 60% 51% 16.6%);
+    filter: brightness(0);
+    transform-origin: var(--hub);
+    animation: hub 945ms backwards;
   }
-  .hero .cta,
-  .credits,
-  .scroll,
-  #pause {
-    animation: ink-in 300ms 620ms both;
+  @keyframes hub {
+    0%, 52% { visibility: visible; transform: scale(1.025,.93) }
+    82%, 100% { visibility: visible; transform: scale(1) }
   }
-  .mechanism,
-  .grid {
-    animation: ink-in 480ms 570ms both;
+  h1 img { animation: unfold 535ms 729ms backwards }
+  @keyframes unfold {
+    0% { clip-path: inset(0 71.8723% 51% 28.1277%) }
+    52% { clip-path: inset(0 0 51% 0) }
+    100% { clip-path: inset(0) }
   }
-  @keyframes ink-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
+  .left { --entry: -105% }
+  .right { --entry: 105% }
+  .hero .mechanism { animation: engage 730ms cubic-bezier(.2,.75,.18,1) 735ms backwards }
+  @keyframes engage {
+    from { translate: var(--entry) 0 }
   }
-  .hero:focus-within *,
-  .hero:focus-within h1::before {
+  .hero::before, .hero::after { animation: measure 750ms 515ms backwards }
+  @keyframes measure {
+    from { clip-path: inset(0 50%) }
+    to { clip-path: inset(0) }
+  }
+  .grid, .credits, .scroll, #pause { animation: develop 445ms 995ms backwards }
+  @keyframes develop { from { opacity: 0 } }
+  .lead { animation: rise var(--arrive) 940ms }
+  .meta { animation: rise var(--arrive) 1010ms }
+  .hero .cta { animation: rise var(--arrive) 1080ms }
+  @keyframes rise {
+    from { opacity: 0; translate: 0 12px }
+  }
+  .hero:focus-within *, .hero:focus-within h1::before, .hero:focus-within h1::after {
     animation-duration: 0s;
     animation-delay: 0s;
   }
