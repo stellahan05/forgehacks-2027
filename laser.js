@@ -1,0 +1,188 @@
+(() => {
+  const layer = document.querySelector("main > .laser-trail");
+  if (!layer) return;
+  const main = layer.parentElement;
+  const path = layer.querySelector("#laser-groove");
+  const head = layer.querySelector(".laser-tip");
+  const origin = layer.querySelector(".laser-origin");
+  const light = layer.querySelector(".laser-beam");
+  const gradient = layer.querySelector("#laser-heat");
+  // Each straight run and each crossing has its own scroll interval. A long
+  // horizontal cut should stay in view even on very wide displays.
+  function measureRoute(main) {
+    const [hero, ...sections] = main.querySelectorAll(":scope > section");
+    const reminder = sections.pop();
+    const box = main.getBoundingClientRect();
+    const cue = hero.querySelector(".scroll")?.getBoundingClientRect();
+    const gutter = parseFloat(getComputedStyle(reminder).paddingLeft);
+    const edge = Math.max(13, gutter - Math.min(56, gutter * 0.6));
+    const bend = Math.min(32, gutter * 0.5);
+    const top = (el) => el.getBoundingClientRect().top - box.top;
+    const first = top(sections[0]);
+    const startX = cue ? cue.right - box.left + 6 : gutter;
+    const startY = cue ? cue.top + cue.height / 2 - box.top : first;
+    const last = top(reminder);
+    const height = window.innerHeight;
+    const bottom = Math.max(1, document.documentElement.scrollHeight - height);
+    const start = Math.max(0, startY - height + 16);
+    const enter = Math.min(first - height * 0.6, start + (bottom - start) / 4);
+    const stops = [start];
+    const lengths = [0];
+    let x = startX,
+      y = startY,
+      length = 0;
+    const points = [{ x, y, length }];
+    function line(nextX, nextY) {
+      length += Math.hypot(nextX - x, nextY - y);
+      x = nextX;
+      y = nextY;
+      points.push({ x, y, length });
+    }
+    function stop(scroll) {
+      stops.push(scroll);
+      lengths.push(length);
+    }
+    line(box.width - edge - bend, startY);
+    line(box.width - edge, startY + bend);
+    stop(enter);
+    sections.slice(1).forEach((section, index) => {
+      const seam = top(section);
+      const center =
+        enter + (bottom - enter) * ((seam - first) / (last - first));
+      const sweep = Math.min(
+        height * 0.17,
+        box.width * 0.2,
+        (center - stops.at(-1)) / 3,
+        (bottom - center) / 3,
+      );
+      const direction = index % 2 === 0 ? -1 : 1;
+      const across = direction < 0 ? edge : box.width - edge;
+      const elbow = box.width * ([0.36, 0.68, 0.55, 0.32, 0.61][index] ?? 0.5);
+      const step = bend * 0.36;
+      line(x, seam - bend - step);
+      stop(center - sweep);
+      line(x + direction * bend, seam - step);
+      line(elbow - direction * step, seam - step);
+      line(elbow + direction * step, seam + step);
+      line(across - direction * bend, seam + step);
+      line(across, seam + bend + step);
+      stop(center + sweep);
+    });
+    // Meet the date ruler on the side where the last crossing ended.
+    const endX = x < box.width / 2 ? gutter + 1 : box.width - gutter;
+    line(x, last - Math.abs(endX - x));
+    line(endX, last);
+    stop(bottom);
+    const d = "M" + points.map(({ x, y }) => `${x} ${y}`).join(" L");
+    const tailLength = Math.min(172, Math.max(84, box.width * 0.14));
+    return { d, points, stops, lengths, length, startX, startY, tailLength };
+  }
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let route;
+  let furthest = 0;
+  let drawn = 0;
+  let frame = 0;
+  let previous = 0;
+  let lastAdvance = 0;
+  let tailStart = 0;
+  // Remember the furthest leg and fraction of that leg, so even a reflow
+  // (opening an FAQ or rotating a phone) keeps the completed cuts.
+  function advance() {
+    const { stops } = route;
+    const bottom = stops.at(-1);
+    const scroll = window.scrollY >= bottom - 1 ? bottom : window.scrollY;
+    const i = stops.findIndex((s) => s > scroll);
+    if (i === 0) return;
+    const progress =
+      i < 0
+        ? stops.length - 1
+        : i - 1 + (scroll - stops[i - 1]) / (stops[i] - stops[i - 1]);
+    furthest = Math.max(furthest, progress);
+  }
+  function distance() {
+    const { lengths } = route;
+    const i = Math.floor(furthest);
+    const a = lengths[i];
+    return a + ((lengths[i + 1] ?? a) - a) * (furthest - i);
+  }
+  function paint(energy) {
+    const p = path.getPointAtLength(drawn);
+    // Only the short, freshly cut stretch gets a glow. Never reheat a
+    // cooled section, even when scrolling starts again mid-fade.
+    tailStart = Math.max(tailStart, drawn - route.tailLength * energy);
+    const start = path.getPointAtLength(tailStart);
+    path.style.strokeDashoffset = String(route.length - drawn);
+    head.setAttribute("transform", `translate(${p.x} ${p.y})`);
+    if (energy <= 0 || drawn - tailStart < 0.1) {
+      light.removeAttribute("d");
+      return;
+    }
+    // Include every bend between the ends so the beam hugs the groove.
+    let segment = `M${start.x} ${start.y}`;
+    for (const point of route.points) {
+      if (point.length > tailStart && point.length < drawn)
+        segment += ` L${point.x} ${point.y}`;
+    }
+    light.setAttribute("d", `${segment} L${p.x} ${p.y}`);
+    light.style.opacity = String(energy);
+    gradient.setAttribute("x1", String(start.x));
+    gradient.setAttribute("y1", String(start.y));
+    gradient.setAttribute("x2", String(p.x));
+    gradient.setAttribute("y2", String(p.y));
+  }
+  function tick(now) {
+    const dt = previous ? now - previous : 16;
+    previous = now;
+    const target = distance();
+    drawn += (target - drawn) * (1 - Math.exp(-dt / 46));
+    if (target - drawn < 0.35) drawn = target;
+    const idle = Math.max(0, now - lastAdvance - 120);
+    const energy = Math.max(0, 1 - idle / 580);
+    layer.classList.toggle("cutting", idle === 0);
+    paint(energy);
+    if (energy > 0 || drawn < target) frame = requestAnimationFrame(tick);
+    else frame = previous = 0;
+  }
+  function onScroll() {
+    const before = furthest;
+    advance();
+    if (reduced.matches || furthest <= before) return;
+    lastAdvance = performance.now();
+    if (!frame) frame = requestAnimationFrame(tick);
+  }
+  function resetMotion() {
+    cancelAnimationFrame(frame);
+    frame = previous = 0;
+    layer.classList.remove("cutting");
+  }
+  function layout() {
+    const activeDistance = frame && !reduced.matches ? distance() : 0;
+    route = measureRoute(main);
+    path.setAttribute("d", route.d);
+    path.style.strokeDasharray = String(route.length);
+    origin.setAttribute("cx", String(route.startX));
+    origin.setAttribute("cy", String(route.startY));
+    // Keep the moving tip and cooling tail in step if phone browser
+    // controls resize the viewport during a scroll.
+    if (activeDistance > 0) {
+      const scale = distance() / activeDistance;
+      drawn *= scale;
+      tailStart *= scale;
+      onScroll();
+      return;
+    }
+    resetMotion();
+    advance();
+    drawn = reduced.matches ? route.length : distance();
+    tailStart = drawn;
+    paint(0);
+    layer.style.visibility = "visible";
+  }
+  layout();
+  const observer = new ResizeObserver(layout);
+  for (const section of main.querySelectorAll(":scope > section"))
+    observer.observe(section);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", layout);
+  reduced.addEventListener("change", layout);
+})();

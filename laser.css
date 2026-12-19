@@ -1,0 +1,40 @@
+main {
+  position: relative;
+}
+.laser-trail {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  visibility: hidden;
+  --laser-red: #dc2225;
+  color: #75412d;
+}
+.laser-beam {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+.laser-light {
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+.cutting .laser-light {
+  opacity: 1;
+  transition: none;
+}
+@media (max-width: 760px) {
+  .laser-beam {
+    stroke-width: 1.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .laser-beam,
+  .laser-light {
+    display: none;
+  }
+  .laser-trail {
+    opacity: 0.65;
+  }
+}
