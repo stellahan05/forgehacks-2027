@@ -1,0 +1,264 @@
+#schedule {
+  --rule: #ffffff26;
+  background: #0b0c0c;
+  color: var(--paper);
+  padding: clamp(48px, 5.5vw, 96px) max(6vw, calc((100% - 1460px) / 2));
+  border-top: 1px solid var(--rule);
+}
+#schedule-heading {
+  margin: 0 0 clamp(24px, 3vw, 48px);
+  font-size: clamp(44px, 6.2vw, 96px);
+  font-variation-settings: "wght" 580;
+  font-weight: 500;
+  letter-spacing: -0.065em;
+  line-height: 1;
+  text-transform: none;
+}
+#schedule-heading::after {
+  content: "";
+  display: inline-block;
+  background: var(--signal);
+  width: 0.115em;
+  height: 0.115em;
+  margin-left: 0.055em;
+}
+.timetable {
+  display: grid;
+  grid-template-columns: 34% minmax(0, 1fr);
+  border: 1px solid var(--rule);
+}
+.day-picker {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  border-right: 1px solid var(--rule);
+}
+.day-option {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  align-items: center;
+  gap: 7px;
+  padding: clamp(22px, 2.4vw, 44px);
+  color: #adadab;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+.day-option + .day-option {
+  border-top: 1px solid var(--rule);
+}
+.day-option input {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.day-option:has(:focus-visible) {
+  outline: 2px solid var(--signal);
+  outline-offset: -3px;
+}
+.day-name {
+  width: fit-content;
+  font-size: clamp(30px, 3.1vw, 56px);
+  line-height: 1;
+  letter-spacing: -0.052em;
+  font-variation-settings: "wght" 510;
+  transform-origin: left;
+  transition: transform 320ms cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+.day-option time {
+  grid-column: 1;
+  font-size: clamp(15px, 1.2vw, 20px);
+  color: #adadab;
+  letter-spacing: -0.02em;
+}
+.day-option svg {
+  grid-area: 1 / 2 / 3;
+  width: clamp(24px, 2.5vw, 44px);
+  color: var(--signal);
+  opacity: 0;
+  transform: translateX(-10px);
+  transition:
+    opacity 210ms ease,
+    transform 320ms cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+.day-option:has(:checked) {
+  color: var(--paper);
+  box-shadow: inset 3px 0 var(--signal);
+  background: radial-gradient(
+    ellipse 94% 140% at 0% 50%,
+    #ff632424,
+    transparent
+  );
+}
+.day-option:has(:checked) svg {
+  opacity: 1;
+  transform: none;
+}
+.day-option:has(:checked) time {
+  color: #ff8759;
+}
+/* Keep the timetable height stable when switching to a shorter day. */
+.day-program {
+  display: grid;
+}
+.day-program ol {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  display: grid;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.timetable:has(.day-option:nth-child(1) :checked) ol:nth-child(1),
+.timetable:has(.day-option:nth-child(2) :checked) ol:nth-child(2),
+.timetable:has(.day-option:nth-child(3) :checked) ol:nth-child(3) {
+  visibility: visible;
+  animation: show-events var(--day-transition, 260ms) ease-out;
+}
+@keyframes show-events {
+  from {
+    opacity: 0.25;
+    transform: translateY(5px);
+  }
+}
+.day-program li {
+  display: grid;
+  grid-template-columns: 24% minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: clamp(17px, 1.55vw, 28px) clamp(22px, 3.2vw, 62px);
+  transition: background-color 180ms ease;
+}
+.day-program li + li {
+  border-top: 1px solid var(--rule);
+}
+.event-time {
+  color: #bcbcb9;
+  font-size: clamp(15px, 1.25vw, 22px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  letter-spacing: -0.015em;
+  transition: color 180ms ease;
+}
+.event-title {
+  font-size: clamp(19px, 1.65vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+@media (hover: hover) {
+  .day-option:hover {
+    color: var(--paper);
+    background-color: #ff632410;
+  }
+  .day-option:hover .day-name {
+    transform: scale(1.055);
+  }
+  .day-option:hover svg {
+    opacity: 1;
+    transform: none;
+  }
+  .day-program li:hover {
+    background-color: #ffffff08;
+  }
+  .day-program li:hover .event-time {
+    color: #ff8759;
+  }
+}
+@media (max-width: 760px) {
+  .timetable {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .day-picker {
+    grid-template-rows: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .day-option {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 5px;
+    padding: 18px 4px;
+  }
+  .day-option + .day-option {
+    border-top: none;
+    border-left: 1px solid var(--rule);
+  }
+  .day-name {
+    font-size: 23px;
+    transform-origin: center;
+  }
+  .day-option svg {
+    display: none;
+  }
+  .day-option:has(:checked) {
+    box-shadow: inset 0 -3px var(--signal);
+    background: radial-gradient(
+      ellipse 100% 100% at 50% 100%,
+      #ff632429,
+      transparent
+    );
+  }
+  .day-program li {
+    grid-template-columns: 24% 1fr;
+    padding: 17px clamp(12px, 3vw, 22px);
+  }
+}
+@media (max-width: 540px) {
+  #schedule-heading {
+    font-size: clamp(36px, 10vw, 50px);
+  }
+  .day-name span {
+    display: none;
+  }
+  .day-option time,
+  .event-time {
+    font-size: 14px;
+  }
+  .day-program li {
+    grid-template-columns: 70px minmax(0, 1fr);
+  }
+  .event-title {
+    font-size: clamp(15px, 4.5vw, 18px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .day-option,
+  .day-option svg,
+  .day-name,
+  .day-program li,
+  .event-time {
+    transition: none;
+  }
+  .timetable {
+    --day-transition: 0s;
+  }
+  .day-option:hover .day-name {
+    transform: none;
+  }
+}
+
+/* Present every day on older browsers that cannot switch panels. */
+@supports not selector(:has(:checked)) {
+  .day-picker {
+    display: none;
+  }
+  .day-program {
+    grid-column: 1 / -1;
+  }
+  .day-program ol {
+    grid-area: auto;
+    visibility: visible;
+  }
+  .day-program ol::before {
+    content: attr(aria-label);
+    padding: 1em;
+    color: var(--signal);
+    border-bottom: 1px solid var(--rule);
+  }
+}
