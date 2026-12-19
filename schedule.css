@@ -3,10 +3,50 @@
   --accent: #ff8356;
   --gutter: max(6vw, calc((100% - 1460px) / 2));
   isolation: isolate;
-  background: #0b0c0c;
+  position: relative;
+  background: #080909;
   color: var(--paper);
-  padding: clamp(48px, 5.5vw, 96px) var(--gutter);
-  border-top: 1px solid var(--rule);
+  padding-inline: var(--gutter);
+  padding-block: clamp(64px, 7vw, 120px);
+}
+/* Keep the drafting lines behind the margins, clear of the event text. */
+#schedule::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(90deg, #ffffff13 1px, transparent 1px),
+    linear-gradient(#ffffff13 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: var(--gutter) center;
+  mask-image: linear-gradient(
+    90deg,
+    #000,
+    transparent var(--gutter),
+    transparent calc(100% - var(--gutter)),
+    #000
+  );
+}
+.timetable {
+  position: relative;
+}
+.timetable::before,
+.timetable::after {
+  position: absolute;
+  pointer-events: none;
+  content: "";
+  width: 15px;
+  height: 15px;
+  background:
+    linear-gradient(#979b9a 0 0) center / 100% 1px no-repeat,
+    linear-gradient(#979b9a 0 0) center / 1px 100% no-repeat;
+  left: -8px;
+  top: -8px;
+}
+.timetable::after {
+  inset: auto -8px -8px auto;
 }
 #schedule-heading {
   margin: 0 0 clamp(28px, 3.4vw, 56px);
