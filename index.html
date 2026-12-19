@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — Hacker Preview</title><link rel="icon" href="favicon.svg"><link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="vault-case.webp"><link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="vault-wheel.webp"><link rel="preload" as="image" href="gear-wheel.svg"><link rel="preload" as="image" href="gear-pinion.svg"><link rel="stylesheet" href="style.css?v=e34528c3e0"><link rel="stylesheet" href="sponsors.css?v=db02dbf3a9"><link rel="stylesheet" href="vault.css"><link rel="stylesheet" href="schedule.css?v=d58546b6cf"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — Hacker Preview</title><link rel="icon" href="favicon.svg"><link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="vault-case.webp"><link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="vault-wheel.webp"><link rel="preload" as="image" href="gear-wheel.svg"><link rel="preload" as="image" href="gear-pinion.svg"><link rel="stylesheet" href="style.css?v=e34528c3e0"><link rel="stylesheet" href="sponsors.css?v=db02dbf3a9"><link rel="stylesheet" href="vault.css"><link rel="stylesheet" href="schedule.css?v=f825528b36"></head>
 <body id="top">
 <a class="mlh-corner" href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
 <main>
@@ -93,6 +93,17 @@
 <section class="split" id="hardware"><div><small>04 &nbsp; / &nbsp; Hardware</small><h2>Play a prototype.</h2><p>What could you build in a weekend? Try this pocket synth. Each key sends a different signal to a speaker. A microcontroller turns each button press into a pitch.</p><div id="keys" aria-label="Eight-key synthesizer"></div><small id="note">Tap a key to play</small><p>Bring your own idea. We’ll post the parts list, loan details and prize challenges here when they’re confirmed.</p></div><img class="art" loading="lazy" src="exploded-hardware.webp" alt="Exploded view of the pocket synth"></section>
 <section id="schedule" aria-labelledby="schedule-heading">
   <h2 id="schedule-heading">Schedule</h2>
+  <svg class="schedule-gears" aria-hidden="true" viewBox="0 0 520 180" fill="none">
+    <path
+      d="M22 92h346M218 0v174M376 0v161M218 92 376 -2"
+      stroke="currentColor"
+      stroke-dasharray="9 4 1 4"
+      opacity=".35"
+    ></path>
+    <image class="schedule-wheel" href="schedule-wheel.svg" x="246" y="-132" width="260" height="260"></image>
+    <image class="schedule-pinion" href="schedule-pinion.svg" x="144" y="18" width="148" height="148"></image>
+    <path d="M48 86v12m-6-6h12m311 50h22m-11-11v22" stroke="currentColor"></path>
+  </svg>
   <div class="timetable">
     <div class="day-picker" role="radiogroup" aria-label="Schedule day">
       <label class="day-option">
@@ -104,11 +115,10 @@
           checked=""
           value="2027-02-26"
         />
-        <span class="day-name">Fri<span>day</span></span>
+        <span class="day-name">
+          Fri<span>day</span>
+        </span>
         <time datetime="2027-02-26">Feb 26</time>
-        <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7">
-          <path d="M2 16h27M17 4l12 12-12 12"></path>
-        </svg>
       </label>
       <label class="day-option">
         <input
@@ -118,11 +128,10 @@
           name="forge-day"
           value="2027-02-27"
         />
-        <span class="day-name">Sat<span>urday</span></span>
+        <span class="day-name">
+          Sat<span>urday</span>
+        </span>
         <time datetime="2027-02-27">Feb 27</time>
-        <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7">
-          <path d="M2 16h27M17 4l12 12-12 12"></path>
-        </svg>
       </label>
       <label class="day-option">
         <input
@@ -132,96 +141,113 @@
           name="forge-day"
           value="2027-02-28"
         />
-        <span class="day-name">Sun<span>day</span></span>
+        <span class="day-name">
+          Sun<span>day</span>
+        </span>
         <time datetime="2027-02-28">Feb 28</time>
-        <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7">
-          <path d="M2 16h27M17 4l12 12-12 12"></path>
-        </svg>
       </label>
     </div>
     <div class="day-program" aria-live="polite">
-      <ol id="events-2027-02-26" aria-label="Friday">
-        <li>
-          <span class="event-time">5 PM</span>
-          <span class="event-title">Check-in &amp; sponsor booths</span>
-        </li>
-        <li>
-          <span class="event-time">6 PM</span>
-          <span class="event-title">Team formation</span>
-        </li>
-        <li>
-          <span class="event-time">7 PM</span>
-          <span class="event-title">Dinner</span>
-        </li>
-        <li>
-          <span class="event-time">8 PM</span>
-          <span class="event-title">Opening ceremony</span>
-        </li>
-        <li>
-          <span class="event-time">8:30 PM</span>
-          <span class="event-title">CAD workshop</span>
-        </li>
-        <li>
-          <span class="event-time">9:15 PM</span>
-          <span class="event-title">Electronics workshop</span>
-        </li>
-        <li>
-          <span class="event-time">10 PM</span>
-          <span class="event-title">Build starts</span>
-        </li>
-      </ol>
-      <ol id="events-2027-02-27" aria-label="Saturday">
-        <li>
-          <span class="event-time">All day</span>
-          <span class="event-title">Build time &amp; mentorship</span>
-        </li>
-        <li>
-          <span class="event-time">8 AM</span>
-          <span class="event-title">Breakfast</span>
-        </li>
-        <li>
-          <span class="event-time">Daytime</span>
-          <span class="event-title">Optional workshops</span>
-        </li>
-        <li>
-          <span class="event-time">Noon</span>
-          <span class="event-title">Lunch</span>
-        </li>
-        <li>
-          <span class="event-time">6 PM</span>
-          <span class="event-title">Dinner</span>
-        </li>
-      </ol>
-      <ol id="events-2027-02-28" aria-label="Sunday">
-        <li>
-          <span class="event-time">8 AM</span>
-          <span class="event-title">Breakfast</span>
-        </li>
-        <li>
-          <span class="event-time">9 AM</span>
-          <span class="event-title">3D printing cutoff</span>
-        </li>
-        <li>
-          <span class="event-time">10 AM</span>
-          <span class="event-title">Submissions due</span>
-        </li>
-        <li>
-          <span class="event-time">11 AM</span>
-          <span class="event-title">Demos &amp; judging</span>
-        </li>
-        <li>
-          <span class="event-time">1 PM</span>
-          <span class="event-title">Lunch</span>
-        </li>
-        <li>
-          <span class="event-time">2 PM</span>
-          <span class="event-title">Awards</span>
-        </li>
-        <li>
-          <span class="event-time">3 PM</span>
-          <span class="event-title">Equipment return</span>
-        </li>
-      </ol>
+      <div class="schedule-day" id="events-2027-02-26">
+        <h3>
+          Friday
+          <time datetime="2027-02-26">Feb 26</time>
+        </h3>
+        <ol aria-label="Friday">
+          <li>
+            <span class="event-time">5 PM</span>
+            <span class="event-title">Check-in &amp; sponsor booths</span>
+          </li>
+          <li>
+            <span class="event-time">6 PM</span>
+            <span class="event-title">Team formation</span>
+          </li>
+          <li>
+            <span class="event-time">7 PM</span>
+            <span class="event-title">Dinner</span>
+          </li>
+          <li>
+            <span class="event-time">8 PM</span>
+            <span class="event-title">Opening ceremony</span>
+          </li>
+          <li>
+            <span class="event-time">8:30 PM</span>
+            <span class="event-title">CAD workshop</span>
+          </li>
+          <li>
+            <span class="event-time">9:15 PM</span>
+            <span class="event-title">Electronics workshop</span>
+          </li>
+          <li class="milestone">
+            <span class="event-time">10 PM</span>
+            <span class="event-title">Build starts</span>
+          </li>
+        </ol>
+      </div>
+      <div class="schedule-day" id="events-2027-02-27">
+        <h3>
+          Saturday
+          <time datetime="2027-02-27">Feb 27</time>
+        </h3>
+        <ol aria-label="Saturday">
+          <li>
+            <span class="event-time">All day</span>
+            <span class="event-title">Build time &amp; mentorship</span>
+          </li>
+          <li>
+            <span class="event-time">8 AM</span>
+            <span class="event-title">Breakfast</span>
+          </li>
+          <li>
+            <span class="event-time">Daytime</span>
+            <span class="event-title">Optional workshops</span>
+          </li>
+          <li>
+            <span class="event-time">Noon</span>
+            <span class="event-title">Lunch</span>
+          </li>
+          <li>
+            <span class="event-time">6 PM</span>
+            <span class="event-title">Dinner</span>
+          </li>
+        </ol>
+      </div>
+      <div class="schedule-day" id="events-2027-02-28">
+        <h3>
+          Sunday
+          <time datetime="2027-02-28">Feb 28</time>
+        </h3>
+        <ol aria-label="Sunday">
+          <li>
+            <span class="event-time">8 AM</span>
+            <span class="event-title">Breakfast</span>
+          </li>
+          <li class="milestone">
+            <span class="event-time">9 AM</span>
+            <span class="event-title">3D printing cutoff</span>
+          </li>
+          <li class="milestone">
+            <span class="event-time">10 AM</span>
+            <span class="event-title">Submissions due</span>
+          </li>
+          <li>
+            <span class="event-time">11 AM</span>
+            <span class="event-title">Demos &amp; judging</span>
+          </li>
+          <li>
+            <span class="event-time">1 PM</span>
+            <span class="event-title">Lunch</span>
+          </li>
+          <li>
+            <span class="event-time">2 PM</span>
+            <span class="event-title">Awards</span>
+          </li>
+          <li>
+            <span class="event-time">3 PM</span>
+            <span class="event-title">Equipment return</span>
+          </li>
+        </ol>
+      </div>
     </div>
   </div>
 </section>
