@@ -357,9 +357,13 @@
       if (id === current) finish();
     }
   }
-  trigger.disabled = false;
+  function syncReplay() {
+    trigger.disabled = reduced.matches;
+  }
+  syncReplay();
+  reduced.addEventListener("change", syncReplay);
   trigger.addEventListener("click", () => {
-    if (!trigger.inert && !hero.hasAttribute("data-etching")) play();
+    if (!trigger.disabled && !trigger.inert && !hero.hasAttribute("data-etching")) play();
   });
 
   // The root page always plays on a new visit or a refresh, even if the

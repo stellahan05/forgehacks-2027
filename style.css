@@ -584,6 +584,9 @@ main {
   margin: 0;
 }
 .assembly {
+  /* Occlude the scroll laser at the fold with the board substrate. */
+  position: relative;
+  z-index: 5;
   grid-area: bizbot;
   place-self: center;
   width: 100%;

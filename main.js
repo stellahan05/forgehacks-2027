@@ -197,8 +197,10 @@ function watchDividers() {
   const assembly = document.querySelector(".assembly");
 
   const anchor = document.querySelector(".hero-pcb");
+  const about = document.querySelector("#about");
   const bot = assembly?.querySelector(".bizbot");
   const plate = bot?.querySelector(".board-placement");
+  const drawing = anchor?.querySelector("svg");
   const seated = plate?.getAttribute("transform");
 
   function ease(value) {
@@ -211,7 +213,12 @@ function watchDividers() {
   // render only the middle layer so the shell can pass behind it and the face
   // can pass in front. All distances come from layout, never elapsed time.
   function placeBoard(bounds) {
-    if (!anchor || !plate || !bounds.width) return;
+    if (!drawing || !about || !plate || !bounds.width) return;
+    // Leave all transform and custom properties untouched below the scene.
+    if (
+      !motion.matches && bounds.bottom < 0 &&
+      assembly.style.getPropertyValue("--power") === "1.0000"
+    ) return;
     const y = Math.max(0, window.scrollY);
     const travelling = !motion.matches && y > 8;
     if (anchor.inert !== travelling) anchor.inert = travelling;
@@ -228,17 +235,20 @@ function watchDividers() {
     // Open position in the 760 × 570 drawing, including the board group's
     // (-21.5, 10) displacement along its mounting axis.
     const center = bounds.top + y + 276.4 * unit;
-    const meet = Math.max(9, center - .65 * vh);
-    const phase = (y - meet) / vh;
-    const seat = ease((phase - .025) / .155);
-    const screw = ease((phase - .155) / .055);
-    const power = ease((phase - .21) / .045);
-    plate.style.opacity = "1";
+    // A jump to #about must reach the smile, even on a short display.
+    // Leave a little space for fractional scroll positions and anchor snapping.
+    const landing = about.getBoundingClientRect().top + y;
+    const finish = Math.min(landing - 12, center - .395 * vh);
+    const meet = Math.max(9, Math.min(center - .65 * vh, finish - .175 * vh));
+    const phase = (y - meet) / (finish - meet);
+    const seat = ease((phase - .10) / .60);
+    const screw = ease((phase - .61) / .21);
+    const power = ease((phase - .82) / .18);
     if (y < meet) {
       const from = anchor.getBoundingClientRect();
       const t = (y - 8) / (meet - 8);
       const turn = ease(t);
-      const start = from.width / anchor.querySelector("svg").viewBox.baseVal.width / unit;
+      const start = from.width / drawing.viewBox.baseVal.width / unit;
       const scale = start + (1 - start) * turn;
       const x = (from.left + from.width / 2 - bounds.left) / unit + 21.5;
       const top = (from.top + from.height / 2 - bounds.top) / unit - 10;
@@ -252,6 +262,7 @@ function watchDividers() {
     } else if (plate.getAttribute("transform") !== seated) {
       plate.setAttribute("transform", seated);
     }
+    plate.style.opacity = "1";
     assembly.style.setProperty("--seat", seat.toFixed(4));
     assembly.style.setProperty("--fasten", screw.toFixed(4));
     assembly.style.setProperty("--power", power.toFixed(4));
