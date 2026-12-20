@@ -1,7 +1,7 @@
 #schedule {
   --rule: rgb(236 236 231 / 16%);
   --seam: rgb(236 236 231 / 26%);
-  --accent: #ff645b;
+  --accent: #ff6c62;
   --gutter: max(6vw, calc((100% - 1460px) / 2));
   --pad: clamp(17px, 2vw, 34px);
   isolation: isolate;
@@ -92,6 +92,8 @@
 }
 
 .timetable {
+  isolation: isolate;
+  background: rgb(8 8 8 / 52%);
   border: 1px solid var(--seam);
 }
 .day-picker {

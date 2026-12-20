@@ -109,6 +109,7 @@ svg {
   width: clamp(46px, 4.6vw, 58px);
   filter: drop-shadow(0 3px 5px #0008);
 }
+.mlh-corner a { display: block; }
 /* Stacked scan-line wordmark */
 .hero {
   color-scheme: dark;
