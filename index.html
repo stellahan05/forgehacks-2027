@@ -3,7 +3,8 @@
 <meta name="description" content="Build a hardware prototype over 36 hours at UBC Vancouver, February 26–28, 2027.">
 <link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-2"><link rel="stylesheet" href="style.css?v=forge-2"><link rel="stylesheet" href="sponsors.css?v=forge-2"><link rel="stylesheet" href="schedule.css?v=forge-2">
 <script>
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches &&
+  const returning = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+  if (!returning && !matchMedia("(prefers-reduced-motion: reduce)").matches &&
       (!location.hash || location.hash === "#top")) {
     history.scrollRestoration = "manual";
     // Only hold the page while the first print can still start promptly.

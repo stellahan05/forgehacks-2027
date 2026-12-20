@@ -1,7 +1,43 @@
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 
-// Show the linked section without waiting for the opening animation script.
-if (location.hash && !window.scrollY) {
+// Back should return to the link someone followed, even if an earlier
+// jump to About left #about in the URL.
+document.addEventListener("click", event => {
+  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  const link = event.target.closest('a[href^="https://"]');
+  if (!link) return;
+  const departure = {
+    y: window.scrollY,
+    link: [...document.links].indexOf(link),
+    keyboard: event.detail === 0,
+  };
+  history.scrollRestoration = "manual";
+  history.replaceState({ ...history.state, departure }, "");
+});
+
+const departure = returning && history.state?.departure;
+if (departure) {
+  const link = document.links[departure.link];
+  const answer = link?.closest("details");
+  if (answer) {
+    // Use the keyboard opening path so the link is focusable immediately.
+    if (departure.keyboard) answer.querySelector("summary").focus({ preventScroll: true });
+    answer.open = true;
+  }
+  const restorePosition = () => {
+    window.scrollTo({ top: departure.y, behavior: "instant" });
+    const rect = link?.getBoundingClientRect();
+    if (rect && (rect.top < 0 || rect.bottom > innerHeight))
+      link.scrollIntoView({ block: "center", behavior: "instant" });
+  };
+  restorePosition();
+  if (departure.keyboard) link?.focus({ preventScroll: true });
+  // The footer can move as fonts load. Keep any scroll the reader made.
+  const initialY = window.scrollY;
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.scrollY === initialY && initialY !== departure.y) restorePosition();
+  }, { once: true });
+} else if (location.hash && !window.scrollY) {
   const target = document.getElementById(location.hash.slice(1));
   if (target?.matches("main section, #event-dates"))
     target.scrollIntoView({ behavior: "instant" });
