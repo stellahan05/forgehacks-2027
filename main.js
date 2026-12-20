@@ -555,31 +555,45 @@ function watchDividers() {
   const signature = document.querySelector(".signature");
   const replay = signature?.querySelector(".replay-gripper");
   if (replay) {
+    let fixture;
+    let queued = false;
+    function place() {
+      if (!signature.hasAttribute("data-ready") || motion.matches) return;
+      fixture.disconnect();
+      delete signature.dataset.ready;
+      signature.dataset.placed = "";
+    }
+    replay.hidden = motion.matches;
+    if (!motion.matches && "IntersectionObserver" in window) {
+      // Wait for the baseline to enter view before lowering the S.
+      const threshold = .98;
+      fixture = new IntersectionObserver(([entry]) => {
+        if (entry.intersectionRatio >= threshold) place();
+      }, { threshold });
+      signature.dataset.ready = "";
+      fixture.observe(signature);
+    }
     replay.addEventListener("click", () => {
-      if (!motion.matches) signature.dataset.replay = "";
+      if (motion.matches) return;
+      if (signature.hasAttribute("data-ready")) place();
+      else if (signature.hasAttribute("data-placed")) queued = true;
+      else signature.dataset.replay = "";
     });
     signature.addEventListener("animationend", event => {
       if (event.animationName === "withdraw") {
         delete signature.dataset.placed;
-        replay.hidden = false;
+        if (queued) signature.dataset.replay = "";
+        queued = false;
       }
       if (event.animationName === "lift-letter") delete signature.dataset.replay;
     });
     motion.addEventListener("change", () => {
+      fixture?.disconnect();
+      queued = false;
       delete signature.dataset.replay;
       delete signature.dataset.ready;
       delete signature.dataset.placed;
       replay.hidden = motion.matches;
     });
-  }
-  if (signature && !motion.matches && "IntersectionObserver" in window) {
-    const fixture = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio < .45) return;
-      fixture.disconnect();
-      delete signature.dataset.ready;
-      signature.dataset.placed = "";
-    }, {threshold: .45});
-    signature.dataset.ready = "";
-    fixture.observe(signature);
   }
 }

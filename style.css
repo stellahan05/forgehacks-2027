@@ -810,7 +810,8 @@ footer {
   display: flex;
   align-items: center;
   gap: clamp(20px, 3vw, 50px);
-  --gutter: max(6vw, calc((100% - 1460px) / 2));
+  /* At 300svh wide, the letter and its full stroke fit in a short window. */
+  --gutter: max(6vw, (100% - 1460px) / 2, 50% - 150svh);
   padding-inline: var(--gutter);
   background: transparent;
   border-top: 1px solid #ffffff26;
@@ -843,7 +844,7 @@ footer {
 }
 #event-dates {
   margin: 0;
-  font-size: clamp(28px, 4vw, 66px);
+  font-size: clamp(28px, min(4vw, 13.5svh), 66px);
   line-height: 1.08;
   letter-spacing: -0.035em;
 }
@@ -979,12 +980,13 @@ footer svg {
 
 /* 680 + 14 + 680. The split in HACKS is in the 13-unit gap before S. */
 .signature {
-  --lift: -27%;
+  --lift: -50%;
+  --last-width: 9.60699%;
   position: relative;
   width: 100%;
   grid-column: 1 / -1;
   aspect-ratio: 1374 / 207;
-  margin-top: clamp(24px, 7.7vw, 143px);
+  margin-top: min(7.7vw, 26svh, 143px);
   pointer-events: none;
   user-select: none;
 }
@@ -998,30 +1000,48 @@ footer svg {
 .forge-print { left: 0; width: 49.49054%; }
 .hack-print { left: 50.50946%; width: 39.88355%; }
 .hack-print img { bottom: 0; width: 124.08759%; }
-.tool-slide { right: 0; width: 9.60699%; }
+.tool-slide { right: 0; width: var(--last-width); }
 .last-cut { inset: 0; }
 .last-cut img { bottom: 0; right: 0; width: 515.15152%; }
 .gripper {
   position: absolute;
   width: 100%;
-  bottom: 86%;
+  /* The top stripe of the S is centered at x=69 in the 132-unit crop. */
+  left: 2.24%;
+  bottom: 91%;
   overflow: visible;
   transform: translateY(-37%);
 }
-.finger { transform: translateX(-13px); }
+.finger {
+  --open-jaw: translateX(-6px);
+  --closed-jaw: translateX(6.5px);
+  transform: var(--open-jaw);
+}
 @media (prefers-reduced-motion: no-preference) {
   .replay-gripper {
     pointer-events: auto;
     position: absolute;
-    right: 0;
-    bottom: 0;
-    width: max(44px, 9.61%);
-    height: calc(100% + max(48px, 11vw));
+    /* Leave room for the open jaws and keep the focus ring clear of K. */
+    inset: auto -.5% -2px calc(100% - var(--last-width) + 1px);
+    height: calc(100% + max(48px, 112%));
     z-index: 1;
     -webkit-tap-highlight-color: transparent;
   }
+  /* Center the touch target on the S, even on narrow screens. */
+  .replay-gripper::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 50%;
+    min-width: 44px;
+    transform: translateX(-50%);
+  }
+  .replay-gripper:focus-visible {
+    outline-width: 2px;
+    outline-offset: 0;
+  }
   .signature[data-ready] .tool-slide { transform: translateY(var(--lift)); }
-  .signature[data-ready] :is(.gripper, .finger) { transform: none; }
+  .signature[data-ready] .gripper { transform: none; }
+  .signature[data-ready] .finger { transform: var(--closed-jaw); }
   .signature[data-placed] .tool-slide { animation: set-letter 650ms cubic-bezier(.34,0,.24,1); }
   .signature[data-placed] .finger { animation: release 200ms 620ms ease-in-out backwards; }
   .signature[data-placed] .gripper { animation: withdraw 440ms 810ms cubic-bezier(.4,0,.18,1) backwards; }
@@ -1030,10 +1050,10 @@ footer svg {
   .signature[data-replay] .finger { animation: grip 1.65s ease-in-out; }
   .signature[data-replay] .tool-slide { animation: lift-letter 1.65s ease-in-out; }
   @keyframes pickup { 18%, 82% { transform: translateY(0); } }
-  @keyframes grip { 18%, 82% { transform: translateX(-13px); } 27%, 73% { transform: translateX(0); } }
-  @keyframes lift-letter { 27%, 73% { transform: none; } 46%, 52% { transform: translateY(var(--lift)); } }
+  @keyframes grip { 18%, 82% { transform: var(--open-jaw); } 27%, 73% { transform: var(--closed-jaw); } }
+  @keyframes lift-letter { 27%, 73% { transform: none; } 45%, 55% { transform: translateY(var(--lift)); } }
   @keyframes set-letter { from { transform: translateY(var(--lift)); } }
-  @keyframes release { from { transform: translateX(0); } }
+  @keyframes release { from { transform: var(--closed-jaw); } }
   @keyframes withdraw { from { transform: translateY(0); } }
 }
 @media (max-width: 700px) {

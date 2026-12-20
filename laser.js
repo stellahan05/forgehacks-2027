@@ -15,7 +15,8 @@
     const box = main.getBoundingClientRect();
     const cue = hero.querySelector(".scroll")?.getBoundingClientRect();
     const rulerStyle = getComputedStyle(reminder);
-    const gutter = parseFloat(rulerStyle.paddingLeft);
+    // The reminder can be narrower than the route on short screens.
+    const gutter = parseFloat(getComputedStyle(sections[0]).paddingLeft);
     // A percentage background position otherwise resolves against each tile.
     reminder.style.setProperty("--tick-offset", gutter + "px");
     const edge = Math.max(13, gutter - Math.min(56, gutter * 0.6));
