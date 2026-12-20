@@ -111,22 +111,35 @@ function watchDividers() {
   const assembly = document.querySelector(".assembly");
 
   const drawingReadyAt = .51;
-  const bench = assembly?.querySelector(".bench");
-  const slider = bench?.querySelector("input");
+  const action = assembly?.querySelector(".assembly-action span");
   let manual = null;
+  let phase;
   let tween = 0;
-  function resetBench() {
-    if (manual === null && !tween) return;
+
+  function releaseParts() {
     cancelAnimationFrame(tween);
-    tween = 0;
     manual = null;
+    tween = 0;
   }
-  function report(value) {
-    if (!slider) return;
-    const rounded = Math.round(value * 100);
-    if (slider.value !== String(rounded)) slider.value = String(rounded);
-    const text = rounded === 100 ? "Assembled" : rounded === 0 ? "Parts separated" : rounded + "% assembled";
-    if (slider.getAttribute("aria-valuetext") !== text) slider.setAttribute("aria-valuetext", text);
+
+  // One reversible sequence for scrolling, direct manipulation and taps.
+  function assemble(value) {
+    const next = Math.max(0, Math.min(1, value));
+    if (phase === next) return;
+    const closed = next >= .5;
+    if (phase === undefined || (phase >= .5) !== closed) {
+      assembly.toggleAttribute("data-closed", closed);
+      assembly.setAttribute("aria-label", closed ? "Take BizBot apart" : "Assemble BizBot");
+      action.textContent = closed ? "Take apart" : "Assemble";
+    }
+    phase = next;
+    const stage = (name, start, end) =>
+      assembly.style.setProperty(name, ease((phase - start) / (end - start)).toFixed(4));
+    stage("--dock", 0, .55);
+    stage("--seat", .08, .69);
+    stage("--fasten", .63, .84);
+    stage("--power", .84, .93);
+    stage("--smile", .91, 1);
   }
 
   const anchor = document.querySelector(".hero-pcb");
@@ -150,18 +163,17 @@ function watchDividers() {
     // Leave all transform and custom properties untouched below the scene.
     if (
       !motion.matches && bounds.bottom < 0 &&
-      assembly.style.getPropertyValue("--power") === "1.0000"
+      manual === null && phase === 1
     ) return;
     const y = Math.max(0, window.scrollY);
     const travelling = !motion.matches && y > 8;
     if (anchor.inert !== travelling) anchor.inert = travelling;
     if (!travelling && !motion.matches) {
-      resetBench();
-      report(0);
+      releaseParts();
+      assemble(0);
+      if (!assembly.disabled) assembly.disabled = true;
       plate.setAttribute("transform", seated);
-      plate.style.opacity = motion.matches ? "1" : "0";
-      for (const name of ["--seat", "--fasten", "--power"])
-        assembly.style.removeProperty(name);
+      plate.style.opacity = "0";
       return;
     }
 
@@ -175,13 +187,11 @@ function watchDividers() {
     const landing = about.getBoundingClientRect().top + y;
     const finish = Math.min(landing - 12, center - .395 * vh);
     const meet = Math.max(9, Math.min(bounds.top + y - drawingReadyAt * vh, center - .65 * vh, finish - .175 * vh));
-    if (!motion.matches && y < meet) resetBench();
-    const phase = manual ?? (motion.matches ? 1 : (y - meet) / (finish - meet));
-    report(Math.min(1,Math.max(0,phase)));
-    const seat = manual === null ? ease((phase - .10) / .60) : ease(phase / .70);
-    const screw = ease((phase - .61) / .21);
-    const power = ease((phase - .82) / .18);
-    if (y < meet && !motion.matches) {
+    const travellingToCase = !motion.matches && y < meet;
+    if (travellingToCase) releaseParts();
+    if (assembly.disabled !== travellingToCase) assembly.disabled = travellingToCase;
+    assemble(manual ?? (motion.matches ? 1 : (y - meet) / (finish - meet)));
+    if (travellingToCase) {
       const from = anchor.getBoundingClientRect();
       const t = (y - 8) / (meet - 8);
       const turn = ease(t);
@@ -203,9 +213,6 @@ function watchDividers() {
       plate.setAttribute("transform", seated);
     }
     plate.style.opacity = "1";
-    assembly.style.setProperty("--seat", seat.toFixed(4));
-    assembly.style.setProperty("--fasten", screw.toFixed(4));
-    assembly.style.setProperty("--power", power.toFixed(4));
   }
 
   // Draw the real vector geometry, sequencing the components and their strokes.
@@ -248,43 +255,58 @@ function watchDividers() {
   window.addEventListener("scroll", scheduleDrawings, { passive: true });
   window.addEventListener("resize", scheduleDrawings, { passive: true });
   window.addEventListener("load", scheduleDrawings);
-  // Keyboard and pointer users can inspect the same mechanism without
-  // holding their place at an exact scroll offset. Returning to the opening
-  // puts it back under scroll control.
-  if (bench && slider) {
-    bench.hidden = false;
-    bench.addEventListener("focusin", event => {
-      if (motion.matches || !event.target.matches(":focus-visible")) return;
-      if (bot.getBoundingClientRect().top > drawingReadyAt * window.innerHeight) {
-        about.scrollIntoView({block: "start", behavior: "instant"});
-        updateDrawings();
+  // The front panel slides along the projected mounting axis. A tap or a
+  // keyboard press completes the stroke without requiring a precise drag.
+  if (assembly) {
+    let grip;
+    let dragged = false;
+    function settle(to) {
+      releaseParts();
+      const from = phase;
+      const start = performance.now();
+      const duration = motion.matches ? 0 : Math.abs(to - from) * 820;
+      function step(now) {
+        const t = duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
+        manual = from + (to - from) * t;
+        scheduleDrawings();
+        tween = t < 1 ? requestAnimationFrame(step) : 0;
       }
+      step(start);
+    }
+
+    assembly.addEventListener("click", event => {
+      if (dragged && event.detail) return;
+      settle(phase < .5 ? 1 : 0);
     });
-    slider.addEventListener("input", () => {
-      resetBench();
-      manual = slider.valueAsNumber / 100;
+    assembly.addEventListener("pointerdown", event => {
+      if (!event.isPrimary || event.button !== 0 || assembly.disabled) return;
+      dragged = false;
+      grip = { id: event.pointerId, x: event.clientX, y: event.clientY, from: phase };
+      assembly.setPointerCapture(grip.id);
+    });
+    assembly.addEventListener("pointermove", event => {
+      if (grip?.id !== event.pointerId) return;
+      const dx = event.clientX - grip.x;
+      const dy = event.clientY - grip.y;
+      if (!dragged && (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(dy))) return;
+      dragged = true;
+      releaseParts();
+      assembly.dataset.drag = "";
+      const travel = Math.max(95, bot.clientWidth * .30);
+      manual = Math.max(0, Math.min(1, grip.from + (dx - dy * .35) / travel));
       scheduleDrawings();
     });
-    for (const stop of bench.querySelectorAll("[data-stop]")) {
-      stop.addEventListener("click", () => {
-        resetBench();
-        const from = slider.valueAsNumber / 100;
-        const to = Number(stop.dataset.stop) / 100;
-        const begin = performance.now();
-        function move(now) {
-          const t = motion.matches ? 1 : Math.min(1,Math.max(0,(now - begin) / 570));
-          manual = from + (to - from) * t;
-          scheduleDrawings();
-          tween = t < 1 ? requestAnimationFrame(move) : 0;
-        }
-        move(begin);
-      });
-    }
+    assembly.addEventListener("lostpointercapture", event => {
+      if (grip?.id !== event.pointerId) return;
+      grip = null;
+      delete assembly.dataset.drag;
+      if (dragged && manual !== null) settle(manual < .5 ? 0 : 1);
+    });
   }
   const layout = new ResizeObserver(scheduleDrawings);
   layout.observe(document.body);
   document.fonts?.ready.then(scheduleDrawings);
-  motion.addEventListener("change", () => { resetBench(); scheduleDrawings(); });
+  motion.addEventListener("change", () => { releaseParts(); scheduleDrawings(); });
   updateDrawings();
 }
 

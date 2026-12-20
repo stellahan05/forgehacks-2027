@@ -31,8 +31,7 @@
   font: 400 17px var(--sans);
   scroll-behavior: smooth;
 }
-.hero,
-.cta {
+.hero {
   font-family: var(--mono);
 }
 * {
@@ -116,9 +115,9 @@ svg {
   --stock: var(--ink);
   --print: #eeede8;
   --line: rgb(244 245 240 / 33%);
-  --gutter: max(5vw, (100vw - 1770px) / 2);
+  --gutter: max(6vw, (100vw - 1710px) / 2);
   --height: max(700px, 100svh, min(47vw, 1200px));
-  --title-width: min(49vw, var(--height) * .795, 900px);
+  --title-width: min(48vw, var(--height) * .795, 900px);
   --title-height: min(var(--height) * .48, var(--title-width) * .734);
   --midline: calc(var(--height) * .45);
   position: relative;
@@ -186,7 +185,7 @@ svg {
   bottom: calc(100% - var(--midline) + var(--title-height) * .5 + clamp(21px, 2.75vh, 42px));
   left: var(--gutter);
   margin: 0;
-  font-size: clamp(18px, 1.8vw, 34px);
+  font: 450 clamp(19px, 1.75vw, 32px)/1.15 var(--sans);
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
@@ -198,8 +197,7 @@ svg {
   align-items: center;
   gap: 1em;
   font: 400 clamp(12px, 1.23vw, 24px)/1.48 var(--mono);
-  letter-spacing: 0.012em;
-  text-transform: uppercase;
+  letter-spacing: -.015em;
 }
 .meta i {
   width: 8px;
@@ -259,6 +257,7 @@ svg {
     --height: max(100svh, 320px + var(--title-height));
   }
   .mlh-corner {
+    position: absolute;
     width: 42px;
     right: min(6vw, 23px);
   }
@@ -282,7 +281,7 @@ svg {
   .lead {
     top: 83px;
     bottom: auto;
-    font-size: clamp(15px, 4.2vw, 23px);
+    font-size: clamp(15px, 4.5vw, 23px);
   }
   .drawing {
     top: 120px;
@@ -308,11 +307,12 @@ svg {
     font-size: 16px;
   }
   .scroll {
+    left: calc(var(--gutter) - 12px);
     bottom: 13px;
   }
   .hero::after {
     bottom: 35px;
-    left: calc(max(64px, var(--gutter)) + 72px);
+    left: calc(var(--gutter) + 50px);
   }
 }
 
@@ -328,10 +328,8 @@ svg {
   gap: 24px;
   background: #eeede8;
   color: var(--ink);
-  font-size: 17px;
-  line-height: 1.15;
+  font: 500 18px/1.15 "Funnel Display", var(--sans);
   white-space: nowrap;
-  text-transform: uppercase;
   letter-spacing: -.025em;
 }
 .cta::before {
@@ -423,19 +421,18 @@ main {
 }
 .about-intro {
   grid-area: intro;
-  margin-block: clamp(24px, 2.8vw, 50px) clamp(28px, 3vw, 52px);
+  margin-block: clamp(22px, 2vw, 36px) clamp(28px, 2.6vw, 42px);
   max-width: 94%;
 }
 .about-intro p {
   margin: 0;
   text-wrap: balance;
-  font-size: clamp(21px, 2vw, 34px);
-  line-height: 1.28;
+  font-size: clamp(20px, 1.65vw, 28px);
+  line-height: 1.4;
   letter-spacing: -0.02em;
 }
-.about-intro p + p,
 .resources dd {
-  margin: 1em 0 0;
+  margin: 4px 0 0;
   color: #bcbcb9;
   font-size: clamp(16px, 1.2vw, 19px);
   line-height: 1.55;
@@ -449,11 +446,8 @@ main {
   border-bottom: 1px solid var(--rule);
 }
 .resources div {
-  display: grid;
-  grid-template-columns: 40% 1fr;
-  gap: 4%;
-  align-items: baseline;
-  padding-block: clamp(16px, 1.4vw, 26px);
+  position: relative;
+  padding: clamp(15px, 1.4vw, 24px) 0 clamp(15px, 1.4vw, 24px) clamp(54px, 4.9vw, 84px);
   border-top: 1px solid var(--rule);
 }
 .resources dt {
@@ -463,9 +457,18 @@ main {
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
-.resources dd {
-  margin: 0;
+.resources svg {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(36px, 3.2vw, 58px);
+  fill: none;
+  stroke: #d4d3ce;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
 }
+.resources .hot { fill: var(--signal); stroke: #ff4a3b; }
 .assembly {
   /* Occlude the scroll laser at the fold with the board substrate. */
   position: relative;
@@ -473,8 +476,14 @@ main {
   grid-area: bizbot;
   place-self: center;
   width: 100%;
-  pointer-events: none;
+  overflow: visible;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
 }
+.assembly:disabled { pointer-events: none; }
+.assembly[data-drag] { cursor: grabbing; }
 .bizbot {
   color: #e4e5e2;
   overflow: visible;
@@ -482,10 +491,12 @@ main {
 /* The face and PCB meet at x=358. The rear shell seats against the
    32-unit bevel, projected onto the same (0.86, -0.4) mounting axis. */
 .bizbot .housing {
+  --seat: var(--dock, 0);
   --open: -43px;
   --closed: -180.48px;
 }
 .bizbot .board {
+  --seat: var(--dock, 0);
   --open: -21.5px;
   --closed: -66px;
 }
@@ -507,15 +518,22 @@ main {
 .bizbot .guides {
   opacity: calc(1 - var(--seat, 0));
 }
-/* The display only has power once the fasteners have seated. */
-.bizbot .display-eyes,
-.bizbot .display-smile {
-  opacity: var(--power, 1);
+.bizbot .drive {
+  transform: rotate(calc(300deg * var(--fasten, 0)));
+}
+.bizbot .pilot {
+  opacity: calc(.35 + .65 * var(--power, 1));
+  filter: drop-shadow(0 0 calc(5px * var(--power, 1)) #ff3226);
 }
 .bizbot .display-eyes {
+  opacity: var(--power, 1);
   transform-origin: center;
   transform-box: fill-box;
   transform: scaleY(var(--power, 1));
+}
+.bizbot .display-smile {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--smile, 1));
 }
 @media (max-width: 900px) {
   #about {
@@ -542,12 +560,8 @@ main {
   }
 }
 @media (max-width: 540px) {
-  .resources div {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
   .about-intro p {
-    font-size: clamp(21px, 5.7vw, 26px);
+    font-size: clamp(18px, 5vw, 23px);
   }
 }
 
@@ -867,74 +881,37 @@ footer svg {
   }
 }
 
-/* The separation control moves the actual parts on their mounting axis. */
-.bench:not([hidden]) {
-  margin: 6px auto 0;
-  width: min(100%, 356px);
-  display: flex;
+/* The drawing itself is the control, with a single alternate action. */
+.assembly-action {
+  display: inline-flex;
   align-items: center;
-  gap: clamp(8px, 1.15vw, 20px);
-  pointer-events: auto;
-  color: #cfcfca;
+  justify-content: center;
+  min-height: 44px;
+  gap: 12px;
+  margin-top: -2%;
+  font: 450 16px/1.2 var(--sans);
+  color: #d5d4cf;
+  cursor: pointer;
 }
-.bench button {
-  min-width: 50px;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  min-height: 52px;
-  gap: 5px;
-  font: 400 11px/1.2 var(--mono);
-  text-transform: uppercase;
+.assembly-action svg {
+  overflow: visible;
+  width: 32px;
+  color: #ff5a4e;
 }
-.bench button svg { width: 27px; }
-.bench button:is(:hover, :focus-visible) { color: white; }
-.bench input {
-  appearance: none;
-  flex: 1;
-  width: 0;
-  min-width: 0;
-  height: 48px;
-  padding: 0;
-  margin: 0;
-  background:
-    linear-gradient(90deg, #e8e8e899 1px, transparent 1px) center / 40px 17px repeat-x,
-    linear-gradient(90deg, #e8e8e866 1px, transparent 1px) center / 8px 8px repeat-x,
-    linear-gradient(#777, #777) center / 100% 1px no-repeat;
-  cursor: ew-resize;
-  touch-action: pan-y;
-}
-.bench input:focus-visible { outline: 2px solid #ff5d50; outline-offset: 2px; }
-.bench input::-webkit-slider-thumb {
-  appearance: none;
-  border: 2px solid #080808;
-  border-radius: 0;
-  width: 16px;
-  height: 31px;
-  box-sizing: border-box;
-  background: linear-gradient(90deg, #e22822 0 43%, #ffb9ab 43% 57%, #e22822 57%);
-}
-.bench input::-moz-range-thumb {
-  appearance: none;
-  border: 2px solid #080808;
-  border-radius: 0;
-  width: 16px;
-  height: 31px;
-  box-sizing: border-box;
-  background: linear-gradient(90deg, #e22822 0 43%, #ffb9ab 43% 57%, #e22822 57%);
-}
-.bench, #partners, .sponsor-contact, .brand-link, #faq summary, .faq-contact {
+.assembly:not([data-closed]) .jaw:last-child { transform: translateX(-22px); }
+.assembly:not([data-closed]) .jaw:nth-child(2) { transform: translateX(22px); }
+.assembly:disabled .assembly-action { visibility: hidden; }
+.assembly:is(:hover, :focus-visible) .assembly-action { color: white; }
+.assembly, #partners, .sponsor-contact, .brand-link, #faq summary, .faq-contact {
   scroll-margin-top: 100px;
 }
 @media (min-width: 761px) and (min-height: 650px) {
   .faq-aside { position: sticky; top: clamp(32px, 6vh, 80px); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .assembly:not([data-draft-complete="true"]) .bench:not(:focus-within) {
-    opacity: 0;
-    pointer-events: none;
-  }
-  .bench { transition: opacity 220ms; }
+  .assembly-action .jaw { transition: transform 280ms ease; }
+  .assembly:hover[data-closed] .jaw:nth-child(2) { transform: translateX(-3px); }
+  .assembly:hover[data-closed] .jaw:last-child { transform: translateX(3px); }
 }
 
 /* 680 + 14 + 680. The split in HACKS is in the 13-unit gap before S. */

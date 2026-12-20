@@ -229,10 +229,9 @@
 <section id="about" aria-labelledby="about-heading">
   <h2 id="about-heading">About ForgeHacks</h2>
   <div class="about-intro">
-    <p>Join 400 students at UBC to build a working prototype in 36 hours.</p>
-    <p>Bring a team or meet your teammates on Friday. If you’re new to hardware, start with a hands-on workshop.</p>
+    <p>Join 400 students building hardware at UBC. Bring a team or find one on Friday.</p>
   </div>
-  <div class="assembly">
+  <button type="button" class="assembly" disabled aria-label="Take BizBot apart">
     <svg
       class="bizbot"
       viewBox="0 0 760 570"
@@ -240,8 +239,7 @@
       stroke="currentColor"
       stroke-width="2"
       stroke-linejoin="round"
-      role="img"
-      aria-label="Assembly drawing of BizBot’s faceplate, circuit board and casing"
+      aria-hidden="true"
     >
       <!-- All three planes share the same mounting points. A step along the
        mounting axis projects to (0.86, -0.4) in the drawing. -->
@@ -273,7 +271,10 @@
         <g id="bolt">
           <path d="m-8-11 9-6.3a13.6 13.6 0 0 1 16 22L8 11Z" fill="#222526"/>
           <circle r="13.6" fill="#101112"/>
-          <path d="M0-7 6-3.5V3.5L0 7-6 3.5V-3.5Z"/>
+          <g class="drive">
+            <path d="M0-7 6-3.5V3.5L0 7-6 3.5V-3.5Z"/>
+            <path d="M0-9V-12" stroke="#ff5543" stroke-width="3"/>
+          </g>
         </g>
         <g id="socket-pair">
           <use href="#socket" x="-110" y="116"/>
@@ -346,8 +347,9 @@
           <g class="display-eyes" stroke="none" fill="currentColor">
             <circle cx="-57" cy="6" r="11"/><circle cx="57" cy="6" r="11"/>
           </g>
-          <path class="display-smile" d="M-17 37Q0 56 17 37" stroke-width="6" stroke-linecap="round"/>
-          <path d="M-12-129H12" stroke="var(--signal)" stroke-width="5"/>
+          <path class="display-smile" pathLength="1" d="M-17 37Q0 56 17 37" stroke-width="6" stroke-linecap="round"/>
+          <path d="M-14-129H14" stroke="#090909" stroke-width="9"/>
+          <path class="pilot" d="M-12-129H12" stroke="#ff4839" stroke-width="5"/>
           <path d="M-27 132H27" stroke="#929797" stroke-width="5" stroke-dasharray="2 4"/>
           <use href="#socket-pair"/>
           <use href="#socket-pair" transform="scale(1 -1)"/>
@@ -372,35 +374,46 @@
         </g>
       </g>
     </svg>
-    <div class="bench" hidden>
-      <button type="button" data-stop="0" aria-label="Parts — show BizBot’s separate parts">
-        <svg viewBox="0 0 36 30" stroke="currentColor" fill="none" stroke-width="1.45" aria-hidden="true">
-          <path d="m2 10 15-7 16 6-15 7Z M2 16l16 6 15-7M2 22l16 6 15-7"/>
-        </svg>
-        Parts
-      </button>
-      <input type="range" min="0" max="100" value="100" aria-label="Assemble BizBot" aria-valuetext="Assembled"/>
-      <button type="button" data-stop="100" aria-label="Built — assemble BizBot">
-        <svg viewBox="0 0 36 30" stroke="currentColor" fill="none" stroke-width="1.45" aria-hidden="true">
-          <path d="m3 9 14-6 15 6-14 6Z M3 9v12l15 6 14-6V9M18 15v12"/>
-          <path d="m7 15 6 2" stroke="#ed4434" stroke-width="2.5"/>
-        </svg>
-        Built
-      </button>
-    </div>
-  </div>
+    <span class="assembly-action" aria-hidden="true">
+      <svg viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="1.65">
+        <path d="M6 12h24" stroke-dasharray="2 3" opacity=".55"/>
+        <path class="jaw" d="m9 6-6 6 6 6"/>
+        <path class="jaw" d="m27 6 6 6-6 6"/>
+      </svg>
+      <span>Take apart</span>
+    </span>
+  </button>
   <dl class="resources">
     <div>
-      <dt>Hardware library</dt>
-      <dd>Borrow microcontrollers, sensors, and motors for your project.</dd>
+      <dt>
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M11 15l4-4h22v26H11zM16 16h16v16H16z"/>
+          <path d="M16 5v6m5-6v6m6-6v6m5-6v6M16 37v6m5-6v6m6-6v6m5-6v6M5 16h6m-6 5h6m-6 6h6m-6 5h6M37 16h6m-6 5h6m-6 6h6m-6 5h6"/>
+          <path class="hot" d="M19 19h3v3h-3z"/>
+        </svg>
+        Hardware library
+      </dt>
+      <dd>Borrow sensors, motors and microcontrollers.</dd>
     </div>
     <div>
-      <dt>3D printing</dt>
-      <dd>Design and print custom parts on-site.</dd>
+      <dt>
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M17 4v10h14V4M14 4h20M17 8h14M12 14h24v8H12zM17 22l5 7h4l5-7M5 42h38M8 38h32M8 34h8"/>
+          <path class="hot" d="M24 30v4h-7"/>
+        </svg>
+        3D printing
+      </dt>
+      <dd>Print custom parts on site.</dd>
     </div>
     <div>
-      <dt>Workshops &amp; mentorship</dt>
-      <dd>Learn CAD and electronics or get help debugging your build.</dd>
+      <dt>
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M8 42l12-12m5-5 5-5M17.5 28 6 39l3 3 11.5-11M26 17l2.5-7L37 5l6 6-5 8.5-7 2.5zM30 14l6-6m-2 10 6-6M10 6l6 3 1 5 11 11m-3 3L14 17l-5-1-3-6zM22 30l8-8"/>
+          <path class="hot" d="M25 29l4-4 13 13-4 4z"/>
+        </svg>
+        Workshops &amp; mentors
+      </dt>
+      <dd>Learn CAD and electronics, or get help with your build.</dd>
     </div>
   </dl>
 </section>
@@ -693,23 +706,23 @@
   <div class="faq-list">
     <details>
       <summary>How do I apply?</summary>
-      <p>The application link isn’t available yet. <a href="ForgeHacks-2027.ics" download="ForgeHacks-2027.ics">Save the date</a> and follow <a href="https://instagram.com/ubcbiztech/">UBC BizTech</a> for updates.</p>
+      <p>Applications haven’t opened yet. <a href="ForgeHacks-2027.ics" download="ForgeHacks-2027.ics">Save the date</a> and follow <a href="https://instagram.com/ubcbiztech/">UBC BizTech</a> for updates.</p>
     </details>
     <details>
       <summary>Can I come without a team?</summary>
-      <p>Yes. Come to the team formation session on Friday from 6 to 7 PM. Bring an idea or find a group that needs your skills.</p>
+      <p>Yes. Meet other hackers looking for teammates on Friday at 6 PM.</p>
     </details>
     <details>
       <summary>What if I’m new to hardware?</summary>
-      <p>Start with Friday’s introductory CAD and electronics workshops before the build begins. You can also write software, design an enclosure or test your team’s prototype.</p>
+      <p>Start with Friday’s CAD and electronics workshops. You can also write software or test your team’s prototype.</p>
     </details>
     <details>
       <summary>What can we build?</summary>
-      <p>Pick a physical problem you can demonstrate. Try a rover that steers around obstacles, a solar tracker or an instrument you can play with one hand.</p>
+      <p>Build a physical prototype you can demo, like a rover that avoids obstacles or a one-handed instrument.</p>
     </details>
     <details>
       <summary>When do we submit?</summary>
-      <p>Submit by 10 AM on Sunday. You’ll have an hour to set up before the showcase and judging start at 11 AM.</p>
+      <p>Submit by 10 AM on Sunday. Demos and judging start at 11 AM.</p>
     </details>
   </div>
 </section>
