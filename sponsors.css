@@ -122,9 +122,9 @@
   height: auto;
   filter: brightness(0) invert(.966);
 }
-/* The scale turns behind the wordmark. Its two index lines stay fixed. */
+/* The red ticks turn from -15° to the two fixed marks at +15°. */
 .qnx-mark {
-  --size: min(40%, 23vw, 377px);
+  --size: clamp(250px, 23vw, 377px);
   --rest: .94;
 }
 .dial {
@@ -161,12 +161,14 @@
   }
 }
 @media (hover: none) and (prefers-reduced-motion: no-preference) {
+  /* A short tap should register before the link opens. */
+  .brand-link:active::after { transition: none; }
   @supports (animation-timeline: view()) {
     .title-tier { view-timeline-name: --dial-entry; }
     .dial-scale {
-      animation: turn-dial 1s ease-out both;
+      animation: turn-dial 1s ease-in-out both;
       animation-timeline: --dial-entry;
-      animation-range: entry 20% cover 46%;
+      animation-range: entry 85% cover 52%;
     }
   }
 }
@@ -178,36 +180,35 @@
 /* Optical sizing follows the visible ink, including built-in image margins. */
 .cognition, .deepspace {
   --size: auto;
-  font: 500 10.5cqi/1 Arial, sans-serif;
+  font: 500 min(11cqi, 38px)/1 Arial, sans-serif;
   letter-spacing: -.045em;
 }
 .cognition img, .deepspace img { width: 1.25em; }
-.ombligo { --size: 68%; }
-.joescan { --size: 54%; top: -2%; mix-blend-mode: screen; }
+.ombligo { --size: min(73%, 232px); }
+.joescan { --size: min(52%, 182px); translate: 0 -10.5%; mix-blend-mode: screen; }
 .brand-link:has(.joescan) { mix-blend-mode: screen; }
 .joescan img { filter: grayscale(1) brightness(2.2) contrast(1.1); }
-.tenstorrent { --size: 73%; }
-.tesla { --size: 73%; }
-.modal-lockup-on-dark { --size: 56%; }
-.notability { --size: 64%; }
+.tenstorrent { --size: min(73%, 256px); }
+.tesla { --size: min(71%, 210px); }
+.modal-lockup-on-dark { --size: min(56%, 164px); }
+.notability { --size: min(69%, 156px); }
 .modal-lockup-on-dark img, .notability img, .deepspace img { filter: grayscale(1); }
-.tech-access { --size: 76%; }
-.ntop { --size: 40%; }
-.delta-controls { --size: 42%; }
-.hitec { --size: 48%; }
-.apify-logo { --size: 52%; }
-.la-rosee { --size: 49%; }
-.no-starch { --size: 66%; }
-.deepspace { font: 400 9.3cqi/1 system-ui, sans-serif; }
+.tech-access { --size: min(79%, 197px); }
+.ntop { --size: min(42%, 104px); }
+.delta-controls { --size: min(39%, 94px); }
+.hitec { --size: min(44%, 105px); }
+.apify-logo { --size: min(50%, 119px); }
+.la-rosee { --size: min(52%, 124px); }
+.no-starch { --size: min(66%, 160px); }
+.deepspace { font: 400 min(9.4cqi, 21px)/1 system-ui, sans-serif; }
 
 @media (max-width: 980px) {
   .sponsor-roster { grid-template-columns: minmax(0, 1fr); }
   .title-tier { --height: clamp(118px, 20vw, 190px); }
-  .qnx-mark { --size: min(40%, 225px); }
+  .qnx-mark { --size: min(42%, 292px); }
+  .dial { width: 180%; }
   .gold-tier { --columns: 2; --height: clamp(86px, 17vw, 136px); }
   .silver-tier { --height: clamp(80px, 14vw, 116px); }
-  .silver-tier .tesla { --size: 61%; }
-  .silver-tier .modal-lockup-on-dark { --size: 48%; }
   .bronze-tier { --height: clamp(76px, 13vw, 108px); }
   .inkind-tier { --columns: 3; --height: clamp(72px, 12vw, 102px); }
 }
@@ -228,5 +229,4 @@
   .bronze-tier .ntop { --size: 63%; }
   .inkind-tier { --columns: 2; }
   .inkind-tier .sponsor-mark { max-width: 64%; }
-  .inkind-tier .deepspace { font-size: 8.6cqi; }
 }
