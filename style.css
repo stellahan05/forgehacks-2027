@@ -659,9 +659,12 @@ main {
   justify-items: start;
   align-content: start;
 }
-.faq-key {
+.faq-switch {
   margin-top: clamp(16px, 1.45vw, 26px);
   width: clamp(135px, 13.4vw, 220px);
+  -webkit-tap-highlight-color: transparent;
+}
+.faq-key {
   height: auto;
   color: #e7e5dd;
   pointer-events: none;
@@ -731,6 +734,7 @@ main {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .faq-switch:is(:hover, :focus-visible) .faq-keycap { transform: translateY(7px); }
   .faq-keycap,
   .faq-stem,
   .faq-coil {
@@ -744,12 +748,12 @@ main {
   #faq:has(.faq-list [open]) .faq-coil { transform: scaleY(.77); }
 
   /* Brief overtravel on a press, even if another answer is open. */
-  #faq:has(summary:active) .faq-key :is(.faq-keycap, .faq-stem, .faq-coil) {
+  #faq:has(:is(summary, .faq-switch):active) .faq-key :is(.faq-keycap, .faq-stem, .faq-coil) {
     transition: transform 85ms ease-out;
   }
-  #faq:has(summary:active) .faq-key .faq-keycap { transform: translateY(33px); }
-  #faq:has(summary:active) .faq-key .faq-stem { transform: translateY(18px); }
-  #faq:has(summary:active) .faq-key .faq-coil { transform: scaleY(.59); }
+  #faq:has(:is(summary, .faq-switch):active) .faq-key .faq-keycap { transform: translateY(33px); }
+  #faq:has(:is(summary, .faq-switch):active) .faq-key .faq-stem { transform: translateY(18px); }
+  #faq:has(:is(summary, .faq-switch):active) .faq-key .faq-coil { transform: scaleY(.59); }
 }
 @media (max-width: 760px) {
   #faq {
@@ -765,7 +769,7 @@ main {
     margin-top: 6px;
     font-size: 16px;
   }
-  .faq-key {
+  .faq-switch {
     grid-column: 2;
     grid-row: 1 / 3;
     margin: 0 4vw 0 0;
@@ -981,11 +985,28 @@ footer svg {
 }
 .finger { transform: translateX(-13px); }
 @media (prefers-reduced-motion: no-preference) {
+  .replay-gripper {
+    pointer-events: auto;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: max(44px, 9.61%);
+    height: calc(100% + max(48px, 11vw));
+    z-index: 1;
+    -webkit-tap-highlight-color: transparent;
+  }
   .signature[data-ready] .tool-slide { transform: translateY(var(--lift)); }
   .signature[data-ready] :is(.gripper, .finger) { transform: none; }
   .signature[data-placed] .tool-slide { animation: set-letter 650ms cubic-bezier(.34,0,.24,1); }
   .signature[data-placed] .finger { animation: release 200ms 620ms ease-in-out backwards; }
   .signature[data-placed] .gripper { animation: withdraw 440ms 810ms cubic-bezier(.4,0,.18,1) backwards; }
+  /* A replay must first pick up the seated letter. */
+  .signature[data-replay] .gripper { animation: pickup 1.65s ease-in-out; }
+  .signature[data-replay] .finger { animation: grip 1.65s ease-in-out; }
+  .signature[data-replay] .tool-slide { animation: lift-letter 1.65s ease-in-out; }
+  @keyframes pickup { 18%, 82% { transform: translateY(0); } }
+  @keyframes grip { 18%, 82% { transform: translateX(-13px); } 27%, 73% { transform: translateX(0); } }
+  @keyframes lift-letter { 27%, 73% { transform: none; } 46%, 52% { transform: translateY(var(--lift)); } }
   @keyframes set-letter { from { transform: translateY(var(--lift)); } }
   @keyframes release { from { transform: translateX(0); } }
   @keyframes withdraw { from { transform: translateY(0); } }

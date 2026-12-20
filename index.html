@@ -640,6 +640,7 @@
   <div class="faq-aside">
     <h2 id="faq-heading">FAQ</h2>
     <a class="faq-contact" href="mailto:danielz@ubcbiztech.com">Ask the team<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 14 14 2M3 2h11v11"></path></svg></a>
+    <button type="button" class="faq-switch" aria-label="Show all answers" aria-controls="answers" disabled>
     <svg class="faq-key" viewBox="0 -16 260 352" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" focusable="false">
       <!-- Datum lines and the lower housing. -->
       <g stroke="#656562" stroke-width=".9">
@@ -702,8 +703,9 @@
         </g>
       </g>
     </svg>
+    </button>
   </div>
-  <div class="faq-list">
+  <div class="faq-list" id="answers">
     <details>
       <summary>How do I apply?</summary>
       <p>Applications haven’t opened yet. <a href="ForgeHacks-2027.ics" download="ForgeHacks-2027.ics">Save the date</a> and follow <a href="https://instagram.com/ubcbiztech/">UBC BizTech</a> for updates.</p>
@@ -738,10 +740,11 @@
     </svg>
   </a>
   <!-- The two crops share the exact ink and spacing of the opening print. -->
-  <div class="signature" aria-hidden="true">
+  <div class="signature">
     <div class="word forge-print"><img src="type/stacked.svg?v=forge-2" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
     <div class="word hack-print"><img src="type/stacked.svg?v=forge-2" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
-    <div class="tool-slide">
+    <button type="button" class="replay-gripper" aria-label="Replay the gripper placing the last S" hidden></button>
+    <div class="tool-slide" aria-hidden="true">
       <div class="word last-cut"><img src="type/stacked.svg?v=forge-2" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
       <svg class="gripper" viewBox="0 0 132 140" stroke="#d5d4ce" stroke-width="1.35" fill="#111212" stroke-linejoin="round" focusable="false">
         <defs>

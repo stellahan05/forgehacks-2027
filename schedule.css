@@ -31,7 +31,7 @@
   position: relative;
   width: 51%;
   margin-top: .35em;
-  font: 400 clamp(12px, .92vw, 15px)/1.25 var(--mono);
+  font: 400 clamp(12px, 1vw, 15px)/1.25 var(--mono);
   letter-spacing: .025em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -82,7 +82,7 @@
 .clock-cursor {
   position: absolute;
   bottom: 0;
-  left: var(--instant, 12.5%);
+  left: 12.5%;
   width: 2px;
   height: var(--trace-height);
   transform: translateX(-50%);
@@ -323,11 +323,8 @@
   .clock-day {
     transition: clip-path 180ms ease-out;
   }
-  .clock-cursor {
-    transition: opacity 140ms ease-out;
-  }
   .build-window[data-instant] .clock-cursor {
-    transition: left 120ms ease-out, opacity 140ms ease-out;
+    transition: left 90ms ease-out;
   }
   @supports (view-timeline-name: --schedule-clock) {
     .build-window { view-timeline-name: --schedule-clock; }
@@ -392,42 +389,34 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  width: min(10.3em, 87%);
+  width: 100%;
   justify-self: center;
-}
-.build-window:has(.clock-input) .clock-readout::before,
-.build-window:has(.clock-input) .clock-readout::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  width: .43em;
-  height: .43em;
-  border: solid var(--accent);
-  border-width: 1px 1px 0 0;
-  transform: rotate(-135deg);
-}
-.build-window:has(.clock-input) .clock-readout::after {
-  left: auto;
-  right: 0;
-  transform: rotate(45deg);
 }
 .clock-stamp { display: none; }
 @media screen {
   .build-window[data-instant] .clock-readout span:first-child { display: none; }
   .build-window[data-instant] .clock-stamp { display: inline; color: var(--accent); }
 }
-.build-window[data-instant] .clock-cursor {
+/* The probe rests on the selected day's first timed event. The two
+   square terminals keep denoting the start and end of the build. */
+.build-window:has(.clock-input) .clock-cursor {
+  left: var(--instant, 12.5%);
   opacity: 1;
 }
 .clock-cursor::after {
   content: "";
   position: absolute;
-  bottom: -2px;
+  bottom: -4px;
   left: 50%;
   transform: translateX(-50%);
-  border: solid transparent;
-  border-width: 0 5px 6px;
-  border-bottom-color: var(--accent);
+  width: 16px;
+  height: 14px;
+  clip-path: polygon(50% 0, 100% 4px, 100% 100%, 0 100%, 0 4px);
+  background: repeating-linear-gradient(90deg, #fff9 0 1px, transparent 1px 3px)
+    center 75% / 7px 6px no-repeat, #dc2225;
+}
+.build-window[data-instant] .clock-cursor::after {
+  background-color: #f04234;
 }
 .build-window[data-drag] .clock-cursor {
   transition: none;

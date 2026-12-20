@@ -387,15 +387,14 @@ function watchDividers() {
   }
   function paint(stop) {
     clearTimeout(timer);
-    if (active === stop) return;
+    if (stop && active === stop) return;
     active?.row.removeAttribute("data-probing");
     active = stop;
     readout.textContent = stop ? stop.short : "";
     graph.toggleAttribute("data-instant", !!stop);
-    if (stop) {
-      stop.row.setAttribute("data-probing", "");
-      graph.style.setProperty("--instant", stop.fraction * 100 + "%");
-    }
+    if (stop) stop.row.setAttribute("data-probing", "");
+    const cursor = stop ?? stops[input.valueAsNumber];
+    graph.style.setProperty("--instant", cursor.fraction * 100 + "%");
   }
   function showSelected() {
     const stop = stops[input.valueAsNumber];
@@ -419,11 +418,12 @@ function watchDividers() {
   input.addEventListener("blur", () => paint(null));
   for (const radio of radios) radio.addEventListener("change", followDay);
 
-  function scrub(x) {
+  function scrub(x, preview = false) {
     const box = graph.getBoundingClientRect();
     const t = (x - box.left) / box.width;
     const nearest = stops.findIndex((s, i) =>
       i === stops.length - 1 || t < (s.fraction + stops[i + 1].fraction) / 2);
+    if (preview) return paint(stops[nearest]);
     if (nearest !== input.valueAsNumber) select(nearest);
     if (document.activeElement !== input) input.focus({ preventScroll: true });
     showSelected();
@@ -437,6 +437,10 @@ function watchDividers() {
     if (drag.moving) scrub(event.clientX);
   });
   graph.addEventListener("pointermove", event => {
+    if (!drag && event.pointerType === "mouse" && window.innerWidth > 900) {
+      scrub(event.clientX, true);
+      return;
+    }
     if (drag?.id !== event.pointerId) return;
     if (!drag.moving) {
       const dx = Math.abs(event.clientX - drag.x);
@@ -449,6 +453,9 @@ function watchDividers() {
   graph.addEventListener("pointerup", event => {
     if (drag?.id !== event.pointerId) return;
     if (drag.moving || Math.abs(event.clientY - drag.y) < 6) scrub(event.clientX);
+  });
+  graph.addEventListener("pointerleave", () => {
+    if (!drag) restore();
   });
   graph.addEventListener("lostpointercapture", () => {
     graph.removeAttribute("data-drag");
@@ -465,9 +472,48 @@ function watchDividers() {
   days.addEventListener("pointercancel", restore);
 })();
 
-// The final letter is seated once, even if expanding the FAQ moves the fold.
+// The key operates the whole bank. Individual questions stay native.
+{
+  const key = document.querySelector(".faq-switch");
+  const answers = [...document.querySelectorAll("#answers details")];
+  function syncKey() {
+    const allOpen = answers.every(item => item.open);
+    key.setAttribute("aria-label", allOpen ? "Hide all answers" : "Show all answers");
+    key.setAttribute("aria-expanded", String(allOpen));
+  }
+  if (key && answers.length) {
+    key.disabled = false;
+    key.addEventListener("click", () => {
+      const open = !answers.every(item => item.open);
+      for (const item of answers) item.open = open;
+    });
+    for (const item of answers) item.addEventListener("toggle", syncKey);
+    syncKey();
+  }
+}
+
+// Seat the last letter once on entry. Only a deliberate press lifts it again.
 {
   const signature = document.querySelector(".signature");
+  const replay = signature?.querySelector(".replay-gripper");
+  if (replay) {
+    replay.addEventListener("click", () => {
+      if (!motion.matches) signature.dataset.replay = "";
+    });
+    signature.addEventListener("animationend", event => {
+      if (event.animationName === "withdraw") {
+        delete signature.dataset.placed;
+        replay.hidden = false;
+      }
+      if (event.animationName === "lift-letter") delete signature.dataset.replay;
+    });
+    motion.addEventListener("change", () => {
+      delete signature.dataset.replay;
+      delete signature.dataset.ready;
+      delete signature.dataset.placed;
+      replay.hidden = motion.matches;
+    });
+  }
   if (signature && !motion.matches && "IntersectionObserver" in window) {
     const fixture = new IntersectionObserver(([entry]) => {
       if (entry.intersectionRatio < .45) return;
