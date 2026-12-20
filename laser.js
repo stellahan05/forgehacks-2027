@@ -32,9 +32,13 @@
     const startY = cue ? cue.top + cue.height / 2 - box.top : first;
     const last = top(reminder);
     const height = window.innerHeight;
-    const bottom = Math.max(1, document.documentElement.scrollHeight - height);
+    // Cross each seam at the same height. Finish while the ruler is still
+    // visible, even when the closing section fills a landscape screen.
+    const crossing = height * 0.6;
+    const maxScroll = document.documentElement.scrollHeight - height;
+    const bottom = Math.max(1, Math.min(last - crossing, maxScroll));
     const start = Math.max(0, startY - height + 16);
-    const enter = Math.min(first - height * 0.6, start + (bottom - start) / 4);
+    const enter = Math.min(first - crossing, start + (bottom - start) / 4);
     const stops = [start];
     const lengths = [0];
     let x = startX,
@@ -112,23 +116,23 @@
   let tailStart = 0;
   // Remember the furthest leg and fraction of that leg, so even a reflow
   // (opening an FAQ or rotating a phone) keeps the completed cuts.
+  function progressAt(steps, value) {
+    const i = steps.findIndex((s) => s > value);
+    if (i === 0) return 0;
+    if (i < 0) return steps.length - 1;
+    return i - 1 + (value - steps[i - 1]) / (steps[i] - steps[i - 1]);
+  }
   function advance() {
     const { stops } = route;
     const bottom = stops.at(-1);
     const scroll = window.scrollY >= bottom - 1 ? bottom : window.scrollY;
-    const i = stops.findIndex((s) => s > scroll);
-    if (i === 0) return;
-    const progress =
-      i < 0
-        ? stops.length - 1
-        : i - 1 + (scroll - stops[i - 1]) / (stops[i] - stops[i - 1]);
-    furthest = Math.max(furthest, progress);
+    furthest = Math.max(furthest, progressAt(stops, scroll));
   }
-  function distance() {
+  function distance(progress = furthest) {
     const { lengths } = route;
-    const i = Math.floor(furthest);
+    const i = Math.floor(progress);
     const a = lengths[i];
-    return a + ((lengths[i + 1] ?? a) - a) * (furthest - i);
+    return a + ((lengths[i + 1] ?? a) - a) * (progress - i);
   }
   function paint(energy) {
     const p = path.getPointAtLength(drawn);
@@ -160,7 +164,9 @@
     previous = now;
     const target = distance();
     drawn += (target - drawn) * (1 - Math.exp(-dt / 46));
-    if (target - drawn < 0.35) drawn = target;
+    // Complete the cut as soon as the tip covers the ruler mark.
+    const tolerance = target === route.length ? 2 : 0.35;
+    if (target - drawn < tolerance) drawn = target;
     const idle = Math.max(0, now - lastAdvance - 120);
     const energy = Math.max(0, 1 - idle / 580);
     layer.classList.toggle("cutting", idle === 0);
@@ -181,18 +187,18 @@
     layer.classList.remove("cutting");
   }
   function layout() {
-    const activeDistance = frame && !reduced.matches ? distance() : 0;
+    const previousRoute = route;
     route = measureRoute(main);
     path.setAttribute("d", route.d);
     path.style.strokeDasharray = String(route.length);
     origin.setAttribute("cx", String(route.startX));
     origin.setAttribute("cy", String(route.startY));
-    // Keep the moving tip and cooling tail in step if phone browser
-    // controls resize the viewport during a scroll.
-    if (activeDistance > 0) {
-      const scale = distance() / activeDistance;
-      drawn *= scale;
-      tailStart *= scale;
+    // Each leg can change length independently. Move the tip and cooling
+    // tail with the resized path before the next animation frame.
+    if (frame && !reduced.matches) {
+      drawn = distance(progressAt(previousRoute.lengths, drawn));
+      tailStart = distance(progressAt(previousRoute.lengths, tailStart));
+      paint(Number(light.style.opacity));
       onScroll();
       return;
     }
