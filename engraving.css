@@ -19,7 +19,6 @@
 /* Keep the solder pads and traces on the vector plane. Only the status
    lights and the solid edge underneath the board need a shadow. */
 .substrate {
-  fill: #111;
   filter: drop-shadow(0 3px 0 #3c3935);
 }
 .pcb-pins > path { stroke: #ffe1cc; }
@@ -44,7 +43,8 @@
   height: 100%;
   z-index: 1;
 }
-.hero-pcb[inert] .etch-board {
+.hero-pcb:not([inert]) .footprint,
+.hero-pcb[inert] .board-print {
   opacity: 0;
 }
 .hero[data-etching] .datums,
