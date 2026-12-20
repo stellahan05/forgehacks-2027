@@ -1,14 +1,3 @@
-/* The hero shares the site's continuous blueprint plane. */
-/* Illuminate the engraved marks themselves, including the gaps between rows. */
-@media (hover: hover) {
-  .hero:not([data-etching]) .drawing:hover img {
-    filter: brightness(1.22) drop-shadow(0 0 1px #fff1df)
-      drop-shadow(0 0 7px #ff492c99) drop-shadow(0 0 16px #dc222555);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .hero .drawing img { transition: filter 260ms ease-out; }
-}
 .hero-pcb {
   position: absolute;
   --size: min(38vw, var(--height) * .61, 708px);
@@ -27,10 +16,7 @@
 .hero:not([data-etching]) .hero-pcb:enabled:is(:hover, :focus-visible) {
   color: #fff0dc;
 }
-.hero:not([data-etching]) .hero-pcb:enabled:is(:hover, :focus-visible) .etch-board {
-  filter: brightness(1.32) drop-shadow(0 0 1px #fff0dc)
-    drop-shadow(0 0 6px #ff492cbb) drop-shadow(0 0 18px #dc22256e);
-}
+
 .etch-board {
   width: 100%;
   height: auto;
@@ -38,7 +24,6 @@
   display: block;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .etch-board { transition: filter 260ms ease-out; }
   .hero-pcb { transition: color 220ms; }
 }
 .etch-light {
@@ -72,6 +57,9 @@
    pointer and keyboard navigation until the last engraving stroke. */
 .hero .intro > :not(.drawing),
 .hero .credits,
+.hero .drawing::before,
+.hero .drawing::after,
+.replay-label,
 .hero .scroll,
 .hero::after,
 .mlh-corner,
@@ -127,19 +115,73 @@ body:has(.hero[data-etching]) {
     }
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
   .hero:has(.hero-pcb) {
     --pcb-size: min(66vw, 34svh, 320px);
-    --height: max(100svh, 309px + var(--title-height) + var(--pcb-size));
+    --height: max(100svh, 340px + var(--title-height) + var(--pcb-size));
   }
   .hero-pcb {
     width: var(--pcb-size);
     left: 50%;
-    top: calc((var(--height) + var(--title-height) + 165px) / 2);
+    top: calc((var(--height) + var(--title-height) + 149px) / 2);
   }
   .hero:has(.hero-pcb) .intro .cta {
     font-size: clamp(13px, 3.65vw, 16px);
     padding-inline: clamp(12px, 3.5vw, 16px);
     gap: clamp(10px, 3vw, 16px);
+  }
+}
+
+/* Registration marks bracket the printing area, leaving the ink untouched. */
+.drawing::before, .drawing::after {
+  --length: clamp(9px,1.1vw,20px);
+  --guide: linear-gradient(#eeede880 0 0);
+  content: "";
+  position: absolute;
+  left: -1.6%;
+  right: -1.6%;
+  height: var(--length);
+  background:
+    var(--guide) left center / var(--length) 1px,
+    var(--guide) right center / var(--length) 1px,
+    var(--guide) left calc(var(--length) * .5) top / 1px 100%,
+    var(--guide) right calc(var(--length) * .5) top / 1px 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.drawing::before { bottom: 100%; }
+.drawing::after { top: 100%; }
+.replay-label {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #c3c1bc;
+  font: 400 clamp(11px, .9vw, 14px)/1.2 var(--mono);
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.replay-label svg { width: 1.2em; color: #ff6252; }
+.hero-pcb[inert] .replay-label,
+.hero-pcb:disabled .replay-label { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .hero-pcb:not(:hover, :focus-visible) .replay-label { visibility: hidden; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Energise the actual copper paths once when pointing at the replay. */
+  .hero:not([data-etching]) .hero-pcb:enabled:is(:hover, :focus-visible) .pcb-traces [data-tip] {
+    animation: current .74s ease-out both;
+  }
+  .hero:not([data-etching]) .hero-pcb:enabled:is(:hover, :focus-visible) .pcb-traces g:nth-child(even) [data-tip] {
+    animation-delay: .14s;
+  }
+  @keyframes current {
+    0% { stroke: currentColor; }
+    32% { stroke: #ff4935; stroke-width: 1.42; }
+    100% { stroke: currentColor; }
   }
 }

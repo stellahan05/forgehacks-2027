@@ -24,15 +24,22 @@
 </div>
 <p class="lead">UBC’s 36-hour hardware hackathon</p>
 <div class="meta">February 26–28, 2027 <i></i> UBC Vancouver</div>
-<a class="cta calendar" href="https://forgehacks.ubcbiztech.com/ForgeHacks-2027.ics"><span>Save the date</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16v15H4zM8 3v6m8-6v6M4 11h16m-8 2v6m-3-3h6" /></svg></a>
+<a class="cta calendar" href="ForgeHacks-2027.ics" download="ForgeHacks-2027.ics"><span>Save the date</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg></a>
 </div>
 <button type="button" class="hero-pcb" aria-label="Replay laser engraving" disabled>
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="-168 -158 336 316" class="etch-board" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">
     <defs>
+      <linearGradient id="ceramic" x2=".85" y2="1">
+        <stop stop-color="#31302e"/><stop offset=".52" stop-color="#181816"/><stop offset="1" stop-color="#0d0e0e"/>
+      </linearGradient>
+      <pattern id="brushed" patternUnits="userSpaceOnUse" width="3" height="3">
+        <path d="M0 0H3" stroke="#f4f2ec" stroke-width=".18" opacity=".55"/>
+      </pattern>
       <clipPath id="pcb-pin-window"><rect x="-46" y="-46" width="92" height="92"/></clipPath>
       <clipPath id="pcb-field"><circle r="200"/></clipPath>
       <g id="boss">
-        <circle r="9" fill="#080808"/>
+        <circle r="9" fill="#161616"/>
+        <circle r="7.1" stroke-width="1.7" stroke-dasharray=".36 .72" opacity=".5"/>
         <circle r="5.5"/>
         <path d="M-12 0H12M0-12V12" stroke-width=".4" opacity=".65"/>
       </g>
@@ -72,6 +79,8 @@
         <path d="M31 31H-31V-26L-26-31H31Z" stroke-width=".48"/>
       </g>
       <g class="pcb-pins">
+        <rect x="-30.5" y="-30.5" width="61" height="61" fill="url(#ceramic)" stroke="none"/>
+        <rect x="-30.5" y="-30.5" width="61" height="61" fill="url(#brushed)" stroke="none"/>
         <use href="#chip-pins"/><use href="#chip-pins" transform="rotate(90)"/>
         <use href="#chip-pins" transform="rotate(180)"/><use href="#chip-pins" transform="rotate(270)"/>
         <circle cx="-24" cy="-24" r="2" fill="#ed4434" stroke="none"/>
@@ -183,6 +192,8 @@
           <path d="M-92-113V-101H-67V-61L-55-49V-40M-88-113V-105H-63V-63L-51-51V-40"/>
           <path d="M-52 41V61L-40 73M-48 41V59L-36 71M-44 41V57L-32 69"/>
         </g>
+        <path d="M-101-133H101M-142-103V103" stroke="#eee7db" opacity=".25" stroke-width="1.6"/>
+        <path d="M-101 133H101M142-103V103" stroke="#eee7db" opacity=".18" stroke-width="1.3"/>
         <path d="M-13-135H13" stroke="#ef392e" stroke-width="4"/>
         <path d="M114-91H126M114 94H126M120 88V100" stroke="#ef4638" stroke-width="2"/>
       </g>
@@ -192,6 +203,12 @@
       <path d="M-162 0H-150M150 0H162M0-156V-143M0 143V156"/>
     </g>
   </svg>
+  <span class="replay-label" aria-hidden="true">
+    <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M3 3v5h5M3 8a6.35 6.35 0 1 1 1 5"/>
+    </svg>
+    Replay
+  </span>
 </button>
 <div class="credits">
 <a href="https://ubcbiztech.com/">Organized by<img class="logo" src="biztech-logo.svg" alt="UBC BizTech"></a>
@@ -723,10 +740,10 @@
     <h2 id="event-dates">February 26–28, 2027</h2>
     <p>UBC Vancouver</p>
   </div>
-  <a class="cta calendar" href="https://forgehacks.ubcbiztech.com/ForgeHacks-2027.ics">
+  <a class="cta calendar" href="ForgeHacks-2027.ics" download="ForgeHacks-2027.ics">
     <span>Save the date</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-      <path d="M4 6h16v15H4zM8 3v6m8-6v6M4 11h16m-8 2v6m-3-3h6"></path>
+      <path d="M5 19 19 5M5 5h14v14"></path>
     </svg>
   </a>
 </section>

@@ -69,7 +69,7 @@ body {
   background-position: var(--grid-side, 0px) var(--grid-travel, 0px);
   transform-origin: 50% 50%;
   transform: perspective(1250px) rotateX(26deg) rotateZ(-5deg);
-  mask-image: radial-gradient(ellipse at center, #000 15%, #000 55%, #0007 100%);
+
 }
 @media (prefers-reduced-motion: reduce) {
   .blueprint-field::before { --grid-travel: 0px; --grid-side: 0px; }
@@ -117,7 +117,10 @@ svg {
   --print: #eeede8;
   --line: rgb(244 245 240 / 33%);
   --gutter: max(5vw, (100vw - 1770px) / 2);
-  --height: max(700px, 100svh, 47vw);
+  --height: max(700px, 100svh, min(47vw, 1200px));
+  --title-width: min(49vw, var(--height) * .795, 900px);
+  --title-height: min(var(--height) * .48, var(--title-width) * .734);
+  --midline: calc(var(--height) * .45);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -149,17 +152,12 @@ svg {
 .credits img {
   filter: brightness(0) invert(1);
 }
-.credits a:is(:hover, :focus-visible) {
-  color: #fff3e9;
-  text-shadow: 0 0 6px #ff7855aa;
-}
-.credits a:is(:hover, :focus-visible) img {
-  filter: brightness(0) invert(1) drop-shadow(0 0 2px #fff0dc)
-    drop-shadow(0 0 8px #ff492caa);
-}
+.credits a:is(:hover, :focus-visible) { color: #ff6659; }
+.credits a:is(:hover, :focus-visible) img { filter: brightness(0) invert(1); }
 @media (prefers-reduced-motion: no-preference) {
-  .credits a { transition: color 200ms, text-shadow 200ms; }
-  .credits img { transition: filter 220ms ease-out; }
+  .credits a { transition: color 180ms; }
+  .credits img { transition: transform 210ms; transform-origin: left; }
+  .credits a:is(:hover, :focus-visible) img { transform: scale(1.05); }
 }
 .logo {
   width: 136px;
@@ -173,10 +171,10 @@ svg {
 }
 .drawing {
   position: absolute;
-  top: 21%;
+  top: calc(var(--midline) - var(--title-height) * .5);
   left: var(--gutter);
-  width: min(49vw, var(--height) * 0.795, 900px);
-  height: 48%;
+  width: var(--title-width);
+  height: var(--title-height);
 }
 .drawing h1,
 .drawing img {
@@ -185,7 +183,7 @@ svg {
 }
 .lead {
   position: absolute;
-  top: 14.9%;
+  bottom: calc(100% - var(--midline) + var(--title-height) * .5 + clamp(21px, 2.75vh, 42px));
   left: var(--gutter);
   margin: 0;
   font-size: clamp(18px, 1.8vw, 34px);
@@ -195,7 +193,7 @@ svg {
 .meta {
   position: absolute;
   left: var(--gutter);
-  top: 72%;
+  top: calc(var(--midline) + var(--title-height) * .5 + clamp(21px, 2.75vh, 42px));
   display: flex;
   align-items: center;
   gap: 1em;
@@ -210,7 +208,7 @@ svg {
 }
 .intro .cta {
   position: absolute;
-  bottom: 13%;
+  top: min(calc(87% - clamp(48px, 3.65vw, 68px)), var(--midline) + var(--title-height) * .5 + clamp(88px, 10.75vh, 142px));
   left: var(--gutter);
   padding: 0 22px;
   min-height: clamp(48px, 3.65vw, 68px);
@@ -254,15 +252,15 @@ svg {
   background: var(--line);
   pointer-events: none;
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
   .hero {
-    --gutter: 6vw;
-    --title-height: min(64vw, 381px);
+    --gutter: max(6vw, (100vw - 710px) / 2);
+    --title-height: min(64vw, 468px);
     --height: max(100svh, 320px + var(--title-height));
   }
   .mlh-corner {
     width: 42px;
-    right: 6vw;
+    right: min(6vw, 23px);
   }
   .credits {
     top: 23px;
@@ -283,6 +281,7 @@ svg {
   }
   .lead {
     top: 83px;
+    bottom: auto;
     font-size: clamp(15px, 4.2vw, 23px);
   }
   .drawing {
