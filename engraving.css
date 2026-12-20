@@ -1,4 +1,5 @@
-.hero-pcb {
+.hero-pcb,
+.replay {
   position: absolute;
   width: var(--board-size);
   aspect-ratio: 336 / 316;
@@ -9,10 +10,11 @@
   color: #dbd5ca;
   -webkit-tap-highlight-color: transparent;
 }
-.hero-pcb:disabled {
-  cursor: default;
-}
-.hero:not([data-etching]) .hero-pcb:enabled:is(:hover, :focus-visible) {
+.hero-pcb:has(+ .replay:enabled) { cursor: pointer; }
+.replay:disabled { display: none; }
+.hero:not([data-etching]) .hero-pcb:has(+ .replay:is(:hover, :focus-visible)) {
+  --chip-color: #ff7855;
+  --pulse: current .74s ease-out both;
   color: #fff0dc;
 }
 
@@ -57,9 +59,7 @@
 .hero[data-etching] :is(.pcb-details, .pcb-chips) {
   clip-path: url(#pcb-field);
 }
-.hero:not([data-etching]) .hero-pcb:enabled:is(:hover, :focus-visible) .pcb-core {
-  color: #ff7855;
-}
+.pcb-core { color: var(--chip-color, inherit); }
 .hero[data-etching] .drawing img {
   opacity: 0;
 }
@@ -117,7 +117,7 @@ body:has(.hero[data-etching]) {
     }
   }
 }
-@media (max-width: 559px), (max-width: 1100px) and (orientation: portrait) {
+@media (max-width: 479px), (max-width: 1100px) and (orientation: portrait) {
   .hero:has(.hero-pcb) {
     --pcb-size: min(66vw, 32svh, 450px);
     --height: max(100svh, 326px + var(--title-height) + var(--pcb-size));
@@ -158,7 +158,7 @@ body:has(.hero[data-etching]) {
 .drawing::after { top: 100%; }
 .replay-label {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 12px);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -171,17 +171,18 @@ body:has(.hero[data-etching]) {
   letter-spacing: .04em;
 }
 .replay-label svg { width: 1.2em; color: #ff6252; }
-.hero-pcb[inert] .replay-label,
-.hero-pcb:disabled .replay-label { display: none; }
-@media (hover: hover) and (pointer: fine) {
-  .hero-pcb:not(:hover, :focus-visible) .replay-label { visibility: hidden; }
+@media (min-width: 1101px), (min-width: 480px) and (orientation: landscape) {
+  .hero-pcb[inert] + .replay:not(:focus-visible) { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .replay:not(:hover, :focus-visible) .replay-label { visibility: hidden; }
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   /* Energise the actual copper paths once when pointing at the replay. */
-  .hero:not([data-etching]) .hero-pcb:enabled:is(:hover, :focus-visible) .pcb-traces [data-tip] {
-    animation: current .74s ease-out both;
+  .pcb-traces [data-tip] {
+    animation: var(--pulse, none);
   }
-  .hero:not([data-etching]) .hero-pcb:enabled:is(:hover, :focus-visible) .pcb-traces g:nth-child(even) [data-tip] {
+  .pcb-traces g:nth-child(even) [data-tip] {
     animation-delay: .14s;
   }
   @keyframes current {
@@ -189,28 +190,30 @@ body:has(.hero[data-etching]) {
   }
 }
 
-.touch-replay { display: none; }
-@media (max-width: 559px), (max-width: 1100px) and (orientation: portrait) {
-  .replay-label { display: none; }
-  .touch-replay:enabled {
-    position: absolute;
+@media (max-width: 479px), (max-width: 1100px) and (orientation: portrait) {
+  .replay {
+    width: auto;
+    aspect-ratio: auto;
+    transform: none;
+    left: auto;
     right: var(--gutter);
     top: calc(180px + var(--title-height));
     padding-inline: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
     min-height: 44px;
-    text-transform: uppercase;
-    font-size: 12px;
-    color: #d4d1ca;
   }
-  .touch-replay svg { width: 16px; color: #ff6252; }
+  .replay-label {
+    position: static;
+    transform: none;
+    color: #d4d1ca;
+    font-size: 12px;
+    letter-spacing: normal;
+  }
+  .replay-label svg { width: 16px; }
+  .hero[data-etching] .replay { opacity: 0; pointer-events: none; }
 }
 
 /* Continue the horizontal datum through the space between the two prints. */
-@media (min-width: 1101px), (min-width: 560px) and (orientation: landscape) {
+@media (min-width: 1101px), (min-width: 480px) and (orientation: landscape) {
   .hero:not(:has(.hero-pcb[inert])) .axis {
     position: absolute;
     top: var(--midline);

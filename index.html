@@ -36,12 +36,9 @@
 <p class="lead">UBC’s 36-hour hardware hackathon</p>
 <div class="meta">February 26–28, 2027 <i></i> UBC Vancouver</div>
 <a class="cta calendar" href="ForgeHacks-2027.ics" download="ForgeHacks-2027.ics"><span>Save the date</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg></a>
-<button class="touch-replay" type="button" aria-label="Replay laser engraving" disabled>
-  <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3v5h5M3 8a6.35 6.35 0 1 1 1 5"/></svg>
-  Replay
-</button>
 </div>
-<button type="button" class="hero-pcb" aria-label="Replay laser engraving" disabled>
+<!-- The board and the small-screen Replay target share one tab stop. -->
+<label class="hero-pcb" for="replay" aria-hidden="true">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="-168 -158 336 316" class="etch-board" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">
     <defs>
       <linearGradient id="ceramic" x2=".85" y2="1">
@@ -232,6 +229,8 @@
       <path d="M-162 0H-150M150 0H162M0-156V-143M0 143V156"/>
     </g>
   </svg>
+</label>
+<button type="button" id="replay" class="replay" aria-label="Replay laser engraving" disabled>
   <span class="replay-label" aria-hidden="true">
     <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
       <path d="M3 3v5h5M3 8a6.35 6.35 0 1 1 1 5"/>

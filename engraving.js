@@ -2,12 +2,12 @@
 // trails are visible. Keep the SVGs as the resting state, including without JS.
 (() => {
   const hero = document.querySelector(".hero");
-  const trigger = hero?.querySelector(".hero-pcb");
+  const trigger = hero?.querySelector(".replay");
   const mark = hero?.querySelector(".drawing img");
-  if (!trigger || !mark || trigger.dataset.bound) return;
+  const board = hero?.querySelector(".etch-board");
+  if (!trigger || !mark || !board || trigger.dataset.bound) return;
   trigger.dataset.bound = "true";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const board = trigger.querySelector("svg");
   const { width: boardW, height: boardH } = board.viewBox.baseVal;
   const light = document.createElement("canvas");
   light.className = "etch-light";
@@ -312,12 +312,12 @@
     if (event.key === "Tab" || event.key === "Escape") finish();
   }
 
-  function play({ autoplay = false } = {}) {
+  function play() {
     if (reduced.matches) return finish();
     finish();
     const id = ++current;
     try {
-      if (autoplay) window.scrollTo({ top: 0, behavior: "instant" });
+      window.scrollTo({ top: 0, behavior: "instant" });
       window.addEventListener("scroll", leavePrint, { passive: true });
       window.addEventListener("keydown", skipPrint);
       pins.setAttribute("transform", "scale(0)");
@@ -389,16 +389,15 @@
       if (id === current) finish();
     }
   }
-  const mobileReplay = hero.querySelector(".touch-replay");
-  mobileReplay?.addEventListener("click", () => {
-    if (!reduced.matches && !hero.hasAttribute("data-etching")) play({ autoplay: true });
-  });
   function syncReplay() {
-    if (mobileReplay) mobileReplay.disabled = reduced.matches;
+    if (reduced.matches && document.activeElement === trigger) {
+      finish();
+      hero.querySelector(".calendar").focus({ preventScroll: true });
+    }
     trigger.disabled = reduced.matches;
   }
   trigger.addEventListener("click", () => {
-    if (!trigger.disabled && !trigger.inert && !hero.hasAttribute("data-etching")) play();
+    if (!hero.hasAttribute("data-etching")) play();
   });
 
   // A late wordmark can enable replay, but must never hide an already
@@ -407,7 +406,7 @@
     syncReplay();
     reduced.addEventListener("change", syncReplay);
     if (document.documentElement.hasAttribute("data-opening") && window.scrollY <= 8)
-      play({ autoplay: true });
+      play();
     else finish();
   }, finish);
 })();
