@@ -40,8 +40,8 @@
 }
 .sponsor-roster {
   --hairline: 1px;
-  --rule: rgb(240 238 229 / 16%);
-  --seam: rgb(240 238 229 / 13%);
+  --rule: rgb(240 238 229 / 20%);
+  --seam: rgb(240 238 229 / 16%);
   display: grid;
   grid-template-columns: 44fr 56fr;
   border-top: var(--hairline) solid var(--rule);
@@ -57,11 +57,12 @@
 .title-tier, .gold-tier, .inkind-tier { grid-column: 1 / -1; }
 .title-tier {
   --columns: 1;
-  --height: clamp(154px, 15vw, 250px);
+  --height: clamp(154px, 14vw, 235px);
 }
 .gold-tier {
   --columns: 4;
   --height: clamp(112px, 10vw, 166px);
+  --rest: .92;
 }
 .silver-tier, .bronze-tier { --height: clamp(98px, 8.5vw, 142px); }
 .silver-tier { --columns: 2; }
@@ -69,6 +70,7 @@
 .inkind-tier {
   --columns: 6;
   --height: clamp(86px, 7.4vw, 124px);
+  --rest: .88;
 }
 
 .brand-link {
@@ -170,37 +172,38 @@
 .modal-lockup-on-dark img, .notability img, .deepspace img { filter: grayscale(1); }
 .tech-access { --size: min(79%, 197px); }
 .ntop { --size: min(42%, 104px); }
-.delta-controls { --size: min(39%, 94px); }
-.hitec { --size: min(44%, 105px); }
-.apify-logo { --size: min(50%, 119px); }
-.la-rosee { --size: min(52%, 124px); }
-.no-starch { --size: min(66%, 160px); }
-.deepspace { font: 400 min(9.4cqi, 21px)/1 system-ui, sans-serif; }
+.delta-controls { --size: min(43%, 100px); }
+.hitec { --size: min(49%, 114px); }
+.apify-logo { --size: min(53%, 130px); }
+.la-rosee { --size: min(54%, 136px); }
+.no-starch { --size: min(75%, 182px); }
+.deepspace { font: 400 min(10.2cqi, 23px)/1 system-ui, sans-serif; }
 
 @media (max-width: 980px) {
   .sponsor-roster { grid-template-columns: minmax(0, 1fr); }
-  .title-tier { --height: clamp(118px, 20vw, 190px); }
-  .qnx-mark { --size: min(42%, 292px); }
-  .gold-tier { --columns: 2; --height: clamp(86px, 17vw, 136px); }
-  .silver-tier { --height: clamp(80px, 14vw, 116px); }
+  .title-tier { --height: clamp(112px, 21vw, 186px); }
+  .qnx-mark { --size: min(47%, 310px); }
+  .gold-tier { --columns: 2; --height: clamp(81px, 17vw, 136px); }
+  .silver-tier { --height: clamp(76px, 14vw, 116px); }
+  .tesla { --size: min(70%, 202px); }
+  .modal-lockup-on-dark { --size: min(55%, 148px); }
   .bronze-tier { --height: clamp(76px, 13vw, 108px); }
   .inkind-tier { --columns: 3; --height: clamp(72px, 12vw, 102px); }
 }
 @media (max-width: 760px) {
   .mlh-corner ~ main .sponsors { padding-top: 84px; }
   .mlh-corner ~ main .sponsor-heading { padding-right: 0; }
-  .title-tier { --height: clamp(116px, 24vw, 181px); }
   .sponsor-contact { font-size: 15px; }
 }
 @media (max-width: 540px) {
   .sponsor-heading { align-items: center; gap: 0 8px; }
   .sponsor-heading h2 { font-size: clamp(32px, 10vw, 48px); }
   .sponsor-contact { font-size: 14px; gap: .35em; }
-  .title-tier { --height: clamp(110px, 27vw, 144px); }
+  .title-tier { --height: clamp(92px, 26vw, 129px); }
   /* Give the long Tech-Access Canada lockup room on smaller phones. */
-  .bronze-tier { grid-template-columns: 32fr 42fr 26fr; }
-  .bronze-tier .notability, .bronze-tier .tech-access { --size: 82%; }
+  .bronze-tier { --height: clamp(68px, 18vw, 84px); grid-template-columns: 31fr 44fr 25fr; }
+  .bronze-tier .notability { --size: 82%; }
+  .bronze-tier .tech-access { --size: 85%; }
   .bronze-tier .ntop { --size: 63%; }
-  .inkind-tier { --columns: 2; }
-  .inkind-tier .sponsor-mark { max-width: 64%; }
+  .inkind-tier { --columns: 2; --height: clamp(64px, 17vw, 84px); }
 }
