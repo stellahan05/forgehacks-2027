@@ -185,3 +185,49 @@ body:has(.hero[data-etching]) {
     100% { stroke: currentColor; }
   }
 }
+
+.touch-replay { display: none; }
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+  .replay-label { display: none; }
+  .touch-replay:enabled {
+    position: absolute;
+    right: var(--gutter);
+    top: calc(180px + var(--title-height));
+    padding-inline: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: #d4d1ca;
+  }
+  .touch-replay svg { width: 16px; color: #ff6252; }
+}
+
+/* Continue the horizontal datum through the space between the two prints. */
+@media (min-width: 1101px), (min-width: 761px) and (orientation: landscape) {
+  .hero:not(:has(.hero-pcb[inert])) .axis {
+    position: absolute;
+    top: var(--midline);
+    left: calc(var(--gutter) + var(--title-width) + 1vw);
+    right: calc(50% - min(26.3vw, 510px) + min(19vw, var(--height) * .305, 354px) * .95);
+    height: 1px;
+    background: repeating-linear-gradient(90deg,#c9c9bf70 0 7px,transparent 7px 11px,#c9c9bf70 11px 13px,transparent 13px 17px);
+    pointer-events: none;
+  }
+  .axis::after {
+    content: "";
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    left: 100%;
+    top: -2px;
+    background: #ec3c2f;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero[data-etched]:not([data-etching]) .axis::after { animation: reach 460ms ease-out; }
+  @keyframes reach { from { left: 0; } }
+}

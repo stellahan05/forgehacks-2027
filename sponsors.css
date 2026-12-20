@@ -280,3 +280,7 @@
   .inkind-tier .sponsor-mark { max-width: 64%; }
   .inkind-tier .deepspace { font-size: 8.6cqi; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .title-tier[data-mating] .brand-link { --lit: 1; }
+}

@@ -120,6 +120,25 @@ function watchDividers() {
   const dividers = watchDividers();
   const assembly = document.querySelector(".assembly");
 
+  const drawingReadyAt = .51;
+  const bench = assembly?.querySelector(".bench");
+  const slider = bench?.querySelector("input");
+  let manual = null;
+  let tween = 0;
+  function resetBench() {
+    if (manual === null && !tween) return;
+    cancelAnimationFrame(tween);
+    tween = 0;
+    manual = null;
+  }
+  function report(value) {
+    if (!slider) return;
+    const rounded = Math.round(value * 100);
+    if (slider.value !== String(rounded)) slider.value = String(rounded);
+    const text = rounded === 100 ? "Assembled" : rounded === 0 ? "Parts separated" : rounded + "% assembled";
+    if (slider.getAttribute("aria-valuetext") !== text) slider.setAttribute("aria-valuetext", text);
+  }
+
   const anchor = document.querySelector(".hero-pcb");
   const about = document.querySelector("#about");
   const bot = assembly?.querySelector(".bizbot");
@@ -146,7 +165,9 @@ function watchDividers() {
     const y = Math.max(0, window.scrollY);
     const travelling = !motion.matches && y > 8;
     if (anchor.inert !== travelling) anchor.inert = travelling;
-    if (!travelling) {
+    if (!travelling && !motion.matches) {
+      resetBench();
+      report(0);
       plate.setAttribute("transform", seated);
       plate.style.opacity = motion.matches ? "1" : "0";
       for (const name of ["--seat", "--fasten", "--power"])
@@ -163,12 +184,14 @@ function watchDividers() {
     // Leave a little space for fractional scroll positions and anchor snapping.
     const landing = about.getBoundingClientRect().top + y;
     const finish = Math.min(landing - 12, center - .395 * vh);
-    const meet = Math.max(9, Math.min(center - .65 * vh, finish - .175 * vh));
-    const phase = (y - meet) / (finish - meet);
-    const seat = ease((phase - .10) / .60);
+    const meet = Math.max(9, Math.min(bounds.top + y - drawingReadyAt * vh, center - .65 * vh, finish - .175 * vh));
+    if (!motion.matches && y < meet) resetBench();
+    const phase = manual ?? (motion.matches ? 1 : (y - meet) / (finish - meet));
+    report(Math.min(1,Math.max(0,phase)));
+    const seat = manual === null ? ease((phase - .10) / .60) : ease(phase / .70);
     const screw = ease((phase - .61) / .21);
     const power = ease((phase - .82) / .18);
-    if (y < meet) {
+    if (y < meet && !motion.matches) {
       const from = anchor.getBoundingClientRect();
       const t = (y - 8) / (meet - 8);
       const turn = ease(t);
@@ -178,7 +201,10 @@ function watchDividers() {
       const top = (from.top + from.height / 2 - bounds.top) / unit - 10;
       // Ease scale and rotation, but track scroll directly on the vertical
       // axis. Easing the entire translation would make the part bob twice.
-      const tx = x + (424 - x) * turn;
+      // Clear the S before crossing from the right column to a centred bot.
+      const across = from.left + from.width / 2 > bounds.left + bounds.width * .72;
+      const lateral = across ? ease((t - .13) / .87) : turn;
+      const tx = x + (424 - x) * lateral;
       const ty = top + (266.4 - top) * t;
       const a = scale * (1 - .14 * turn);
       const b = scale * .30 * turn;
@@ -219,7 +245,7 @@ function watchDividers() {
     placeBoard(bounds);
     const value = motion.matches
       ? 1
-      : Math.max(0, Math.min(1, (1.08 - top / window.innerHeight) / 0.57));
+      : Math.max(0, Math.min(1, (1.08 - top / window.innerHeight) / (1.08 - drawingReadyAt)));
     const next = value.toFixed(4);
     if (assembly.style.getPropertyValue("--draft-progress") === next) return;
     assembly.style.setProperty("--draft-progress", next);
@@ -232,45 +258,186 @@ function watchDividers() {
   window.addEventListener("scroll", scheduleDrawings, { passive: true });
   window.addEventListener("resize", scheduleDrawings, { passive: true });
   window.addEventListener("load", scheduleDrawings);
+  // Keyboard and pointer users can inspect the same mechanism without
+  // holding their place at an exact scroll offset. Returning to the opening
+  // puts it back under scroll control.
+  if (bench && slider) {
+    bench.hidden = false;
+    bench.addEventListener("focusin", event => {
+      if (motion.matches || !event.target.matches(":focus-visible")) return;
+      if (bot.getBoundingClientRect().top > drawingReadyAt * window.innerHeight) {
+        about.scrollIntoView({block: "start", behavior: "instant"});
+        updateDrawings();
+      }
+    });
+    slider.addEventListener("input", () => {
+      resetBench();
+      manual = slider.valueAsNumber / 100;
+      scheduleDrawings();
+    });
+    for (const stop of bench.querySelectorAll("[data-stop]")) {
+      stop.addEventListener("click", () => {
+        resetBench();
+        const from = slider.valueAsNumber / 100;
+        const to = Number(stop.dataset.stop) / 100;
+        const begin = performance.now();
+        function move(now) {
+          const t = motion.matches ? 1 : Math.min(1,Math.max(0,(now - begin) / 570));
+          manual = from + (to - from) * t;
+          scheduleDrawings();
+          tween = t < 1 ? requestAnimationFrame(move) : 0;
+        }
+        move(begin);
+      });
+    }
+  }
   const layout = new ResizeObserver(scheduleDrawings);
   layout.observe(document.body);
   document.fonts?.ready.then(scheduleDrawings);
-  motion.addEventListener("change", scheduleDrawings);
+  motion.addEventListener("change", () => { resetBench(); scheduleDrawings(); });
   updateDrawings();
 }
 
-// The timing diagram spans 48 hours. Leave the probe off for untimed events.
+// One connection on arrival. Touch browsers with view timelines already
+// drive these same plugs directly from their scroll position.
+{
+  const sockets = document.querySelector(".title-tier");
+  const hasTimeline = matchMedia("(hover: none)").matches && CSS.supports("animation-timeline: view()");
+  if (sockets && !hasTimeline && "IntersectionObserver" in window) {
+    const arrival = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < .55) return;
+      arrival.disconnect();
+      if (motion.matches) return;
+      sockets.dataset.mating = "";
+      setTimeout(() => delete sockets.dataset.mating, 1500);
+    }, {threshold: .55});
+    arrival.observe(sockets);
+  }
+}
+
+// Each stop is an event. The physical scale spans 48 hours, including
+// overnight gaps. Leave rows without an exact start time off the scale.
 (() => {
   const schedule = document.querySelector("#schedule");
   const graph = schedule?.querySelector(".build-window");
   const days = schedule?.querySelector(".day-program");
-  if (!days || !graph) return;
+  const readout = graph?.querySelector(".clock-stamp");
+  if (!days || !readout) return;
 
   const origin = Date.parse(graph.dataset.origin);
-  let active, timer;
-  function reset() {
-    clearTimeout(timer);
-    active?.removeAttribute("data-probing");
-    active = null;
-    graph.removeAttribute("data-instant");
-  }
-  function probe(event) {
-    const row = event.target.closest("li");
-    const stamp = row?.querySelector("time")?.dateTime;
-    const hrs = (Date.parse(stamp) - origin) / 3600000;
-    if (!(hrs >= 0 && hrs <= 48)) return reset();
-    active?.removeAttribute("data-probing");
-    active = row;
-    row.setAttribute("data-probing", "");
-    graph.style.setProperty("--instant", (hrs / 48) * 100 + "%");
-    graph.setAttribute("data-instant", "");
-    clearTimeout(timer);
-    if (event.pointerType === "touch") timer = setTimeout(reset, 1000);
-  }
-  days.addEventListener("pointerover", probe);
-  days.addEventListener("pointerleave", event => {
-    if (event.pointerType !== "touch") reset();
+  const radios = [...schedule.querySelectorAll(".day-option input")];
+  const stops = [...days.querySelectorAll("time.event-time")].map(time => {
+    const row = time.closest("li");
+    const day = row.closest("ol").getAttribute("aria-label");
+    const stamp = time.textContent.trim();
+    const title = row.querySelector(".event-title").textContent.trim();
+    return {
+      row,
+      radio: radios.find(el => el.value === time.dateTime.slice(0, 10)),
+      fraction: (Date.parse(time.dateTime) - origin) / (48 * 3600000),
+      short: day.slice(0, 3) + " " + stamp,
+      full: day + " at " + stamp + ", " + title
+    };
   });
-  days.addEventListener("pointercancel", reset);
-  schedule.addEventListener("change", reset);
+  if (!stops.length || stops.some(s => !(s.fraction >= 0 && s.fraction <= 1))) return;
+
+  // Keep the two fixed boundary times visible without repeating them in the readout.
+  const bounds = graph.querySelectorAll(".build-bounds > span");
+  for (const stop of stops) {
+    if (stop.short === bounds[0].textContent) stop.short = "Build starts";
+    if (stop.short === bounds[2].textContent) stop.short = "Build ends";
+  }
+  const input = document.createElement("input");
+  input.type = "range";
+  input.className = "clock-input";
+  input.min = "0";
+  input.max = String(stops.length - 1);
+  input.setAttribute("aria-label", "Explore timed events");
+  input.setAttribute("aria-controls", days.id);
+  graph.append(input);
+
+  let active, drag, timer;
+  function select(index) {
+    const stop = stops[index];
+    input.value = String(index);
+    input.setAttribute("aria-valuetext", stop.full);
+  }
+  function paint(stop) {
+    clearTimeout(timer);
+    if (active === stop) return;
+    active?.row.removeAttribute("data-probing");
+    active = stop;
+    readout.textContent = stop ? stop.short : "";
+    graph.toggleAttribute("data-instant", !!stop);
+    if (stop) {
+      stop.row.setAttribute("data-probing", "");
+      graph.style.setProperty("--instant", stop.fraction * 100 + "%");
+    }
+  }
+  function showSelected() {
+    const stop = stops[input.valueAsNumber];
+    if (stop.radio) stop.radio.checked = true;
+    paint(stop);
+  }
+  function restore() {
+    paint(document.activeElement === input ? stops[input.valueAsNumber] : null);
+  }
+  function followDay() {
+    const index = stops.findIndex(s => s.radio?.checked);
+    select(Math.max(0, index));
+    paint(null);
+  }
+  followDay();
+  input.addEventListener("input", () => {
+    select(input.valueAsNumber);
+    showSelected();
+  });
+  input.addEventListener("focus", showSelected);
+  input.addEventListener("blur", () => paint(null));
+  for (const radio of radios) radio.addEventListener("change", followDay);
+
+  function scrub(x) {
+    const box = graph.getBoundingClientRect();
+    const t = (x - box.left) / box.width;
+    const nearest = stops.findIndex((s, i) =>
+      i === stops.length - 1 || t < (s.fraction + stops[i + 1].fraction) / 2);
+    if (nearest !== input.valueAsNumber) select(nearest);
+    if (document.activeElement !== input) input.focus({ preventScroll: true });
+    showSelected();
+  }
+  graph.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    graph.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+      moving: event.pointerType !== "touch" };
+    if (drag.moving) scrub(event.clientX);
+  });
+  graph.addEventListener("pointermove", event => {
+    if (drag?.id !== event.pointerId) return;
+    if (!drag.moving) {
+      const dx = Math.abs(event.clientX - drag.x);
+      if (dx < 6 || dx <= Math.abs(event.clientY - drag.y)) return;
+      drag.moving = true;
+    }
+    graph.setAttribute("data-drag", "");
+    scrub(event.clientX);
+  });
+  graph.addEventListener("pointerup", event => {
+    if (drag?.id !== event.pointerId) return;
+    if (drag.moving || Math.abs(event.clientY - drag.y) < 6) scrub(event.clientX);
+  });
+  graph.addEventListener("lostpointercapture", () => {
+    graph.removeAttribute("data-drag");
+    drag = null;
+  });
+  days.addEventListener("pointerover", event => {
+    const row = event.target.closest("li");
+    paint(stops.find(s => s.row === row));
+    if (event.pointerType === "touch") timer = setTimeout(restore, 1200);
+  });
+  days.addEventListener("pointerleave", event => {
+    if (event.pointerType !== "touch") restore();
+  });
+  days.addEventListener("pointercancel", restore);
 })();

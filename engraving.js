@@ -67,10 +67,12 @@
       tip: path.hasAttribute("data-tip"),
     };
   });
+  let decodeTimer;
   let frame,
     current = 0;
 
   function finish() {
+    clearTimeout(decodeTimer);
     cancelAnimationFrame(frame);
     current++;
     hero.dataset.etched = "";
@@ -320,7 +322,9 @@
         cut.path.style.strokeDasharray = String(cut.length);
         cut.path.style.strokeDashoffset = String(cut.length);
       }
+      decodeTimer = setTimeout(finish, 1600);
       await mark.decode();
+      if (id === current) clearTimeout(decodeTimer);
       if (id !== current || !hero.isConnected) return;
       if (autoplay && reduced.matches) return finish();
       const root = hero.getBoundingClientRect();
@@ -386,7 +390,12 @@
       if (id === current) finish();
     }
   }
+  const mobileReplay = hero.querySelector(".touch-replay");
+  mobileReplay?.addEventListener("click", () => {
+    if (!reduced.matches && !hero.hasAttribute("data-etching")) play({ autoplay: true });
+  });
   function syncReplay() {
+    if (mobileReplay) mobileReplay.disabled = reduced.matches;
     trigger.disabled = reduced.matches;
   }
   syncReplay();
@@ -399,7 +408,9 @@
   // browser was about to restore a previous scroll position.
   const isLandingPage = !location.hash || location.hash === "#top";
   const navigation = performance.getEntriesByType("navigation")[0];
-  if (!reduced.matches && (isLandingPage || navigation?.type === "reload")) {
+  const firstPaint = performance.getEntriesByType("paint").find(entry => entry.name === "first-contentful-paint");
+  const missedOpening = firstPaint && performance.now() - firstPaint.startTime > 1580;
+  if (!missedOpening && window.scrollY <= 8 && !reduced.matches && (isLandingPage || navigation?.type === "reload")) {
     play({ autoplay: true });
   } else {
     finish();

@@ -230,8 +230,8 @@ svg {
 .scroll-arrow { filter: drop-shadow(0 0 5px #ff492c80); }
 .scroll:is(:hover, :focus-visible) { color: #ff7855; }
 @media (prefers-reduced-motion: no-preference) {
-  .scroll-arrow { animation: invite-scroll 1.85s ease-in-out infinite; }
-  .scroll-echo { animation: scroll-echo 1.85s ease-in-out infinite; }
+  .scroll-arrow { animation: invite-scroll 1.85s ease-in-out 2; }
+  .scroll-echo { animation: scroll-echo 1.85s ease-in-out 2; }
   .scroll:is(:hover, :focus-visible) :is(.scroll-arrow, .scroll-echo) { animation-duration: .8s; }
   @keyframes invite-scroll {
     0%, 100% { transform: translateY(-2px); }
@@ -827,13 +827,6 @@ footer svg {
   #faq-heading {
     font-size: clamp(36px, 10vw, 50px);
   }
-  .faq-list summary {
-    font-size: clamp(16px, 4.65vw, 18px);
-  }
-  .faq-contact {
-    font-size: 14px;
-    gap: 0.35em;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .faq-list summary::before,
@@ -863,4 +856,75 @@ footer svg {
       height: auto;
     }
   }
+}
+
+/* The separation control moves the actual parts on their mounting axis. */
+.bench:not([hidden]) {
+  margin: 6px auto 0;
+  width: min(100%, 356px);
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.15vw, 20px);
+  pointer-events: auto;
+  color: #cfcfca;
+}
+.bench button {
+  min-width: 50px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 52px;
+  gap: 5px;
+  font: 400 11px/1.2 var(--mono);
+  text-transform: uppercase;
+}
+.bench button svg { width: 27px; }
+.bench button:is(:hover, :focus-visible) { color: white; }
+.bench input {
+  appearance: none;
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  margin: 0;
+  background:
+    linear-gradient(90deg, #e8e8e899 1px, transparent 1px) center / 40px 17px repeat-x,
+    linear-gradient(90deg, #e8e8e866 1px, transparent 1px) center / 8px 8px repeat-x,
+    linear-gradient(#777, #777) center / 100% 1px no-repeat;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.bench input:focus-visible { outline: 2px solid #ff5d50; outline-offset: 2px; }
+.bench input::-webkit-slider-thumb {
+  appearance: none;
+  border: 2px solid #080808;
+  border-radius: 0;
+  width: 16px;
+  height: 31px;
+  box-sizing: border-box;
+  background: linear-gradient(90deg, #e22822 0 43%, #ffb9ab 43% 57%, #e22822 57%);
+}
+.bench input::-moz-range-thumb {
+  appearance: none;
+  border: 2px solid #080808;
+  border-radius: 0;
+  width: 16px;
+  height: 31px;
+  box-sizing: border-box;
+  background: linear-gradient(90deg, #e22822 0 43%, #ffb9ab 43% 57%, #e22822 57%);
+}
+.bench, #partners, .sponsor-contact, .brand-link, #faq summary, .faq-contact {
+  scroll-margin-top: 100px;
+}
+.faq-list p a { text-decoration: underline; text-underline-offset: .2em; }
+@media (min-width: 761px) and (min-height: 650px) {
+  .faq-aside { position: sticky; top: clamp(32px, 6vh, 80px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .assembly:not([data-draft-complete="true"]) .bench:not(:focus-within) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .bench { transition: opacity 220ms; }
 }
