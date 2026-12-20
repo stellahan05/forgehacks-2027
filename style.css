@@ -169,8 +169,8 @@ svg {
   position: absolute;
   top: 21%;
   left: var(--gutter);
-  width: min(46vw, var(--height) * 0.74, 850px);
-  height: 47%;
+  width: min(49vw, var(--height) * 0.795, 900px);
+  height: 48%;
 }
 .drawing h1,
 .drawing img {
@@ -592,7 +592,6 @@ main {
 .bizbot {
   color: #e4e5e2;
   overflow: visible;
-  view-timeline-name: --bizbot;
 }
 /* The face and PCB meet at x=358. The rear shell seats against the
    32-unit bevel, projected onto the same (0.86, -0.4) mounting axis. */
@@ -613,39 +612,30 @@ main {
   --closed: 53.32px;
 }
 .bizbot :is(.housing, .board, .face, .screws) {
-  transform: translate(var(--open), calc(var(--open) * -0.4 / 0.86));
+  --travel: calc(var(--open) + (var(--closed) - var(--open)) * var(--seat, 0));
+  transform: translate(var(--travel), calc(var(--travel) * -0.4 / 0.86));
 }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .bizbot :is(.housing, .board, .face, .screws, .guides) {
-      animation: seat-hardware 1s ease-in-out both;
-      animation-timeline: --bizbot;
-      animation-range: cover 31% cover 44%;
-    }
-    .bizbot .guides {
-      animation-name: fade-guides;
-    }
-    /* Seat the screws just before the drawing reaches the viewport center. */
-    .bizbot .screws {
-      animation-range: cover 41% cover 47%;
-    }
-  }
+.bizbot .screws {
+  --seat: var(--fasten, 0);
 }
-@keyframes seat-hardware {
-  to {
-    transform: translate(var(--closed), calc(var(--closed) * -0.4 / 0.86));
-  }
+.bizbot .guides {
+  opacity: calc(1 - var(--seat, 0));
 }
-@keyframes fade-guides {
-  to {
-    opacity: 0;
-  }
+/* The display only has power once the fasteners have seated. */
+.bizbot .display-eyes,
+.bizbot .display-smile {
+  opacity: var(--power, 1);
+}
+.bizbot .display-eyes {
+  transform-origin: center;
+  transform-box: fill-box;
+  transform: scaleY(var(--power, 1));
 }
 @media (max-width: 900px) {
   #about {
     grid-template-columns: 100%;
-    grid-template-areas: "title" "intro" "bizbot" "resources";
-    padding-block: 62px 40px;
+    grid-template-areas: "bizbot" "title" "intro" "resources";
+    padding-block: 22px 40px;
   }
   #about-heading {
     font-size: clamp(30px, 9.25vw, 66px);
@@ -655,7 +645,7 @@ main {
     max-width: 100%;
   }
   .about-intro {
-    margin-bottom: 0;
+    margin-bottom: 24px;
   }
   .assembly {
     width: min(100%, 500px);

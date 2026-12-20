@@ -8,6 +8,7 @@
   trigger.dataset.bound = "true";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const board = trigger.querySelector("svg");
+  const { width: boardW, height: boardH } = board.viewBox.baseVal;
   const light = document.createElement("canvas");
   light.className = "etch-light";
   light.setAttribute("aria-hidden", "true");
@@ -53,7 +54,7 @@
       ? 365
       : rim
         ? 625
-        : Math.min(640, 210 + length * 1.67);
+        : Math.min(640, 265 + length * 2.7);
     return {
       path,
       route: new Path2D(path.getAttribute("d")),
@@ -73,14 +74,15 @@
     current++;
     hero.dataset.etched = "";
     hero.removeAttribute("data-etching");
-    pins.setAttribute("transform", "translate(275 356)");
-    field.setAttribute("r", "480");
+    pins.removeAttribute("transform");
+    field.setAttribute("r", "200");
     for (const { path } of cuts) {
       path.style.strokeDasharray = "";
       path.style.strokeDashoffset = "";
     }
     light.remove();
     light.width = light.height = 0;
+    window.removeEventListener("scroll", leavePrint);
     window.removeEventListener("resize", finish);
     window.removeEventListener("pagehide", finish);
     reduced.removeEventListener("change", finish);
@@ -242,8 +244,8 @@
     const { route, width, heat, start, duration, length } = cut;
     if (!distance || time >= start + duration + coolingMs) return;
     pen.save();
-    pen.translate(box.x, box.y);
-    pen.scale(box.width / 600, box.height / 720);
+    pen.translate(box.x + box.width / 2, box.y + box.height / 2);
+    pen.scale(box.width / boardW, box.height / boardH);
     pen.lineWidth = width;
     pen.globalAlpha = heat * clamp((end - time) / 115);
     // Layer shorter sections of the same path so heat follows corners and
@@ -264,8 +266,8 @@
     // Seat the pins as the core closes, then cut the components and pads
     // progressively from the socket out. Never fade in a group of hardware.
     const reach = progress(time, 270, 265);
-    pins.setAttribute("transform", `translate(275 356) scale(${reach})`);
-    field.setAttribute("r", String(480 * progress(time, 415, 1560)));
+    pins.setAttribute("transform", `scale(${reach})`);
+    field.setAttribute("r", String(200 * progress(time, 390, 1510)));
     for (const cut of cuts) {
       const { path, length, start, duration, tip } = cut;
       const t = progress(time, start, duration);
@@ -276,12 +278,18 @@
       const p = path.getPointAtLength(distance);
       const intensity = clamp(Math.min(t, 1 - t) * 11);
       flare(
-        box.x + (p.x * box.width) / 600,
-        box.y + (p.y * box.height) / 720,
+        box.x + (0.5 + p.x / boardW) * box.width,
+        box.y + (0.5 + p.y / boardH) * box.height,
         0.88 * intensity,
         time + start,
       );
     }
+  }
+
+  // If the visitor starts scrolling, leave the finished copper in the
+  // assembly. Do not keep painting heat at the board's original coordinates.
+  function leavePrint() {
+    if (window.scrollY > 8) finish();
   }
 
   async function play({ autoplay = false } = {}) {
@@ -290,8 +298,9 @@
     const id = ++current;
     try {
       if (autoplay) window.scrollTo({ top: 0, behavior: "instant" });
+      window.addEventListener("scroll", leavePrint, { passive: true });
       hero.dataset.etching = "";
-      pins.setAttribute("transform", "translate(275 356) scale(0)");
+      pins.setAttribute("transform", "scale(0)");
       field.setAttribute("r", "0");
       for (const { path, length } of cuts) {
         path.style.strokeDasharray = String(length);
@@ -301,7 +310,7 @@
       if (id !== current || !hero.isConnected) return;
       if (autoplay && reduced.matches) return finish();
       const root = hero.getBoundingClientRect();
-      if (root.bottom <= 0) return finish();
+      if (root.bottom <= 0 || window.scrollY > 8) return finish();
       const local = (el) => {
         const b = el.getBoundingClientRect();
         return {
@@ -349,7 +358,9 @@
     }
   }
   trigger.disabled = false;
-  trigger.addEventListener("click", () => play());
+  trigger.addEventListener("click", () => {
+    if (!trigger.inert && !hero.hasAttribute("data-etching")) play();
+  });
 
   // The root page always plays on a new visit or a refresh, even if the
   // browser was about to restore a previous scroll position.

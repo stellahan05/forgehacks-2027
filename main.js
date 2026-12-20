@@ -196,9 +196,70 @@ function watchDividers() {
   const dividers = watchDividers();
   const assembly = document.querySelector(".assembly");
 
+  const anchor = document.querySelector(".hero-pcb");
+  const bot = assembly?.querySelector(".bizbot");
+  const plate = bot?.querySelector(".board-placement");
+  const seated = plate?.getAttribute("transform");
+
+  function ease(value) {
+    const t = Math.max(0, Math.min(value, 1));
+    return t * t * (3 - 2 * t);
+  }
+
+  // The replay button is the top-down registration mark. Its drawing and
+  // BizBot's middle layer both reference #controller. As soon as we scroll,
+  // render only the middle layer so the shell can pass behind it and the face
+  // can pass in front. All distances come from layout, never elapsed time.
+  function placeBoard(bounds) {
+    if (!anchor || !plate || !bounds.width) return;
+    const y = Math.max(0, window.scrollY);
+    const travelling = !motion.matches && y > 8;
+    if (anchor.inert !== travelling) anchor.inert = travelling;
+    if (!travelling) {
+      plate.setAttribute("transform", seated);
+      plate.style.opacity = motion.matches ? "1" : "0";
+      for (const name of ["--seat", "--fasten", "--power"])
+        assembly.style.removeProperty(name);
+      return;
+    }
+
+    const vh = window.innerHeight;
+    const unit = bounds.width / bot.viewBox.baseVal.width;
+    // Open position in the 760 × 570 drawing, including the board group's
+    // (-21.5, 10) displacement along its mounting axis.
+    const center = bounds.top + y + 276.4 * unit;
+    const meet = Math.max(9, center - .65 * vh);
+    const phase = (y - meet) / vh;
+    const seat = ease((phase - .025) / .155);
+    const screw = ease((phase - .155) / .055);
+    const power = ease((phase - .21) / .045);
+    plate.style.opacity = "1";
+    if (y < meet) {
+      const from = anchor.getBoundingClientRect();
+      const t = (y - 8) / (meet - 8);
+      const turn = ease(t);
+      const start = from.width / anchor.querySelector("svg").viewBox.baseVal.width / unit;
+      const scale = start + (1 - start) * turn;
+      const x = (from.left + from.width / 2 - bounds.left) / unit + 21.5;
+      const top = (from.top + from.height / 2 - bounds.top) / unit - 10;
+      // Ease scale and rotation, but track scroll directly on the vertical
+      // axis. Easing the entire translation would make the part bob twice.
+      const tx = x + (424 - x) * turn;
+      const ty = top + (266.4 - top) * t;
+      const a = scale * (1 - .14 * turn);
+      const b = scale * .30 * turn;
+      plate.setAttribute("transform", `matrix(${a} ${b} 0 ${scale} ${tx} ${ty})`);
+    } else if (plate.getAttribute("transform") !== seated) {
+      plate.setAttribute("transform", seated);
+    }
+    assembly.style.setProperty("--seat", seat.toFixed(4));
+    assembly.style.setProperty("--fasten", screw.toFixed(4));
+    assembly.style.setProperty("--power", power.toFixed(4));
+  }
+
   // Draw the real vector geometry, sequencing the components and their strokes.
   // Existing patterned strokes retain their original dash patterns.
-  const components = document.querySelectorAll(".bizbot > g");
+  const components = document.querySelectorAll(".bizbot > g:not(.board)");
   for (const [componentIndex, component] of [...components].entries()) {
     const lines = component.querySelectorAll("path, circle, rect, line, polyline, polygon, use");
     for (const [lineIndex, line] of [...lines].entries()) {
@@ -216,12 +277,14 @@ function watchDividers() {
   let frame = 0;
   function updateDrawings() {
     frame = 0;
-    const top = assembly?.getBoundingClientRect().top;
+    const bounds = bot?.getBoundingClientRect();
+    const top = bounds?.top;
     dividers.update(window.innerHeight, motion.matches);
     if (!assembly || top === undefined) return;
+    placeBoard(bounds);
     const value = motion.matches
       ? 1
-      : Math.max(0, Math.min(1, (1.18 - top / window.innerHeight) / 0.75));
+      : Math.max(0, Math.min(1, (1.08 - top / window.innerHeight) / 0.57));
     const next = value.toFixed(4);
     if (assembly.style.getPropertyValue("--draft-progress") === next) return;
     assembly.style.setProperty("--draft-progress", next);
