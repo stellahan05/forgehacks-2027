@@ -575,6 +575,8 @@ main {
   }
 }
 .assembly {
+  /* Transfer the controller light to the faceplate before the display wakes. */
+  --contact: clamp(0, (var(--seat, 1) - .46) * 6, 1);
   /* Occlude the scroll laser at the fold with the board substrate. */
   position: relative;
   z-index: 5;
@@ -626,9 +628,11 @@ main {
 #bolt .drive {
   transform: rotate(calc(450deg * var(--fasten, 0)));
 }
+.board-light { opacity: calc(1 - .92 * var(--contact, 0)); }
 .bizbot .pilot {
-  opacity: calc(.35 + .65 * var(--power, 1));
-  filter: drop-shadow(0 0 calc(5px * var(--power, 1)) #ff3226);
+  opacity: calc(.08 + .92 * var(--contact));
+  stroke-width: calc(5px + 2px * (var(--contact) - var(--power, 1)));
+  filter: drop-shadow(0 0 calc(5px * var(--contact)) #ff3226);
 }
 /* A single scan line separates into eyes as the contacts meet. */
 .bizbot .display-eyes {
