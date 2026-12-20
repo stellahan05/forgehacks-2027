@@ -532,11 +532,11 @@ main {
 }
 .bizbot .board {
   --seat: var(--dock, 0);
-  --open: -21.5px;
+  --open: 0px;
   --closed: -66px;
 }
 .bizbot .face {
-  --open: 0px;
+  --open: -14px;
   --closed: 146px;
 }
 .bizbot .screws {
@@ -553,7 +553,7 @@ main {
 .bizbot .guides {
   opacity: calc(1 - var(--seat, 0));
 }
-.bizbot .drive {
+#bolt .drive {
   transform: rotate(calc(300deg * var(--fasten, 0)));
 }
 .bizbot .pilot {
@@ -935,6 +935,7 @@ footer svg {
 .assembly-action svg {
   overflow: visible;
   width: 32px;
+  rotate: -25deg;
   color: #ff5a4e;
 }
 .assembly:not([data-closed]) .jaw:last-child { transform: translateX(-22px); }

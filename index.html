@@ -254,7 +254,7 @@
   <div class="about-intro">
     <p>Join 400 students building hardware at UBC. Bring a team or find one on Friday.</p>
   </div>
-  <button type="button" class="assembly" disabled aria-label="Take BizBot apart">
+  <button type="button" class="assembly" disabled aria-label="Pull apart BizBot">
     <svg
       class="bizbot"
       viewBox="0 0 760 570"
@@ -276,7 +276,7 @@
         </linearGradient>
         <path id="shell" d="M-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114L100 142Q80 156 48 156H-48Q-80 156-100 142L-140 114Q-164 97-164 62V-62Q-164-97-140-114L-100-142Q-80-156-48-156Z"/>
         <path id="seam" d="M-100-142Q-80-156-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114"/>
-        <path id="screen" d="M-138 32L-130-9C-116-78-73-99 0-99S116-78 130-9L138 32Q151 101 84 101H-84Q-151 101-138 32Z"/>
+        <path id="screen" d="M-138 26L-130-9C-116-78-73-99 0-99S116-78 130-9L138 26Q151 85 84 85H-84Q-151 85-138 26Z"/>
         <g id="socket" stroke-width="1.4">
           <circle r="9" fill="#141617"/>
           <circle r="5.5" fill="#080909"/>
@@ -318,7 +318,7 @@
         <g stroke="#acb1b1" stroke-width="1.1" opacity=".5">
           <path stroke-dasharray="17 6 3 6" d="M0 463.6 760 110.1"/>
           <path stroke-dasharray="5 7" d="M44 248.1 471.4 49.3M233 314.4 660.6 115.5M41 483.4 471.4 283.3M231 549.2 660.6 349.4"/>
-          <path d="M14 252v-18h20M671 371h23v-23M119 510v36m-18-18h36M705 30v36m-18-18h36"/>
+          <path d="M6 237v-18h20M671 371h23v-23M119 510v36m-18-18h36M705 30v36m-18-18h36"/>
         </g>
       </g>
       <g class="housing">
@@ -363,14 +363,14 @@
           <path d="M-14-166h48m-42-5h48" stroke="#7c8283" stroke-width="1.4"/>
           <use href="#shell" fill="url(#enclosure)"/>
           <use href="#shell" transform="scale(.964)" stroke="#878d8c" stroke-width="1.1"/>
-          <use href="#screen" transform="translate(0 5) scale(1.05 1.07)" fill="#252828"/>
-          <use href="#screen" transform="translate(0 5)" fill="url(#glass)"/>
-          <use href="#screen" transform="translate(0 5) scale(.964 .95)" stroke="#777d7e" stroke-width="1.1"/>
+          <use href="#screen" transform="scale(1.05 1.07)" fill="#252828"/>
+          <use href="#screen" fill="url(#glass)"/>
+          <use href="#screen" transform="scale(.964 .95)" stroke="#777d7e" stroke-width="1.1"/>
           <!-- BizBot's display -->
           <g class="display-eyes" stroke="none" fill="currentColor">
-            <circle cx="-57" cy="6" r="11"/><circle cx="57" cy="6" r="11"/>
+            <circle cx="-57" cy="0" r="11"/><circle cx="57" cy="0" r="11"/>
           </g>
-          <path class="display-smile" pathLength="1" d="M-17 37Q0 56 17 37" stroke-width="6" stroke-linecap="round"/>
+          <path class="display-smile" pathLength="1" d="M-17 31Q0 50 17 31" stroke-width="6" stroke-linecap="round"/>
           <path d="M-14-129H14" stroke="#090909" stroke-width="9"/>
           <path class="pilot" d="M-12-129H12" stroke="#ff4839" stroke-width="5"/>
           <path d="M-27 132H27" stroke="#929797" stroke-width="5" stroke-dasharray="2 4"/>
@@ -398,12 +398,12 @@
       </g>
     </svg>
     <span class="assembly-action" aria-hidden="true">
-      <svg viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="1.65">
+      <svg viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M6 12h24" stroke-dasharray="2 3" opacity=".55"/>
         <path class="jaw" d="m9 6-6 6 6 6"/>
         <path class="jaw" d="m27 6 6 6-6 6"/>
       </svg>
-      <span>Take apart</span>
+      <span>Pull apart</span>
     </span>
   </button>
   <dl class="resources">

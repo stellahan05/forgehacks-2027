@@ -117,7 +117,9 @@ function watchDividers() {
   const dividers = watchDividers();
   const assembly = document.querySelector(".assembly");
 
-  const drawingReadyAt = .51;
+  const seatStart = .08;
+  const seatEnd = .69;
+  const halfway = (seatStart + seatEnd) / 2;
   const action = assembly?.querySelector(".assembly-action span");
   let manual = null;
   let phase;
@@ -135,17 +137,17 @@ function watchDividers() {
   function assemble(value) {
     const next = Math.max(0, Math.min(1, value));
     if (phase === next) return;
-    const closed = next >= .5;
-    if (phase === undefined || (phase >= .5) !== closed) {
+    const closed = next >= halfway;
+    if (phase === undefined || (phase >= halfway) !== closed) {
       assembly.toggleAttribute("data-closed", closed);
-      assembly.setAttribute("aria-label", closed ? "Take BizBot apart" : "Assemble BizBot");
-      action.textContent = closed ? "Take apart" : "Assemble";
+      action.textContent = closed ? "Pull apart" : "Assemble";
+      assembly.setAttribute("aria-label", action.textContent + " BizBot");
     }
     phase = next;
     const stage = (name, start, end) =>
       assembly.style.setProperty(name, ease((phase - start) / (end - start)).toFixed(4));
     stage("--dock", 0, .55);
-    stage("--seat", .08, .69);
+    stage("--seat", seatStart, seatEnd);
     stage("--fasten", .63, .84);
     stage("--power", .84, .93);
     stage("--smile", .91, 1);
@@ -168,12 +170,12 @@ function watchDividers() {
   // render only the middle layer so the shell can pass behind it and the face
   // can pass in front. All distances come from layout, never elapsed time.
   function placeBoard(bounds) {
-    if (!drawing || !about || !plate || !bounds.width) return;
+    if (!drawing || !about || !plate || !bounds.width) return 1;
     // Leave all transform and custom properties untouched below the scene.
     if (
       !motion.matches && bounds.bottom < 0 &&
       manual === null && phase === 1
-    ) return;
+    ) return 1;
     const y = Math.max(0, window.scrollY);
     const travelling = !motion.matches && y > 8;
     if (anchor.inert !== travelling) anchor.inert = travelling;
@@ -183,19 +185,18 @@ function watchDividers() {
       assembly.toggleAttribute("data-travelling", true);
       plate.setAttribute("transform", seated);
       plate.style.opacity = "0";
-      return;
+      return 0;
     }
 
     const vh = window.innerHeight;
     const unit = bounds.width / bot.viewBox.baseVal.width;
-    // Open position in the 760 × 570 drawing, including the board group's
-    // (-21.5, 10) displacement along its mounting axis.
-    const center = bounds.top + y + 276.4 * unit;
+    // Open position in the 760 × 570 drawing.
+    const center = bounds.top + y + 266.4 * unit;
     // A jump to #about must reach the smile, even on a short display.
     // Leave a little space for fractional scroll positions and anchor snapping.
     const landing = about.getBoundingClientRect().top + y;
     const finish = Math.min(landing - 12, center - .395 * vh);
-    const meet = Math.max(9, Math.min(bounds.top + y - drawingReadyAt * vh, center - .65 * vh, finish - .175 * vh));
+    const meet = Math.max(9, Math.min(bounds.top + y - .51 * vh, center - .65 * vh, finish - .175 * vh));
     const travellingToCase = !motion.matches && y < meet;
     if (travellingToCase) releaseParts();
     assembly.toggleAttribute("data-travelling", travellingToCase);
@@ -206,8 +207,8 @@ function watchDividers() {
       const turn = ease(t);
       const start = from.width / drawing.viewBox.baseVal.width / unit;
       const scale = start + (1 - start) * turn;
-      const x = (from.left + from.width / 2 - bounds.left) / unit + 21.5;
-      const top = (from.top + from.height / 2 - bounds.top) / unit - 10;
+      const x = (from.left + from.width / 2 - bounds.left) / unit;
+      const top = (from.top + from.height / 2 - bounds.top) / unit;
       // Ease scale and rotation, but track scroll directly on the vertical
       // axis. Easing the entire translation would make the part bob twice.
       // Clear the S before crossing from the right column to a centred bot.
@@ -222,6 +223,11 @@ function watchDividers() {
       plate.setAttribute("transform", seated);
     }
     plate.style.opacity = "1";
+    // Use the actual arrival point even when a tall viewport brings the
+    // board into the case early. Finish the drawing before enabling a drag.
+    if (!travellingToCase) return 1;
+    const begin = Math.max(8, bounds.top + y - 1.08 * vh);
+    return Math.max(0, (y - begin) / (meet - begin));
   }
 
   // Draw the real vector geometry, sequencing the components and their strokes.
@@ -246,13 +252,9 @@ function watchDividers() {
   function updateDrawings() {
     frame = 0;
     const bounds = bot?.getBoundingClientRect();
-    const top = bounds?.top;
     dividers.update(window.innerHeight, motion.matches);
-    if (!assembly || top === undefined) return;
-    placeBoard(bounds);
-    const value = motion.matches
-      ? 1
-      : Math.max(0, Math.min(1, (1.08 - top / window.innerHeight) / (1.08 - drawingReadyAt)));
+    if (!assembly || !bounds) return;
+    const value = placeBoard(bounds);
     const next = value.toFixed(4);
     if (assembly.style.getPropertyValue("--draft-progress") === next) return;
     assembly.style.setProperty("--draft-progress", next);
@@ -278,6 +280,7 @@ function watchDividers() {
 
     let grip;
     let dragged = false;
+    const face = bot.querySelector(".face");
     const eyes = bot.querySelector(".display-eyes");
     const lookAhead = () => eyes.style.removeProperty("translate");
     assembly.addEventListener("pointerleave", lookAhead);
@@ -300,13 +303,16 @@ function watchDividers() {
     assembly.addEventListener("click", event => {
       if (dragged && event.detail) return;
       lookAhead();
-      settle((destination ?? phase) < .5 ? 1 : 0);
+      settle((destination ?? phase) < halfway ? 1 : 0);
     });
     assembly.addEventListener("pointerdown", event => {
       if (!event.isPrimary || event.button !== 0 || assembly.disabled) return;
       dragged = false;
       lookAhead();
-      grip = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      grip = {
+        id: event.pointerId, x: event.clientX, y: event.clientY,
+        direction: event.target.closest(".housing") ? -1 : 1,
+      };
       assembly.setPointerCapture(grip.id);
     });
     assembly.addEventListener("pointermove", event => {
@@ -322,20 +328,29 @@ function watchDividers() {
       const dy = event.clientY - grip.y;
       if (!dragged && (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(dy))) return;
       if (!dragged) {
-        grip.from = phase;
+        const style = getComputedStyle(face);
+        const stroke = parseFloat(style.getPropertyValue("--closed")) - parseFloat(style.getPropertyValue("--open"));
+        grip.travel = stroke * bot.getBoundingClientRect().width / bot.viewBox.baseVal.width;
+        grip.from = ease((phase - seatStart) / (seatEnd - seatStart));
+        grip.start = phase;
         dragged = true;
         releaseParts();
+        assembly.toggleAttribute("data-drag", true);
       }
-      assembly.toggleAttribute("data-drag", true);
-      const travel = Math.max(95, bot.clientWidth * .30);
-      manual = Math.max(0, Math.min(1, grip.from + (dx - dy * .35) / travel));
+      // Project the hand onto the mounting axis. Undo the seat's smoothstep
+      // so the glass stays under the pointer even at the ends of the stroke.
+      const slope = -.4 / .86;
+      const distance = (dx + dy * slope) / (1 + slope * slope);
+      const seat = Math.max(0, Math.min(1, grip.from + grip.direction * distance / grip.travel));
+      const t = .5 - Math.sin(Math.asin(1 - 2 * seat) / 3);
+      manual = seat === grip.from ? grip.start : seatStart + (seatEnd - seatStart) * t;
       scheduleDrawings();
     });
     assembly.addEventListener("lostpointercapture", event => {
       if (grip?.id !== event.pointerId) return;
       grip = null;
       delete assembly.dataset.drag;
-      if (dragged && manual !== null) settle(manual < .5 ? 0 : 1);
+      if (dragged && manual !== null) settle(manual < halfway ? 0 : 1);
     });
   }
   const layout = new ResizeObserver(scheduleDrawings);
