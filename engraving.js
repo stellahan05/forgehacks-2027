@@ -23,7 +23,7 @@
   if (!field || !pins) return;
   const openingMs = 300;
   const end = 2030;
-  const coolingMs = 240;
+  const coolingMs = 194;
   const heatStops = [
     [0, "rgba(174,73,44,0)"],
     [0.55, "rgba(211,87,50,.24)"],
@@ -47,9 +47,9 @@
     const length = path.getTotalLength();
     const bundle = path.parentElement;
     const lane = Array.prototype.indexOf.call(bundle.children, path);
-    const start = main
-      ? 15
-      : Number(bundle.dataset.start) + (rim ? 0 : lane * 32);
+    const start = Number(bundle.dataset.start);
+    // Space the existing trace bundles out between the core and the rim.
+    const onset = main ? 15 : rim ? start : 370 + (start - 370) * 2.4 + lane * 26;
     const duration = main
       ? 365
       : rim
@@ -61,8 +61,9 @@
       width: parseFloat(getComputedStyle(path).strokeWidth),
       heat: path.closest(".pcb-traces") ? 0.42 : 0.8,
       length,
-      start,
+      start: onset,
       duration,
+      tipPower: main ? .77 : rim ? .64 : .33,
       tip: path.hasAttribute("data-tip"),
     };
   });
@@ -94,11 +95,11 @@
     pen.translate(x, y);
     pen.globalCompositeOperation = "lighter";
     pen.globalAlpha = power;
-    const halo = pen.createRadialGradient(0, 0, 0, 0, 0, 22);
+    const halo = pen.createRadialGradient(0, 0, 0, 0, 0, 16);
     halo.addColorStop(0, "#fffff8");
-    halo.addColorStop(0.085, "#ffae8a");
+    halo.addColorStop(0.08, "#ffca95");
     halo.addColorStop(0.18, "#ff3828c0");
-    halo.addColorStop(0.48, "#f21a133e");
+    halo.addColorStop(0.48, "#f21a132d");
     halo.addColorStop(1, "#bf171700");
     pen.fillStyle = halo;
     pen.fillRect(-22, -22, 44, 44);
@@ -107,135 +108,140 @@
     pen.fillRect(-22, -22, 44, 44);
     pen.restore();
     // A few filings from each contact. Time based, so the speed is refresh-rate independent.
-    for (let i = 0; i < 5; i++) {
+    if (power < .36) return pen.restore();
+    for (let i = 0; i < 3; i++) {
       const age = (time / (95 + i * 11) + 0.221 * i) % 1;
       const a = i * 2.4 + Math.floor(time / (95 + i * 11) + 0.221 * i) * 1.31;
-      const radius = 4 + age * (14 + i * 4);
+      const radius = 3 + age * (11 + i * 3);
       pen.globalAlpha = power * (1 - age) ** 2;
+      pen.lineWidth = .8;
       pen.strokeStyle = "#ff784c";
       pen.beginPath();
       pen.moveTo(Math.cos(a) * radius, Math.sin(a) * radius);
-      pen.lineTo(Math.cos(a) * (radius + 5), Math.sin(a) * (radius + 5));
+      pen.lineTo(Math.cos(a) * (radius + 3), Math.sin(a) * (radius + 3));
       pen.stroke();
     }
     pen.restore();
   }
 
-  function prepareType(box) {
-    // Read the actual engraved dashes at 2x. The two words have 24 horizontal
-    // rows each, but an individual dash is the unit of motion.
-    const ink = document.createElement("canvas");
-    ink.width = 1360;
-    ink.height = 998;
-    const ctx = ink.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(mark, 0, 0, ink.width, ink.height);
-    // A file:// preview may disallow reading pixels even though drawing the
-    // image is permitted. The fallback still clips the actual artwork.
-    let pixels = null;
+  // Locate the dashes once, in the SVG's 680 × 499 viewBox. This small
+  // analysis surface is never used for display. Keep only the 364 extents.
+  function findDashes() {
+    const probe = document.createElement("canvas");
+    probe.width = 680;
+    probe.height = 499;
+    const ctx = probe.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(mark, 0, 0, probe.width, probe.height);
+    let alpha;
     try {
-      pixels = ctx.getImageData(0, 0, ink.width, ink.height).data;
+      alpha = ctx.getImageData(0, 0, probe.width, probe.height).data;
     } catch (error) {
       if (error.name !== "SecurityError") throw error;
     }
-    // Share uneven bursts across the entire wordmark. Only the motion of
-    // each dash has a direction. Its position never determines its start.
-    const bursts = Array.from(
-      { length: 12 },
-      (_, i) => 30 + (i + Math.random() * 0.85) * 130,
-    );
-    const strokes = [];
-    function scheduleDash(x, y, width) {
-      const burst = bursts[Math.floor(Math.random() * bursts.length)];
-      const start = burst + Math.random() * 120;
-      const duration = Math.min(
-        70 + width * 0.36 + Math.random() * 110,
-        end - start - 40,
-      );
-      strokes.push({ x, y, width, start, duration, tip: pixels && Math.random() < 0.06 });
 
-      // A few early passes clear from the left before the permanent cut.
-      if (start > 900 && Math.random() < 0.09) {
-        strokes.push({
-          x,
-          y,
-          width,
-          start: 50 + Math.random() * 430,
-          duration: 125,
-          temporary: true,
-        });
-      }
-    }
-
+    const runs = [];
     for (let word = 0; word < 2; word++) {
       for (let row = 0; row < 24; row++) {
-        const y = word * 518 + row * 20;
-        if (!pixels) {
-          for (let x = 0; x < ink.width; x += 48) {
-            scheduleDash(x, y, Math.min(48, ink.width - x));
-          }
+        const y = word * 259 + row * 10;
+        if (!alpha) {
+          // A local file may draw normally but disallow pixel readback.
+          for (let x = 0; x < 680; x += 34)
+            runs.push({ x, y, width: 34 });
           continue;
         }
-        const offset = (y + 10) * ink.width;
+        const offset = (y + 5) * 680;
         let left = -1;
-        for (let x = 0; x <= ink.width; x++) {
-          if (x < ink.width && pixels[(offset + x) * 4 + 3] > 32) {
-            if (left === -1) left = x;
-          } else if (left !== -1) {
-            const x0 = Math.max(0, left - 5);
-            scheduleDash(x0, y, Math.min(x + 5, ink.width) - x0);
+        for (let x = 0; x <= 680; x++) {
+          if (x < 680 && alpha[(offset + x) * 4 + 3] > 32) {
+            if (left < 0) left = x;
+          } else if (left >= 0) {
+            // Extend past the center sample to include the uneven ink edges.
+            const x0 = Math.max(0, left - 2);
+            runs.push({ x: x0, y, width: Math.min(680, x + 2) - x0 });
             left = -1;
           }
         }
       }
     }
+    return runs;
+  }
 
-    const sx = box.width / ink.width,
-      sy = box.height / ink.height;
+  let dashes;
+  function prepareType(box, scale) {
+    dashes ??= findDashes();
+    // Draw the vector at the exact display pixel size, so there is no
+    // resampling or change of sharpness when the resting SVG takes over.
+    const ink = document.createElement("canvas");
+    ink.width = Math.round(box.width * scale);
+    ink.height = Math.round(box.height * scale);
+    ink.getContext("2d").drawImage(mark, 0, 0, ink.width, ink.height);
+    const sx = ink.width / (680 * scale);
+    const sy = ink.height / (499 * scale);
+    const rowHeight = 10 * sy;
+
+    // Reproducible but irregular. Short bursts overlap across both words.
+    // A dash passes once from left to right, and stays permanently cut.
+    let seed = 2027;
+    function random() {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+    const pulses = [30, 200, 272, 452, 579, 690, 787, 982, 1064, 1240, 1330, 1505];
+    const strokes = dashes.map(({ x, y, width }) => {
+      const burst = pulses[Math.floor(random() * pulses.length)];
+      const start = burst + random() * 135;
+      const duration = 100 + width * 1.14 + random() * 56;
+      return { x: x * sx, y: y * sy, width: width * sx, start, duration };
+    }).sort((a, b) => a.start - b.start);
+    // Only the long strokes should draw the eye away from the chip.
+    let nextContact = 0;
+    for (const stroke of strokes) {
+      if (stroke.start >= nextContact && stroke.width >= 65 * sx) {
+        stroke.tip = true;
+        nextContact = stroke.start + stroke.duration * .88;
+      }
+    }
+
+    const trail = pen.createLinearGradient(0, 0, 1, 0);
+    for (const [offset, color] of heatStops) trail.addColorStop(offset, color);
+    const hot = [];
     return (time) => {
-      const hot = [];
+      hot.length = 0;
       pen.save();
-      pen.translate(box.x, box.y);
+      pen.translate(Math.round(box.x * scale) / scale, Math.round(box.y * scale) / scale);
       pen.beginPath();
       for (const stroke of strokes) {
-        const { x, y, width, start, duration, temporary, tip } = stroke;
-        const age = time - start;
-        if (age <= 0 || (temporary && age >= 3 * duration)) continue;
-        const t = progress(age, 0, duration);
-        const cleared = temporary ? progress(age, 2 * duration, duration) : 0;
-        const left = (x + width * cleared) * sx;
-        const right = (x + width * t) * sx;
-        pen.rect(left, y * sy, right - left, 20 * sy);
-        // Carry the heat gradient past the cut while the ink stays put.
-        // Each point cools in the same time, even on a short dash.
-        const elapsed = Math.max(0, age - duration);
-        if (elapsed < coolingMs) {
-          const speed = (width * sx) / duration;
-          hot.push({
-            left,
-            right,
-            head: right + speed * elapsed,
-            y: y * sy,
-            tip: tip && t < 1,
-            age,
-            span: speed * coolingMs,
-          });
-        }
+        const age = time - stroke.start;
+        if (age <= 0) break;
+        const { x, y, width, duration } = stroke;
+        stroke.cut = width * progress(age, 0, duration);
+        pen.rect(x, y, stroke.cut, rowHeight);
+        if (age < duration + coolingMs) hot.push(stroke);
       }
       pen.save();
       pen.clip();
-      pen.drawImage(ink, 0, 0, box.width, box.height);
+      pen.drawImage(ink, 0, 0, ink.width / scale, ink.height / scale);
       pen.globalCompositeOperation = "source-atop";
       pen.globalAlpha = clamp((end - time) / 115);
-      for (const { left, right, head, y, span } of hot) {
-        const trail = pen.createLinearGradient(head - span, 0, head, 0);
-        for (const [offset, color] of heatStops)
-          trail.addColorStop(offset, color);
-        pen.fillStyle = trail;
-        pen.fillRect(left, y, right - left, 20 * sy);
+      pen.fillStyle = trail;
+      for (const { x, y, width, start, duration, cut } of hot) {
+        // Advance the heat beyond the tip while the cut itself stays put.
+        const speed = width / duration;
+        const head = cut + speed * Math.max(0, time - start - duration);
+        const span = speed * coolingMs;
+        pen.save();
+        pen.translate(x + head - span, y);
+        pen.scale(span, 1);
+        pen.fillRect(1 - head / span, 0, cut / span, rowHeight);
+        pen.restore();
       }
       pen.restore();
-      for (const { tip, right, y, age } of hot)
-        if (tip) flare(right, y + 10 * sy, 0.53, age);
+      for (const { x, y, cut, tip, start, duration } of hot) {
+        if (!tip) continue;
+        const age = time - start;
+        const power = clamp(Math.min(age, duration - age) / 32);
+        flare(x + cut, y + rowHeight / 2, .71 * power, age);
+      }
       pen.restore();
     };
   }
@@ -263,26 +269,33 @@
   }
 
   function plotBoard(time, box) {
-    // Seat the pins as the core closes, then cut the components and pads
-    // progressively from the socket out. Never fade in a group of hardware.
-    const reach = progress(time, 270, 265);
-    pins.setAttribute("transform", `scale(${reach})`);
-    field.setAttribute("r", String(200 * progress(time, 390, 1510)));
+    // Read path geometry before changing SVG attributes. Interleaving the
+    // two can force a fresh layout for every hot contact on the same frame.
     for (const cut of cuts) {
-      const { path, length, start, duration, tip } = cut;
+      const { path, length, start, duration, tip, tipPower } = cut;
+      if (time <= start || time >= start + duration + coolingMs) continue;
       const t = progress(time, start, duration);
       const distance = length * t;
-      path.style.strokeDashoffset = String(length - distance);
       heatTrace(cut, time, distance, box);
-      if (!tip || t <= 0 || t >= 1) continue;
+      if (!tip || t >= 1) continue;
       const p = path.getPointAtLength(distance);
       const intensity = clamp(Math.min(t, 1 - t) * 11);
       flare(
         box.x + (0.5 + p.x / boardW) * box.width,
         box.y + (0.5 + p.y / boardH) * box.height,
-        0.88 * intensity,
+        tipPower * intensity,
         time + start,
       );
+    }
+    // Seat the pins, then expose the etched runs from the socket out.
+    const reach = progress(time, 270, 265);
+    pins.setAttribute("transform", `scale(${reach})`);
+    field.setAttribute("r", String(200 * progress(time, 390, 1510)));
+    for (const cut of cuts) {
+      if (cut.done || time <= cut.start) continue;
+      const t = progress(time, cut.start, cut.duration);
+      cut.path.style.strokeDashoffset = String(cut.length * (1 - t));
+      cut.done = t === 1;
     }
   }
 
@@ -302,9 +315,10 @@
       hero.dataset.etching = "";
       pins.setAttribute("transform", "scale(0)");
       field.setAttribute("r", "0");
-      for (const { path, length } of cuts) {
-        path.style.strokeDasharray = String(length);
-        path.style.strokeDashoffset = String(length);
+      for (const cut of cuts) {
+        cut.done = false;
+        cut.path.style.strokeDasharray = String(cut.length);
+        cut.path.style.strokeDashoffset = String(cut.length);
       }
       await mark.decode();
       if (id !== current || !hero.isConnected) return;
@@ -321,11 +335,26 @@
         };
       };
       const pcb = local(board);
-      const scale = Math.min(devicePixelRatio || 1, 2, 3200 / root.width);
-      const letters = prepareType(local(mark));
-      light.width = Math.round(root.width * scale);
-      light.height = Math.round(root.height * scale);
+      // Restrict the backing store to the union of the art and a small glow
+      // margin. A 3× phone gets 3× lines without allocating a 3× full page.
+      const title = local(mark);
+      const left = Math.floor(Math.min(title.x, pcb.x) - 32);
+      const top = Math.floor(Math.min(title.y, pcb.y) - 32);
+      const width = Math.ceil(Math.max(title.x + title.width, pcb.x + pcb.width) - left + 32);
+      const height = Math.ceil(Math.max(title.y + title.height, pcb.y + pcb.height) - top + 32);
+      const scale = Math.min(
+        devicePixelRatio || 1, 3, 4096 / width, 4096 / height,
+        Math.sqrt(6_000_000 / (width * height)),
+      );
+      const letters = prepareType(title, scale);
+      light.width = Math.round(width * scale);
+      light.height = Math.round(height * scale);
+      Object.assign(light.style, {
+        left: `${left}px`, top: `${top}px`,
+        width: `${light.width / scale}px`, height: `${light.height / scale}px`,
+      });
       pen.scale(scale, scale);
+      pen.translate(-left, -top);
       hero.append(light);
       hero.dataset.etched = "";
       hero.dataset.etching = "black";
@@ -347,7 +376,7 @@
         if (hero.dataset.etching === "black") hero.dataset.etching = "printing";
         const time = now - start;
         if (time >= end) return finish();
-        pen.clearRect(0, 0, root.width, root.height);
+        pen.clearRect(left, top, width + 1, height + 1);
         letters(time);
         plotBoard(time, pcb);
         frame = requestAnimationFrame(draw);
