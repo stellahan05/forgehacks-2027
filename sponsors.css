@@ -92,13 +92,18 @@
 }
 .brand-link::before {
   inset: 0;
-  background: linear-gradient(225deg, #dc222535, transparent min(50%, 190px));
+  background: radial-gradient(
+    ellipse 80% 155% at var(--light, 50% 50%),
+    color-mix(in srgb, var(--signal) 28%, transparent),
+    color-mix(in srgb, var(--signal) 11%, transparent) 56%,
+    transparent
+  );
 }
 .brand-link::after {
   top: 0;
   right: 0;
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   border: solid var(--signal);
   border-width: 2px 2px 0 0;
 }
@@ -106,6 +111,7 @@
   outline: 2px solid var(--signal);
   outline-offset: -2px;
 }
+.brand-link:focus-visible::after { display: none; }
 .sponsor-mark {
   display: flex;
   position: relative;
@@ -122,16 +128,9 @@
   height: auto;
   filter: brightness(0) invert(.966);
 }
-/* The red ticks turn from -15° to the two fixed marks at +15°. */
 .qnx-mark {
   --size: clamp(250px, 23vw, 377px);
   --rest: .94;
-}
-.dial {
-  position: absolute;
-  width: 193%;
-  height: var(--height);
-  mask-image: linear-gradient(transparent, black 15% 85%, transparent);
 }
 @media (hover: hover) {
   .brand-link:hover { --lit: 1; --strength: 1; }
@@ -140,41 +139,17 @@
 @media (prefers-reduced-motion: no-preference) {
   .sponsor-contact svg { transition: transform 220ms ease; }
   .sponsor-contact:is(:hover, :focus-visible) svg { transform: translate(3px, -3px); }
-  .brand-link::before { transition: opacity 220ms; }
-  .brand-link::after {
-    transform-origin: top right;
-    transform: scale(var(--lit, 0));
-    transition: transform 220ms ease-out, opacity 140ms;
-  }
+  .brand-link:not(:focus-visible)::before { --light: var(--pointer); }
+  .brand-link::before { transition: opacity 260ms ease; }
+  .brand-link::after { transition: opacity 220ms ease; }
   .sponsor-mark {
-    transition: transform 360ms cubic-bezier(.2, .75, .2, 1), opacity 220ms ease;
-  }
-  .sponsor-mark:not(.qnx-mark), .qnx-mark img {
     transform: scale(calc(1 + var(--lit, 0) * .12));
-  }
-  .qnx-mark img { transition: inherit; }
-  .dial-scale {
-    transform-box: fill-box;
-    transform-origin: center;
-    transform: rotate(calc(30deg * var(--lit, 0)));
-    transition: transform 780ms cubic-bezier(.22, .72, .25, 1.1);
+    transition: transform 360ms cubic-bezier(.2, .75, .2, 1), opacity 230ms ease;
   }
 }
 @media (hover: none) and (prefers-reduced-motion: no-preference) {
   /* A short tap should register before the link opens. */
   .brand-link:active::after { transition: none; }
-  @supports (animation-timeline: view()) {
-    .title-tier { view-timeline-name: --dial-entry; }
-    .dial-scale {
-      animation: turn-dial 1s ease-in-out both;
-      animation-timeline: --dial-entry;
-      animation-range: entry 85% cover 52%;
-    }
-  }
-}
-@keyframes turn-dial {
-  from { transform: rotate(0); }
-  to { transform: rotate(30deg); }
 }
 
 /* Optical sizing follows the visible ink, including built-in image margins. */
@@ -206,7 +181,6 @@
   .sponsor-roster { grid-template-columns: minmax(0, 1fr); }
   .title-tier { --height: clamp(118px, 20vw, 190px); }
   .qnx-mark { --size: min(42%, 292px); }
-  .dial { width: 180%; }
   .gold-tier { --columns: 2; --height: clamp(86px, 17vw, 136px); }
   .silver-tier { --height: clamp(80px, 14vw, 116px); }
   .bronze-tier { --height: clamp(76px, 13vw, 108px); }

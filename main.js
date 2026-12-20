@@ -63,6 +63,14 @@ if (blueprintField) {
   positionGrid();
 }
 
+// Measure against the stationary link while the logo scales.
+for (const link of document.querySelectorAll(".brand-link")) {
+  link.addEventListener("pointermove", event => {
+    if (motion.matches || event.pointerType === "touch") return;
+    link.style.setProperty("--pointer", `${event.offsetX}px ${event.offsetY}px`);
+  });
+}
+
 // Each divider tracks its own edge, not the section or its content height.
 // A little space outside the viewport prevents trackpad jitter from replaying it.
 function watchDividers() {
