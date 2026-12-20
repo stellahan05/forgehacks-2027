@@ -1172,6 +1172,18 @@ footer svg {
 }
 @media (max-width: 700px) {
   .signature { margin-top: 8vw; }
-  .gripper { stroke-width: 2.25; }
+  /* Widen the housing while keeping the pads on the top stripe. */
+  .gripper {
+    stroke-width: 2.25;
+    width: 145%;
+    left: -20.26%;
+    bottom: 87.3%;
+  }
+  .finger {
+    --open-jaw: translateX(8px);
+    --closed-jaw: translateX(16.6px);
+  }
+  .replay-gripper { height: 230%; }
+  .replay-gripper::before { min-width: max(44px, 128%); }
   .event-reminder > div:first-child { max-width: 84%; }
 }
