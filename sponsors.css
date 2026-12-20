@@ -57,8 +57,7 @@
 .title-tier, .gold-tier, .inkind-tier { grid-column: 1 / -1; }
 .title-tier {
   --columns: 1;
-  --height: clamp(166px, 16.5vw, 278px);
-  --deck: 100%;
+  --height: clamp(154px, 15vw, 250px);
 }
 .gold-tier {
   --columns: 4;
@@ -84,37 +83,22 @@
   border-right: var(--hairline) solid var(--seam);
   border-bottom: var(--hairline) solid var(--rule);
 }
-/* The glow follows the pointer in main.js. Opposite corners close in
-   around the active mark without displacing its neighbours. */
-.brand-link::before,
+/* Keep the registration mark on the corner while the logo scales. */
 .brand-link::after {
   content: "";
   position: absolute;
-  pointer-events: none;
+  top: 0;
+  right: 0;
+  width: 11px;
+  height: 11px;
+  border: solid var(--signal);
+  border-width: 2px 2px 0 0;
   opacity: var(--lit, 0);
-}
-.brand-link::before {
-  inset: 0;
-  background: radial-gradient(
-    ellipse 78% 137% at var(--light-x, 50%) var(--light-y, 50%),
-    rgb(221 67 44 / 20%), rgb(188 36 27 / 8%) 58%, transparent 100%
-  );
-}
-.brand-link::after {
-  inset: 7%;
-  --accent: linear-gradient(var(--signal) 0 0);
-  background:
-    var(--accent) left top / 10px 1.5px,
-    var(--accent) left top / 1.5px 10px,
-    var(--accent) right bottom / 10px 1.5px,
-    var(--accent) right bottom / 1.5px 10px;
-  background-repeat: no-repeat;
+  pointer-events: none;
 }
 .brand-link:focus-visible {
   outline: 2px solid var(--signal);
   outline-offset: -2px;
-  --light-x: 50% !important;
-  --light-y: 50% !important;
 }
 .sponsor-mark {
   display: flex;
@@ -125,43 +109,23 @@
   width: var(--size);
   white-space: nowrap;
   pointer-events: none;
-  opacity: var(--strength, .82);
+  opacity: var(--strength, var(--rest, .82));
 }
 .sponsor-mark img {
   width: 100%;
   height: auto;
   filter: brightness(0) invert(.966);
 }
-/* The left and right plugs share geometry. The right-hand one rotates
-   around the logo, so a positive horizontal movement seats both. */
+/* The scale turns behind the wordmark. Its two index lines stay fixed. */
 .qnx-mark {
-  --size: calc(var(--deck) * .26);
-  --strength: .97;
+  --size: min(40%, 23vw, 377px);
+  --rest: .94;
 }
-.coupling {
+.dial {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: var(--deck);
-  max-width: none;
-  height: auto;
-  pointer-events: none;
-  color: #a9a8a3;
-}
-.title-tier .brand-link::before {
-  background: radial-gradient(ellipse 55% 155% at 50% 50%, #ab27181e, transparent);
-}
-.title-tier .brand-link::after { display: none; }
-.power-trace {
-  stroke: var(--signal);
-  stroke-width: 1.6;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-.power-lamp {
-  fill: none;
-  stroke: #898782;
+  width: 193%;
+  height: var(--height);
+  mask-image: linear-gradient(transparent, black 15% 85%, transparent);
 }
 @media (hover: hover) {
   .brand-link:hover { --lit: 1; --strength: 1; }
@@ -170,61 +134,38 @@
 @media (prefers-reduced-motion: no-preference) {
   .sponsor-contact svg { transition: transform 220ms ease; }
   .sponsor-contact:is(:hover, :focus-visible) svg { transform: translate(3px, -3px); }
-  .brand-link::before { transition: opacity 240ms ease; }
   .brand-link::after {
-    transform: scale(calc(1.12 - .12 * var(--lit, 0)));
-    transition: transform 300ms ease, opacity 170ms ease;
+    transform-origin: top right;
+    transform: scale(var(--lit, 0));
+    transition: transform 220ms ease-out, opacity 140ms;
   }
   .sponsor-mark {
-    transform: scale(calc(1 + var(--lit, 0) * var(--growth, .12)));
     transition: transform 360ms cubic-bezier(.2, .75, .2, 1), opacity 220ms ease;
   }
-  .qnx-mark { --growth: .075; }
-  .coupling .plug {
-    transform: translateX(calc(43px * var(--lit, 0)));
-    transition: transform 390ms cubic-bezier(.2, .75, .25, 1);
+  .sponsor-mark:not(.qnx-mark), .qnx-mark img {
+    transform: scale(calc(1 + var(--lit, 0) * .12));
   }
-  .power-trace {
-    stroke-dashoffset: calc(1 - var(--lit, 0));
-    transition: stroke-dashoffset 270ms ease-out calc(230ms * var(--lit, 0));
-  }
-  .power-lamp {
-    fill: var(--signal);
-    fill-opacity: var(--lit, 0);
-    transition: fill-opacity 100ms ease calc(450ms * var(--lit, 0));
+  .qnx-mark img { transition: inherit; }
+  .dial-scale {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: rotate(calc(30deg * var(--lit, 0)));
+    transition: transform 780ms cubic-bezier(.22, .72, .25, 1.1);
   }
 }
-/* A touch visitor can see the plugs connect without having to tap a link. */
 @media (hover: none) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .title-tier { view-timeline-name: --sponsor-entry; }
-    .coupling .plug, .coupling .power-trace, .coupling .power-lamp {
-      animation: plug-in 1s ease-in-out both;
-      animation-timeline: --sponsor-entry;
-      animation-range: cover 12% cover 35%;
-      transition: none;
-    }
-    .coupling .power-trace {
-      animation-name: conduct;
-      animation-range: cover 34% cover 48%;
-    }
-    .coupling .power-lamp {
-      animation-name: light-lamp;
-      animation-range: cover 46% cover 50%;
+    .title-tier { view-timeline-name: --dial-entry; }
+    .dial-scale {
+      animation: turn-dial 1s ease-out both;
+      animation-timeline: --dial-entry;
+      animation-range: entry 20% cover 46%;
     }
   }
 }
-@keyframes plug-in {
-  from { transform: translateX(0); }
-  to { transform: translateX(43px); }
-}
-@keyframes conduct {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
-}
-@keyframes light-lamp {
-  from { fill-opacity: 0; }
-  to { fill-opacity: 1; }
+@keyframes turn-dial {
+  from { transform: rotate(0); }
+  to { transform: rotate(30deg); }
 }
 
 /* Optical sizing follows the visible ink, including built-in image margins. */
@@ -254,7 +195,8 @@
 
 @media (max-width: 980px) {
   .sponsor-roster { grid-template-columns: minmax(0, 1fr); }
-  .title-tier { --height: clamp(118px, 20vw, 190px); --deck: 117%; }
+  .title-tier { --height: clamp(118px, 20vw, 190px); }
+  .qnx-mark { --size: min(40%, 225px); }
   .gold-tier { --columns: 2; --height: clamp(86px, 17vw, 136px); }
   .silver-tier { --height: clamp(80px, 14vw, 116px); }
   .silver-tier .tesla { --size: 61%; }
@@ -265,13 +207,14 @@
 @media (max-width: 760px) {
   .mlh-corner ~ main .sponsors { padding-top: 84px; }
   .mlh-corner ~ main .sponsor-heading { padding-right: 0; }
-  .title-tier { --deck: 139%; --height: clamp(116px, 24vw, 181px); }
+  .title-tier { --height: clamp(116px, 24vw, 181px); }
   .sponsor-contact { font-size: 15px; }
 }
 @media (max-width: 540px) {
-  .sponsor-heading { gap: 0 8px; }
+  .sponsor-heading { align-items: center; gap: 0 8px; }
+  .sponsor-heading h2 { font-size: clamp(32px, 10vw, 48px); }
   .sponsor-contact { font-size: 14px; gap: .35em; }
-  .title-tier { --deck: 152%; --height: clamp(110px, 27vw, 144px); }
+  .title-tier { --height: clamp(110px, 27vw, 144px); }
   /* Give the long Tech-Access Canada lockup room on smaller phones. */
   .bronze-tier { grid-template-columns: 32fr 42fr 26fr; }
   .bronze-tier .notability, .bronze-tier .tech-access { --size: 82%; }
@@ -279,8 +222,4 @@
   .inkind-tier { --columns: 2; }
   .inkind-tier .sponsor-mark { max-width: 64%; }
   .inkind-tier .deepspace { font-size: 8.6cqi; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .title-tier[data-mating] .brand-link { --lit: 1; }
 }

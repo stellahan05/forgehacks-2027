@@ -20,17 +20,6 @@ if (blueprintField) {
   positionGrid();
 }
 
-
-// Track the light within the stationary link, independent of the scaling logo.
-
-for (const link of document.querySelectorAll(".brand-link")) {
-  link.addEventListener("pointermove", event => {
-    if (motion.matches || event.pointerType === "touch") return;
-    link.style.setProperty("--light-x", event.offsetX + "px");
-    link.style.setProperty("--light-y", event.offsetY + "px");
-  });
-}
-
 // Each divider tracks its own edge, not the section or its content height.
 // A little space outside the viewport prevents trackpad jitter from replaying it.
 function watchDividers() {
@@ -297,23 +286,6 @@ function watchDividers() {
   document.fonts?.ready.then(scheduleDrawings);
   motion.addEventListener("change", () => { resetBench(); scheduleDrawings(); });
   updateDrawings();
-}
-
-// One connection on arrival. Touch browsers with view timelines already
-// drive these same plugs directly from their scroll position.
-{
-  const sockets = document.querySelector(".title-tier");
-  const hasTimeline = matchMedia("(hover: none)").matches && CSS.supports("animation-timeline: view()");
-  if (sockets && !hasTimeline && "IntersectionObserver" in window) {
-    const arrival = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio < .55) return;
-      arrival.disconnect();
-      if (motion.matches) return;
-      sockets.dataset.mating = "";
-      setTimeout(() => delete sockets.dataset.mating, 1500);
-    }, {threshold: .55});
-    arrival.observe(sockets);
-  }
 }
 
 // Each stop is an event. The physical scale spans 48 hours, including

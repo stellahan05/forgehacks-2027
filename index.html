@@ -414,67 +414,17 @@
   <div class="sponsor-roster">
     <div class="sponsor-tier title-tier" role="group" aria-label="Title sponsor">
       <a class="brand-link" href="https://qnx.software/en">
-        <svg class="coupling" viewBox="0 0 1200 224" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">
-          <!-- The plug travels 43 units. Its shoulder stops at x=345, with
-               the pin fully hidden inside the fixed sleeve. -->
-          <defs>
-            <linearGradient id="metal-sleeve" x1="0" y1="0" x2="0" y2="1">
-              <stop stop-color="#232323"/>
-              <stop offset=".13" stop-color="#545351"/>
-              <stop offset=".42" stop-color="#252523"/>
-              <stop offset=".84" stop-color="#10100f"/>
-              <stop offset="1" stop-color="#383735"/>
-            </linearGradient>
-            <g id="sponsor-plug">
-              <g stroke-width="1.1">
-                <path d="M-60 22C66 22 48 99 150 99H187V125H150C37 125 49 48-60 48Z" fill="#0b0b0b"/>
-                <path d="M-60 26C61 26 48 103 150 103H177M-60 44C48 44 40 121 150 121H177" opacity=".5"/>
-                <path d="M-60 35C54 35 44 112 150 112H177" stroke-width="12" stroke-dasharray=".8 5" opacity=".42"/>
-              </g>
-              <g fill="url(#metal-sleeve)" stroke-width="1.2">
-                <path d="M155 95H179L192 89H211V135H192L179 129H155Z"/>
-                <path d="M192 90V134M200 90V134M181 95V129M161 95V129"/>
-                <path d="M201 84H209L216 78H269V146H216L209 140H201Z"/>
-                <path d="M210 84V140M218 78V146M264 78V146M219 84H264M219 140H264"/>
-                <path d="M267 81H279L289 88V136L279 143H267Z"/>
-                <path d="M279 82V142M268 90H286M268 134H286"/>
-                <rect x="289" y="90" width="13" height="44" rx="2"/>
-                <path d="M302 97H317V127H302Z"/>
-                <path d="M317 106H330L334 110V114L330 118H317Z"/>
-              </g>
-              <g stroke="#c6c3bb" stroke-width=".8">
-                <path d="M166 97V127M171 97V127M176 97V127M293 92V132"/>
-                <path d="M220 86H262M220 94H262M220 102H262M220 110H262M220 118H262M220 126H262M220 134H262" opacity=".6"/>
-                <path d="M225 84V140M231 84V140M237 84V140M243 84V140M249 84V140M255 84V140M261 84V140" opacity=".45"/>
-                <path d="M306 97V127M310 97V127M314 97V127M318 109H331"/>
-              </g>
-              <path d="M269 82H274V142H269Z" stroke="none" fill="var(--signal)"/>
+        <span class="sponsor-mark qnx-mark">
+          <svg class="dial" viewBox="-300 -300 600 600" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M286 0h14m-586 0h-14" opacity=".55"/>
+            <g class="dial-scale">
+              <circle r="273" pathLength="120" opacity=".55" stroke-width="10" stroke-dasharray=".075 .925" stroke-dashoffset=".0375"/>
+              <circle r="268" pathLength="24" opacity=".85" stroke-width="20" stroke-dasharray=".02 .98" stroke-dashoffset=".01"/>
+              <path d="M250 0h28M-250 0h-28" transform="rotate(-15)" stroke="var(--signal)" stroke-width="4.5"/>
             </g>
-            <g id="sponsor-jack" stroke-width="1.2">
-              <path d="M346 89H369L374 84H383V140H374L369 135H346Z" fill="#111"/>
-              <path d="M349 93H365V131H349ZM354 93V131M360 93V131M369 89V135M375 85V139" opacity=".7"/>
-              <rect x="382" y="75" width="10" height="74" rx="1.5" fill="url(#metal-sleeve)"/>
-              <path d="M393 81H403V143H393M393 95H403M393 129H403"/>
-              <path d="M398 65V28M398 159V196M413 112H429M415 107V117" stroke-dasharray="4 3" opacity=".45"/>
-              <path d="M398 63V45H414M398 161V179H414" opacity=".65"/>
-              <path d="M329 112H346" opacity=".7" stroke-dasharray="2 4"/>
-            </g>
-            <path id="sponsor-trace" d="M393 112H403L415 100V58L442 31H565" pathLength="1"/>
-          </defs>
-          <g>
-            <use href="#sponsor-plug" class="plug"/>
-            <use href="#sponsor-jack"/>
-            <use href="#sponsor-trace" class="power-trace"/>
-            <circle cx="569" cy="31" r="3" class="power-lamp"/>
-          </g>
-          <g transform="rotate(180 600 112)">
-            <use href="#sponsor-plug" class="plug"/>
-            <use href="#sponsor-jack"/>
-            <use href="#sponsor-trace" class="power-trace"/>
-            <circle cx="569" cy="31" r="3" class="power-lamp"/>
-          </g>
-        </svg>
-        <span class="sponsor-mark qnx-mark"><img src="qnx.svg" alt="QNX"></span>
+          </svg>
+          <img src="qnx.svg" alt="QNX">
+        </span>
       </a>
     </div>
     <div class="sponsor-tier gold-tier" role="group" aria-label="Gold sponsors">
