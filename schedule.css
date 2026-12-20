@@ -15,6 +15,12 @@
   gap: 5vw;
   margin-bottom: clamp(32px, 3.65vw, 60px);
 }
+.schedule-title span {
+  display: block;
+  margin-top: .55em;
+  font: 400 clamp(12px, 1vw, 15px)/1.25 var(--mono);
+  color: #c0bfba;
+}
 #schedule-heading::after {
   content: "";
   display: inline-block;
@@ -249,6 +255,7 @@
   }
   .schedule-day li {
     grid-template-columns: clamp(66px, 19vw, 122px) 1fr;
+    padding-block: clamp(13px, 3.7vw, 16px);
     font-size: clamp(16px, 2.5vw, 19px);
   }
   .schedule-day .event-time {
@@ -268,7 +275,7 @@
       justify-items: center;
       -webkit-tap-highlight-color: transparent;
       gap: 5px;
-      padding: 16px 2px;
+      padding: 13px 2px;
       color: #c1c1bb;
       cursor: pointer;
     }
@@ -335,9 +342,17 @@
   .schedule-head {
     align-items: start;
     flex-direction: column;
-    gap: 24px;
+    gap: 15px;
     margin-bottom: 23px;
   }
+  .schedule-title {
+    width: 100%;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .schedule-title span { margin-top: 0; font-family: var(--sans); font-size: 13px; }
   .build-window {
     width: 100%;
     margin: 0;
@@ -346,6 +361,71 @@
 }
 @media (max-width: 540px) {
   .day-name span { display: none; }
+  #schedule-heading { font-size: clamp(34px, 10.6vw, 44px); }
+}
+
+/* One full-width timeline, with a separate line for precise single steps. */
+.clock-step { display: none; }
+@media screen and (max-width: 900px) {
+  .build-window :is(.build-bounds, .clock-readout) {
+    margin: 0 auto 6px;
+    width: calc(100% - 88px);
+    height: 44px;
+    align-content: center;
+    gap: 3px 1.8ch;
+  }
+  .build-window .build-bounds {
+    grid-template-columns: 1fr 1fr;
+  }
+  .build-bounds span:nth-child(2) { grid-area: 1 / 1 / 2 / -1; }
+  .build-bounds span:first-child { text-align: right; }
+  .build-bounds span:last-child { text-align: left; }
+  .build-bounds span:first-child::after {
+    content: "–";
+    position: absolute;
+    margin-left: .4ch;
+  }
+  .build-window[data-instant] .clock-readout {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 3px;
+    justify-content: center;
+    align-items: center;
+  }
+  .clock-event, .build-bounds span:nth-child(2) {
+    text-transform: none;
+    font: 520 clamp(14px, 3.8vw, 17px)/1.08 "Geist Sans", system-ui, sans-serif;
+    letter-spacing: -.01em;
+  }
+  .clock-step {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--paper);
+  }
+  .clock-step:last-child {
+    left: auto;
+    right: 0;
+    transform: scaleX(-1);
+  }
+  .clock-step::before, .clock-step::after {
+    content: "";
+    position: absolute;
+    border-left: 2px solid;
+  }
+  .clock-step::before { height: 15px; margin-right: 12px; }
+  .clock-step::after {
+    width: 11px;
+    height: 11px;
+    border-bottom: 2px solid;
+    transform: translateX(5px) rotate(45deg);
+  }
+  .clock-step:disabled { opacity: .3; cursor: default; }
+  .clock-step:active { color: var(--accent); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .day-option {
@@ -410,7 +490,7 @@
   opacity: 0;
   pointer-events: none;
 }
-.build-window:has(.clock-input:focus-visible) {
+.build-window:not([data-pointer]):has(.clock-input:focus-visible) {
   outline: 2px solid var(--paper);
   outline-offset: 5px;
 }

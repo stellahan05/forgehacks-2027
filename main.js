@@ -442,7 +442,28 @@ function watchDividers() {
   input.setAttribute("aria-controls", days.id);
   graph.append(input);
 
-  let active, drag, timer;
+  // A half-hour can occupy just three pixels on the trace. On phones the
+  // readout moves one event at a time, with the range still handling keys.
+  function stepButton(delta) {
+    const button = document.createElement("button");
+    button.className = "clock-step";
+    button.type = "button";
+    button.tabIndex = -1;
+    button.setAttribute("aria-label", delta < 0 ? "Previous timed event" : "Next timed event");
+    button.setAttribute("aria-controls", days.id);
+    button.addEventListener("mousedown", event => event.preventDefault());
+    button.addEventListener("click", event => {
+      if (event.detail && pressed !== button) return;
+      const index = active ? stops.indexOf(active) : input.valueAsNumber;
+      commit(!active && delta > 0 ? index : index + delta);
+    });
+    graph.append(button);
+    return button;
+  }
+  const previous = stepButton(-1);
+  const next = stepButton(1);
+
+  let active, drag, pressed, timer;
   function select(index) {
     const stop = stops[index];
     input.value = String(index);
@@ -459,6 +480,8 @@ function watchDividers() {
     if (stop) stop.row.setAttribute("data-probing", "");
     const cursor = stop ?? stops[input.valueAsNumber];
     graph.style.setProperty("--instant", cursor.fraction * 100 + "%");
+    previous.disabled = cursor === stops[0];
+    next.disabled = stop === stops.at(-1);
   }
   function showSelected() {
     const stop = stops[input.valueAsNumber];
@@ -479,27 +502,41 @@ function watchDividers() {
     showSelected();
   });
   input.addEventListener("focus", showSelected);
+  input.addEventListener("keydown", () => graph.removeAttribute("data-pointer"));
   input.addEventListener("blur", () => {
+    graph.removeAttribute("data-pointer");
     // Pressing a row blurs the range after that row has begun its preview.
     if (!active?.row.matches(":hover")) paint(null);
   });
   for (const radio of radios) radio.addEventListener("change", followDay);
 
+  function commit(index) {
+    const bounded = Math.max(0, Math.min(stops.length - 1, index));
+    if (bounded !== input.valueAsNumber) select(bounded);
+    if (document.activeElement !== input) input.focus({ preventScroll: true });
+    graph.setAttribute("data-pointer", "");
+    showSelected();
+  }
   function scrub(x, preview = false) {
+    if (drag?.fine) return commit(drag.start + Math.round((x - drag.x) / drag.fine));
     const box = graph.getBoundingClientRect();
     const t = (x - box.left) / box.width;
     const nearest = stops.findIndex((s, i) =>
       i === stops.length - 1 || t < (s.fraction + stops[i + 1].fraction) / 2);
     if (preview) return paint(stops[nearest]);
-    if (nearest !== input.valueAsNumber) select(nearest);
-    if (document.activeElement !== input) input.focus({ preventScroll: true });
-    showSelected();
+    commit(nearest);
   }
   graph.addEventListener("pointerdown", event => {
     if (!event.isPrimary || event.button !== 0) return;
+    // A browser may expand a touch target into the nearby clock trace.
+    const key = event.target.closest(".clock-step");
+    pressed = key && event.clientY <= key.getBoundingClientRect().bottom ? key : null;
+    if (pressed) return;
     event.preventDefault();
+    const fine = window.innerWidth <= 900 && event.target.closest(".build-bounds, .clock-readout");
     graph.setPointerCapture(event.pointerId);
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+      start: input.valueAsNumber, fine: fine && Math.min(44, graph.clientWidth / 12),
       moving: event.pointerType !== "touch" };
     if (drag.moving) scrub(event.clientX);
   });
