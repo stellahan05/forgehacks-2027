@@ -672,6 +672,9 @@ main {
   pointer-events: none;
   user-select: none;
 }
+.faq-switch[aria-expanded="true"] .faq-legend {
+  stroke: #ff5752;
+}
 .faq-list {
   border-block: 1px solid var(--rule);
 }
@@ -680,6 +683,7 @@ main {
 }
 #faq summary {
   position: relative;
+  -webkit-tap-highlight-color: transparent;
   padding: clamp(21px, 2vw, 34px) 2em clamp(21px, 2vw, 34px) 0;
   list-style: none;
   cursor: pointer;
@@ -724,11 +728,18 @@ main {
 }
 .faq-list a {
   color: var(--paper);
+  white-space: nowrap;
   text-decoration: underline;
   text-underline-offset: .2em;
   text-decoration-color: var(--signal);
 }
+.faq-list a:focus-visible {
+  outline-width: 2px;
+  outline-offset: 1px;
+  text-decoration: none;
+}
 @media (hover: hover) {
+  .faq-switch:hover { --preload: .2; }
   #faq summary:hover::before,
   #faq summary:hover::after,
   .faq-list a:hover {
@@ -736,26 +747,28 @@ main {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .faq-switch:is(:hover, :focus-visible) .faq-keycap { transform: translateY(7px); }
+  .faq-switch:focus-visible { --preload: .2; }
+  #faq:has(details[open]) .faq-switch[aria-expanded="false"] { --press: .5; }
+  .faq-switch[aria-expanded="true"] { --press: 1; }
+  .faq-key { --depth: calc(var(--press, 0) + var(--preload, 0)); }
   .faq-keycap,
   .faq-stem,
   .faq-coil {
-    transition: transform 295ms cubic-bezier(.24,.85,.23,1.14);
+    transition: transform var(--spring, 295ms cubic-bezier(.24,.85,.23,1.14));
   }
+  .faq-keycap { transform: translateY(calc(23px * var(--depth))); }
+  .faq-stem { transform: translateY(calc(14px * var(--depth))); }
   .faq-coil {
-    transform-origin: 130px 221px;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    transform: scaleY(calc(1 - .32 * var(--depth)));
   }
-  #faq:has(.faq-list [open]) .faq-keycap { transform: translateY(23px); }
-  #faq:has(.faq-list [open]) .faq-stem { transform: translateY(10px); }
-  #faq:has(.faq-list [open]) .faq-coil { transform: scaleY(.77); }
 
-  /* Brief overtravel on a press, even if another answer is open. */
-  #faq:has(:is(summary, .faq-switch):active) .faq-key :is(.faq-keycap, .faq-stem, .faq-coil) {
-    transition: transform 85ms ease-out;
+  .faq-switch:active .faq-key,
+  #faq:has(summary:active) .faq-key {
+    --depth: 1.4;
+    --spring: 85ms ease-out;
   }
-  #faq:has(:is(summary, .faq-switch):active) .faq-key .faq-keycap { transform: translateY(33px); }
-  #faq:has(:is(summary, .faq-switch):active) .faq-key .faq-stem { transform: translateY(18px); }
-  #faq:has(:is(summary, .faq-switch):active) .faq-key .faq-coil { transform: scaleY(.59); }
 }
 @media (max-width: 760px) {
   #faq {
@@ -910,12 +923,17 @@ footer svg {
       interpolate-size: allow-keywords;
       height: 0;
       overflow: clip;
+      overflow-clip-margin: 4px;
       transition:
         height 230ms ease,
         content-visibility 230ms allow-discrete;
     }
     .faq-list details[open]::details-content {
       height: auto;
+    }
+    /* The first link must be available on the very next Tab. */
+    .faq-list details:has(> summary:focus-visible)::details-content {
+      transition: none;
     }
   }
 }
@@ -947,6 +965,10 @@ footer svg {
 }
 @media (min-width: 761px) and (min-height: 650px) {
   .faq-aside { position: sticky; top: clamp(32px, 6vh, 80px); }
+}
+@media (min-width: 761px) and (orientation: portrait) {
+  .faq-aside { position: static; align-self: stretch; }
+  .faq-switch { position: sticky; top: max(32px, 100dvh - var(--closed-space, 100dvh)); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .assembly-action .jaw { transition: transform 280ms ease; }

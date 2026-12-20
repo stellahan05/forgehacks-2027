@@ -501,7 +501,8 @@ function watchDividers() {
 // The key operates the whole bank. Individual questions stay native.
 {
   const key = document.querySelector(".faq-switch");
-  const answers = [...document.querySelectorAll("#answers details")];
+  const list = document.querySelector("#answers");
+  const answers = [...(list?.querySelectorAll("details") ?? [])];
   function syncKey() {
     const allOpen = answers.every(item => item.open);
     key.setAttribute("aria-label", allOpen ? "Hide all answers" : "Show all answers");
@@ -509,11 +510,42 @@ function watchDividers() {
   }
   if (key && answers.length) {
     key.disabled = false;
+    // On tall tablets the bottom of the page limits how far the key can scroll.
+    // Measure its resting position even if the tablet rotates with answers open.
+    function measureKey() {
+      const style = getComputedStyle(key);
+      if (style.position !== "sticky") return;
+      const contact = key.parentElement.querySelector(".faq-contact");
+      const top = contact.getBoundingClientRect().bottom + parseFloat(style.marginTop);
+      const extra = answers.reduce((height, item) => height +
+        item.getBoundingClientRect().bottom - item.querySelector("summary").getBoundingClientRect().bottom, 0);
+      const space = document.documentElement.scrollHeight - scrollY - top - extra;
+      key.style.setProperty("--closed-space", space + "px");
+    }
+    window.addEventListener("resize", measureKey);
+    document.fonts.ready.then(measureKey);
     key.addEventListener("click", () => {
       const open = !answers.every(item => item.open);
+      if (!open) {
+        // Keep the switch under the pointer as the sticky column shortens.
+        const offset = list.getBoundingClientRect().top - key.parentElement.getBoundingClientRect().top;
+        if (offset < 0) window.scrollBy({ top: offset, behavior: "instant" });
+      }
       for (const item of answers) item.open = open;
+      syncKey();
     });
-    for (const item of answers) item.addEventListener("toggle", syncKey);
+    for (const item of answers) {
+      item.addEventListener("toggle", syncKey);
+      item.querySelector("summary").addEventListener("click", () => {
+        requestAnimationFrame(() => {
+          if (!item.open) return;
+          // Reveal only the part below the fold and keep the question in view.
+          const extra = item.querySelector("p").getBoundingClientRect().bottom - innerHeight;
+          const top = Math.min(extra, item.getBoundingClientRect().top - 16);
+          if (top > 0) window.scrollBy({ top, behavior: motion.matches ? "instant" : "smooth" });
+        });
+      });
+    }
     syncKey();
   }
 }
