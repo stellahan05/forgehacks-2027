@@ -11,6 +11,13 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Funnel Display";
+  src: url("funnel-display-latin.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
+
 :root {
   --ink: #080808;
   --paper: #f6f6f3;
@@ -25,7 +32,6 @@
   scroll-behavior: smooth;
 }
 .hero,
-h2,
 .cta {
   font-family: var(--mono);
 }
@@ -311,175 +317,53 @@ svg {
   }
 }
 
-.cta,
-.plain,
-.affiliates,
-.marks {
-  display: flex;
-  align-items: center;
-}
-small,
-.plain,
-.marks span {
-  font: 400 13px/1.4 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.cta,
-.plain {
-  display: inline-flex;
-  justify-content: space-between;
-  gap: 26px;
-}
+
 .cta {
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
   position: relative;
   min-height: 50px;
-  padding: 0 20px;
-  gap: 12px;
-  background: #0a0b0bc7;
-  color: var(--paper);
-  border: 1px solid #d7e0e05c;
+  padding: 0 21px;
+  gap: 24px;
+  background: #eeede8;
+  color: var(--ink);
   font-size: 17px;
   line-height: 1.15;
   white-space: nowrap;
   text-transform: uppercase;
-  letter-spacing: .015em;
+  letter-spacing: -.025em;
 }
-.cta::before,
-.cta::after {
+.cta::before {
   content: "";
   position: absolute;
-  width: 8px;
-  height: 8px;
-  pointer-events: none;
-  border: 1px solid var(--signal);
+  inset: 0;
+  z-index: -1;
+  background: #c91f1e;
+  transform: scaleX(0);
+  transform-origin: left;
 }
-.cta::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
-.cta::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
-.cta svg {
-  width: 1.15em;
-  height: 1.15em;
-  color: #ff7855;
-}
-.intro .cta:is(:hover, :focus-visible, :active),
-.cta:is(:hover, :focus-visible, :active) {
-  background: #dc22251c;
-  border-color: #ff7855;
-  color: #fff8f2;
-  box-shadow: 0 0 16px #dc222522, inset 0 0 12px #dc222514;
-}
+.cta svg { width: 1.15em; height: 1.15em; }
+.cta:is(:hover, :focus-visible, :active) { color: white; }
+.cta:is(:hover, :focus-visible, :active)::before { transform: scaleX(1); }
 @media (prefers-reduced-motion: no-preference) {
-  .cta {
-    transition: background-color 180ms ease-out, border-color 180ms ease-out,
-      box-shadow 180ms ease-out, color 180ms ease-out;
-  }
-}
-.plain b {
-  font: 22px Arial;
-}
-.plain:hover,
-footer a:hover,
-.affiliates a:hover,
-.marks a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  .cta { transition: color .18s; }
+  .cta::before { transition: transform .22s cubic-bezier(.22,.68,.3,1); }
+  .cta svg { transition: transform .22s ease-out; }
+  .cta:is(:hover, :focus-visible) svg { transform: translate(2px,-2px); }
 }
 @media (max-width: 760px) {
-  .cta {
-    min-height: 44px;
-    padding: 0 16px;
-    gap: 10px;
-    font-size: 16px;
-  }
+  .cta { min-height: 44px; padding: 0 16px; gap: 16px; font-size: 16px; }
 }
-
-/* Full-width sections */
-.split {
-  padding: clamp(56px, 7vw, 124px) max(6vw, calc((100% - 1460px) / 2));
-  border-top: 2px solid var(--ink);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 6vw;
-  align-items: center;
-}
+footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 h2 {
-  font-size: clamp(44px, 6.2vw, 96px);
-  font-weight: 400;
-  line-height: 1.06;
-  letter-spacing: -0.045em;
+  font: 600 clamp(44px, 6.1vw, 96px)/1.02 "Funnel Display", var(--sans);
+  letter-spacing: -.048em;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-small {
-  display: block;
-}
-small:before {
-  content: "";
-  display: inline-block;
-  background: currentColor;
-  width: 10px;
-  height: 10px;
-  margin-right: 10px;
-}
-.split p {
-  max-width: 43ch;
-  line-height: 1.5;
-  font-size: clamp(17px, 1.46vw, 23px);
-}
-p a,
-.plain {
-  border-bottom: 1px solid;
-}
-.marks,
-.affiliates {
-  gap: clamp(18px, 4vw, 68px);
-  flex-wrap: wrap;
-}
-.marks {
-  justify-content: center;
-  margin: 44px 0;
-}
-.marks a {
-  display: grid;
-  justify-items: center;
-  align-items: center;
-  grid-template-rows: 110px auto;
-  gap: 22px;
-}
-.marks img {
-  height: 108px;
-  width: auto;
-}
-.marks .qnx,
-.affiliates .qnx {
-  width: 145px;
-  height: auto;
-  filter: brightness(0) invert(1);
-}
-.badge {
-  width: 60px;
-}
-.league {
-  font-size: 22px;
-}
-.league small {
-  margin-top: 8px;
-}
-@media (max-width: 760px) {
-  .split {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-  }
-  .marks span {
-    font-size: 10px;
-  }
-  .marks a {
-    width: 45%;
-  }
-  .marks .qnx {
-    width: 90%;
-  }
-}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     scroll-behavior: auto;
@@ -714,87 +598,138 @@ main {
   }
 }
 
-/* Unboxed FAQ, with a stationary heading when an answer opens. */
+/* The FAQ switch shares the questions’ pressed state. */
 #faq {
-  grid-template-columns: 36% minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
+  grid-template-columns: 35% minmax(0, 1fr);
   align-items: start;
 }
-/* Leave the expand controls outside the fixed ribbon's path. */
 @media (min-width: 761px) {
   .mlh-corner ~ main #faq {
     padding-right: max(var(--gutter), 96px);
   }
 }
+.faq-aside {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+}
+.faq-key {
+  margin-top: clamp(16px, 1.45vw, 26px);
+  width: clamp(135px, 13.4vw, 220px);
+  height: auto;
+  color: #e7e5dd;
+  pointer-events: none;
+  user-select: none;
+}
 .faq-list {
-  grid-column: 2;
-  grid-row: 1 / 3;
   border-block: 1px solid var(--rule);
 }
 .faq-list details + details {
   border-top: 1px solid var(--rule);
 }
-.faq-list summary {
+#faq summary {
   position: relative;
+  padding: clamp(21px, 2vw, 34px) 2em clamp(21px, 2vw, 34px) 0;
   list-style: none;
-  padding-block: clamp(22px, 2.05vw, 36px);
-  padding-right: 2em;
-  text-wrap: balance;
   cursor: pointer;
-  font-size: clamp(18px, 1.6vw, 26px);
+  font-size: clamp(18px, 1.85vw, 30px);
   font-weight: 475;
-  line-height: 1.35;
-  letter-spacing: -0.02em;
+  line-height: 1.25;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
 }
-.faq-list summary::-webkit-details-marker {
+#faq summary::-webkit-details-marker {
   display: none;
 }
-.faq-list summary::after {
+#faq summary::before,
+#faq summary::after {
   content: "";
   position: absolute;
-  right: 0.2em;
+  right: .22em;
   top: 50%;
-  width: 0.45em;
-  height: 0.45em;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: translateY(-75%) rotate(45deg);
+  width: .8em;
+  border-top: 2px solid;
+  transform: translateY(-50%);
 }
-.faq-list [open] summary::after {
-  transform: translateY(-25%) rotate(225deg);
-  color: var(--signal);
+#faq summary::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+#faq [open] summary::after {
+  transform: translateY(-50%);
+}
+#faq :is([open] summary, summary:focus-visible)::before,
+#faq :is([open] summary, summary:focus-visible)::after {
+  color: #ff4545;
 }
 .faq-list p {
-  max-width: 58ch;
-  margin: 0 2em 0 0;
+  max-width: 55ch;
+  margin: 0 2.5em 0 0;
   padding-bottom: var(--pad);
-  color: #c4c5c2;
-  font-size: clamp(16px, 1.36vw, 22px);
+  color: #c9c9c6;
+  font-size: clamp(16px, 1.24vw, 20px);
   letter-spacing: -0.005em;
   line-height: 1.55;
   text-wrap: pretty;
 }
 .faq-list a {
   color: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  text-decoration-color: var(--signal);
 }
 @media (hover: hover) {
-  .faq-list summary:hover::after {
-    color: var(--signal);
+  #faq summary:hover::before,
+  #faq summary:hover::after,
+  .faq-list a:hover {
+    color: #ff4545;
   }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .faq-keycap,
+  .faq-stem,
+  .faq-coil {
+    transition: transform 295ms cubic-bezier(.24,.85,.23,1.14);
+  }
+  .faq-coil {
+    transform-origin: 130px 221px;
+  }
+  #faq:has(.faq-list [open]) .faq-keycap { transform: translateY(23px); }
+  #faq:has(.faq-list [open]) .faq-stem { transform: translateY(10px); }
+  #faq:has(.faq-list [open]) .faq-coil { transform: scaleY(.77); }
+
+  /* Brief overtravel on a press, even if another answer is open. */
+  #faq:has(summary:active) .faq-key :is(.faq-keycap, .faq-stem, .faq-coil) {
+    transition: transform 85ms ease-out;
+  }
+  #faq:has(summary:active) .faq-key .faq-keycap { transform: translateY(33px); }
+  #faq:has(summary:active) .faq-key .faq-stem { transform: translateY(18px); }
+  #faq:has(summary:active) .faq-key .faq-coil { transform: scaleY(.59); }
 }
 @media (max-width: 760px) {
   #faq {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .faq-aside {
     grid-template-columns: 1fr auto;
-    align-items: center;
-    padding-block: 84px 54px;
+    grid-template-rows: 1fr auto;
+    align-items: end;
   }
-  .faq-contact {
-    margin-top: 0;
+  .faq-aside .faq-contact {
+    margin-top: 6px;
+    font-size: 16px;
   }
-  .faq-list {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    margin-top: 28px;
+  .faq-key {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    margin: 0 4vw 0 0;
+    width: clamp(96px, 26vw, 116px);
+  }
+  #faq summary {
+    font-size: clamp(17px, 4.65vw, 21px);
+  }
+  .faq-list p {
+    margin-right: 1em;
   }
 }
 

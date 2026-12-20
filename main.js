@@ -19,82 +19,6 @@ if (blueprintField) {
   positionGrid();
 }
 
-// A short cooling trace follows the pointer and disappears when it stops.
-(() => {
-  const canvas = document.createElement("canvas");
-  canvas.className = "cursor-laser";
-  canvas.setAttribute("aria-hidden", "true");
-  const pen = canvas.getContext("2d");
-  if (!pen) return;
-
-  const lifetime = 420;
-  let segments = [];
-  let previous = null;
-  let frame = 0;
-
-  function resize() {
-    const scale = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(window.innerWidth * scale);
-    canvas.height = Math.round(window.innerHeight * scale);
-    pen.setTransform(scale, 0, 0, scale, 0, 0);
-    pen.lineCap = "round";
-    pen.lineJoin = "round";
-  }
-
-  function render(now) {
-    frame = 0;
-    pen.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    segments = segments.filter(segment => now - segment.time < lifetime);
-    for (const segment of segments) {
-      const heat = 1 - (now - segment.time) / lifetime;
-      const alpha = heat * heat;
-      pen.beginPath();
-      pen.moveTo(segment.from.x, segment.from.y);
-      pen.lineTo(segment.to.x, segment.to.y);
-      // Soft red heat around a narrow, brighter cutting line.
-      pen.strokeStyle = `rgba(255, 42, 28, ${alpha * .18})`;
-      pen.lineWidth = 4.5;
-      pen.stroke();
-      pen.strokeStyle = `rgba(255, 116, 83, ${alpha * .82})`;
-      pen.lineWidth = .8 + 1.1 * heat;
-      pen.stroke();
-    }
-    if (segments.length) frame = requestAnimationFrame(render);
-  }
-
-  function move(event) {
-    if (motion.matches || event.pointerType === "touch") return;
-    if (!canvas.isConnected) {
-      document.body.append(canvas);
-      resize();
-    }
-    const point = { x: event.clientX, y: event.clientY, time: performance.now() };
-    if (previous && point.time - previous.time < 120) {
-      segments.push({ from: previous, to: point, time: point.time });
-      if (segments.length > 150) segments.shift();
-      if (!frame) frame = requestAnimationFrame(render);
-    }
-    previous = point;
-  }
-
-  function disconnectTrace() { previous = null; }
-  function clearTrace() {
-    disconnectTrace();
-    segments = [];
-    cancelAnimationFrame(frame);
-    frame = 0;
-    pen.clearRect(0, 0, window.innerWidth, window.innerHeight);
-  }
-
-  window.addEventListener("pointermove", move, { passive: true });
-  document.documentElement.addEventListener("pointerleave", disconnectTrace);
-  window.addEventListener("blur", clearTrace);
-  window.addEventListener("resize", () => {
-    clearTrace();
-    if (canvas.isConnected) resize();
-  });
-  motion.addEventListener("change", clearTrace);
-})();
 
 // Track the light within the stationary link, independent of the scaling logo.
 
@@ -314,3 +238,39 @@ function watchDividers() {
   motion.addEventListener("change", scheduleDrawings);
   updateDrawings();
 }
+
+// The timing diagram spans 48 hours. Leave the probe off for untimed events.
+(() => {
+  const schedule = document.querySelector("#schedule");
+  const graph = schedule?.querySelector(".build-window");
+  const days = schedule?.querySelector(".day-program");
+  if (!days || !graph) return;
+
+  const origin = Date.parse(graph.dataset.origin);
+  let active, timer;
+  function reset() {
+    clearTimeout(timer);
+    active?.removeAttribute("data-probing");
+    active = null;
+    graph.removeAttribute("data-instant");
+  }
+  function probe(event) {
+    const row = event.target.closest("li");
+    const stamp = row?.querySelector("time")?.dateTime;
+    const hrs = (Date.parse(stamp) - origin) / 3600000;
+    if (!(hrs >= 0 && hrs <= 48)) return reset();
+    active?.removeAttribute("data-probing");
+    active = row;
+    row.setAttribute("data-probing", "");
+    graph.style.setProperty("--instant", (hrs / 48) * 100 + "%");
+    graph.setAttribute("data-instant", "");
+    clearTimeout(timer);
+    if (event.pointerType === "touch") timer = setTimeout(reset, 1000);
+  }
+  days.addEventListener("pointerover", probe);
+  days.addEventListener("pointerleave", event => {
+    if (event.pointerType !== "touch") reset();
+  });
+  days.addEventListener("pointercancel", reset);
+  schedule.addEventListener("change", reset);
+})();

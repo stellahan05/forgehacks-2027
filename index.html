@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — Hacker Preview</title><link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=heat1"><link rel="stylesheet" href="style.css?v=assembly-1"><link rel="stylesheet" href="sponsors.css?v=cloudy-grid-1"><link rel="stylesheet" href="schedule.css?v=geist-body-1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — UBC’s hardware hackathon</title>
+<meta name="description" content="Build a hardware prototype over 36 hours at UBC Vancouver, February 26–28, 2027.">
+<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-2"><link rel="stylesheet" href="style.css?v=forge-2"><link rel="stylesheet" href="sponsors.css?v=forge-2"><link rel="stylesheet" href="schedule.css?v=forge-2">
 <script>
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches &&
       (!location.hash || location.hash === "#top" || performance.getEntriesByType("navigation")[0]?.type === "reload")) {
@@ -9,16 +11,16 @@
 </head>
 <body id="top">
 <div class="blueprint-field" aria-hidden="true"></div>
-<link rel="stylesheet" href="engraving.css?v=assembly-1">
+<link rel="stylesheet" href="engraving.css?v=forge-2">
 <a class="mlh-corner" href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
 <main>
-<link rel="stylesheet" href="laser.css?v=cursor-laser-1">
-<script defer src="laser.js?v=ruler-connection-1"></script>
-<script defer src="engraving.js?v=assembly-1"></script>
+<link rel="stylesheet" href="laser.css?v=forge-2">
+<script defer src="laser.js?v=forge-2"></script>
+<script defer src="engraving.js?v=forge-2"></script>
 <section class="hero" aria-label="ForgeHacks 2027">
 <div class="intro">
 <div class="drawing">
-  <h1><img src="type/stacked.svg?v=heat1" alt="ForgeHacks" width="680" height="499" fetchpriority="high"></h1>
+  <h1><img src="type/stacked.svg?v=forge-2" alt="ForgeHacks" width="680" height="499" fetchpriority="high"></h1>
 </div>
 <p class="lead">UBC’s 36-hour hardware hackathon</p>
 <div class="meta">February 26–28, 2027 <i></i> UBC Vancouver</div>
@@ -367,18 +369,67 @@
   <div class="sponsor-roster">
     <div class="sponsor-tier title-tier" role="group" aria-label="Title sponsor">
       <a class="brand-link" href="https://qnx.software/en">
-        <span class="sponsor-mark qnx-mark">
-          <svg class="dial-ticks" aria-hidden="true" viewBox="-300 -300 600 600" preserveAspectRatio="xMidYMid slice" fill="none">
-            <g class="dial-scale" stroke="currentColor">
-              <circle r="273" pathLength="120" stroke-opacity=".42" stroke-width="10" stroke-dasharray=".075 .925" stroke-dashoffset=".0375"/>
-              <circle r="268" pathLength="24" stroke-opacity=".68" stroke-width="20" stroke-dasharray=".02 .98" stroke-dashoffset=".01"/>
+        <svg class="coupling" viewBox="0 0 1200 224" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">
+          <!-- The plug travels 43 units. Its shoulder stops at x=345, with
+               the pin fully hidden inside the fixed sleeve. -->
+          <defs>
+            <linearGradient id="metal-sleeve" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#232323"/>
+              <stop offset=".13" stop-color="#545351"/>
+              <stop offset=".42" stop-color="#252523"/>
+              <stop offset=".84" stop-color="#10100f"/>
+              <stop offset="1" stop-color="#383735"/>
+            </linearGradient>
+            <g id="sponsor-plug">
+              <g stroke-width="1.1">
+                <path d="M-60 22C66 22 48 99 150 99H187V125H150C37 125 49 48-60 48Z" fill="#0b0b0b"/>
+                <path d="M-60 26C61 26 48 103 150 103H177M-60 44C48 44 40 121 150 121H177" opacity=".5"/>
+                <path d="M-60 35C54 35 44 112 150 112H177" stroke-width="12" stroke-dasharray=".8 5" opacity=".42"/>
+              </g>
+              <g fill="url(#metal-sleeve)" stroke-width="1.2">
+                <path d="M155 95H179L192 89H211V135H192L179 129H155Z"/>
+                <path d="M192 90V134M200 90V134M181 95V129M161 95V129"/>
+                <path d="M201 84H209L216 78H269V146H216L209 140H201Z"/>
+                <path d="M210 84V140M218 78V146M264 78V146M219 84H264M219 140H264"/>
+                <path d="M267 81H279L289 88V136L279 143H267Z"/>
+                <path d="M279 82V142M268 90H286M268 134H286"/>
+                <rect x="289" y="90" width="13" height="44" rx="2"/>
+                <path d="M302 97H317V127H302Z"/>
+                <path d="M317 106H330L334 110V114L330 118H317Z"/>
+              </g>
+              <g stroke="#c6c3bb" stroke-width=".8">
+                <path d="M166 97V127M171 97V127M176 97V127M293 92V132"/>
+                <path d="M220 86H262M220 94H262M220 102H262M220 110H262M220 118H262M220 126H262M220 134H262" opacity=".6"/>
+                <path d="M225 84V140M231 84V140M237 84V140M243 84V140M249 84V140M255 84V140M261 84V140" opacity=".45"/>
+                <path d="M306 97V127M310 97V127M314 97V127M318 109H331"/>
+              </g>
+              <path d="M269 82H274V142H269Z" stroke="none" fill="var(--signal)"/>
             </g>
-          </svg>
-          <svg class="dial-scale" aria-hidden="true" viewBox="-300 -300 600 600">
-            <path d="M250 0h28M-250 0h-28" transform="rotate(-15)" stroke="var(--signal)" stroke-width="4.5"/>
-          </svg>
-          <img src="qnx.svg" alt="QNX">
-        </span>
+            <g id="sponsor-jack" stroke-width="1.2">
+              <path d="M346 89H369L374 84H383V140H374L369 135H346Z" fill="#111"/>
+              <path d="M349 93H365V131H349ZM354 93V131M360 93V131M369 89V135M375 85V139" opacity=".7"/>
+              <rect x="382" y="75" width="10" height="74" rx="1.5" fill="url(#metal-sleeve)"/>
+              <path d="M393 81H403V143H393M393 95H403M393 129H403"/>
+              <path d="M398 65V28M398 159V196M413 112H429M415 107V117" stroke-dasharray="4 3" opacity=".45"/>
+              <path d="M398 63V45H414M398 161V179H414" opacity=".65"/>
+              <path d="M329 112H346" opacity=".7" stroke-dasharray="2 4"/>
+            </g>
+            <path id="sponsor-trace" d="M393 112H403L415 100V58L442 31H565" pathLength="1"/>
+          </defs>
+          <g>
+            <use href="#sponsor-plug" class="plug"/>
+            <use href="#sponsor-jack"/>
+            <use href="#sponsor-trace" class="power-trace"/>
+            <circle cx="569" cy="31" r="3" class="power-lamp"/>
+          </g>
+          <g transform="rotate(180 600 112)">
+            <use href="#sponsor-plug" class="plug"/>
+            <use href="#sponsor-jack"/>
+            <use href="#sponsor-trace" class="power-trace"/>
+            <circle cx="569" cy="31" r="3" class="power-lamp"/>
+          </g>
+        </svg>
+        <span class="sponsor-mark qnx-mark"><img src="qnx.svg" alt="QNX"></span>
       </a>
     </div>
     <div class="sponsor-tier gold-tier" role="group" aria-label="Gold sponsors">
@@ -407,7 +458,29 @@
   </div>
 </section>
 <section id="schedule" aria-labelledby="schedule-heading">
-  <h2 id="schedule-heading">Schedule</h2>
+  <div class="schedule-head">
+    <h2 id="schedule-heading">Schedule</h2>
+    <div class="build-window" data-origin="2027-02-26T16:00-08:00" role="img" aria-label="36-hour build from Friday at 10 PM until submissions close Sunday at 10 AM">
+      <div class="build-bounds" aria-hidden="true">
+        <span>Fri 10 PM</span><span>36h build</span><span>Sun 10 AM</span>
+      </div>
+      <!-- One division per hour from Friday 4 PM to Sunday 4 PM. -->
+      <svg viewBox="0 0 480 48" fill="none" aria-hidden="true" preserveAspectRatio="none">
+        <path class="clock-day" d="M0 0H480V48H0Z" fill="var(--accent)" stroke="none"/>
+        <g class="clock-grid">
+          <path d="M0 32H480M60 2V47M420 2V47" stroke-dasharray="2 3"/>
+          <path d="M80 4V47M320 4V47"/>
+          <path d="M0 42H480" stroke-width="6" stroke-dasharray="1 9" stroke-dashoffset=".5"/>
+          <path d="M20 39V48M80 39V48M140 39V48M200 39V48M260 39V48M320 39V48M380 39V48M440 39V48"/>
+        </g>
+        <g class="clock-span">
+          <path d="M60 21H420" stroke-dasharray="1 4" stroke-width="14"/>
+        </g>
+        <path class="clock-level" d="M0 32H56L60 28V12L64 8H416L420 12V28L424 32H480" pathLength="1"/>
+      </svg>
+      <span aria-hidden="true" class="clock-cursor"></span>
+    </div>
+  </div>
   <div class="timetable">
     <div class="day-picker" role="radiogroup" aria-label="Schedule day">
       <label class="day-option">
@@ -451,7 +524,7 @@
         <time datetime="2027-02-28">Feb 28</time>
       </label>
     </div>
-    <div class="day-program" aria-live="polite" style="grid-template-rows: auto repeat(7, auto)">
+    <div class="day-program" aria-live="polite">
       <div class="schedule-day" id="events-2027-02-26">
         <h3>
           Friday
@@ -459,31 +532,31 @@
         </h3>
         <ol aria-label="Friday">
           <li>
-            <span class="event-time">5 PM</span>
+            <time class="event-time" datetime="2027-02-26T17:00-08:00">5 PM</time>
             <span class="event-title">Check-in &amp; sponsor booths</span>
           </li>
           <li>
-            <span class="event-time">6 PM</span>
+            <time class="event-time" datetime="2027-02-26T18:00-08:00">6 PM</time>
             <span class="event-title">Team formation</span>
           </li>
           <li>
-            <span class="event-time">7 PM</span>
+            <time class="event-time" datetime="2027-02-26T19:00-08:00">7 PM</time>
             <span class="event-title">Dinner</span>
           </li>
           <li>
-            <span class="event-time">8 PM</span>
+            <time class="event-time" datetime="2027-02-26T20:00-08:00">8 PM</time>
             <span class="event-title">Opening ceremony</span>
           </li>
           <li>
-            <span class="event-time">8:30 PM</span>
+            <time class="event-time" datetime="2027-02-26T20:30-08:00">8:30 PM</time>
             <span class="event-title">CAD workshop</span>
           </li>
           <li>
-            <span class="event-time">9:15 PM</span>
+            <time class="event-time" datetime="2027-02-26T21:15-08:00">9:15 PM</time>
             <span class="event-title">Electronics workshop</span>
           </li>
           <li class="milestone">
-            <span class="event-time">10 PM</span>
+            <time class="event-time" datetime="2027-02-26T22:00-08:00">10 PM</time>
             <span class="event-title">Build starts</span>
           </li>
         </ol>
@@ -499,7 +572,7 @@
             <span class="event-title">Build time &amp; mentorship</span>
           </li>
           <li>
-            <span class="event-time">8 AM</span>
+            <time class="event-time" datetime="2027-02-27T08:00-08:00">8 AM</time>
             <span class="event-title">Breakfast</span>
           </li>
           <li>
@@ -507,11 +580,11 @@
             <span class="event-title">Optional workshops</span>
           </li>
           <li>
-            <span class="event-time">Noon</span>
+            <time class="event-time" datetime="2027-02-27T12:00-08:00">Noon</time>
             <span class="event-title">Lunch</span>
           </li>
           <li>
-            <span class="event-time">6 PM</span>
+            <time class="event-time" datetime="2027-02-27T18:00-08:00">6 PM</time>
             <span class="event-title">Dinner</span>
           </li>
         </ol>
@@ -523,31 +596,31 @@
         </h3>
         <ol aria-label="Sunday">
           <li>
-            <span class="event-time">8 AM</span>
+            <time class="event-time" datetime="2027-02-28T08:00-08:00">8 AM</time>
             <span class="event-title">Breakfast</span>
           </li>
           <li class="milestone">
-            <span class="event-time">9 AM</span>
+            <time class="event-time" datetime="2027-02-28T09:00-08:00">9 AM</time>
             <span class="event-title">3D printing cutoff</span>
           </li>
           <li class="milestone">
-            <span class="event-time">10 AM</span>
+            <time class="event-time" datetime="2027-02-28T10:00-08:00">10 AM</time>
             <span class="event-title">Submissions due</span>
           </li>
           <li>
-            <span class="event-time">11 AM</span>
+            <time class="event-time" datetime="2027-02-28T11:00-08:00">11 AM</time>
             <span class="event-title">Demos &amp; judging</span>
           </li>
           <li>
-            <span class="event-time">1 PM</span>
+            <time class="event-time" datetime="2027-02-28T13:00-08:00">1 PM</time>
             <span class="event-title">Lunch</span>
           </li>
           <li>
-            <span class="event-time">2 PM</span>
+            <time class="event-time" datetime="2027-02-28T14:00-08:00">2 PM</time>
             <span class="event-title">Awards</span>
           </li>
           <li>
-            <span class="event-time">3 PM</span>
+            <time class="event-time" datetime="2027-02-28T15:00-08:00">3 PM</time>
             <span class="event-title">Equipment return</span>
           </li>
         </ol>
@@ -556,14 +629,95 @@
   </div>
 </section>
 <section id="faq" aria-labelledby="faq-heading">
-  <h2 id="faq-heading">FAQ</h2>
-  <a class="faq-contact" href="mailto:danielz@ubcbiztech.com">Ask the team<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 14 14 2M3 2h11v11"></path></svg></a>
+  <div class="faq-aside">
+    <h2 id="faq-heading">FAQ</h2>
+    <a class="faq-contact" href="mailto:danielz@ubcbiztech.com">Ask the team<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 14 14 2M3 2h11v11"></path></svg></a>
+    <svg class="faq-key" viewBox="0 -16 260 352" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <!-- Datum lines and the lower housing. -->
+      <g stroke="#656562" stroke-width=".9">
+        <path stroke-dasharray="4 5" d="M34 89v175M226 79v170M142 100v184M130 4v324"/>
+        <path d="M17 45h14m-7-7v14M218 277h14m-7-7v14M24 138l-10 7m222-21 10-7M17 270l34 14m160-91 39 17"/>
+      </g>
+      <g fill="#121212">
+        <path d="M87 269v34l7 3 5-4v-33m-5 37v-30M168 268v35l8 3 5-4v-34m-5 38v-30"/>
+        <path d="M115 273v47q16 10 32 0v-47m-32 41q16 10 32 0"/>
+        <path d="M43 252v12l98 42 76-53v-12M141 305v-19" fill="#191918"/>
+        <path d="M34 246v11l108 46 84-58v-11M142 303v-11"/>
+        <g transform="matrix(1 .43 -.777 .54 130 240)">
+          <rect x="-54" y="-54" width="108" height="108" rx="2" fill="#242422"/>
+          <rect x="-50" y="-50" width="100" height="100" rx="2" stroke="#888884"/>
+          <path d="M-44-44h88v88h-88Z" fill="#0a0a0a"/>
+          <circle r="34" stroke="#737371"/>
+          <circle r="25" stroke="#737371"/>
+          <path d="M-44 13h-7m7-26h-7M44 13h7m-7-26h7M-13 44v7m26-7v7"/>
+        </g>
+        <path d="M51 226v17l90 39 68-48v-19l-90-38Z" fill="#121212"/>
+        <path d="M141 282v-18l68-49M51 226l90 38M57 231v10l78 34v-10m13-3v10l55-39v-10" stroke="#757574"/>
+        <g transform="matrix(1 .43 -.777 .54 130 221)">
+          <rect x="-44" y="-44" width="88" height="88" rx="2" fill="#20201f"/>
+          <rect x="-36" y="-36" width="72" height="72" rx="4" fill="#0a0a0a"/>
+          <path d="M-36 36v-19h72v19M-36 17v-53" stroke="#757574"/>
+          <circle r="26" fill="#161615"/>
+          <circle r="21" fill="#080808" stroke="#929290"/>
+          <path d="M-42 9h5v-18h-5ZM42 9h-5v-18h5Z"/>
+          <path d="M-28 38v4h12v-4Zm44 0v4h12v-4Z" stroke="#ff4242" fill="#be2225"/>
+        </g>
+        <path d="M78 238v14l15 6v-14m72 6v14l12-8v-14" fill="#1d1d1d"/>
+        <path d="m81 244 9 4m78 5 6-4" stroke="#a19f98"/>
+      </g>
+      <!-- Spring, slider and cross stem. -->
+      <g class="faq-coil" stroke-width="2.5">
+        <path d="M110 215c0 12 40 7 40-3 0-9-40-9-40-1s40 4 40-6-40-9-40-1 40 4 40-6-40-9-40-1 40 4 40-6-40-9-40-1 40 4 40-6-40-9-40-1"/>
+      </g>
+      <g class="faq-stem" stroke="#ff5252" fill="#451311">
+        <path d="M91 167v10l44 19 34-24v-10l-44-19Z"/>
+        <path d="M91 167l44 19 34-24m-34 24v10"/>
+        <path d="M103 157v11l30 13 24-17v-11l-30-13Z" fill="#641716"/>
+        <path d="M103 157l30 13 24-17m-24 17v11"/>
+        <path d="M110 145v13l13 5 7-5 10 5 10-7v-13Z" fill="#911b1b"/>
+        <g transform="matrix(1 .43 -.777 .54 130 141)" fill="#df2225" stroke="#ff7771">
+          <path d="M-6-17h12v11h11v12H6v11H-6V6H-17V-6H-6Z"/>
+        </g>
+      </g>
+      <!-- Keycap and etched legend. -->
+      <g class="faq-keycap">
+        <g transform="translate(0 -22)">
+          <path d="M52 58q-5 20-15 35-3 7 4 10l94 40q7 3 14-1l72-50q6-4 3-10-12-19-16-34Z" fill="#171716"/>
+          <path d="M143 144q3 0 6-2l72-50q6-4 3-10-12-19-16-34l-69 48Z" fill="#0d0d0d"/>
+          <path d="M37 94q0 2 5 4l93 40q7 3 13-1l72-50q3-2 4-5M138 99l2 39M57 63q-6 21-15 31m162-38q6 18 15 27" stroke="#8e8e89" stroke-width=".9"/>
+          <g transform="matrix(1 .43 -.777 .54 130 55)">
+            <rect x="-45" y="-45" width="90" height="90" rx="6" fill="#232321" stroke-width="2"/>
+            <rect x="-41" y="-41" width="82" height="82" rx="5" fill="#121211" stroke="#96968f" stroke-width="1"/>
+            <path d="M-37-19v-13q0-5 5-5h14m36 74h14q5 0 5-5V19" stroke="#464643"/>
+            <path stroke-linecap="round" stroke-width="3.35" d="M-9-24H8M-14-20h27m-30 4h34m-35 4h9m18 0h9m-36 4h9m18 0h9M8-4h9M4 0h11M-1 4h12M-4 8h9M-4 12h8m-8 8h8m-8 4h8"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
   <div class="faq-list">
-<details><summary>How do I apply?</summary><p>Applications aren’t linked yet. Save the date and follow <a href="https://instagram.com/ubcbiztech/">UBC BizTech</a> for announcements.</p></details>
-<details><summary>Can I come without a team?</summary><p>There’s a team formation session on Friday from 6 to 7 PM. Bring a project idea or find a group that could use your skills.</p></details>
-<details><summary>What if I’m new to hardware?</summary><p>Friday’s introductory CAD and electronics workshops come before the build starts. You can also contribute by writing software, designing the enclosure or testing the prototype.</p></details>
-<details><summary>What can we build?</summary><p>Choose a physical problem you can demonstrate. Try a rover that steers around obstacles, a solar tracker or an instrument you can play with one hand.</p></details>
-<details><summary>When do we submit?</summary><p>Submit by 10 AM Sunday. You’ll have an hour to set up before the showcase and judging begin.</p></details></div></section>
+    <details>
+      <summary>How do I apply?</summary>
+      <p>The application link isn’t available yet. Save the date and follow <a href="https://instagram.com/ubcbiztech/">UBC BizTech</a> for updates.</p>
+    </details>
+    <details>
+      <summary>Can I come without a team?</summary>
+      <p>Yes. Come to the team formation session on Friday from 6 to 7 PM. Bring an idea or find a group that needs your skills.</p>
+    </details>
+    <details>
+      <summary>What if I’m new to hardware?</summary>
+      <p>Start with Friday’s introductory CAD and electronics workshops before the build begins. You can also write software, design an enclosure or test your team’s prototype.</p>
+    </details>
+    <details>
+      <summary>What can we build?</summary>
+      <p>Pick a physical problem you can demonstrate. Try a rover that steers around obstacles, a solar tracker or an instrument you can play with one hand.</p>
+    </details>
+    <details>
+      <summary>When do we submit?</summary>
+      <p>Submit by 10 AM on Sunday. You’ll have an hour to set up before the showcase and judging start at 11 AM.</p>
+    </details>
+  </div>
+</section>
 <section class="event-reminder" aria-labelledby="event-dates">
   <div>
     <h2 id="event-dates">February 26–28, 2027</h2>
@@ -613,4 +767,4 @@
     </svg>
   </a>
 </footer>
-<script src="main.js?v=assembly-1"></script></body></html>
+<script src="main.js?v=forge-2"></script></body></html>
