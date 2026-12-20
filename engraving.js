@@ -404,13 +404,11 @@
     if (!trigger.disabled && !trigger.inert && !hero.hasAttribute("data-etching")) play();
   });
 
-  // The root page always plays on a new visit or a refresh, even if the
-  // browser was about to restore a previous scroll position.
+  // A reload of a deep link must leave the reader at that section.
   const isLandingPage = !location.hash || location.hash === "#top";
-  const navigation = performance.getEntriesByType("navigation")[0];
   const firstPaint = performance.getEntriesByType("paint").find(entry => entry.name === "first-contentful-paint");
   const missedOpening = firstPaint && performance.now() - firstPaint.startTime > 1580;
-  if (!missedOpening && window.scrollY <= 8 && !reduced.matches && (isLandingPage || navigation?.type === "reload")) {
+  if (!missedOpening && window.scrollY <= 8 && !reduced.matches && isLandingPage) {
     play({ autoplay: true });
   } else {
     finish();

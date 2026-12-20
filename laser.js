@@ -16,6 +16,8 @@
     const cue = hero.querySelector(".scroll")?.getBoundingClientRect();
     const rulerStyle = getComputedStyle(reminder);
     const gutter = parseFloat(rulerStyle.paddingLeft);
+    // A percentage background position otherwise resolves against each tile.
+    reminder.style.setProperty("--tick-offset", gutter + "px");
     const edge = Math.max(13, gutter - Math.min(56, gutter * 0.6));
     const bend = Math.min(32, gutter * 0.5);
     const top = (el) => el.getBoundingClientRect().top - box.top;

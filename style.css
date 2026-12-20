@@ -66,9 +66,9 @@ body {
     linear-gradient(90deg, #e0e9e915 1px, transparent 1px),
     linear-gradient(#e0e9e915 1px, transparent 1px);
   background-size: 40px 40px, 40px 40px, 200px 200px, 200px 200px;
-  background-position: var(--grid-side, 0px) var(--grid-travel, 0px);
   transform-origin: 50% 50%;
-  transform: perspective(1250px) rotateX(26deg) rotateZ(-5deg);
+  transform: perspective(1250px) rotateX(26deg) rotateZ(-5deg)
+    translate(var(--grid-side, 0px), var(--grid-travel, 0px));
 
 }
 @media (prefers-reduced-motion: reduce) {
@@ -726,9 +726,15 @@ main {
   }
   #faq summary {
     font-size: clamp(17px, 4.65vw, 21px);
+    padding-inline: 1.8em 0;
+  }
+  #faq summary::before, #faq summary::after {
+    left: .22em;
+    right: auto;
   }
   .faq-list p {
-    margin-right: 1em;
+    margin-right: 0;
+    padding-left: clamp(31px, 8.37vw, 38px);
   }
 }
 
@@ -762,7 +768,7 @@ footer {
     linear-gradient(90deg, var(--signal) var(--ruler-red-width), transparent var(--ruler-red-width)),
     linear-gradient(90deg, #ffffff55 1px, transparent 1px),
     linear-gradient(90deg, #ffffff2b 1px, transparent 1px);
-  background-position: var(--gutter) 0;
+  background-position: var(--tick-offset, max(6vw, (100vw - 1460px) / 2)) 0;
   background-size:
     var(--ruler-red-pitch) 100%,
     80px 100%,
@@ -920,7 +926,6 @@ footer svg {
 .bench, #partners, .sponsor-contact, .brand-link, #faq summary, .faq-contact {
   scroll-margin-top: 100px;
 }
-.faq-list p a { text-decoration: underline; text-underline-offset: .2em; }
 @media (min-width: 761px) and (min-height: 650px) {
   .faq-aside { position: sticky; top: clamp(32px, 6vh, 80px); }
 }
