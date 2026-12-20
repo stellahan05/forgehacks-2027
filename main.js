@@ -161,9 +161,7 @@ function watchDividers() {
   const dividers = watchDividers();
   const assembly = document.querySelector(".assembly");
 
-  const seatStart = .08;
-  const seatEnd = .69;
-  const halfway = (seatStart + seatEnd) / 2;
+  const halfway = .5;
   const action = assembly?.querySelector(".assembly-action span");
   let manual = null;
   let phase;
@@ -188,13 +186,14 @@ function watchDividers() {
       assembly.setAttribute("aria-label", action.textContent + " BizBot");
     }
     phase = next;
-    const stage = (name, start, end) =>
-      assembly.style.setProperty(name, ease((phase - start) / (end - start)).toFixed(4));
-    stage("--dock", 0, .55);
-    stage("--seat", seatStart, seatEnd);
-    stage("--fasten", .63, .84);
-    stage("--power", .84, .93);
-    stage("--smile", .91, 1);
+    const set = (key, progress) => assembly.style.setProperty(key, progress.toFixed(4));
+    // The rear shell leads the faceplate, slowing as the mounts engage.
+    const seat = ease(phase);
+    set("--dock", 2 * seat / (1 + seat));
+    set("--seat", seat);
+    set("--fasten", ease((phase - .65) / .31));
+    set("--power", ease((phase - .74) / .21));
+    set("--smile", ease((phase - .89) / .11));
   }
 
   const anchor = document.querySelector(".hero-pcb");
@@ -333,12 +332,12 @@ function watchDividers() {
     const lookAhead = () => eyes.style.removeProperty("translate");
     assembly.addEventListener("pointerleave", lookAhead);
     motion.addEventListener("change", lookAhead);
-    function settle(to) {
+    function settle(to, strokeMs = 720) {
+      const from = manual ?? phase;
       releaseParts();
       destination = to;
-      const from = phase;
       const start = performance.now();
-      const duration = motion.matches ? 0 : Math.abs(to - from) * 820;
+      const duration = motion.matches ? 0 : Math.abs(to - from) * strokeMs;
       function step(now) {
         const t = duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
         manual = from + (to - from) * t;
@@ -359,7 +358,7 @@ function watchDividers() {
       lookAhead();
       grip = {
         id: event.pointerId, x: event.clientX, y: event.clientY,
-        direction: event.target.closest(".housing") ? -1 : 1,
+        dock: event.target.closest(".housing, .board"),
       };
       assembly.setPointerCapture(grip.id);
     });
@@ -376,29 +375,28 @@ function watchDividers() {
       const dy = event.clientY - grip.y;
       if (!dragged && (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(dy))) return;
       if (!dragged) {
-        const style = getComputedStyle(face);
+        const style = getComputedStyle(grip.dock || face);
         const stroke = parseFloat(style.getPropertyValue("--closed")) - parseFloat(style.getPropertyValue("--open"));
         grip.travel = stroke * bot.getBoundingClientRect().width / bot.viewBox.baseVal.width;
-        grip.from = ease((phase - seatStart) / (seatEnd - seatStart));
-        grip.start = phase;
+        grip.from = parseFloat(style.getPropertyValue("--seat"));
         dragged = true;
         releaseParts();
         assembly.toggleAttribute("data-drag", true);
       }
-      // Project the hand onto the mounting axis. Undo the seat's smoothstep
-      // so the glass stays under the pointer even at the ends of the stroke.
+      // Project onto the mounting axis and invert the selected part's curve.
+      // The glass, PCB and rear cover each follow the hand for a full pull.
       const slope = -.4 / .86;
       const distance = (dx + dy * slope) / (1 + slope * slope);
-      const seat = Math.max(0, Math.min(1, grip.from + grip.direction * distance / grip.travel));
-      const t = .5 - Math.sin(Math.asin(1 - 2 * seat) / 3);
-      manual = seat === grip.from ? grip.start : seatStart + (seatEnd - seatStart) * t;
+      const travel = Math.max(0, Math.min(1, grip.from + distance / grip.travel));
+      const seat = grip.dock ? travel / (2 - travel) : travel;
+      manual = .5 - Math.sin(Math.asin(1 - 2 * seat) / 3);
       scheduleDrawings();
     });
     assembly.addEventListener("lostpointercapture", event => {
       if (grip?.id !== event.pointerId) return;
       grip = null;
       delete assembly.dataset.drag;
-      if (dragged && manual !== null) settle(manual < halfway ? 0 : 1);
+      if (dragged && manual !== null) settle(manual < halfway ? 0 : 1, 490);
     });
   }
   const layout = new ResizeObserver(scheduleDrawings);

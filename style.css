@@ -588,21 +588,31 @@ main {
   opacity: calc(1 - var(--seat, 0));
 }
 #bolt .drive {
-  transform: rotate(calc(300deg * var(--fasten, 0)));
+  transform: rotate(calc(450deg * var(--fasten, 0)));
 }
 .bizbot .pilot {
   opacity: calc(.35 + .65 * var(--power, 1));
   filter: drop-shadow(0 0 calc(5px * var(--power, 1)) #ff3226);
 }
+/* A single scan line separates into eyes as the contacts meet. */
 .bizbot .display-eyes {
-  opacity: var(--power, 1);
+  --boot: var(--power, 1);
+  opacity: calc(var(--boot) * 6);
   transform-origin: center;
   transform-box: fill-box;
-  transform: scaleY(var(--power, 1));
+  transform: scaleY(calc(.12 + .88 * var(--boot) * var(--boot)));
 }
+.bizbot .display-eyes circle {
+  transform-origin: center;
+  transform-box: fill-box;
+  transform: translateX(calc(var(--inset, 57px) * (1 - var(--boot))))
+    scaleX(calc(2.6 - 1.6 * var(--boot)));
+}
+.bizbot .display-eyes circle:last-child { --inset: -57px; }
 .bizbot .display-smile {
-  stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--smile, 1));
+  opacity: var(--smile, 1);
+  stroke-dasharray: var(--smile, 1) 1;
+  stroke-dashoffset: calc((var(--smile, 1) - 1) / 2);
 }
 @media (max-width: 900px) {
   #about {
