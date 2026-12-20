@@ -115,10 +115,12 @@ function watchDividers() {
   let manual = null;
   let phase;
   let tween = 0;
+  let destination = null;
 
   function releaseParts() {
     cancelAnimationFrame(tween);
     manual = null;
+    destination = null;
     tween = 0;
   }
 
@@ -171,7 +173,7 @@ function watchDividers() {
     if (!travelling && !motion.matches) {
       releaseParts();
       assemble(0);
-      if (!assembly.disabled) assembly.disabled = true;
+      assembly.toggleAttribute("data-travelling", true);
       plate.setAttribute("transform", seated);
       plate.style.opacity = "0";
       return;
@@ -189,7 +191,7 @@ function watchDividers() {
     const meet = Math.max(9, Math.min(bounds.top + y - drawingReadyAt * vh, center - .65 * vh, finish - .175 * vh));
     const travellingToCase = !motion.matches && y < meet;
     if (travellingToCase) releaseParts();
-    if (assembly.disabled !== travellingToCase) assembly.disabled = travellingToCase;
+    assembly.toggleAttribute("data-travelling", travellingToCase);
     assemble(manual ?? (motion.matches ? 1 : (y - meet) / (finish - meet)));
     if (travellingToCase) {
       const from = anchor.getBoundingClientRect();
@@ -221,6 +223,7 @@ function watchDividers() {
   for (const [componentIndex, component] of [...components].entries()) {
     const lines = component.querySelectorAll("path, circle, rect, line, polyline, polygon, use");
     for (const [lineIndex, line] of [...lines].entries()) {
+      if (line.matches(".display-smile")) continue;
       const start = componentIndex * .095 + lineIndex / Math.max(1, lines.length) * .30;
       line.style.setProperty("--line-start", start.toFixed(3));
       if (line.localName === "use" || line.closest("[stroke-dasharray]")) {
@@ -258,10 +261,23 @@ function watchDividers() {
   // The front panel slides along the projected mounting axis. A tap or a
   // keyboard press completes the stroke without requiring a precise drag.
   if (assembly) {
+    assembly.disabled = false;
+    assembly.addEventListener("focus", () => {
+      if (assembly.matches(":focus-visible") && assembly.hasAttribute("data-travelling")) {
+        about.scrollIntoView({ block: "start", behavior: "instant" });
+        updateDrawings();
+      }
+    });
+
     let grip;
     let dragged = false;
+    const eyes = bot.querySelector(".display-eyes");
+    const lookAhead = () => eyes.style.removeProperty("translate");
+    assembly.addEventListener("pointerleave", lookAhead);
+    motion.addEventListener("change", lookAhead);
     function settle(to) {
       releaseParts();
+      destination = to;
       const from = phase;
       const start = performance.now();
       const duration = motion.matches ? 0 : Math.abs(to - from) * 820;
@@ -276,22 +292,34 @@ function watchDividers() {
 
     assembly.addEventListener("click", event => {
       if (dragged && event.detail) return;
-      settle(phase < .5 ? 1 : 0);
+      lookAhead();
+      settle((destination ?? phase) < .5 ? 1 : 0);
     });
     assembly.addEventListener("pointerdown", event => {
       if (!event.isPrimary || event.button !== 0 || assembly.disabled) return;
       dragged = false;
-      grip = { id: event.pointerId, x: event.clientX, y: event.clientY, from: phase };
+      lookAhead();
+      grip = { id: event.pointerId, x: event.clientX, y: event.clientY };
       assembly.setPointerCapture(grip.id);
     });
     assembly.addEventListener("pointermove", event => {
+      if (!grip && phase === 1 && !motion.matches && event.pointerType === "mouse") {
+        const box = bot.getBoundingClientRect();
+        const x = (event.clientX - box.left) / box.width - .47;
+        const y = (event.clientY - box.top) / box.height - .53;
+        eyes.style.translate = `${24 * x}px ${16 * y - 7 * x}px`;
+        return;
+      }
       if (grip?.id !== event.pointerId) return;
       const dx = event.clientX - grip.x;
       const dy = event.clientY - grip.y;
       if (!dragged && (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(dy))) return;
-      dragged = true;
-      releaseParts();
-      assembly.dataset.drag = "";
+      if (!dragged) {
+        grip.from = phase;
+        dragged = true;
+        releaseParts();
+      }
+      assembly.toggleAttribute("data-drag", true);
       const travel = Math.max(95, bot.clientWidth * .30);
       manual = Math.max(0, Math.min(1, grip.from + (dx - dy * .35) / travel));
       scheduleDrawings();

@@ -390,7 +390,10 @@ main {
 }
 #about-heading {
   grid-area: title;
-  font-size: min(4.7vw, 78px);
+  font-size: min(4.6vw, 76px);
+  letter-spacing: -.031em;
+  word-spacing: .055em;
+  font-weight: 550;
 }
 #about-heading::after,
 #faq-heading::after {
@@ -482,7 +485,7 @@ main {
   -webkit-tap-highlight-color: transparent;
   cursor: grab;
 }
-.assembly:disabled { pointer-events: none; }
+.assembly:is(:disabled, [data-travelling]) { pointer-events: none; }
 .assembly[data-drag] { cursor: grabbing; }
 .bizbot {
   color: #e4e5e2;
@@ -542,7 +545,7 @@ main {
     padding-block: 22px 40px;
   }
   #about-heading {
-    font-size: clamp(30px, 9.25vw, 66px);
+    font-size: clamp(28px, 9vw, 66px);
   }
   .about-intro,
   .resources {
@@ -900,9 +903,9 @@ footer svg {
 }
 .assembly:not([data-closed]) .jaw:last-child { transform: translateX(-22px); }
 .assembly:not([data-closed]) .jaw:nth-child(2) { transform: translateX(22px); }
-.assembly:disabled .assembly-action { visibility: hidden; }
+.assembly:is(:disabled, [data-travelling]) .assembly-action { visibility: hidden; }
 .assembly:is(:hover, :focus-visible) .assembly-action { color: white; }
-.assembly, #partners, .sponsor-contact, .brand-link, #faq summary, .faq-contact {
+#partners, .sponsor-contact, .brand-link, #faq summary, .faq-contact {
   scroll-margin-top: 100px;
 }
 @media (min-width: 761px) and (min-height: 650px) {
@@ -910,6 +913,7 @@ footer svg {
 }
 @media (prefers-reduced-motion: no-preference) {
   .assembly-action .jaw { transition: transform 280ms ease; }
+  .display-eyes { transition: translate 150ms ease-out; }
   .assembly:hover[data-closed] .jaw:nth-child(2) { transform: translateX(-3px); }
   .assembly:hover[data-closed] .jaw:last-child { transform: translateX(3px); }
 }
