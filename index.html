@@ -6,6 +6,13 @@
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches &&
       (!location.hash || location.hash === "#top")) {
     history.scrollRestoration = "manual";
+    // Only hold the page while the first print can still start promptly.
+    const page = document.documentElement;
+    page.dataset.opening = "";
+    const skipOpening = () => page.removeAttribute("data-opening");
+    window.addEventListener("scroll", skipOpening, { once: true });
+    window.addEventListener("keydown", skipOpening, { once: true });
+    setTimeout(skipOpening, 500);
   }
 </script>
 </head>

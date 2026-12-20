@@ -89,20 +89,17 @@ main > .laser-trail {
   }
 }
 /* Follow the actual print state on both autoplay and replay. */
+[data-opening] body,
 body:has(.hero[data-etching]) {
   --hero-details: hold-details 1ms both;
 }
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  /* Time out only the pre-script hide, never the active print. */
-  body:has(.hero:not([data-etched])) {
-    --hero-details: hold-details 1.6s;
-  }
-  body:has(.hero[data-etched]:not([data-etching])) {
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.hero[data-etched="printed"]:not([data-etching])) {
     --hero-details: reveal-details 280ms ease-out;
   }
   /* Cover the grid and chips from first paint. The laser canvas paints
      above this layer as the blueprint comes up behind the first spark. */
-  .hero:not([data-etched])::before,
+  [data-opening] .hero::before,
   .hero[data-etching]::before {
     content: "";
     position: absolute;
@@ -110,11 +107,6 @@ body:has(.hero[data-etching]) {
     z-index: 1;
     pointer-events: none;
     background: #000;
-  }
-  /* Fail open if the script or wordmark never loads. */
-  .hero:not([data-etched])::before {
-    position: fixed;
-    animation: lift-black 1.6s step-end forwards;
   }
   .hero[data-etching="printing"]::before {
     animation: lift-black 160ms ease-out forwards;

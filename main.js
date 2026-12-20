@@ -1,5 +1,12 @@
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 
+// Show the linked section without waiting for the opening animation script.
+if (location.hash && !window.scrollY) {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target?.matches("main section, #event-dates"))
+    target.scrollIntoView({ behavior: "instant" });
+}
+
 // The background moves at a fraction of the page's speed, giving it depth.
 const blueprintField = document.querySelector(".blueprint-field");
 if (blueprintField) {

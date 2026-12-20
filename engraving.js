@@ -67,15 +67,14 @@
       tip: path.hasAttribute("data-tip"),
     };
   });
-  let decodeTimer;
   let frame,
     current = 0;
 
-  function finish() {
-    clearTimeout(decodeTimer);
+  function finish(reason) {
     cancelAnimationFrame(frame);
     current++;
-    hero.dataset.etched = "";
+    document.documentElement.removeAttribute("data-opening");
+    hero.dataset.etched = reason === "printed" ? "printed" : "";
     hero.removeAttribute("data-etching");
     pins.removeAttribute("transform");
     field.setAttribute("r", "200");
@@ -86,6 +85,7 @@
     light.remove();
     light.width = light.height = 0;
     window.removeEventListener("scroll", leavePrint);
+    window.removeEventListener("keydown", skipPrint);
     window.removeEventListener("resize", finish);
     window.removeEventListener("pagehide", finish);
     reduced.removeEventListener("change", finish);
@@ -307,14 +307,19 @@
     if (window.scrollY > 8) finish();
   }
 
-  async function play({ autoplay = false } = {}) {
-    if (autoplay && reduced.matches) return finish();
+  // Restore the normal focus order before the browser chooses a target.
+  function skipPrint(event) {
+    if (event.key === "Tab" || event.key === "Escape") finish();
+  }
+
+  function play({ autoplay = false } = {}) {
+    if (reduced.matches) return finish();
     finish();
     const id = ++current;
     try {
       if (autoplay) window.scrollTo({ top: 0, behavior: "instant" });
       window.addEventListener("scroll", leavePrint, { passive: true });
-      hero.dataset.etching = "";
+      window.addEventListener("keydown", skipPrint);
       pins.setAttribute("transform", "scale(0)");
       field.setAttribute("r", "0");
       for (const cut of cuts) {
@@ -322,11 +327,6 @@
         cut.path.style.strokeDasharray = String(cut.length);
         cut.path.style.strokeDashoffset = String(cut.length);
       }
-      decodeTimer = setTimeout(finish, 1600);
-      await mark.decode();
-      if (id === current) clearTimeout(decodeTimer);
-      if (id !== current || !hero.isConnected) return;
-      if (autoplay && reduced.matches) return finish();
       const root = hero.getBoundingClientRect();
       if (root.bottom <= 0 || window.scrollY > 8) return finish();
       const local = (el) => {
@@ -360,7 +360,6 @@
       pen.scale(scale, scale);
       pen.translate(-left, -top);
       hero.append(light);
-      hero.dataset.etched = "";
       hero.dataset.etching = "black";
       window.addEventListener("resize", finish);
       window.addEventListener("pagehide", finish);
@@ -379,7 +378,7 @@
         }
         if (hero.dataset.etching === "black") hero.dataset.etching = "printing";
         const time = now - start;
-        if (time >= end) return finish();
+        if (time >= end) return finish("printed");
         pen.clearRect(left, top, width + 1, height + 1);
         letters(time);
         plotBoard(time, pcb);
@@ -398,19 +397,17 @@
     if (mobileReplay) mobileReplay.disabled = reduced.matches;
     trigger.disabled = reduced.matches;
   }
-  syncReplay();
-  reduced.addEventListener("change", syncReplay);
   trigger.addEventListener("click", () => {
     if (!trigger.disabled && !trigger.inert && !hero.hasAttribute("data-etching")) play();
   });
 
-  // A reload of a deep link must leave the reader at that section.
-  const isLandingPage = !location.hash || location.hash === "#top";
-  const firstPaint = performance.getEntriesByType("paint").find(entry => entry.name === "first-contentful-paint");
-  const missedOpening = firstPaint && performance.now() - firstPaint.startTime > 1580;
-  if (!missedOpening && window.scrollY <= 8 && !reduced.matches && isLandingPage) {
-    play({ autoplay: true });
-  } else {
-    finish();
-  }
+  // A late wordmark can enable replay, but must never hide an already
+  // visible page or pull someone back from a section link.
+  mark.decode().then(() => {
+    syncReplay();
+    reduced.addEventListener("change", syncReplay);
+    if (document.documentElement.hasAttribute("data-opening") && window.scrollY <= 8)
+      play({ autoplay: true });
+    else finish();
+  }, finish);
 })();

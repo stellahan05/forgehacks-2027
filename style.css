@@ -378,6 +378,7 @@ svg {
 @media (prefers-reduced-motion: no-preference) {
   .cta { transition: color .18s; }
   .cta::before { transition: transform .22s cubic-bezier(.22,.68,.3,1); }
+  .cta:focus-visible, .cta:focus-visible::before { transition: none; }
   .cta svg { transition: transform .22s ease-out; }
   .cta:is(:hover, :focus-visible) svg { transform: translate(2px,-2px); }
 }
