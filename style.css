@@ -747,8 +747,11 @@ footer {
   --ruler-red-pitch: 480px;
   --ruler-red-width: 2px;
   position: relative;
-  justify-content: space-between;
-  padding-block: clamp(38px, 4vw, 68px);
+  overflow: clip;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto 19%;
+  gap: 0;
+  padding-block: clamp(50px, 5vw, 84px) clamp(24px, 3.5vw, 60px);
 }
 .event-reminder::before {
   content: "";
@@ -806,12 +809,12 @@ footer svg {
 }
 @media (max-width: 700px) {
   .event-reminder {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 24px;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    row-gap: 22px;
   }
   #event-dates {
-    font-size: clamp(23px, 7.5vw, 44px);
+    font-size: clamp(22px, 7vw, 44px);
   }
   footer {
     display: grid;
@@ -927,4 +930,52 @@ footer svg {
     pointer-events: none;
   }
   .bench { transition: opacity 220ms; }
+}
+
+/* 680 + 14 + 680. The split in HACKS is in the 13-unit gap before S. */
+.signature {
+  --lift: -27%;
+  position: relative;
+  width: 100%;
+  grid-column: 1 / -1;
+  aspect-ratio: 1374 / 207;
+  margin-top: clamp(24px, 7.7vw, 143px);
+  pointer-events: none;
+  user-select: none;
+}
+.word, .tool-slide { position: absolute; height: 100%; top: 0; }
+.word { overflow: clip; }
+.word img {
+  position: absolute;
+  height: 207.91667%;
+  max-width: none;
+}
+.forge-print { left: 0; width: 49.49054%; }
+.hack-print { left: 50.50946%; width: 39.88355%; }
+.hack-print img { bottom: 0; width: 124.08759%; }
+.tool-slide { right: 0; width: 9.60699%; }
+.last-cut { inset: 0; }
+.last-cut img { bottom: 0; right: 0; width: 515.15152%; }
+.gripper {
+  position: absolute;
+  width: 100%;
+  bottom: 86%;
+  overflow: visible;
+  transform: translateY(-37%);
+}
+.finger { transform: translateX(-13px); }
+@media (prefers-reduced-motion: no-preference) {
+  .signature[data-ready] .tool-slide { transform: translateY(var(--lift)); }
+  .signature[data-ready] :is(.gripper, .finger) { transform: none; }
+  .signature[data-placed] .tool-slide { animation: set-letter 650ms cubic-bezier(.34,0,.24,1); }
+  .signature[data-placed] .finger { animation: release 200ms 620ms ease-in-out backwards; }
+  .signature[data-placed] .gripper { animation: withdraw 440ms 810ms cubic-bezier(.4,0,.18,1) backwards; }
+  @keyframes set-letter { from { transform: translateY(var(--lift)); } }
+  @keyframes release { from { transform: translateX(0); } }
+  @keyframes withdraw { from { transform: translateY(0); } }
+}
+@media (max-width: 700px) {
+  .signature { margin-top: 8vw; }
+  .gripper { stroke-width: 2.25; }
+  .event-reminder > div:first-child { max-width: 84%; }
 }

@@ -379,7 +379,7 @@
         </svg>
         Parts
       </button>
-      <input type="range" min="0" max="100" value="100" aria-label="Assemble BizBot" aria-valuetext="Assembled">
+      <input type="range" min="0" max="100" value="100" aria-label="Assemble BizBot" aria-valuetext="Assembled"/>
       <button type="button" data-stop="100" aria-label="Built — assemble BizBot">
         <svg viewBox="0 0 36 30" stroke="currentColor" fill="none" stroke-width="1.45" aria-hidden="true">
           <path d="m3 9 14-6 15 6-14 6Z M3 9v12l15 6 14-6V9M18 15v12"/>
@@ -774,6 +774,52 @@
       <path d="M5 19 19 5M5 5h14v14"></path>
     </svg>
   </a>
+  <!-- The two crops share the exact ink and spacing of the opening print. -->
+  <div class="signature" aria-hidden="true">
+    <div class="word forge-print"><img src="type/stacked.svg?v=forge-2" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
+    <div class="word hack-print"><img src="type/stacked.svg?v=forge-2" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
+    <div class="tool-slide">
+      <div class="word last-cut"><img src="type/stacked.svg?v=forge-2" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
+      <svg class="gripper" viewBox="0 0 132 140" stroke="#d5d4ce" stroke-width="1.35" fill="#111212" stroke-linejoin="round" focusable="false">
+        <defs>
+          <linearGradient id="shaft">
+            <stop stop-color="#171819"/><stop offset=".17" stop-color="#737370"/>
+            <stop offset=".3" stop-color="#393938"/><stop offset=".76" stop-color="#151516"/>
+            <stop offset="1" stop-color="#3c3b39"/>
+          </linearGradient>
+          <g id="jaw">
+            <path d="M29 83H17L8 93v21l9 16h9v-16l-4-3V99l7-5Z"/>
+            <path d="M14 97v16l7 11M8 110h5m5 5v-13" fill="none" stroke="#999994"/>
+            <path d="M27 117v12" stroke="#ff4435" stroke-width="4"/>
+            <path d="M21 117v11" stroke-dasharray="1 2"/>
+            <circle cx="21" cy="91" r="5" fill="url(#shaft)"/><circle cx="21" cy="91" r="2"/>
+          </g>
+          <g id="chuck-pin">
+            <circle r="5"/><path d="m-2 2 4-4"/>
+          </g>
+        </defs>
+        <path d="M66-850V110" stroke="#656564" stroke-dasharray="8 4 1 4" fill="none"/>
+        <path d="M54-825V34H78V-825" stroke="#9b9996" fill="url(#shaft)"/>
+        <path d="M62-825V18M75-825V18" stroke="#898884" stroke-width=".75"/>
+        <path d="M43 57V-825M89 57V-825" stroke="#a8a6a2" stroke-width="2"/>
+        <path d="M40-825V53M92-825V53" stroke="#7a7b77" stroke-width=".7"/>
+        <rect x="47" y="11" width="38" height="37" rx="3" fill="url(#shaft)"/>
+        <path d="M47 18h38m-38 18h38M47 14h38" stroke="#989997"/>
+        <path d="M48 26h36" stroke="#a7a6a2" stroke-dasharray=".75 2.25" stroke-width="10"/>
+        <path d="M38 26v15L28 51v20h11V55l9-9V26Zm56 0v15l10 10v20H93V55l-9-9V26Z"/>
+        <path d="M29 46h74v29H29Z" fill="url(#shaft)"/>
+        <path d="M29 53h74M30 70h72M42 56v12m48-12v12" stroke="#b6b6b3"/>
+        <path d="M18 57h96l6 6v22H12V63Z"/>
+        <path d="M12 78h108M18 82h95M42 58v19m48-19v19" stroke="#94938e"/>
+        <path d="M29 85h74v11H29Z" fill="url(#shaft)"/>
+        <path d="M33 90h66" stroke="#c1c0ba" stroke-dasharray="1 2" stroke-width="5"/>
+        <path d="M53 67H79" stroke="#e73429" stroke-width="4"/>
+        <use href="#chuck-pin" x="26" y="67"/><use href="#chuck-pin" x="106" y="67"/>
+        <g class="finger"><use href="#jaw"/></g>
+        <g transform="translate(132 0) scale(-1 1)"><g class="finger"><use href="#jaw"/></g></g>
+      </svg>
+    </div>
+  </div>
 </section>
 <svg class="laser-trail" fill="none" aria-hidden="true" focusable="false">
   <defs>

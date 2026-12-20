@@ -441,3 +441,18 @@ function watchDividers() {
   });
   days.addEventListener("pointercancel", restore);
 })();
+
+// The final letter is seated once, even if expanding the FAQ moves the fold.
+{
+  const signature = document.querySelector(".signature");
+  if (signature && !motion.matches && "IntersectionObserver" in window) {
+    const fixture = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < .45) return;
+      fixture.disconnect();
+      delete signature.dataset.ready;
+      signature.dataset.placed = "";
+    }, {threshold: .45});
+    signature.dataset.ready = "";
+    fixture.observe(signature);
+  }
+}
