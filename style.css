@@ -587,11 +587,41 @@ main {
     margin-bottom: 24px;
   }
   .assembly {
-    width: min(100%, 500px);
+    width: min(100%, 500px, 96svh);
     margin-block: 20px;
   }
   .bizbot {
     stroke-width: 2.6;
+  }
+}
+/* Keep the board in the right-hand column as it leaves the opening. */
+@media (min-width: 560px) and (max-width: 900px) and (orientation: landscape) {
+  #about {
+    grid-template-columns: 44% 56%;
+    grid-template-areas: "title bizbot" "intro bizbot" "resources resources";
+  }
+  #about-heading {
+    align-self: end;
+    font-size: min(6vw, 48px);
+  }
+  .about-intro {
+    align-self: start;
+    margin-block: 16px 0;
+  }
+  .about-intro p { font-size: clamp(17px, 2.6vw, 20px); }
+  .resources { margin-top: max(24px, 4vw); }
+  .assembly { margin-block: 0; }
+}
+@media (min-width: 560px) and (max-height: 720px) and (orientation: landscape) {
+  #about { padding-top: 7svh; }
+  /* 75% drawing, 2% overlap and a 44px action with 16px clearance. */
+  .assembly { width: min(100%, (93svh - 60px) / .73); }
+}
+@media (min-width: 901px) and (max-height: 720px) {
+  .assembly {
+    position: sticky;
+    top: 7svh;
+    align-self: start;
   }
 }
 @media (max-width: 540px) {

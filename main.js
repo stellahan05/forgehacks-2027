@@ -232,7 +232,11 @@ function watchDividers() {
     // Leave a little space for fractional scroll positions and anchor snapping.
     const landing = about.getBoundingClientRect().top + y;
     const finish = Math.min(landing - 12, center - .395 * vh);
-    const meet = Math.max(9, Math.min(bounds.top + y - .51 * vh, center - .65 * vh, finish - .175 * vh));
+    // At its final tilt the lower corner is 136 + .3 × 101 units below
+    // the centre. Let it clear the fold before the shell starts to close.
+    const visible = center + 167 * unit - .96 * vh;
+    const arrival = Math.max(bounds.top + y - .51 * vh, visible);
+    const meet = Math.max(9, Math.min(arrival, center - .65 * vh, finish - .175 * vh));
     const travellingToCase = !motion.matches && y < meet;
     if (travellingToCase) releaseParts();
     assembly.toggleAttribute("data-travelling", travellingToCase);
