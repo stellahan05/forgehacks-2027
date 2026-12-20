@@ -258,7 +258,9 @@ svg {
 @media (max-width: 479px), (max-width: 1100px) and (orientation: portrait) {
   .hero {
     --gutter: max(6vw, (100vw - var(--title-height) * 1.4) / 2);
-    --title-height: min(64vw, max(240px, 35svh), 468px);
+    --title-height: min(64vw, max(198px, 35svh), 468px);
+    --title-top: 120px;
+    --action-top: calc(var(--title-top) + var(--title-height) + 60px);
     --height: max(100svh, 320px + var(--title-height));
   }
   .mlh-corner {
@@ -286,24 +288,24 @@ svg {
   .lead {
     top: 83px;
     bottom: auto;
-    font-size: clamp(15px, 4.5vw, 23px);
+    font-size: clamp(15px, min(4.5vw, 3svh), 23px);
   }
   .drawing {
-    top: 120px;
+    top: var(--title-top);
     width: min(calc(100% - 2 * var(--gutter)), var(--title-height) * 1.4);
     height: var(--title-height);
   }
   .meta {
-    top: calc(141px + var(--title-height));
+    top: calc(var(--action-top) - 39px);
     gap: 2.6vw;
-    font-size: clamp(11px, 3.37vw, 18px);
+    font-size: clamp(11px, min(3.37vw, 2.25svh), 18px);
   }
   .meta i {
     width: 6px;
     height: 6px;
   }
   .intro .cta {
-    top: calc(180px + var(--title-height));
+    top: var(--action-top);
     bottom: auto;
     padding: 0 14px;
     min-height: 44px;
@@ -317,6 +319,32 @@ svg {
   .hero::after {
     bottom: 35px;
     left: calc(var(--gutter) + 50px);
+  }
+
+  @media (max-height: 740px) {
+    .hero {
+      --title-top: 110px;
+      --action-top: calc(var(--title-top) + var(--title-height) + 50px);
+      --board-gap: 6px;
+    }
+    .lead { top: calc(var(--title-top) - 32px); }
+    .meta { top: calc(var(--action-top) - 35px); }
+  }
+  @media (max-height: 540px) {
+    .hero {
+      --gutter: max(6vw, (100vw - 304px) / 2);
+      --title-top: 92px;
+      --title-height: clamp(118px, 100svh - 198px, 184px);
+    }
+    .credits { top: 12px; }
+    .mlh-corner { width: 34px; }
+    .lead { font-size: clamp(15px, 4.4vw, 18px); }
+    .drawing {
+      width: min(88vw, var(--title-height) * 1.65);
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .meta { font-size: clamp(11px, 3.3vw, 14px); }
   }
 }
 
