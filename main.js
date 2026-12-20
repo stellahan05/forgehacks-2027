@@ -1,15 +1,59 @@
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 
+// Back should return to the link someone followed, even if an earlier
+// jump to About left #about in the URL.
+document.addEventListener("click", event => {
+  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  const link = event.target.closest('a[href^="https://"]');
+  if (!link) return;
+  const departure = {
+    y: window.scrollY,
+    link: [...document.links].indexOf(link),
+    keyboard: event.detail === 0,
+  };
+  history.scrollRestoration = "manual";
+  history.replaceState({ ...history.state, departure }, "");
+});
+
+const departure = returning && history.state?.departure;
+if (departure) {
+  const link = document.links[departure.link];
+  const answer = link?.closest("details");
+  if (answer) {
+    // Use the keyboard opening path so the link is focusable immediately.
+    if (departure.keyboard) answer.querySelector("summary").focus({ preventScroll: true });
+    answer.open = true;
+  }
+  const restorePosition = () => {
+    window.scrollTo({ top: departure.y, behavior: "instant" });
+    const rect = link?.getBoundingClientRect();
+    if (rect && (rect.top < 0 || rect.bottom > innerHeight))
+      link.scrollIntoView({ block: "center", behavior: "instant" });
+  };
+  restorePosition();
+  if (departure.keyboard) link?.focus({ preventScroll: true });
+  // The footer can move as fonts load. Keep any scroll the reader made.
+  const initialY = window.scrollY;
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.scrollY === initialY && initialY !== departure.y) restorePosition();
+  }, { once: true });
+} else if (location.hash && !window.scrollY) {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target?.matches("main section, #event-dates"))
+    target.scrollIntoView({ behavior: "instant" });
+}
+
 // The background moves at a fraction of the page's speed, giving it depth.
 const blueprintField = document.querySelector(".blueprint-field");
 if (blueprintField) {
   let gridFrame = 0;
+  function wrap(value) { return ((value % 200 + 300) % 200) - 100; }
   function positionGrid() {
     gridFrame = 0;
     const scroll = motion.matches ? 0 : window.scrollY;
     // Both minor and major lines repeat every 200px, so wrapping is seamless.
-    blueprintField.style.setProperty("--grid-travel", `${-(scroll * .3) % 200}px`);
-    blueprintField.style.setProperty("--grid-side", `${(scroll * .075) % 200}px`);
+    blueprintField.style.setProperty("--grid-travel", `${wrap(-scroll * .3)}px`);
+    blueprintField.style.setProperty("--grid-side", `${wrap(scroll * .075)}px`);
   }
   function scheduleGrid() {
     if (!gridFrame) gridFrame = requestAnimationFrame(positionGrid);
@@ -17,93 +61,6 @@ if (blueprintField) {
   window.addEventListener("scroll", scheduleGrid, { passive: true });
   motion.addEventListener("change", scheduleGrid);
   positionGrid();
-}
-
-// A short cooling trace follows the pointer and disappears when it stops.
-(() => {
-  const canvas = document.createElement("canvas");
-  canvas.className = "cursor-laser";
-  canvas.setAttribute("aria-hidden", "true");
-  const pen = canvas.getContext("2d");
-  if (!pen) return;
-
-  const lifetime = 420;
-  let segments = [];
-  let previous = null;
-  let frame = 0;
-
-  function resize() {
-    const scale = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(window.innerWidth * scale);
-    canvas.height = Math.round(window.innerHeight * scale);
-    pen.setTransform(scale, 0, 0, scale, 0, 0);
-    pen.lineCap = "round";
-    pen.lineJoin = "round";
-  }
-
-  function render(now) {
-    frame = 0;
-    pen.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    segments = segments.filter(segment => now - segment.time < lifetime);
-    for (const segment of segments) {
-      const heat = 1 - (now - segment.time) / lifetime;
-      const alpha = heat * heat;
-      pen.beginPath();
-      pen.moveTo(segment.from.x, segment.from.y);
-      pen.lineTo(segment.to.x, segment.to.y);
-      // Soft red heat around a narrow, brighter cutting line.
-      pen.strokeStyle = `rgba(255, 42, 28, ${alpha * .18})`;
-      pen.lineWidth = 4.5;
-      pen.stroke();
-      pen.strokeStyle = `rgba(255, 116, 83, ${alpha * .82})`;
-      pen.lineWidth = .8 + 1.1 * heat;
-      pen.stroke();
-    }
-    if (segments.length) frame = requestAnimationFrame(render);
-  }
-
-  function move(event) {
-    if (motion.matches || event.pointerType === "touch") return;
-    if (!canvas.isConnected) {
-      document.body.append(canvas);
-      resize();
-    }
-    const point = { x: event.clientX, y: event.clientY, time: performance.now() };
-    if (previous && point.time - previous.time < 120) {
-      segments.push({ from: previous, to: point, time: point.time });
-      if (segments.length > 150) segments.shift();
-      if (!frame) frame = requestAnimationFrame(render);
-    }
-    previous = point;
-  }
-
-  function disconnectTrace() { previous = null; }
-  function clearTrace() {
-    disconnectTrace();
-    segments = [];
-    cancelAnimationFrame(frame);
-    frame = 0;
-    pen.clearRect(0, 0, window.innerWidth, window.innerHeight);
-  }
-
-  window.addEventListener("pointermove", move, { passive: true });
-  document.documentElement.addEventListener("pointerleave", disconnectTrace);
-  window.addEventListener("blur", clearTrace);
-  window.addEventListener("resize", () => {
-    clearTrace();
-    if (canvas.isConnected) resize();
-  });
-  motion.addEventListener("change", clearTrace);
-})();
-
-// Track the light within the stationary link, independent of the scaling logo.
-
-for (const link of document.querySelectorAll(".brand-link")) {
-  link.addEventListener("pointermove", event => {
-    if (motion.matches || event.pointerType === "touch") return;
-    link.style.setProperty("--light-x", event.offsetX + "px");
-    link.style.setProperty("--light-y", event.offsetY + "px");
-  });
 }
 
 // Each divider tracks its own edge, not the section or its content height.
@@ -196,12 +153,130 @@ function watchDividers() {
   const dividers = watchDividers();
   const assembly = document.querySelector(".assembly");
 
+  const seatStart = .08;
+  const seatEnd = .69;
+  const halfway = (seatStart + seatEnd) / 2;
+  const action = assembly?.querySelector(".assembly-action span");
+  let manual = null;
+  let phase;
+  let tween = 0;
+  let destination = null;
+
+  function releaseParts() {
+    cancelAnimationFrame(tween);
+    manual = null;
+    destination = null;
+    tween = 0;
+  }
+
+  // One reversible sequence for scrolling, direct manipulation and taps.
+  function assemble(value) {
+    const next = Math.max(0, Math.min(1, value));
+    if (phase === next) return;
+    const closed = next >= halfway;
+    if (phase === undefined || (phase >= halfway) !== closed) {
+      assembly.toggleAttribute("data-closed", closed);
+      action.textContent = closed ? "Pull apart" : "Assemble";
+      assembly.setAttribute("aria-label", action.textContent + " BizBot");
+    }
+    phase = next;
+    const stage = (name, start, end) =>
+      assembly.style.setProperty(name, ease((phase - start) / (end - start)).toFixed(4));
+    stage("--dock", 0, .55);
+    stage("--seat", seatStart, seatEnd);
+    stage("--fasten", .63, .84);
+    stage("--power", .84, .93);
+    stage("--smile", .91, 1);
+  }
+
+  const anchor = document.querySelector(".hero-pcb");
+  const about = document.querySelector("#about");
+  const bot = assembly?.querySelector(".bizbot");
+  const plate = bot?.querySelector(".board-placement");
+  const drawing = anchor?.querySelector("svg");
+  const seated = plate?.getAttribute("transform");
+
+  function ease(value) {
+    const t = Math.max(0, Math.min(value, 1));
+    return t * t * (3 - 2 * t);
+  }
+
+  // The replay button is the top-down registration mark. Its drawing and
+  // BizBot's middle layer both reference #controller. As soon as we scroll,
+  // render only the middle layer so the shell can pass behind it and the face
+  // can pass in front. All distances come from layout, never elapsed time.
+  function placeBoard(bounds) {
+    if (!drawing || !about || !plate || !bounds.width) return 1;
+    // Leave all transform and custom properties untouched below the scene.
+    if (
+      !motion.matches && bounds.bottom < 0 &&
+      manual === null && phase === 1
+    ) return 1;
+    const y = Math.max(0, window.scrollY);
+    const travelling = !motion.matches && y > 8;
+    if (anchor.inert !== travelling) anchor.inert = travelling;
+    if (!travelling && !motion.matches) {
+      releaseParts();
+      assemble(0);
+      assembly.toggleAttribute("data-travelling", true);
+      plate.setAttribute("transform", seated);
+      plate.style.opacity = "0";
+      return 0;
+    }
+
+    const vh = window.innerHeight;
+    const unit = bounds.width / bot.viewBox.baseVal.width;
+    // Open position in the 760 × 570 drawing.
+    const center = bounds.top + y + 266.4 * unit;
+    // A jump to #about must reach the smile, even on a short display.
+    // Leave a little space for fractional scroll positions and anchor snapping.
+    const landing = about.getBoundingClientRect().top + y;
+    const finish = Math.min(landing - 12, center - .395 * vh);
+    // At its final tilt the lower corner is 136 + .3 × 101 units below
+    // the centre. Let it clear the fold before the shell starts to close.
+    const visible = center + 167 * unit - .96 * vh;
+    const arrival = Math.max(bounds.top + y - .51 * vh, visible);
+    const meet = Math.max(9, Math.min(arrival, center - .65 * vh, finish - .175 * vh));
+    const travellingToCase = !motion.matches && y < meet;
+    if (travellingToCase) releaseParts();
+    assembly.toggleAttribute("data-travelling", travellingToCase);
+    assemble(manual ?? (motion.matches ? 1 : (y - meet) / (finish - meet)));
+    if (travellingToCase) {
+      const from = anchor.getBoundingClientRect();
+      const t = (y - 8) / (meet - 8);
+      const turn = ease(t);
+      const start = from.width / drawing.viewBox.baseVal.width / unit;
+      const scale = start + (1 - start) * turn;
+      const x = (from.left + from.width / 2 - bounds.left) / unit;
+      const top = (from.top + from.height / 2 - bounds.top) / unit;
+      // Ease scale and rotation, but track scroll directly on the vertical
+      // axis. Easing the entire translation would make the part bob twice.
+      // Clear the S before crossing from the right column to a centred bot.
+      const across = from.left + from.width / 2 > bounds.left + bounds.width * .72;
+      const lateral = across ? ease((t - .13) / .87) : turn;
+      const tx = x + (424 - x) * lateral;
+      const ty = top + (266.4 - top) * t;
+      const a = scale * (1 - .14 * turn);
+      const b = scale * .30 * turn;
+      plate.setAttribute("transform", `matrix(${a} ${b} 0 ${scale} ${tx} ${ty})`);
+    } else if (plate.getAttribute("transform") !== seated) {
+      plate.setAttribute("transform", seated);
+    }
+    plate.style.opacity = "1";
+    // Use the actual arrival point even when a tall viewport brings the
+    // board into the case early. Finish the drawing before enabling a drag.
+    if (!travellingToCase) return 1;
+    const begin = Math.max(8, bounds.top + y - 1.08 * vh);
+    return Math.max(0, (y - begin) / (meet - begin));
+  }
+
   // Draw the real vector geometry, sequencing the components and their strokes.
   // Existing patterned strokes retain their original dash patterns.
-  const components = document.querySelectorAll(".bizbot > g");
+  const components = document.querySelectorAll(".bizbot > g:not(.board)");
   for (const [componentIndex, component] of [...components].entries()) {
     const lines = component.querySelectorAll("path, circle, rect, line, polyline, polygon, use");
     for (const [lineIndex, line] of [...lines].entries()) {
+      if (line.matches(".display-smile")) continue;
       const start = componentIndex * .095 + lineIndex / Math.max(1, lines.length) * .30;
       line.style.setProperty("--line-start", start.toFixed(3));
       if (line.localName === "use" || line.closest("[stroke-dasharray]")) {
@@ -216,12 +291,10 @@ function watchDividers() {
   let frame = 0;
   function updateDrawings() {
     frame = 0;
-    const top = assembly?.getBoundingClientRect().top;
+    const bounds = bot?.getBoundingClientRect();
     dividers.update(window.innerHeight, motion.matches);
-    if (!assembly || top === undefined) return;
-    const value = motion.matches
-      ? 1
-      : Math.max(0, Math.min(1, (1.18 - top / window.innerHeight) / 0.75));
+    if (!assembly || !bounds) return;
+    const value = placeBoard(bounds);
     const next = value.toFixed(4);
     if (assembly.style.getPropertyValue("--draft-progress") === next) return;
     assembly.style.setProperty("--draft-progress", next);
@@ -234,9 +307,333 @@ function watchDividers() {
   window.addEventListener("scroll", scheduleDrawings, { passive: true });
   window.addEventListener("resize", scheduleDrawings, { passive: true });
   window.addEventListener("load", scheduleDrawings);
+  // The front panel slides along the projected mounting axis. A tap or a
+  // keyboard press completes the stroke without requiring a precise drag.
+  if (assembly) {
+    assembly.disabled = false;
+    assembly.addEventListener("focus", () => {
+      if (assembly.matches(":focus-visible") && assembly.hasAttribute("data-travelling")) {
+        about.scrollIntoView({ block: "start", behavior: "instant" });
+        updateDrawings();
+      }
+    });
+
+    let grip;
+    let dragged = false;
+    const face = bot.querySelector(".face");
+    const eyes = bot.querySelector(".display-eyes");
+    const lookAhead = () => eyes.style.removeProperty("translate");
+    assembly.addEventListener("pointerleave", lookAhead);
+    motion.addEventListener("change", lookAhead);
+    function settle(to) {
+      releaseParts();
+      destination = to;
+      const from = phase;
+      const start = performance.now();
+      const duration = motion.matches ? 0 : Math.abs(to - from) * 820;
+      function step(now) {
+        const t = duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
+        manual = from + (to - from) * t;
+        scheduleDrawings();
+        tween = t < 1 ? requestAnimationFrame(step) : 0;
+      }
+      step(start);
+    }
+
+    assembly.addEventListener("click", event => {
+      if (dragged && event.detail) return;
+      lookAhead();
+      settle((destination ?? phase) < halfway ? 1 : 0);
+    });
+    assembly.addEventListener("pointerdown", event => {
+      if (!event.isPrimary || event.button !== 0 || assembly.disabled) return;
+      dragged = false;
+      lookAhead();
+      grip = {
+        id: event.pointerId, x: event.clientX, y: event.clientY,
+        direction: event.target.closest(".housing") ? -1 : 1,
+      };
+      assembly.setPointerCapture(grip.id);
+    });
+    assembly.addEventListener("pointermove", event => {
+      if (!grip && phase === 1 && !motion.matches && event.pointerType === "mouse") {
+        const box = bot.getBoundingClientRect();
+        const x = (event.clientX - box.left) / box.width - .47;
+        const y = (event.clientY - box.top) / box.height - .53;
+        eyes.style.translate = `${24 * x}px ${16 * y - 7 * x}px`;
+        return;
+      }
+      if (grip?.id !== event.pointerId) return;
+      const dx = event.clientX - grip.x;
+      const dy = event.clientY - grip.y;
+      if (!dragged && (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(dy))) return;
+      if (!dragged) {
+        const style = getComputedStyle(face);
+        const stroke = parseFloat(style.getPropertyValue("--closed")) - parseFloat(style.getPropertyValue("--open"));
+        grip.travel = stroke * bot.getBoundingClientRect().width / bot.viewBox.baseVal.width;
+        grip.from = ease((phase - seatStart) / (seatEnd - seatStart));
+        grip.start = phase;
+        dragged = true;
+        releaseParts();
+        assembly.toggleAttribute("data-drag", true);
+      }
+      // Project the hand onto the mounting axis. Undo the seat's smoothstep
+      // so the glass stays under the pointer even at the ends of the stroke.
+      const slope = -.4 / .86;
+      const distance = (dx + dy * slope) / (1 + slope * slope);
+      const seat = Math.max(0, Math.min(1, grip.from + grip.direction * distance / grip.travel));
+      const t = .5 - Math.sin(Math.asin(1 - 2 * seat) / 3);
+      manual = seat === grip.from ? grip.start : seatStart + (seatEnd - seatStart) * t;
+      scheduleDrawings();
+    });
+    assembly.addEventListener("lostpointercapture", event => {
+      if (grip?.id !== event.pointerId) return;
+      grip = null;
+      delete assembly.dataset.drag;
+      if (dragged && manual !== null) settle(manual < halfway ? 0 : 1);
+    });
+  }
   const layout = new ResizeObserver(scheduleDrawings);
   layout.observe(document.body);
   document.fonts?.ready.then(scheduleDrawings);
-  motion.addEventListener("change", scheduleDrawings);
+  motion.addEventListener("change", () => { releaseParts(); scheduleDrawings(); });
   updateDrawings();
+}
+
+// Each stop is an event. The physical scale spans 48 hours, including
+// overnight gaps. Leave rows without an exact start time off the scale.
+(() => {
+  const schedule = document.querySelector("#schedule");
+  const graph = schedule?.querySelector(".build-window");
+  const days = schedule?.querySelector(".day-program");
+  const stampLabel = graph?.querySelector(".clock-stamp");
+  const eventLabel = graph?.querySelector(".clock-event");
+  if (!days || !stampLabel || !eventLabel) return;
+
+  const origin = Date.parse(graph.dataset.origin);
+  const radios = [...schedule.querySelectorAll(".day-option input")];
+  const stops = [...days.querySelectorAll("time.event-time")].map(time => {
+    const row = time.closest("li");
+    const day = row.closest("ol").getAttribute("aria-label");
+    const stamp = time.textContent.trim();
+    const title = row.querySelector(".event-title").textContent.trim();
+    return {
+      row, title,
+      radio: radios.find(el => el.value === time.dateTime.slice(0, 10)),
+      fraction: (Date.parse(time.dateTime) - origin) / (48 * 3600000),
+      short: day.slice(0, 3) + " " + stamp,
+      full: day + " at " + stamp + ", " + title
+    };
+  });
+  if (!stops.length || stops.some(s => !(s.fraction >= 0 && s.fraction <= 1))) return;
+
+  const input = document.createElement("input");
+  input.type = "range";
+  input.className = "clock-input";
+  input.min = "0";
+  input.max = String(stops.length - 1);
+  input.setAttribute("aria-label", "Explore timed events");
+  input.setAttribute("aria-controls", days.id);
+  graph.append(input);
+
+  let active, drag, timer;
+  function select(index) {
+    const stop = stops[index];
+    input.value = String(index);
+    input.setAttribute("aria-valuetext", stop.full);
+  }
+  function paint(stop) {
+    clearTimeout(timer);
+    if (stop && active === stop) return;
+    active?.row.removeAttribute("data-probing");
+    active = stop;
+    stampLabel.textContent = stop?.short ?? "";
+    eventLabel.textContent = stop?.title ?? "";
+    graph.toggleAttribute("data-instant", !!stop);
+    if (stop) stop.row.setAttribute("data-probing", "");
+    const cursor = stop ?? stops[input.valueAsNumber];
+    graph.style.setProperty("--instant", cursor.fraction * 100 + "%");
+  }
+  function showSelected() {
+    const stop = stops[input.valueAsNumber];
+    if (stop.radio) stop.radio.checked = true;
+    paint(stop);
+  }
+  function restore() {
+    paint(document.activeElement === input ? stops[input.valueAsNumber] : null);
+  }
+  function followDay() {
+    const index = stops.findIndex(s => s.radio?.checked);
+    select(Math.max(0, index));
+    paint(null);
+  }
+  followDay();
+  input.addEventListener("input", () => {
+    select(input.valueAsNumber);
+    showSelected();
+  });
+  input.addEventListener("focus", showSelected);
+  input.addEventListener("blur", () => {
+    // Pressing a row blurs the range after that row has begun its preview.
+    if (!active?.row.matches(":hover")) paint(null);
+  });
+  for (const radio of radios) radio.addEventListener("change", followDay);
+
+  function scrub(x, preview = false) {
+    const box = graph.getBoundingClientRect();
+    const t = (x - box.left) / box.width;
+    const nearest = stops.findIndex((s, i) =>
+      i === stops.length - 1 || t < (s.fraction + stops[i + 1].fraction) / 2);
+    if (preview) return paint(stops[nearest]);
+    if (nearest !== input.valueAsNumber) select(nearest);
+    if (document.activeElement !== input) input.focus({ preventScroll: true });
+    showSelected();
+  }
+  graph.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    graph.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+      moving: event.pointerType !== "touch" };
+    if (drag.moving) scrub(event.clientX);
+  });
+  graph.addEventListener("pointermove", event => {
+    if (!drag && event.pointerType === "mouse" && window.innerWidth > 900) {
+      if (document.activeElement !== input) scrub(event.clientX, true);
+      return;
+    }
+    if (drag?.id !== event.pointerId) return;
+    if (!drag.moving) {
+      const dx = Math.abs(event.clientX - drag.x);
+      if (dx < 6 || dx <= Math.abs(event.clientY - drag.y)) return;
+      drag.moving = true;
+    }
+    scrub(event.clientX);
+  });
+  graph.addEventListener("pointerup", event => {
+    if (drag?.id !== event.pointerId) return;
+    if (drag.moving || Math.abs(event.clientY - drag.y) < 6) scrub(event.clientX);
+  });
+  graph.addEventListener("pointerleave", () => {
+    if (!drag) restore();
+  });
+  graph.addEventListener("lostpointercapture", () => { drag = null; });
+  function previewRow(event) {
+    const row = event.target.closest("li");
+    paint(stops.find(s => s.row === row));
+  }
+  days.addEventListener("pointerover", event => {
+    if (event.pointerType !== "touch") previewRow(event);
+  });
+  days.addEventListener("pointerup", event => {
+    // A scroll cancels the touch before release and leaves the selection alone.
+    if (event.pointerType !== "touch" || !event.isPrimary) return;
+    input.blur();
+    previewRow(event);
+    timer = setTimeout(restore, 1200);
+  });
+  days.addEventListener("pointerleave", event => {
+    if (event.pointerType !== "touch") restore();
+  });
+  days.addEventListener("pointercancel", restore);
+})();
+
+// The key operates the whole bank. Individual questions stay native.
+{
+  const key = document.querySelector(".faq-switch");
+  const list = document.querySelector("#answers");
+  const answers = [...(list?.querySelectorAll("details") ?? [])];
+  function syncKey() {
+    const allOpen = answers.every(item => item.open);
+    key.setAttribute("aria-label", allOpen ? "Hide all answers" : "Show all answers");
+    key.setAttribute("aria-expanded", String(allOpen));
+  }
+  if (key && answers.length) {
+    key.disabled = false;
+    // On tall tablets the bottom of the page limits how far the key can scroll.
+    // Measure its resting position even if the tablet rotates with answers open.
+    function measureKey() {
+      const style = getComputedStyle(key);
+      if (style.position !== "sticky") return;
+      const contact = key.parentElement.querySelector(".faq-contact");
+      const top = contact.getBoundingClientRect().bottom + parseFloat(style.marginTop);
+      const extra = answers.reduce((height, item) => height +
+        item.getBoundingClientRect().bottom - item.querySelector("summary").getBoundingClientRect().bottom, 0);
+      const space = document.documentElement.scrollHeight - scrollY - top - extra;
+      key.style.setProperty("--closed-space", space + "px");
+    }
+    window.addEventListener("resize", measureKey);
+    document.fonts.ready.then(measureKey);
+    key.addEventListener("click", () => {
+      const open = !answers.every(item => item.open);
+      if (!open) {
+        // Keep the switch under the pointer as the sticky column shortens.
+        const offset = list.getBoundingClientRect().top - key.parentElement.getBoundingClientRect().top;
+        if (offset < 0) window.scrollBy({ top: offset, behavior: "instant" });
+      }
+      for (const item of answers) item.open = open;
+      syncKey();
+    });
+    for (const item of answers) {
+      item.addEventListener("toggle", syncKey);
+      item.querySelector("summary").addEventListener("click", () => {
+        requestAnimationFrame(() => {
+          if (!item.open) return;
+          // Reveal only the part below the fold and keep the question in view.
+          const extra = item.querySelector("p").getBoundingClientRect().bottom - innerHeight;
+          const top = Math.min(extra, item.getBoundingClientRect().top - 16);
+          if (top > 0) window.scrollBy({ top, behavior: motion.matches ? "instant" : "smooth" });
+        });
+      });
+    }
+    syncKey();
+  }
+}
+
+// Seat the last letter once on entry. Only a deliberate press lifts it again.
+{
+  const signature = document.querySelector(".signature");
+  const replay = signature?.querySelector(".replay-gripper");
+  if (replay) {
+    let fixture;
+    let queued = false;
+    function place() {
+      if (!signature.hasAttribute("data-ready") || motion.matches) return;
+      fixture.disconnect();
+      delete signature.dataset.ready;
+      signature.dataset.placed = "";
+    }
+    replay.hidden = motion.matches;
+    if (!motion.matches && "IntersectionObserver" in window) {
+      // Wait for the baseline to enter view before lowering the S.
+      const threshold = .98;
+      fixture = new IntersectionObserver(([entry]) => {
+        if (entry.intersectionRatio >= threshold) place();
+      }, { threshold });
+      signature.dataset.ready = "";
+      fixture.observe(signature);
+    }
+    replay.addEventListener("click", () => {
+      if (motion.matches) return;
+      if (signature.hasAttribute("data-ready")) place();
+      else if (signature.hasAttribute("data-placed")) queued = true;
+      else signature.dataset.replay = "";
+    });
+    signature.addEventListener("animationend", event => {
+      if (event.animationName === "withdraw") {
+        delete signature.dataset.placed;
+        if (queued) signature.dataset.replay = "";
+        queued = false;
+      }
+      if (event.animationName === "lift-letter") delete signature.dataset.replay;
+    });
+    motion.addEventListener("change", () => {
+      fixture?.disconnect();
+      queued = false;
+      delete signature.dataset.replay;
+      delete signature.dataset.ready;
+      delete signature.dataset.placed;
+      replay.hidden = motion.matches;
+    });
+  }
 }

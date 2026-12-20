@@ -1,236 +1,242 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — Hacker Preview</title><link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=heat1"><link rel="stylesheet" href="style.css?v=ruler-connection-1"><link rel="stylesheet" href="sponsors.css?v=cloudy-grid-1"><link rel="stylesheet" href="schedule.css?v=geist-body-1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — UBC’s hardware hackathon</title>
+<meta name="description" content="Build a hardware prototype over 36 hours at UBC Vancouver, February 26–28, 2027.">
+<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-2"><link rel="stylesheet" href="style.css?v=forge-2"><link rel="stylesheet" href="sponsors.css?v=forge-2"><link rel="stylesheet" href="schedule.css?v=forge-2">
 <script>
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches &&
-      (!location.hash || location.hash === "#top" || performance.getEntriesByType("navigation")[0]?.type === "reload")) {
+  const returning = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+  if (!returning && !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      (!location.hash || location.hash === "#top")) {
     history.scrollRestoration = "manual";
+    // Only hold the page while the first print can still start promptly.
+    const page = document.documentElement;
+    page.dataset.opening = "";
+    const skipOpening = () => page.removeAttribute("data-opening");
+    window.addEventListener("scroll", skipOpening, { once: true });
+    window.addEventListener("keydown", skipOpening, { once: true });
+    setTimeout(skipOpening, 500);
   }
 </script>
 </head>
 <body id="top">
 <div class="blueprint-field" aria-hidden="true"></div>
-<link rel="stylesheet" href="engraving.css?v=hero-controls-1">
-<a class="mlh-corner" href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
+<link rel="stylesheet" href="engraving.css?v=forge-2">
+<header class="mlh-corner">
+  <a href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
+</header>
 <main>
-<link rel="stylesheet" href="laser.css?v=cursor-laser-1">
-<script defer src="laser.js?v=ruler-connection-1"></script>
-<script defer src="engraving.js?v=10"></script>
+<link rel="stylesheet" href="laser.css?v=forge-2">
+<script defer src="laser.js?v=forge-2"></script>
+<script defer src="engraving.js?v=forge-2"></script>
 <section class="hero" aria-label="ForgeHacks 2027">
 <div class="intro">
 <div class="drawing">
-  <h1><img src="type/stacked.svg?v=heat1" alt="ForgeHacks" width="680" height="499" fetchpriority="high"></h1>
+  <h1><img src="type/stacked.svg?v=forge-2" alt="ForgeHacks" width="680" height="499" fetchpriority="high"></h1>
 </div>
+<span class="axis" aria-hidden="true"></span>
 <p class="lead">UBC’s 36-hour hardware hackathon</p>
 <div class="meta">February 26–28, 2027 <i></i> UBC Vancouver</div>
-<a class="cta calendar" href="https://forgehacks.ubcbiztech.com/ForgeHacks-2027.ics"><span>Save the date</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16v15H4zM8 3v6m8-6v6M4 11h16m-8 2v6m-3-3h6" /></svg></a>
+<a class="cta calendar" href="ForgeHacks-2027.ics" download="ForgeHacks-2027.ics"><span>Save the date</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg></a>
 </div>
-<button type="button" class="hero-pcb" aria-label="Replay laser engraving" disabled>
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" class="etch-board" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round">
+<!-- The board and the small-screen Replay target share one tab stop. -->
+<label class="hero-pcb" for="replay" aria-hidden="true">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-168 -158 336 316" class="etch-board" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">
     <defs>
-      <g id="pcb-bore">
-        <circle r="16"/><circle r="11.5"/>
-        <path opacity=".55" d="M-24 0h48M0-24v48" stroke-width=".65"/>
+      <linearGradient id="ceramic" x2=".85" y2="1">
+        <stop stop-color="#31302e"/><stop offset=".52" stop-color="#181816"/><stop offset="1" stop-color="#0d0e0e"/>
+      </linearGradient>
+      <pattern id="brushed" patternUnits="userSpaceOnUse" width="3" height="3">
+        <path d="M0 0H3" stroke="#f4f2ec" stroke-width=".18" opacity=".55"/>
+      </pattern>
+      <clipPath id="pcb-pin-window"><rect x="-46" y="-46" width="92" height="92"/></clipPath>
+      <clipPath id="pcb-field"><circle r="200"/></clipPath>
+      <path id="outline" d="M-101-136H101L145-105V105L101 136H-101L-145 105V-105Z"/>
+      <g id="mount" stroke-width="1.1">
+        <circle r="7"/>
+        <path d="M0-12V12M-12 0H12"/>
       </g>
-      <g id="pcb-pin">
-        <circle r="3.1"/><circle r="1" fill="currentColor" stroke="none"/>
+      <g id="boss">
+        <circle r="9" fill="#161616"/>
+        <circle r="7.1" stroke-width="1.7" stroke-dasharray=".36 .72" opacity=".5"/>
+        <circle r="5.5"/>
+        <path d="M-12 0H12M0-12V12" stroke-width=".4" opacity=".65"/>
       </g>
-      <g id="pcb-four">
-        <use href="#pcb-pin"/><use href="#pcb-pin" x="14"/><use href="#pcb-pin" x="28"/><use href="#pcb-pin" x="42"/>
+      <g id="chip-pins">
+        <path d="M-30-39H30" stroke-width="8" stroke-dasharray="1.8 2.2"/>
+        <path d="M-30-39H30" stroke-width="6" stroke="#080808" stroke-dasharray=".9 3.1" stroke-dashoffset="-.45"/>
       </g>
-      <g id="pcb-header">
-        <rect x="-9" y="-8" width="228" height="30"/>
-        <path d="M-5 0h10M0-5v10" opacity=".55"/>
-        <g id="pcb-row">
-          <use href="#pcb-four"/><use href="#pcb-four" x="56"/><use href="#pcb-four" x="112"/><use href="#pcb-four" x="168"/>
-        </g>
-        <use href="#pcb-row" y="14"/>
+      <g id="socket-strip">
+        <path d="M-39-5H39V5H-39Z" fill="#080808"/>
+        <path d="M-36 0H36" stroke-width="3" stroke-dasharray="3 3"/>
+        <path d="M-36 0H36" stroke-width="1.6" stroke="#080808" stroke-dasharray="1.6 4.4" stroke-dashoffset="-.7"/>
       </g>
-      <g id="pcb-pad">
-        <path d="M0 0h18v8H0zM4 0v8M14 0v8"/>
-        <path d="M-2-3h22M-2 11h22" opacity=".4" stroke-width=".7"/>
+      <g id="memory">
+        <path d="M-20-10H20M-20 10H20" stroke-width="6" stroke-dasharray="2 2"/>
+        <rect x="-22" y="-9" width="44" height="18" rx="2" fill="#0b0b0b"/>
+        <circle cx="-17" cy="-4" r="1.3"/>
+        <path d="M-12 4H11M-12 1H5" opacity=".6"/>
       </g>
-      <g id="pcb-bank">
-        <use href="#pcb-pad"/><use href="#pcb-pad" y="16"/><use href="#pcb-pad" y="32"/>
+      <g id="passives">
+        <path d="M0 0H18M0 7H18" stroke-width="5" stroke-dasharray="2 3"/>
+        <path d="M-1-3H18V10H-1Z" stroke-width=".38"/>
       </g>
-      <!-- A light pass of the wordmark's horizontal ink across each die. -->
-      <g id="pcb-ink" stroke-linecap="round" stroke-width="2.6">
-        <path d="M-70 0Q-42 -1 -8 0T69 -.3M-72 21Q-38 22 6 21T67 21" opacity=".66"/>
-        <path d="M-67 7Q-50 6 -29 7M-24 7Q11 8 43 7T72 7" stroke-width="3.2"/>
-        <path d="M-71 14Q-35 15 2 14T71 14" stroke-width="1.8" opacity=".72"/>
-        <path d="M-69 28Q-24 27 18 28T57 28M62 28H70"/>
+      <g id="vias">
+        <circle r="1.75"/><circle cx="6" r="1.75"/><circle cx="12" r="1.75"/><circle cx="18" r="1.75"/>
       </g>
-      <g id="pcb-small">
-        <path d="M-26 -9V-24Q-26 -26 -24 -26Q1 -25 24 -26Q26 -26 26 -24V24Q26 26 24 26Q-4 25 -24 26Q-26 26 -26 24V-6" stroke-linecap="round"/>
-        <use href="#pcb-ink" transform="translate(0 -12) scale(.29 1)" opacity=".2"/>
-        <circle cx="-18" cy="-18" r="2"/>
-        <path id="pcb-legs" d="M-19-27v-8m6 8v-8m6 8v-8m6 8v-8m6 8v-8m6 8v-8m6 8v-8" stroke-width="1.5"/>
-        <use href="#pcb-legs" transform="rotate(90)"/><use href="#pcb-legs" transform="rotate(180)"/><use href="#pcb-legs" transform="rotate(270)"/>
+      <g id="connector">
+        <path d="M-22-9H22V9H-22Z" fill="#0b0b0b"/>
+        <rect x="-18" y="-5" width="36" height="10" rx="5"/>
+        <path d="M-11 0H11" stroke-width="2" stroke-dasharray="1 1.5"/>
       </g>
-      <g id="pcb-port">
-        <path d="M0 0h75v76H0zM5 3h65v56h-5v8H10v-8H5zM12 10h13v15H12zM50 10h13v15H50z"/>
-        <path d="M15 77v9m7-9v9m7-9v9m7-9v9m7-9v9m7-9v9m7-9v9" stroke-width="1.5"/>
-        <path d="M-5 30h5m75 0h5M-5 55h5m75 0h5"/>
-      </g>
-      <clipPath id="pcb-pin-window">
-        <rect x="-110" y="-110" width="220" height="220" transform="translate(275 356)"/>
-      </clipPath>
-      <clipPath id="pcb-field">
-        <circle cx="275" cy="356" r="480"/>
-      </clipPath>
     </defs>
-    <g class="pcb-chips">
-      <use href="#pcb-small" x="137" y="177"/><use href="#pcb-small" x="417" y="147"/>
-      <use href="#pcb-small" x="467" y="354"/><use href="#pcb-small" x="111" y="525"/>
-      <use href="#pcb-small" x="274" y="571"/>
-    </g>
-    <g class="pcb-plot">
-      <g class="pcb-core">
-        <path data-tip="" stroke-width="1.5" d="M200 270Q222 269 243 270T303 270T361 270
-          Q362 296 361 317T361 381T361 442Q335 441 308 442T253 442T189 442
-          Q188 419 189 397T189 330T189 281Z"/>
+    <!-- The same copper, holes and bevels are projected into the assembly below. -->
+    <g class="board-print">
+    <g id="controller" stroke-width=".76" stroke="currentColor" fill="none" stroke-linejoin="round">
+      <use class="substrate" href="#outline" fill="#111" stroke="none"/>
+      <g class="pcb-core" stroke-width="1.12">
+        <path data-tip="" d="M-35-35H35V35H-35Z"/>
+        <path d="M31 31H-31V-26L-26-31H31Z" stroke-width=".48"/>
       </g>
       <g class="pcb-pins">
-          <g transform="translate(275 356)">
-            <path id="pcb-side" d="M-75-97H75" stroke-dasharray="1.5 4.5" stroke-width="14"/>
-            <use href="#pcb-side" transform="rotate(90)"/><use href="#pcb-side" transform="rotate(180)"/><use href="#pcb-side" transform="rotate(270)"/>
-            <g opacity=".19">
-              <use href="#pcb-ink" y="-63"/>
-              <use href="#pcb-ink" transform="translate(0 -28) scale(-1 1)"/>
-              <use href="#pcb-ink" transform="translate(0 35) scale(1 -1)"/>
-              <use href="#pcb-ink" transform="translate(0 70) scale(-1 -1)"/>
-            </g>
-            <path d="M-79 51V-75Q-79 -79 -75 -79H32M36 -79H75Q79 -79 79 -75V75Q79 79 75 79H-75Q-79 79 -79 75V56" stroke-width=".8" opacity=".62"/>
-            <circle cx="-67" cy="-67" r="3"/>
-            <path d="M-9 0H9M0-9V9" opacity=".35" stroke-width=".8"/>
-          </g>
+        <rect x="-30.5" y="-30.5" width="61" height="61" fill="url(#ceramic)" stroke="none"/>
+        <rect x="-30.5" y="-30.5" width="61" height="61" fill="url(#brushed)" stroke="none"/>
+        <use href="#chip-pins"/><use href="#chip-pins" transform="rotate(90)"/>
+        <use href="#chip-pins" transform="rotate(180)"/><use href="#chip-pins" transform="rotate(270)"/>
+        <circle cx="-24" cy="-24" r="2" fill="#ed4434" stroke="none"/>
+        <!-- The three short runs on the die repeat the wordmark's horizontal cuts. -->
+        <path d="M-11-9H11M-11-4H11M-11 1H3" stroke-width="2.4"/>
+        <path d="M-11 6H-6M-11 11H-6" stroke-width="2.4"/>
       </g>
-      <!-- Every trace starts at a pin on the processor. -->
-      <g class="pcb-traces" stroke-width=".82" opacity=".52">
-        <g data-start="610">
-          <path d="M254 251Q255 212 254 187T254 139L220 105H168" stroke-width=".98"/>
-          <path d="M248 251V142l-31-31h-56"/>
-          <path d="M242 251Q241 221 242 192T242 146L214 118H151" stroke-width=".72"/>
+      <g class="pcb-traces" stroke-width=".66" stroke="#bdb7ae">
+        <g data-start="370">
+          <path d="M-43-17H-64L-86-39H-121"/>
+          <path d="M-43-13H-66L-88-35H-121"/>
+          <path data-tip="" d="M-43-9H-68L-90-31H-121"/>
+          <path d="M-43-5H-70L-92-27H-121"/>
+          <path d="M-43-1H-76L-98-23H-121"/>
         </g>
-        <g data-start="730">
-          <path d="M316 251v-52l16-16v-23l25-25h26"/>
-          <path d="M322 251V203L338 187V164L361 141H385" stroke-width="1"/>
-          <path d="M328 251v-46l16-16v-23l19-19h20"/>
+        <g data-start="510">
+          <path d="M-43 7H-78L-112 41V66"/>
+          <path data-tip="" d="M-43 11H-76L-108 43V66"/>
+          <path d="M-43 15H-74L-104 45V66"/>
+          <path d="M-43 19H-72L-100 47V66"/>
         </g>
-        <g data-start="485">
-          <path d="M170 296Q144 295 117 296L83 262H63" stroke-width="1"/>
-          <path d="M170 302h-56l-33-33H65"/>
-          <path d="M170 308h-59l-32-32H65"/>
+        <g data-start="445">
+          <path d="M-29-43V-58L-43-72V-85"/>
+          <path data-tip="" d="M-25-43V-60L-39-74V-85"/>
+          <path d="M-21-43V-62L-35-76V-85"/>
+          <path d="M-17-43V-64L-31-78V-85"/>
         </g>
-        <g data-start="590">
-          <path d="M380 307h46l32-32h31l36 36"/>
-          <path d="M380 313h49l32-32h25l36 36"/>
-          <path d="M380 319Q408 320 433 319L465 287H483L518 322" stroke-width=".7"/>
+        <g data-start="580">
+          <path data-tip="" d="M-5-43V-72L5-82V-100L16-111H72"/>
+          <path d="M-1-43V-70L9-80V-98L18-107H72"/>
+          <path d="M3-43V-68L13-78V-96L20-103H72"/>
+          <path d="M7-43V-66L17-76H49L56-83H72"/>
         </g>
-        <g data-start="765">
-          <path d="M380 379h34l44 44v70l29 29"/>
-          <path d="M380 385H412L453 426Q452 459 453 496L484 527" stroke-width="1"/>
-          <path d="M380 391h28l38 38v70l35 35"/>
+        <g data-start="405">
+          <path d="M43-29H49L85-65H103"/>
+          <path d="M43-25H51L87-61H103"/>
+          <path data-tip="" d="M43-21H53L89-57H103"/>
+          <path d="M43-17H55L91-53H103"/>
+          <path d="M43-13H57L93-49H103"/>
         </g>
-        <g data-start="715">
-          <path d="M170 389h-18l-51 51v48"/>
-          <path d="M170 395h-15l-48 48v45"/>
-          <path d="M170 401H159L114 446Q113 465 114 488" stroke-width="1"/>
+        <g data-start="475">
+          <path data-tip="" d="M43-1H77L91-15H118"/>
+          <path d="M43 3H79L93-11H118"/>
+          <path d="M43 7H81L95-7H118"/>
         </g>
-        <g data-start="635">
-          <path d="M310 461V510L345 545V593L334 604Q335 628 334 647" stroke-width="1"/>
-          <path d="M316 461v45l36 36v54l-12 12v39"/>
-          <path d="M322 461v42l36 36v60l-12 12v38"/>
+        <g data-start="550">
+          <path d="M43 19H64L87 42H124"/>
+          <path d="M43 23H62L85 46H124"/>
+          <path d="M43 27H60L83 50H124"/>
+          <path data-tip="" d="M43 31H58L81 54H124"/>
         </g>
-        <g data-start="575">
-          <path d="M218 252V231L172 185"/>
+        <g data-start="600">
+          <path d="M27 43V57L47 77V108"/>
+          <path data-tip="" d="M23 43V59L43 79V108"/>
+          <path d="M19 43V61L39 81V108"/>
+          <path d="M15 43V63L35 83V108"/>
         </g>
-        <g data-start="525">
-          <path d="M379 355H432"/>
-        </g>
-        <g data-start="660">
-          <path d="M277 460V491L260 508V536"/>
-        </g>
-      </g>
-      <g class="pcb-signals" stroke="#db3832" stroke-width="1.5">
-        <g data-start="467">
-          <path data-tip="" d="M278 249V141l30-30h74"/>
-          <path d="M284 249V144l27-27h71"/>
-          <path d="M290 249V147l24-24h68"/>
-        </g>
-        <g data-start="515">
-          <path data-tip="" d="M168 344h-31l-28 28H75"/>
-          <path d="M168 350h-28l-28 28H75"/>
-          <path d="M168 356h-25l-28 28H75"/>
-        </g>
-        <g data-start="570">
-          <path data-tip="" d="M253 463v36l-24 24v116"/>
-          <path d="M259 463v39l-24 24v113"/>
+        <g data-start="380">
+          <path d="M-5 43V65L-20 80V99"/>
+          <path d="M-9 43V63L-24 78V99"/>
+          <path data-tip="" d="M-13 43V61L-28 76V99"/>
+          <path d="M-17 43V59L-32 74V99"/>
         </g>
         <g data-start="645">
-          <path data-tip="" d="M382 403h16l38 38v67l29 29h31"/>
-          <path d="M382 409h13l35 35v67l32 32h34"/>
+          <path d="M-43-29H-59L-95-65H-120V-96"/>
+          <path data-tip="" d="M-43-25H-61L-97-61H-124V-96"/>
+          <path d="M-43-21H-63L-99-57H-128V-96"/>
         </g>
       </g>
-      <!-- Meet at the four corners as the engraving reaches the outer edges. -->
-      <g class="pcb-rim" stroke-width="1.35">
-        <g data-start="1280">
-          <path data-tip="" d="M282 44Q264 43 236 44T179 44T132 44T87 44T39 44L29 54"/>
-          <path d="M282 44Q311 45 337 44T392 44T433 44T477 44T529 44L541 56" stroke-width="1.2"/>
+      <g class="pcb-rim" stroke-width="1.15">
+        <g data-start="1170">
+          <path d="M0-136H-101L-145-105V0"/>
+          <path data-tip="" d="M0-136H101L145-105V0"/>
         </g>
-        <g data-start="1210">
-          <path d="M29 350Q28 333 29 302T29 241T29 194T29 142T29 101T29 54" stroke-width="1.5"/>
-          <path data-tip="" d="M29 350Q30 374 29 401T29 443T29 507T29 550T29 604T29 647T29 678"/>
-        </g>
-        <g data-start="1310">
-          <path d="M554 354Q555 331 554 305L565 291Q564 252 565 229T565 168L541 144Q540 121 541 95T541 56"/>
-          <path data-tip="" d="M554 354Q553 372 554 407T554 452T554 498L524 528Q525 546 524 580T524 629T524 674" stroke-width="1.2"/>
-        </g>
-        <g data-start="1320">
-          <path d="M235 688Q205 687 180 688T121 688T76 688T39 688L29 678"/>
-          <path data-tip="" d="M235 688Q255 689 282 688T344 688T391 688T453 688T510 688L524 674" stroke-width="1.5"/>
+        <g data-start="1290">
+          <path data-tip="" d="M0 136H-101L-145 105V0"/>
+          <path d="M0 136H101L145 105V0"/>
         </g>
       </g>
       <g class="pcb-details">
-        <!-- Datum lines through the fixing holes. -->
-        <g opacity=".33" stroke-width=".8">
-          <path d="M0 71H592M0 660H592M57 0V708M508 0V708" stroke-dasharray="20 5 3 5"/>
-          <path d="M57 695H501M49 703l16-16m435 16 16-16M11 71v589M5 77l12-12M5 666l12-12"/>
-          <path d="M-9 356h625M275 0v720" stroke-width=".65" stroke-dasharray="6 6"/>
-        </g>
-        <g>
-          <use href="#pcb-bore" x="57" y="71"/><use href="#pcb-bore" x="508" y="71"/>
-          <use href="#pcb-bore" x="57" y="660"/><use href="#pcb-bore" x="501" y="660"/>
-          <g fill="var(--stock,black)">
-            <use href="#pcb-port" x="103" y="20"/>
-            <use href="#pcb-port" transform="translate(584 181) rotate(90)"/>
-            <use href="#pcb-port" transform="translate(476 696) rotate(180)"/>
-            <rect x="226" y="32" width="64" height="32" rx="7"/>
-            <rect x="231" y="37" width="54" height="22" rx="6"/>
-            <path d="M240 48h36" stroke-dasharray="2 4"/>
-            <path d="M364 23h73v62h-73zM369 27h63v52h-12V59h-39v20h-12zM381 86v9m7-9v9m7-9v9m7-9v9m7-9v9m7-9v9"/>
+        <path d="M-99-131H99L140-102V102L99 131H-99L-140 102V-102Z" opacity=".65" stroke-width=".52"/>
+        <use href="#boss" x="-110" y="-116"/><use href="#boss" x="110" y="-116"/>
+        <use href="#boss" x="-110" y="116"/><use href="#boss" x="110" y="116"/>
+        <use href="#socket-strip" transform="translate(-126 0) rotate(90)"/>
+        <use href="#socket-strip" transform="translate(125 -7) rotate(90)"/>
+        <use href="#socket-strip" x="47" y="-120"/>
+        <use href="#socket-strip" x="48" y="113"/>
+        <use href="#connector" x="-65" y="127"/>
+        <use href="#memory" x="-37" y="-96"/>
+        <use href="#memory" x="-27" y="109"/>
+        <use href="#memory" transform="translate(114 -60) rotate(90)"/>
+        <use href="#memory" x="-99" y="77"/>
+        <g stroke="#b9b5ad">
+          <use href="#passives" x="-92" y="-88"/><use href="#passives" x="-92" y="-69"/>
+          <use href="#passives" x="-71" y="-121"/><use href="#passives" x="-44" y="-121"/>
+          <use href="#passives" x="22" y="-63"/><use href="#passives" x="74" y="77"/>
+          <use href="#passives" x="-81" y="32"/><use href="#passives" x="-81" y="50"/>
+          <use href="#passives" x="81" y="13"/>
+          <use href="#vias" x="74" y="-90"/><use href="#vias" x="74" y="-97"/>
+          <use href="#vias" x="-93" y="-8"/><use href="#vias" x="-93" y="-1"/>
+          <use href="#vias" x="-69" y="90"/><use href="#vias" x="-69" y="97"/>
+          <use href="#vias" x="65" y="64"/><use href="#vias" x="65" y="98"/>
+          <use href="#vias" x="110" y="72"/><use href="#vias" x="110" y="79"/>
+          <g fill="#080808">
+            <circle cx="124" cy="42" r="1.45"/><circle cx="124" cy="46" r="1.45"/>
+            <circle cx="124" cy="50" r="1.45"/><circle cx="124" cy="54" r="1.45"/>
           </g>
-          <use href="#pcb-header" transform="translate(65 167) rotate(90)"/>
-          <use href="#pcb-header" x="152" y="647"/>
+          <path d="M72-111V-103M72-83H84L92-75M75 92H96L111 107M-77 80L-58 61V34M-126 96H-98L-76 118"/>
+          <path d="M-92-113V-101H-67V-61L-55-49V-40M-88-113V-105H-63V-63L-51-51V-40"/>
+          <path d="M-52 41V61L-40 73M-48 41V59L-36 71M-44 41V57L-32 69"/>
         </g>
-        <g>
-          <use href="#pcb-four" x="402" y="224"/><use href="#pcb-four" x="402" y="238"/>
-          <use href="#pcb-four" x="107" y="242"/><use href="#pcb-four" x="178" y="570"/>
-          <use href="#pcb-four" x="451" y="105"/><use href="#pcb-four" x="414" y="601"/>
-          <use href="#pcb-four" transform="translate(66 492) rotate(90)"/>
-        </g>
-        <g opacity=".84">
-          <use href="#pcb-bank" x="200" y="157"/><use href="#pcb-bank" x="476" y="167"/>
-          <use href="#pcb-bank" x="492" y="428"/><use href="#pcb-bank" x="47" y="412"/>
-          <use href="#pcb-bank" x="510" y="349"/><use href="#pcb-bank" x="172" y="480"/>
-          <use href="#pcb-bank" x="388" y="484"/><use href="#pcb-bank" x="413" y="484"/>
-          <use href="#pcb-bank" transform="translate(152 593) rotate(90)"/>
-          <use href="#pcb-bank" transform="translate(354 71) rotate(90)"/>
-          <use href="#pcb-bank" transform="translate(170 315) rotate(90)"/>
-          <use href="#pcb-bank" transform="translate(475 550) rotate(90)"/>
-        </g>
+        <path d="M-101-133H101M-142-103V103" stroke="#eee7db" opacity=".25" stroke-width="1.6"/>
+        <path d="M-101 133H101M142-103V103" stroke="#eee7db" opacity=".18" stroke-width="1.3"/>
+        <path class="board-light" d="M-13-135H13" stroke="#ef392e" stroke-width="4"/>
+        <path d="M114-91H126M114 94H126M120 88V100" stroke="#ef4638" stroke-width="2"/>
       </g>
     </g>
+    </g>
+    <!-- Leave the mounting template in the drawing when the board lifts out. -->
+    <g class="footprint" stroke="#ddd8cd" opacity=".32">
+      <use href="#outline" stroke-dasharray="4 4"/>
+      <use href="#mount" x="-110" y="-116"/><use href="#mount" x="110" y="-116"/>
+      <use href="#mount" x="-110" y="116"/><use href="#mount" x="110" y="116"/>
+      <path d="M-36-36H36V36H-36ZM-15 0H15M0-15V15"/>
+    </g>
+    <g class="datums" stroke-width=".5" opacity=".54">
+      <path d="M-159-116H159M-159 116H159M-110-154V154M110-154V154" stroke-dasharray="7 3 1 3" opacity=".42"/>
+      <path d="M-162 0H-150M150 0H162M0-156V-143M0 143V156"/>
+    </g>
   </svg>
+</label>
+<button type="button" id="replay" class="replay" aria-label="Replay laser engraving" disabled>
+  <span class="replay-label" aria-hidden="true">
+    <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M3 3v5h5M3 8a6.35 6.35 0 1 1 1 5"/>
+    </svg>
+    Replay
+  </span>
 </button>
 <div class="credits">
 <a href="https://ubcbiztech.com/">Organized by<img class="logo" src="biztech-logo.svg" alt="UBC BizTech"></a>
@@ -246,10 +252,9 @@
 <section id="about" aria-labelledby="about-heading">
   <h2 id="about-heading">About ForgeHacks</h2>
   <div class="about-intro">
-    <p>Join 400 students at UBC to build a working prototype in 36 hours.</p>
-    <p>Bring your team or find one on Friday. No hardware experience needed.</p>
+    <p>Join 400 students building hardware at UBC. Bring a team or find one on Friday.</p>
   </div>
-  <div class="assembly">
+  <button type="button" class="assembly" disabled aria-label="Pull apart BizBot">
     <svg
       class="bizbot"
       viewBox="0 0 760 570"
@@ -257,16 +262,21 @@
       stroke="currentColor"
       stroke-width="2"
       stroke-linejoin="round"
-      role="img"
-      aria-label="Assembly drawing of BizBot’s faceplate, circuit board and casing"
+      aria-hidden="true"
     >
       <!-- All three planes share the same mounting points. A step along the
        mounting axis projects to (0.86, -0.4) in the drawing. -->
       <defs>
-        <path id="pcb" d="M-101-136H101L145-105V105L101 136H-101L-145 105V-105Z"/>
+        <linearGradient id="enclosure" x1="0" y1="0" x2=".92" y2=".72">
+          <stop stop-color="#343737"/><stop offset=".42" stop-color="#191b1b"/><stop offset="1" stop-color="#111213"/>
+        </linearGradient>
+        <linearGradient id="glass" x2=".95" y2=".85">
+          <stop stop-color="#242626"/><stop offset=".44" stop-color="#101212"/>
+          <stop offset=".45" stop-color="#080909"/><stop offset="1" stop-color="#070808"/>
+        </linearGradient>
         <path id="shell" d="M-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114L100 142Q80 156 48 156H-48Q-80 156-100 142L-140 114Q-164 97-164 62V-62Q-164-97-140-114L-100-142Q-80-156-48-156Z"/>
         <path id="seam" d="M-100-142Q-80-156-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114"/>
-        <path id="screen" d="M-138 32L-130-9C-116-78-73-99 0-99S116-78 130-9L138 32Q151 101 84 101H-84Q-151 101-138 32Z"/>
+        <path id="screen" d="M-138 26L-130-9C-116-78-73-99 0-99S116-78 130-9L138 26Q151 85 84 85H-84Q-151 85-138 26Z"/>
         <g id="socket" stroke-width="1.4">
           <circle r="9" fill="#141617"/>
           <circle r="5.5" fill="#080909"/>
@@ -284,7 +294,10 @@
         <g id="bolt">
           <path d="m-8-11 9-6.3a13.6 13.6 0 0 1 16 22L8 11Z" fill="#222526"/>
           <circle r="13.6" fill="#101112"/>
-          <path d="M0-7 6-3.5V3.5L0 7-6 3.5V-3.5Z"/>
+          <g class="drive">
+            <path d="M0-7 6-3.5V3.5L0 7-6 3.5V-3.5Z"/>
+            <path d="M0-9V-12" stroke="#ff5543" stroke-width="3"/>
+          </g>
         </g>
         <g id="socket-pair">
           <use href="#socket" x="-110" y="116"/>
@@ -293,16 +306,6 @@
         <g id="vent" stroke="#929797" stroke-width="1.35">
           <rect x="-6" y="-45" width="12" height="90" rx="6" fill="#090a0a"/>
           <path d="M-2 43V-35Q-2-42 4-41"/>
-        </g>
-        <g id="ic" stroke-width="1.25">
-          <path d="M-24-14H24M-24 14H24" stroke-width="6" stroke-dasharray="2.4 2.6"/>
-          <rect x="-26" y="-11" width="52" height="22" rx="2" fill="#0c0e0e"/>
-          <path d="M-21-6H21M-21-2H3" opacity=".5"/>
-          <circle cx="-19" cy="5" r="1.5"/>
-        </g>
-        <g id="pads">
-          <circle r="4"/><circle cx="13" r="4"/><circle cx="26" r="4"/>
-          <circle cx="39" r="4"/><circle cx="52" r="4"/><circle cx="65" r="4"/>
         </g>
         <g id="aerial">
           <path d="M-10-65V-149Q-10-156-5-160L4-166Q19-174 19-159V-69Z" fill="#242728"/>
@@ -315,7 +318,7 @@
         <g stroke="#acb1b1" stroke-width="1.1" opacity=".5">
           <path stroke-dasharray="17 6 3 6" d="M0 463.6 760 110.1"/>
           <path stroke-dasharray="5 7" d="M44 248.1 471.4 49.3M233 314.4 660.6 115.5M41 483.4 471.4 283.3M231 549.2 660.6 349.4"/>
-          <path d="M14 252v-18h20M671 371h23v-23M119 510v36m-18-18h36M705 30v36m-18-18h36"/>
+          <path d="M6 237v-18h20M671 371h23v-23M119 510v36m-18-18h36M705 30v36m-18-18h36"/>
         </g>
       </g>
       <g class="housing">
@@ -338,25 +341,8 @@
         </g>
       </g>
       <g class="board">
-        <g transform="matrix(.86 .3 0 1 424 266.4)">
-          <use href="#pcb" x="6" y="-4.2" fill="#25292a"/>
-          <use href="#pcb" fill="#101313"/>
-          <use href="#socket-pair"/>
-          <use href="#socket-pair" transform="scale(1 -1)"/>
-          <g stroke="#939999" stroke-width="1.4">
-            <path d="M-125-75h36l25 25h37l19 19h40v42h45l18-18h27M-125-69h33l25 25h37l19 19h37v42h54l18-18h24M-125-63h30l25 25h37l19 19h34v42h63l18-18h21"/>
-            <path d="M-26-110h30l19 19h54l23 23v18M-26-104H1l19 19h54l20 20v15M-26-98h24l19 19h54l17 17v12M22-43v-12h43l13 13v16M28-38v-11h34l10 10v13"/>
-            <path d="M17 42v26l20 20v26M24 42v23l20 20v29M31 42v20l20 20v32M52 38v20l17 17h26l17 17M52 31h20l19 19h24m-61 53h23l14-14"/>
-            <use href="#pads" x="14" y="-119"/><use href="#pads" x="14" y="-106"/>
-            <use href="#pads" transform="translate(131 9) rotate(90)"/>
-            <use href="#pads" x="-52" y="115"/>
-          </g>
-          <use href="#ic" x="-57" y="-103"/>
-          <use href="#ic" transform="translate(105 -29) rotate(90)"/>
-          <use href="#ic" x="14" y="46"/>
-          <use href="#ic" x="69" y="77"/>
-          <path d="M114-77h15m-15 7h15M116 86v10m-5-5h10" stroke="var(--signal)" stroke-width="3"/>
-          <circle cx="73" cy="-12" r="4"/><circle cx="58" cy="-12" r="4"/>
+        <g class="board-placement" transform="matrix(.86 .3 0 1 424 266.4)">
+          <use href="#controller" color="#dbd5ca"/>
         </g>
       </g>
       <!-- Cut off the threads at the two socket centers as the screws seat. -->
@@ -375,17 +361,18 @@
           <use href="#seam" transform="translate(9 -6.3)" stroke="#929797" stroke-width="1.1"/>
           <path d="M-48-156l32-22.4M48-156l32-22.4M140-114l32-22.4M140 114l32-22.4" stroke="#9ba09e" stroke-width="1.3"/>
           <path d="M-14-166h48m-42-5h48" stroke="#7c8283" stroke-width="1.4"/>
-          <use href="#shell" fill="#121415"/>
+          <use href="#shell" fill="url(#enclosure)"/>
           <use href="#shell" transform="scale(.964)" stroke="#878d8c" stroke-width="1.1"/>
-          <use href="#screen" transform="translate(0 5) scale(1.05 1.07)" fill="#252828"/>
-          <use href="#screen" transform="translate(0 5)" fill="#080909"/>
-          <use href="#screen" transform="translate(0 5) scale(.964 .95)" stroke="#777d7e" stroke-width="1.1"/>
+          <use href="#screen" transform="scale(1.05 1.07)" fill="#252828"/>
+          <use href="#screen" fill="url(#glass)"/>
+          <use href="#screen" transform="scale(.964 .95)" stroke="#777d7e" stroke-width="1.1"/>
           <!-- BizBot's display -->
-          <g stroke="none" fill="currentColor">
-            <circle cx="-57" cy="6" r="11"/><circle cx="57" cy="6" r="11"/>
+          <g class="display-eyes" stroke="none" fill="currentColor">
+            <circle cx="-57" cy="0" r="11"/><circle cx="57" cy="0" r="11"/>
           </g>
-          <path d="M-17 37Q0 56 17 37" stroke-width="6" stroke-linecap="round"/>
-          <path d="M-12-129H12" stroke="var(--signal)" stroke-width="5"/>
+          <path class="display-smile" pathLength="1" d="M-17 31Q0 50 17 31" stroke-width="6" stroke-linecap="round"/>
+          <path d="M-14-129H14" stroke="#090909" stroke-width="9"/>
+          <path class="pilot" d="M-12-129H12" stroke="#ff4839" stroke-width="5"/>
           <path d="M-27 132H27" stroke="#929797" stroke-width="5" stroke-dasharray="2 4"/>
           <use href="#socket-pair"/>
           <use href="#socket-pair" transform="scale(1 -1)"/>
@@ -410,19 +397,46 @@
         </g>
       </g>
     </svg>
-  </div>
+    <span class="assembly-action" aria-hidden="true">
+      <svg viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M6 12h24" stroke-dasharray="2 3" opacity=".55"/>
+        <path class="jaw" d="m9 6-6 6 6 6"/>
+        <path class="jaw" d="m27 6 6 6-6 6"/>
+      </svg>
+      <span>Pull apart</span>
+    </span>
+  </button>
   <dl class="resources">
     <div>
-      <dt>Hardware library</dt>
-      <dd>Borrow microcontrollers, sensors, and motors for your project.</dd>
+      <dt>
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M11 15l4-4h22v26H11zM16 16h16v16H16z"/>
+          <path d="M16 5v6m5-6v6m6-6v6m5-6v6M16 37v6m5-6v6m6-6v6m5-6v6M5 16h6m-6 5h6m-6 6h6m-6 5h6M37 16h6m-6 5h6m-6 6h6m-6 5h6"/>
+          <path class="hot" d="M19 19h3v3h-3z"/>
+        </svg>
+        Hardware library
+      </dt>
+      <dd>Borrow sensors, motors and microcontrollers.</dd>
     </div>
     <div>
-      <dt>3D printing</dt>
-      <dd>Design and print custom parts on-site.</dd>
+      <dt>
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M17 4v10h14V4M14 4h20M17 8h14M12 14h24v8H12zM17 22l5 7h4l5-7M5 42h38M8 38h32M8 34h8"/>
+          <path class="hot" d="M24 30v4h-7"/>
+        </svg>
+        3D printing
+      </dt>
+      <dd>Print custom parts on site.</dd>
     </div>
     <div>
-      <dt>Workshops &amp; mentorship</dt>
-      <dd>Learn CAD and electronics or get help debugging your build.</dd>
+      <dt>
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M8 42l12-12m5-5 5-5M17.5 28 6 39l3 3 11.5-11M26 17l2.5-7L37 5l6 6-5 8.5-7 2.5zM30 14l6-6m-2 10 6-6M10 6l6 3 1 5 11 11m-3 3L14 17l-5-1-3-6zM22 30l8-8"/>
+          <path class="hot" d="M25 29l4-4 13 13-4 4z"/>
+        </svg>
+        Workshops &amp; mentors
+      </dt>
+      <dd>Learn CAD and electronics, or get help with your build.</dd>
     </div>
   </dl>
 </section>
@@ -437,14 +451,13 @@
     <div class="sponsor-tier title-tier" role="group" aria-label="Title sponsor">
       <a class="brand-link" href="https://qnx.software/en">
         <span class="sponsor-mark qnx-mark">
-          <svg class="dial-ticks" aria-hidden="true" viewBox="-300 -300 600 600" preserveAspectRatio="xMidYMid slice" fill="none">
-            <g class="dial-scale" stroke="currentColor">
-              <circle r="273" pathLength="120" stroke-opacity=".42" stroke-width="10" stroke-dasharray=".075 .925" stroke-dashoffset=".0375"/>
-              <circle r="268" pathLength="24" stroke-opacity=".68" stroke-width="20" stroke-dasharray=".02 .98" stroke-dashoffset=".01"/>
+          <svg class="dial" viewBox="-300 -300 600 600" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M286 0h14m-586 0h-14" transform="rotate(15)" stroke-width="1.7" opacity=".8"/>
+            <g class="dial-scale">
+              <circle r="273" pathLength="120" opacity=".78" stroke-width="10" stroke-dasharray=".12 .88" stroke-dashoffset=".06"/>
+              <circle r="268" pathLength="24" opacity=".94" stroke-width="20" stroke-dasharray=".028 .972" stroke-dashoffset=".014"/>
+              <path d="M250 0h28M-250 0h-28" transform="rotate(-15)" stroke="var(--signal)" stroke-width="4.5"/>
             </g>
-          </svg>
-          <svg class="dial-scale" aria-hidden="true" viewBox="-300 -300 600 600">
-            <path d="M250 0h28M-250 0h-28" transform="rotate(-15)" stroke="var(--signal)" stroke-width="4.5"/>
           </svg>
           <img src="qnx.svg" alt="QNX">
         </span>
@@ -457,7 +470,7 @@
       <a class="brand-link" href="https://tenstorrent.com/"><span class="sponsor-mark tenstorrent"><img src="logos/tenstorrent.svg" alt="Tenstorrent"></span></a>
     </div>
     <div class="sponsor-tier silver-tier" role="group" aria-label="Silver sponsors">
-      <a class="brand-link" href="https://www.tesla.com/"><span class="sponsor-mark tesla"><img src="logos/tesla.svg" alt="Tesla AP"></span></a>
+      <a class="brand-link" href="https://www.tesla.com/"><span class="sponsor-mark tesla"><img src="logos/tesla.svg" alt="Tesla"></span></a>
       <a class="brand-link" href="https://modal.com/"><span class="sponsor-mark modal-lockup-on-dark"><img src="logos/modal-lockup-on-dark.svg" alt="Modal"></span></a>
     </div>
     <div class="sponsor-tier bronze-tier" role="group" aria-label="Bronze sponsors">
@@ -476,7 +489,32 @@
   </div>
 </section>
 <section id="schedule" aria-labelledby="schedule-heading">
-  <h2 id="schedule-heading">Schedule</h2>
+  <div class="schedule-head">
+    <h2 id="schedule-heading">Schedule</h2>
+    <div class="build-window" data-origin="2027-02-26T16:00-07:00" role="group" aria-label="36-hour build from Friday at 10 PM until submissions close Sunday at 10 AM">
+      <div class="build-bounds" aria-hidden="true">
+        <span>Fri 10 PM</span><span>36h build</span><span>Sun 10 AM</span>
+      </div>
+      <div class="clock-readout" aria-hidden="true">
+        <span class="clock-stamp"></span><span class="clock-event"></span>
+      </div>
+      <!-- One division per hour from Friday 4 PM to Sunday 4 PM. -->
+      <svg viewBox="0 0 480 48" fill="none" aria-hidden="true" preserveAspectRatio="none">
+        <path class="clock-day" d="M0 0H480V48H0Z" fill="var(--accent)" stroke="none"/>
+        <g class="clock-grid">
+          <path d="M0 32H480M60 2V47M420 2V47" stroke-dasharray="2 3"/>
+          <path d="M80 4V47M320 4V47"/>
+          <path d="M0 42H480" stroke-width="6" stroke-dasharray="1 9" stroke-dashoffset=".5"/>
+          <path d="M20 39V48M80 39V48M140 39V48M200 39V48M260 39V48M320 39V48M380 39V48M440 39V48"/>
+        </g>
+        <g class="clock-span">
+          <path d="M60 21H420" stroke-dasharray="1 4" stroke-width="14"/>
+        </g>
+        <path class="clock-level" d="M0 32H56L60 28V12L64 8H416L420 12V28L424 32H480" pathLength="1"/>
+      </svg>
+      <span aria-hidden="true" class="clock-cursor"></span>
+    </div>
+  </div>
   <div class="timetable">
     <div class="day-picker" role="radiogroup" aria-label="Schedule day">
       <label class="day-option">
@@ -520,7 +558,7 @@
         <time datetime="2027-02-28">Feb 28</time>
       </label>
     </div>
-    <div class="day-program" aria-live="polite" style="grid-template-rows: auto repeat(7, auto)">
+    <div class="day-program" id="day-program">
       <div class="schedule-day" id="events-2027-02-26">
         <h3>
           Friday
@@ -528,31 +566,31 @@
         </h3>
         <ol aria-label="Friday">
           <li>
-            <span class="event-time">5 PM</span>
+            <time class="event-time" datetime="2027-02-26T17:00-07:00">5 PM</time>
             <span class="event-title">Check-in &amp; sponsor booths</span>
           </li>
           <li>
-            <span class="event-time">6 PM</span>
+            <time class="event-time" datetime="2027-02-26T18:00-07:00">6 PM</time>
             <span class="event-title">Team formation</span>
           </li>
           <li>
-            <span class="event-time">7 PM</span>
+            <time class="event-time" datetime="2027-02-26T19:00-07:00">7 PM</time>
             <span class="event-title">Dinner</span>
           </li>
           <li>
-            <span class="event-time">8 PM</span>
+            <time class="event-time" datetime="2027-02-26T20:00-07:00">8 PM</time>
             <span class="event-title">Opening ceremony</span>
           </li>
           <li>
-            <span class="event-time">8:30 PM</span>
+            <time class="event-time" datetime="2027-02-26T20:30-07:00">8:30 PM</time>
             <span class="event-title">CAD workshop</span>
           </li>
           <li>
-            <span class="event-time">9:15 PM</span>
+            <time class="event-time" datetime="2027-02-26T21:15-07:00">9:15 PM</time>
             <span class="event-title">Electronics workshop</span>
           </li>
           <li class="milestone">
-            <span class="event-time">10 PM</span>
+            <time class="event-time" datetime="2027-02-26T22:00-07:00">10 PM</time>
             <span class="event-title">Build starts</span>
           </li>
         </ol>
@@ -568,7 +606,7 @@
             <span class="event-title">Build time &amp; mentorship</span>
           </li>
           <li>
-            <span class="event-time">8 AM</span>
+            <time class="event-time" datetime="2027-02-27T08:00-07:00">8 AM</time>
             <span class="event-title">Breakfast</span>
           </li>
           <li>
@@ -576,11 +614,11 @@
             <span class="event-title">Optional workshops</span>
           </li>
           <li>
-            <span class="event-time">Noon</span>
+            <time class="event-time" datetime="2027-02-27T12:00-07:00">Noon</time>
             <span class="event-title">Lunch</span>
           </li>
           <li>
-            <span class="event-time">6 PM</span>
+            <time class="event-time" datetime="2027-02-27T18:00-07:00">6 PM</time>
             <span class="event-title">Dinner</span>
           </li>
         </ol>
@@ -592,31 +630,31 @@
         </h3>
         <ol aria-label="Sunday">
           <li>
-            <span class="event-time">8 AM</span>
+            <time class="event-time" datetime="2027-02-28T08:00-07:00">8 AM</time>
             <span class="event-title">Breakfast</span>
           </li>
           <li class="milestone">
-            <span class="event-time">9 AM</span>
+            <time class="event-time" datetime="2027-02-28T09:00-07:00">9 AM</time>
             <span class="event-title">3D printing cutoff</span>
           </li>
           <li class="milestone">
-            <span class="event-time">10 AM</span>
+            <time class="event-time" datetime="2027-02-28T10:00-07:00">10 AM</time>
             <span class="event-title">Submissions due</span>
           </li>
           <li>
-            <span class="event-time">11 AM</span>
+            <time class="event-time" datetime="2027-02-28T11:00-07:00">11 AM</time>
             <span class="event-title">Demos &amp; judging</span>
           </li>
           <li>
-            <span class="event-time">1 PM</span>
+            <time class="event-time" datetime="2027-02-28T13:00-07:00">1 PM</time>
             <span class="event-title">Lunch</span>
           </li>
           <li>
-            <span class="event-time">2 PM</span>
+            <time class="event-time" datetime="2027-02-28T14:00-07:00">2 PM</time>
             <span class="event-title">Awards</span>
           </li>
           <li>
-            <span class="event-time">3 PM</span>
+            <time class="event-time" datetime="2027-02-28T15:00-07:00">3 PM</time>
             <span class="event-title">Equipment return</span>
           </li>
         </ol>
@@ -625,25 +663,156 @@
   </div>
 </section>
 <section id="faq" aria-labelledby="faq-heading">
-  <h2 id="faq-heading">FAQ</h2>
-  <a class="faq-contact" href="mailto:danielz@ubcbiztech.com">Ask the team<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 14 14 2M3 2h11v11"></path></svg></a>
-  <div class="faq-list">
-<details><summary>How do I apply?</summary><p>Applications aren’t linked yet. Save the date and follow <a href="https://instagram.com/ubcbiztech/">UBC BizTech</a> for announcements.</p></details>
-<details><summary>Can I come without a team?</summary><p>There’s a team formation session on Friday from 6 to 7 PM. Bring a project idea or find a group that could use your skills.</p></details>
-<details><summary>What if I’m new to hardware?</summary><p>Friday’s introductory CAD and electronics workshops come before the build starts. You can also contribute by writing software, designing the enclosure or testing the prototype.</p></details>
-<details><summary>What can we build?</summary><p>Choose a physical problem you can demonstrate. Try a rover that steers around obstacles, a solar tracker or an instrument you can play with one hand.</p></details>
-<details><summary>When do we submit?</summary><p>Submit by 10 AM Sunday. You’ll have an hour to set up before the showcase and judging begin.</p></details></div></section>
+  <div class="faq-aside">
+    <h2 id="faq-heading">FAQ</h2>
+    <a class="faq-contact" href="mailto:danielz@ubcbiztech.com">Ask the team<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 14 14 2M3 2h11v11"></path></svg></a>
+    <button type="button" class="faq-switch" aria-label="Show all answers" aria-controls="answers" disabled>
+    <svg class="faq-key" viewBox="0 -16 260 352" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <!-- Datum lines and the lower housing. -->
+      <g stroke="#656562" stroke-width=".9">
+        <path stroke-dasharray="4 5" d="M34 89v175M226 79v170M142 100v184M130 4v324"/>
+        <path d="M17 45h14m-7-7v14M218 277h14m-7-7v14M24 138l-10 7m222-21 10-7M17 270l34 14m160-91 39 17"/>
+      </g>
+      <g fill="#121212">
+        <path d="M87 269v34l7 3 5-4v-33m-5 37v-30M168 268v35l8 3 5-4v-34m-5 38v-30"/>
+        <path d="M115 273v47q16 10 32 0v-47m-32 41q16 10 32 0"/>
+        <path d="M43 252v12l98 42 76-53v-12M141 305v-19" fill="#191918"/>
+        <path d="M34 246v11l108 46 84-58v-11M142 303v-11"/>
+        <g transform="matrix(1 .43 -.777 .54 130 240)">
+          <rect x="-54" y="-54" width="108" height="108" rx="2" fill="#242422"/>
+          <rect x="-50" y="-50" width="100" height="100" rx="2" stroke="#888884"/>
+          <path d="M-44-44h88v88h-88Z" fill="#0a0a0a"/>
+          <circle r="34" stroke="#737371"/>
+          <circle r="25" stroke="#737371"/>
+          <path d="M-44 13h-7m7-26h-7M44 13h7m-7-26h7M-13 44v7m26-7v7"/>
+        </g>
+        <path d="M51 226v17l90 39 68-48v-19l-90-38Z" fill="#121212"/>
+        <path d="M141 282v-18l68-49M51 226l90 38M57 231v10l78 34v-10m13-3v10l55-39v-10" stroke="#757574"/>
+        <g transform="matrix(1 .43 -.777 .54 130 221)">
+          <rect x="-44" y="-44" width="88" height="88" rx="2" fill="#20201f"/>
+          <rect x="-36" y="-36" width="72" height="72" rx="4" fill="#0a0a0a"/>
+          <path d="M-36 36v-19h72v19M-36 17v-53" stroke="#757574"/>
+          <circle r="26" fill="#161615"/>
+          <circle r="21" fill="#080808" stroke="#929290"/>
+          <path d="M-42 9h5v-18h-5ZM42 9h-5v-18h5Z"/>
+          <path d="M-28 38v4h12v-4Zm44 0v4h12v-4Z" stroke="#ff4242" fill="#be2225"/>
+        </g>
+        <path d="M78 238v14l15 6v-14m72 6v14l12-8v-14" fill="#1d1d1d"/>
+        <path d="m81 244 9 4m78 5 6-4" stroke="#a19f98"/>
+      </g>
+      <!-- Spring, slider and cross stem. -->
+      <g class="faq-coil" stroke-width="2.5">
+        <path d="M110 215c0 12 40 7 40-3 0-9-40-9-40-1s40 4 40-6-40-9-40-1 40 4 40-6-40-9-40-1 40 4 40-6-40-9-40-1 40 4 40-6-40-9-40-1"/>
+      </g>
+      <g class="faq-stem" stroke="#ff5252" fill="#451311">
+        <path d="M91 167v10l44 19 34-24v-10l-44-19Z"/>
+        <path d="M91 167l44 19 34-24m-34 24v10"/>
+        <path d="M103 157v11l30 13 24-17v-11l-30-13Z" fill="#641716"/>
+        <path d="M103 157l30 13 24-17m-24 17v11"/>
+        <path d="M110 145v13l13 5 7-5 10 5 10-7v-13Z" fill="#911b1b"/>
+        <g transform="matrix(1 .43 -.777 .54 130 141)" fill="#df2225" stroke="#ff7771">
+          <path d="M-6-17h12v11h11v12H6v11H-6V6H-17V-6H-6Z"/>
+        </g>
+      </g>
+      <!-- Keycap and etched legend. -->
+      <g class="faq-keycap">
+        <g transform="translate(0 -22)">
+          <path d="M52 58q-5 20-15 35-3 7 4 10l94 40q7 3 14-1l72-50q6-4 3-10-12-19-16-34Z" fill="#171716"/>
+          <path d="M143 144q3 0 6-2l72-50q6-4 3-10-12-19-16-34l-69 48Z" fill="#0d0d0d"/>
+          <path d="M37 94q0 2 5 4l93 40q7 3 13-1l72-50q3-2 4-5M138 99l2 39M57 63q-6 21-15 31m162-38q6 18 15 27" stroke="#8e8e89" stroke-width=".9"/>
+          <g transform="matrix(1 .43 -.777 .54 130 55)">
+            <rect x="-45" y="-45" width="90" height="90" rx="6" fill="#232321" stroke-width="2"/>
+            <rect x="-41" y="-41" width="82" height="82" rx="5" fill="#121211" stroke="#96968f" stroke-width="1"/>
+            <path d="M-37-19v-13q0-5 5-5h14m36 74h14q5 0 5-5V19" stroke="#464643"/>
+            <path class="faq-legend" stroke-linecap="round" stroke-width="3.35" d="M-9-24H8M-14-20h27m-30 4h34m-35 4h9m18 0h9m-36 4h9m18 0h9M8-4h9M4 0h11M-1 4h12M-4 8h9M-4 12h8m-8 8h8m-8 4h8"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+    </button>
+  </div>
+  <div class="faq-list" id="answers">
+    <details>
+      <summary>How do I apply?</summary>
+      <p>Applications haven’t opened yet. <a href="ForgeHacks-2027.ics" download="ForgeHacks-2027.ics">Save the date</a> and follow <a href="https://instagram.com/ubcbiztech/">UBC BizTech</a> for updates.</p>
+    </details>
+    <details>
+      <summary>Can I come without a team?</summary>
+      <p>Yes. Meet other hackers looking for teammates on Friday at 6 PM.</p>
+    </details>
+    <details>
+      <summary>What if I’m new to hardware?</summary>
+      <p>Start with Friday’s CAD and electronics workshops. You can also write software or test your team’s prototype.</p>
+    </details>
+    <details>
+      <summary>What can we build?</summary>
+      <p>Build a physical prototype you can demo, like a rover that avoids obstacles or a one-handed instrument.</p>
+    </details>
+    <details>
+      <summary>When do we submit?</summary>
+      <p>Submit by 10 AM on Sunday. Demos and judging start at 11 AM.</p>
+    </details>
+  </div>
+</section>
 <section class="event-reminder" aria-labelledby="event-dates">
   <div>
     <h2 id="event-dates">February 26–28, 2027</h2>
     <p>UBC Vancouver</p>
   </div>
-  <a class="cta calendar" href="https://forgehacks.ubcbiztech.com/ForgeHacks-2027.ics">
+  <a class="cta calendar" href="ForgeHacks-2027.ics" download="ForgeHacks-2027.ics">
     <span>Save the date</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-      <path d="M4 6h16v15H4zM8 3v6m8-6v6M4 11h16m-8 2v6m-3-3h6"></path>
+      <path d="M5 19 19 5M5 5h14v14"></path>
     </svg>
   </a>
+  <!-- The two crops share the exact ink and spacing of the opening print. -->
+  <div class="signature">
+    <div class="word forge-print"><img src="type/stacked.svg?v=forge-2" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
+    <div class="word hack-print"><img src="type/stacked.svg?v=forge-2" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
+    <button type="button" class="replay-gripper" aria-label="Replay the gripper placing the last S" hidden></button>
+    <div class="tool-slide" aria-hidden="true">
+      <div class="word last-cut"><img src="type/stacked.svg?v=forge-2" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
+      <svg class="gripper" viewBox="0 0 132 140" stroke="#d5d4ce" stroke-width="1.35" fill="#111212" stroke-linejoin="round" focusable="false">
+        <defs>
+          <linearGradient id="shaft">
+            <stop stop-color="#171819"/><stop offset=".17" stop-color="#737370"/>
+            <stop offset=".3" stop-color="#393938"/><stop offset=".76" stop-color="#151516"/>
+            <stop offset="1" stop-color="#3c3b39"/>
+          </linearGradient>
+          <g id="jaw">
+            <path d="M29 83H17L8 93v21l9 16h9v-16l-4-3V99l7-5Z"/>
+            <path d="M14 97v16l7 11M8 110h5m5 5v-13" fill="none" stroke="#999994"/>
+            <path d="M27 117v12" stroke="#ff4435" stroke-width="4"/>
+            <path d="M21 117v11" stroke-dasharray="1 2"/>
+            <circle cx="21" cy="91" r="5" fill="url(#shaft)"/><circle cx="21" cy="91" r="2"/>
+          </g>
+          <g id="chuck-pin">
+            <circle r="5"/><path d="m-2 2 4-4"/>
+          </g>
+        </defs>
+        <!-- Keep the shaft behind the ruler even with the date and button stacked. -->
+        <path d="M66-1320V110" stroke="#656564" stroke-dasharray="8 4 1 4" fill="none"/>
+        <path d="M54-1300V34H78V-1300" stroke="#9b9996" fill="url(#shaft)"/>
+        <path d="M62-1300V18M75-1300V18" stroke="#898884" stroke-width=".75"/>
+        <path d="M43 57V-1300M89 57V-1300" stroke="#a8a6a2" stroke-width="2"/>
+        <path d="M40-1300V53M92-1300V53" stroke="#7a7b77" stroke-width=".7"/>
+        <rect x="47" y="11" width="38" height="37" rx="3" fill="url(#shaft)"/>
+        <path d="M47 18h38m-38 18h38M47 14h38" stroke="#989997"/>
+        <path d="M48 26h36" stroke="#a7a6a2" stroke-dasharray=".75 2.25" stroke-width="10"/>
+        <path d="M38 26v15L28 51v20h11V55l9-9V26Zm56 0v15l10 10v20H93V55l-9-9V26Z"/>
+        <path d="M29 46h74v29H29Z" fill="url(#shaft)"/>
+        <path d="M29 53h74M30 70h72M42 56v12m48-12v12" stroke="#b6b6b3"/>
+        <path d="M18 57h96l6 6v22H12V63Z"/>
+        <path d="M12 78h108M18 82h95M42 58v19m48-19v19" stroke="#94938e"/>
+        <path d="M29 85h74v11H29Z" fill="url(#shaft)"/>
+        <path d="M33 90h66" stroke="#c1c0ba" stroke-dasharray="1 2" stroke-width="5"/>
+        <path d="M53 67H79" stroke="#e73429" stroke-width="4"/>
+        <use href="#chuck-pin" x="26" y="67"/><use href="#chuck-pin" x="106" y="67"/>
+        <g class="finger"><use href="#jaw"/></g>
+        <g transform="translate(132 0) scale(-1 1)"><g class="finger"><use href="#jaw"/></g></g>
+      </svg>
+    </div>
+  </div>
 </section>
 <svg class="laser-trail" fill="none" aria-hidden="true" focusable="false">
   <defs>
@@ -682,4 +851,4 @@
     </svg>
   </a>
 </footer>
-<script src="main.js?v=perspective-grid-1"></script></body></html>
+<script src="main.js?v=forge-2"></script></body></html>

@@ -1,15 +1,15 @@
-/* Sponsor wall */
+/* A single drafting surface. Each cell owns its right and lower edge. */
 .sponsors {
-  padding: clamp(48px, 5.5vw, 96px) max(6vw, calc((100% - 1460px) / 2));
+  padding: clamp(54px, 6.5vw, 110px) max(6vw, calc((100% - 1460px) / 2));
   color: var(--paper);
 }
 .sponsor-heading {
   display: flex;
-  align-items: baseline;
   flex-wrap: wrap;
-  gap: 0 24px;
+  align-items: baseline;
   justify-content: space-between;
-  margin-bottom: clamp(24px, 3vw, 48px);
+  gap: 6px 20px;
+  margin-bottom: clamp(22px, 3vw, 48px);
 }
 .mlh-corner ~ main .sponsor-heading {
   padding-right: max(0px, calc(94px - 6vw));
@@ -17,345 +17,216 @@
 .sponsor-heading h2::after {
   content: "";
   display: inline-block;
+  width: .115em;
+  height: .115em;
+  margin-left: .055em;
   background: var(--signal);
-  width: 0.115em;
-  height: 0.115em;
-  margin-left: 0.055em;
 }
 .sponsor-contact {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  gap: 0.55em;
+  gap: .55em;
   font-size: clamp(16px, 1.4vw, 22px);
-  letter-spacing: -0.01em;
+  letter-spacing: -.01em;
 }
 .sponsor-contact svg {
   color: var(--signal);
-  width: 0.85em;
-  transition: transform 220ms ease;
-}
-.sponsor-contact:is(:hover, :focus-visible) svg {
-  transform: translate(3px, -3px);
+  width: .85em;
 }
 .sponsor-contact:is(:hover, :focus-visible) {
   text-decoration: underline;
-  text-underline-offset: 0.22em;
+  text-underline-offset: .22em;
 }
 .sponsor-roster {
   --hairline: 1px;
-  --rule: rgb(225 230 232 / 20%);
-  --seam: rgb(225 230 232 / 16%);
+  --rule: rgb(240 238 229 / 16%);
+  --seam: rgb(240 238 229 / 13%);
   display: grid;
-  grid-template-columns: 2fr 3fr;
-  /* A continuous haze beneath the entire roster keeps the logos on one sheet. */
-  background:
-    radial-gradient(ellipse 46% 56% at 16% 14%, #aab5bf1c, transparent 74%),
-    radial-gradient(ellipse 52% 38% at 79% 30%, #818d971a, transparent 80%),
-    radial-gradient(ellipse 43% 55% at 42% 89%, #b4b9bd14, transparent 78%),
-    radial-gradient(ellipse 28% 40% at 96% 86%, #9ca4aa12, transparent 78%),
-    linear-gradient(135deg, #111416b0, #08090aa0 52%, #141719ad);
-  /* Each edge is drawn once. Links supply the right and bottom edges. */
+  grid-template-columns: 44fr 56fr;
   border-top: var(--hairline) solid var(--rule);
   border-left: var(--hairline) solid var(--seam);
-}
-@media (min-resolution: 2dppx) {
-  .sponsor-roster {
-    --hairline: 0.5px;
-    --rule: rgb(225 230 232 / 28%);
-    --seam: rgb(225 230 232 / 23%);
-  }
+  background: linear-gradient(110deg, #14141399, #0a0a0aa0 72%);
 }
 .sponsor-tier {
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   grid-auto-rows: var(--height);
+  min-width: 0;
 }
-.title-tier,
-.gold-tier,
-.inkind-tier {
-  grid-column: 1 / -1;
-}
+.title-tier, .gold-tier, .inkind-tier { grid-column: 1 / -1; }
 .title-tier {
   --columns: 1;
-  --height: clamp(134px, 14.5vw, 238px);
+  --height: clamp(154px, 15vw, 250px);
 }
 .gold-tier {
   --columns: 4;
-  --height: clamp(100px, 9.8vw, 160px);
+  --height: clamp(112px, 10vw, 166px);
 }
-.silver-tier {
-  --columns: 2;
-  --height: clamp(88px, 8.1vw, 134px);
-}
-.bronze-tier {
-  --columns: 3;
-  --height: clamp(88px, 8.1vw, 134px);
-}
+.silver-tier, .bronze-tier { --height: clamp(98px, 8.5vw, 142px); }
+.silver-tier { --columns: 2; }
+.bronze-tier { --columns: 3; }
 .inkind-tier {
   --columns: 6;
-  --height: clamp(78px, 6.8vw, 112px);
+  --height: clamp(86px, 7.4vw, 124px);
 }
 
 .brand-link {
-  container-type: inline-size;
   position: relative;
   isolation: isolate;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
+  container-type: inline-size;
   min-width: 0;
   overflow: hidden;
   border-right: var(--hairline) solid var(--seam);
   border-bottom: var(--hairline) solid var(--rule);
 }
+/* Keep the registration mark on the corner while the logo scales. */
+.brand-link::before, .brand-link::after {
+  content: "";
+  position: absolute;
+  opacity: var(--lit, 0);
+  pointer-events: none;
+}
+.brand-link::before {
+  inset: 0;
+  background: linear-gradient(225deg, #dc222535, transparent min(50%, 190px));
+}
+.brand-link::after {
+  top: 0;
+  right: 0;
+  width: 11px;
+  height: 11px;
+  border: solid var(--signal);
+  border-width: 2px 2px 0 0;
+}
 .brand-link:focus-visible {
   outline: 2px solid var(--signal);
   outline-offset: -2px;
 }
-.brand-link:focus-visible::after {
-  display: none;
-}
-.brand-link::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse 80% 155% at var(--light-x, 50%) var(--light-y, 50%),
-    color-mix(in srgb, var(--signal) 28%, transparent),
-    color-mix(in srgb, var(--signal) 11%, transparent) 56%,
-    transparent 100%
-  );
-  opacity: var(--lit, 0);
-  transition: opacity 260ms ease;
-}
-.brand-link::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 10px;
-  height: 10px;
-  border: solid var(--signal);
-  border-width: 2px 2px 0 0;
-  opacity: var(--lit, 0);
-  transition: opacity 220ms ease;
-}
 .sponsor-mark {
-  position: relative;
   display: flex;
-  align-items: center;
+  position: relative;
   justify-content: center;
-  gap: 0.3em;
-  width: var(--size, 66%);
+  align-items: center;
+  gap: .28em;
+  width: var(--size);
   white-space: nowrap;
   pointer-events: none;
-  opacity: var(--strength, var(--rest, 0.8));
-  transform: scale(var(--zoom, 1));
-  transition:
-    transform 360ms cubic-bezier(0.2, 0.75, 0.2, 1),
-    opacity 230ms ease;
+  opacity: var(--strength, var(--rest, .82));
 }
 .sponsor-mark img {
   width: 100%;
   height: auto;
-  filter: brightness(0) invert(1);
+  filter: brightness(0) invert(.966);
 }
-/* Scale only the wordmark so the rotating dial keeps its radius. */
+/* The red ticks turn from -15° to the two fixed marks at +15°. */
 .qnx-mark {
-  --size: min(41%, 22vw, 366px);
-  --rest: 0.92;
-  transform: none;
-  isolation: isolate;
+  --size: clamp(250px, 23vw, 377px);
+  --rest: .94;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .qnx-mark img {
-    transform: scale(var(--zoom, 1));
-    transition: inherit;
-  }
-}
-.qnx-mark svg {
+.dial {
   position: absolute;
   width: 193%;
-  aspect-ratio: 1;
-  z-index: -1;
-}
-.dial-ticks {
   height: var(--height);
-  mask-image: linear-gradient(transparent, #000 30% 70%, transparent);
+  mask-image: linear-gradient(transparent, black 15% 85%, transparent);
 }
-.dial-scale {
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: rotate(var(--turn, 0deg));
-  transition: transform 820ms cubic-bezier(0.22, 0.72, 0.25, 1.08);
-}
-
-/* Balance the different proportions and built-in margins of the artwork. */
-.cognition,
-.deepspace {
-  width: auto;
-  font:
-    500 10.7cqi/1 Arial,
-    sans-serif;
-  letter-spacing: -0.045em;
-}
-.cognition img,
-.deepspace img {
-  width: 1.25em;
-}
-.ombligo {
-  --size: 66%;
-}
-/* Screen the whole isolated cell so the logo's black backing picks up the grain. */
-.brand-link:has(.joescan) {
-  mix-blend-mode: screen;
-}
-.joescan {
-  --size: 57%;
-  top: -2%;
-  mix-blend-mode: screen;
-}
-.joescan img {
-  filter: grayscale(1) brightness(2.2) contrast(1.1);
-}
-.tenstorrent {
-  --size: 73%;
-}
-.tesla {
-  --size: 74%;
-}
-.modal-lockup-on-dark {
-  --size: 59%;
-}
-.modal-lockup-on-dark img,
-.notability img,
-.deepspace img {
-  filter: grayscale(1);
-}
-.tech-access {
-  --size: 74%;
-}
-.ntop {
-  --size: 41%;
-}
-.delta-controls {
-  --size: 42%;
-}
-.hitec {
-  --size: 52%;
-}
-.apify-logo {
-  --size: 55%;
-}
-.la-rosee {
-  --size: 46%;
-}
-.no-starch {
-  --size: 64%;
-}
-.deepspace {
-  font:
-    400 9.3cqi/1 system-ui,
-    sans-serif;
-}
-
 @media (hover: hover) {
-  .brand-link:hover {
-    --lit: 1;
-    --zoom: 1.12;
-    --turn: 30deg;
-    --strength: 1;
+  .brand-link:hover { --lit: 1; --strength: 1; }
+}
+.brand-link:is(:focus-visible, :active) { --lit: 1; --strength: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .sponsor-contact svg { transition: transform 220ms ease; }
+  .sponsor-contact:is(:hover, :focus-visible) svg { transform: translate(3px, -3px); }
+  .brand-link::before { transition: opacity 220ms; }
+  .brand-link::after {
+    transform-origin: top right;
+    transform: scale(var(--lit, 0));
+    transition: transform 220ms ease-out, opacity 140ms;
+  }
+  .sponsor-mark {
+    transition: transform 360ms cubic-bezier(.2, .75, .2, 1), opacity 220ms ease;
+  }
+  .sponsor-mark:not(.qnx-mark), .qnx-mark img {
+    transform: scale(calc(1 + var(--lit, 0) * .12));
+  }
+  .qnx-mark img { transition: inherit; }
+  .dial-scale {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: rotate(calc(30deg * var(--lit, 0)));
+    transition: transform 780ms cubic-bezier(.22, .72, .25, 1.1);
   }
 }
-.brand-link:is(:focus-visible, :active) {
-  --lit: 1;
-  --zoom: 1.12;
-  --turn: 30deg;
-  --strength: 1;
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  /* A short tap should register before the link opens. */
+  .brand-link:active::after { transition: none; }
+  @supports (animation-timeline: view()) {
+    .title-tier { view-timeline-name: --dial-entry; }
+    .dial-scale {
+      animation: turn-dial 1s ease-in-out both;
+      animation-timeline: --dial-entry;
+      animation-range: entry 85% cover 52%;
+    }
+  }
 }
-.brand-link:focus-visible::before {
-  --light-x: 50%;
-  --light-y: 50%;
+@keyframes turn-dial {
+  from { transform: rotate(0); }
+  to { transform: rotate(30deg); }
 }
-@media (max-width: 960px) {
-  .sponsor-roster {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .title-tier {
-    --height: clamp(118px, 20vw, 176px);
-  }
-  .qnx-mark {
-    --size: min(40%, 224px);
-  }
-  .gold-tier {
-    --columns: 2;
-    --height: clamp(82px, 17vw, 136px);
-  }
-  .silver-tier {
-    --height: clamp(74px, 14vw, 110px);
-  }
-  .silver-tier .tesla {
-    --size: 56%;
-  }
-  .silver-tier .modal-lockup-on-dark {
-    --size: 44%;
-  }
-  .inkind-tier {
-    --columns: 3;
-    --height: clamp(72px, 13vw, 106px);
-  }
+
+/* Optical sizing follows the visible ink, including built-in image margins. */
+.cognition, .deepspace {
+  --size: auto;
+  font: 500 min(11cqi, 38px)/1 Arial, sans-serif;
+  letter-spacing: -.045em;
+}
+.cognition img, .deepspace img { width: 1.25em; }
+.ombligo { --size: min(73%, 232px); }
+.joescan { --size: min(52%, 182px); translate: 0 -10.5%; mix-blend-mode: screen; }
+.brand-link:has(.joescan) { mix-blend-mode: screen; }
+.joescan img { filter: grayscale(1) brightness(2.2) contrast(1.1); }
+.tenstorrent { --size: min(73%, 256px); }
+.tesla { --size: min(71%, 210px); }
+.modal-lockup-on-dark { --size: min(56%, 164px); }
+.notability { --size: min(69%, 156px); }
+.modal-lockup-on-dark img, .notability img, .deepspace img { filter: grayscale(1); }
+.tech-access { --size: min(79%, 197px); }
+.ntop { --size: min(42%, 104px); }
+.delta-controls { --size: min(39%, 94px); }
+.hitec { --size: min(44%, 105px); }
+.apify-logo { --size: min(50%, 119px); }
+.la-rosee { --size: min(52%, 124px); }
+.no-starch { --size: min(66%, 160px); }
+.deepspace { font: 400 min(9.4cqi, 21px)/1 system-ui, sans-serif; }
+
+@media (max-width: 980px) {
+  .sponsor-roster { grid-template-columns: minmax(0, 1fr); }
+  .title-tier { --height: clamp(118px, 20vw, 190px); }
+  .qnx-mark { --size: min(42%, 292px); }
+  .dial { width: 180%; }
+  .gold-tier { --columns: 2; --height: clamp(86px, 17vw, 136px); }
+  .silver-tier { --height: clamp(80px, 14vw, 116px); }
+  .bronze-tier { --height: clamp(76px, 13vw, 108px); }
+  .inkind-tier { --columns: 3; --height: clamp(72px, 12vw, 102px); }
 }
 @media (max-width: 760px) {
-  .mlh-corner ~ main .sponsors {
-    padding-top: 84px;
-  }
-  .mlh-corner ~ main .sponsor-heading {
-    padding-right: 0;
-  }
+  .mlh-corner ~ main .sponsors { padding-top: 84px; }
+  .mlh-corner ~ main .sponsor-heading { padding-right: 0; }
+  .title-tier { --height: clamp(116px, 24vw, 181px); }
+  .sponsor-contact { font-size: 15px; }
 }
 @media (max-width: 540px) {
-  .sponsor-heading {
-    align-items: center;
-    gap: 0 4px;
-  }
-  .sponsor-heading h2 {
-    font-size: clamp(36px, 10vw, 50px);
-  }
-  .sponsor-contact {
-    font-size: 14px;
-    gap: 0.35em;
-  }
-  .bronze-tier {
-    --height: 72px;
-  }
-  .bronze-tier .notability,
-  .bronze-tier .tech-access {
-    --size: 80%;
-  }
-  .bronze-tier .ntop {
-    --size: 52%;
-  }
-  .inkind-tier {
-    --columns: 2;
-  }
-  .inkind-tier .sponsor-mark {
-    max-width: 56%;
-  }
-  .inkind-tier .deepspace {
-    font-size: 8.6cqi;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .brand-link::before,
-  .brand-link::after,
-  .dial-scale,
-  .sponsor-mark,
-  .sponsor-contact svg {
-    transition: none;
-  }
-  .dial-scale,
-  .sponsor-mark,
-  .sponsor-contact:is(:hover, :focus-visible) svg {
-    transform: none;
-  }
+  .sponsor-heading { align-items: center; gap: 0 8px; }
+  .sponsor-heading h2 { font-size: clamp(32px, 10vw, 48px); }
+  .sponsor-contact { font-size: 14px; gap: .35em; }
+  .title-tier { --height: clamp(110px, 27vw, 144px); }
+  /* Give the long Tech-Access Canada lockup room on smaller phones. */
+  .bronze-tier { grid-template-columns: 32fr 42fr 26fr; }
+  .bronze-tier .notability, .bronze-tier .tech-access { --size: 82%; }
+  .bronze-tier .ntop { --size: 63%; }
+  .inkind-tier { --columns: 2; }
+  .inkind-tier .sponsor-mark { max-width: 64%; }
 }
