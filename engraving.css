@@ -60,6 +60,23 @@
   clip-path: url(#pcb-field);
 }
 .pcb-core { color: var(--chip-color, inherit); }
+/* Align the SVG with the canvas when the last hot line cools. */
+@supports (width: round(100%, 1px)) {
+  .drawing img {
+    width: round(100%, 1px);
+    height: round(100%, 1px);
+  }
+  .drawing {
+    left: round(var(--gutter), 1px);
+    top: round(var(--title-top, calc(var(--midline) - var(--title-height) * .5)), 1px);
+  }
+  @media (max-height: 540px) and ((max-width: 479px) or (orientation: portrait)) {
+    .drawing {
+      left: round(50%, 1px);
+      transform: translateX(round(-50%, 1px));
+    }
+  }
+}
 .hero[data-etching] .drawing img {
   opacity: 0;
 }
