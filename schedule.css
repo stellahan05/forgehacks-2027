@@ -43,8 +43,32 @@
   text-align: center;
   margin-bottom: 5px;
 }
-.clock-readout {
+.build-bounds span:nth-child(2) {
   color: var(--paper);
+}
+/* Keep the reading in the same place even when the row is below the fold. */
+.clock-readout { display: none; }
+@media screen {
+  .build-window[data-instant] .build-bounds { visibility: hidden; }
+  .build-window[data-instant] .clock-readout {
+    position: absolute;
+    inset: 0 0 auto;
+    display: grid;
+    grid-template-columns: minmax(max-content, 11.5ch) minmax(max-content, 25ch);
+    justify-content: center;
+    align-items: baseline;
+    gap: 1em;
+  }
+  .clock-stamp {
+    color: var(--accent);
+    text-align: right;
+  }
+  .clock-event {
+    color: var(--paper);
+    font: 500 1.18em/1 var(--sans);
+    text-transform: none;
+    letter-spacing: -.01em;
+  }
 }
 .build-window svg {
   height: var(--trace-height);
@@ -197,14 +221,11 @@
   background: currentColor;
   transform: translate(-50%, -50%);
 }
-.schedule-day li[data-probing]::before,
-.schedule-day li:active::before {
+.schedule-day li[data-probing]::before {
   opacity: 1;
 }
-
-@media (hover: hover) {
-  .schedule-day li:hover::before { opacity: 1; }
-  .schedule-day li:not(.milestone):hover .event-time { color: var(--paper); }
+.schedule-day li[data-probing]:not(.milestone) .event-time {
+  color: var(--paper);
 }
 @media (min-width: 901px) and (max-width: 1160px) {
   #schedule { --pad: 1.55vw; }
@@ -245,6 +266,7 @@
       position: relative;
       display: grid;
       justify-items: center;
+      -webkit-tap-highlight-color: transparent;
       gap: 5px;
       padding: 16px 2px;
       color: #c1c1bb;
@@ -278,7 +300,15 @@
     .day-option:has(:checked) time {
       color: var(--accent);
     }
+    /* Share one grid cell so changing day never moves the section below. */
+    .schedule-day {
+      grid-area: 1 / 1;
+      visibility: hidden;
+    }
     .schedule-day,
+    .schedule-day ol {
+      display: grid;
+    }
     .schedule-day h3 {
       display: none;
     }
@@ -288,7 +318,7 @@
     .timetable:has(.day-option:nth-child(1) :checked) .schedule-day:nth-child(1),
     .timetable:has(.day-option:nth-child(2) :checked) .schedule-day:nth-child(2),
     .timetable:has(.day-option:nth-child(3) :checked) .schedule-day:nth-child(3) {
-      display: block;
+      visibility: visible;
     }
     #schedule:has(.day-option:nth-child(1) :checked) .clock-day {
       clip-path: inset(0 83.333% 0 0);
@@ -318,15 +348,12 @@
   .day-name span { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .day-option,
-  .schedule-day li::before {
-    transition: background 160ms ease, color 160ms ease, opacity 160ms ease;
+  .day-option {
+    transition: background 160ms ease, color 160ms ease;
   }
-  .clock-day {
+  /* Day tabs can ease across. A probe reading and its row must agree immediately. */
+  .build-window:not([data-instant]) .clock-day {
     transition: clip-path 180ms ease-out;
-  }
-  .build-window[data-instant] .clock-cursor {
-    transition: left 90ms ease-out;
   }
   @supports (view-timeline-name: --schedule-clock) {
     .build-window { view-timeline-name: --schedule-clock; }
@@ -352,6 +379,7 @@
   #schedule .day-program { display: block; }
   #schedule .schedule-day {
     display: block;
+    visibility: visible;
     break-inside: avoid;
     border-left: 0;
   }
@@ -386,24 +414,18 @@
   outline: 2px solid var(--paper);
   outline-offset: 5px;
 }
-.clock-readout {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  width: 100%;
-  justify-self: center;
-}
-.clock-stamp { display: none; }
-@media screen {
-  .build-window[data-instant] .clock-readout span:first-child { display: none; }
-  .build-window[data-instant] .clock-stamp { display: inline; color: var(--accent); }
-}
 /* The probe rests on the selected day's first timed event. The two
    square terminals keep denoting the start and end of the build. */
 .build-window:has(.clock-input) .clock-cursor {
   left: var(--instant, 12.5%);
   opacity: 1;
+}
+/* The grip protrudes past the trace at either end of the scale. */
+.build-window:has(.clock-input) .clock-cursor::before {
+  content: "";
+  position: absolute;
+  inset: 0 -21px -14px;
+  pointer-events: auto;
 }
 .clock-cursor::after {
   content: "";
@@ -419,7 +441,4 @@
 }
 .build-window[data-instant] .clock-cursor::after {
   background-color: #f04234;
-}
-.build-window[data-drag] .clock-cursor {
-  transition: none;
 }

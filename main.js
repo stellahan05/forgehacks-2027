@@ -366,8 +366,9 @@ function watchDividers() {
   const schedule = document.querySelector("#schedule");
   const graph = schedule?.querySelector(".build-window");
   const days = schedule?.querySelector(".day-program");
-  const readout = graph?.querySelector(".clock-stamp");
-  if (!days || !readout) return;
+  const stampLabel = graph?.querySelector(".clock-stamp");
+  const eventLabel = graph?.querySelector(".clock-event");
+  if (!days || !stampLabel || !eventLabel) return;
 
   const origin = Date.parse(graph.dataset.origin);
   const radios = [...schedule.querySelectorAll(".day-option input")];
@@ -377,7 +378,7 @@ function watchDividers() {
     const stamp = time.textContent.trim();
     const title = row.querySelector(".event-title").textContent.trim();
     return {
-      row,
+      row, title,
       radio: radios.find(el => el.value === time.dateTime.slice(0, 10)),
       fraction: (Date.parse(time.dateTime) - origin) / (48 * 3600000),
       short: day.slice(0, 3) + " " + stamp,
@@ -386,12 +387,6 @@ function watchDividers() {
   });
   if (!stops.length || stops.some(s => !(s.fraction >= 0 && s.fraction <= 1))) return;
 
-  // Keep the two fixed boundary times visible without repeating them in the readout.
-  const bounds = graph.querySelectorAll(".build-bounds > span");
-  for (const stop of stops) {
-    if (stop.short === bounds[0].textContent) stop.short = "Build starts";
-    if (stop.short === bounds[2].textContent) stop.short = "Build ends";
-  }
   const input = document.createElement("input");
   input.type = "range";
   input.className = "clock-input";
@@ -412,7 +407,8 @@ function watchDividers() {
     if (stop && active === stop) return;
     active?.row.removeAttribute("data-probing");
     active = stop;
-    readout.textContent = stop ? stop.short : "";
+    stampLabel.textContent = stop?.short ?? "";
+    eventLabel.textContent = stop?.title ?? "";
     graph.toggleAttribute("data-instant", !!stop);
     if (stop) stop.row.setAttribute("data-probing", "");
     const cursor = stop ?? stops[input.valueAsNumber];
@@ -437,7 +433,10 @@ function watchDividers() {
     showSelected();
   });
   input.addEventListener("focus", showSelected);
-  input.addEventListener("blur", () => paint(null));
+  input.addEventListener("blur", () => {
+    // Pressing a row blurs the range after that row has begun its preview.
+    if (!active?.row.matches(":hover")) paint(null);
+  });
   for (const radio of radios) radio.addEventListener("change", followDay);
 
   function scrub(x, preview = false) {
@@ -460,7 +459,7 @@ function watchDividers() {
   });
   graph.addEventListener("pointermove", event => {
     if (!drag && event.pointerType === "mouse" && window.innerWidth > 900) {
-      scrub(event.clientX, true);
+      if (document.activeElement !== input) scrub(event.clientX, true);
       return;
     }
     if (drag?.id !== event.pointerId) return;
@@ -469,7 +468,6 @@ function watchDividers() {
       if (dx < 6 || dx <= Math.abs(event.clientY - drag.y)) return;
       drag.moving = true;
     }
-    graph.setAttribute("data-drag", "");
     scrub(event.clientX);
   });
   graph.addEventListener("pointerup", event => {
@@ -479,14 +477,20 @@ function watchDividers() {
   graph.addEventListener("pointerleave", () => {
     if (!drag) restore();
   });
-  graph.addEventListener("lostpointercapture", () => {
-    graph.removeAttribute("data-drag");
-    drag = null;
-  });
-  days.addEventListener("pointerover", event => {
+  graph.addEventListener("lostpointercapture", () => { drag = null; });
+  function previewRow(event) {
     const row = event.target.closest("li");
     paint(stops.find(s => s.row === row));
-    if (event.pointerType === "touch") timer = setTimeout(restore, 1200);
+  }
+  days.addEventListener("pointerover", event => {
+    if (event.pointerType !== "touch") previewRow(event);
+  });
+  days.addEventListener("pointerup", event => {
+    // A scroll cancels the touch before release and leaves the selection alone.
+    if (event.pointerType !== "touch" || !event.isPrimary) return;
+    input.blur();
+    previewRow(event);
+    timer = setTimeout(restore, 1200);
   });
   days.addEventListener("pointerleave", event => {
     if (event.pointerType !== "touch") restore();
