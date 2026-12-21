@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — UBC’s hardware hackathon</title>
 <meta name="description" content="Build a hardware prototype over 36 hours at UBC Vancouver, February 26–28, 2027.">
-<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-2"><link rel="stylesheet" href="style.css?v=forge-3"><link rel="stylesheet" href="sponsors.css?v=forge-4"><link rel="stylesheet" href="schedule.css?v=forge-3">
+<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-2"><link rel="stylesheet" href="style.css?v=forge-4"><link rel="stylesheet" href="sponsors.css?v=forge-4"><link rel="stylesheet" href="schedule.css?v=forge-3">
 <script>
   const returning = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
   if (!returning && !matchMedia("(prefers-reduced-motion: reduce)").matches &&
@@ -116,7 +116,7 @@
         </g>
         <g data-start="510">
           <path d="M-43 7H-78L-112 41V66"/>
-          <path data-tip="" d="M-43 11H-76L-108 43V66"/>
+          <path id="trace-left" data-tip="" d="M-43 11H-76L-108 43V66"/>
           <path d="M-43 15H-74L-104 45V66"/>
           <path d="M-43 19H-72L-100 47V66"/>
         </g>
@@ -127,7 +127,7 @@
           <path d="M-17-43V-64L-31-78V-85"/>
         </g>
         <g data-start="580">
-          <path data-tip="" d="M-5-43V-72L5-82V-100L16-111H72"/>
+          <path id="trace-top" data-tip="" d="M-5-43V-72L5-82V-100L16-111H72"/>
           <path d="M-1-43V-70L9-80V-98L18-107H72"/>
           <path d="M3-43V-68L13-78V-96L20-103H72"/>
           <path d="M7-43V-66L17-76H49L56-83H72"/>
@@ -140,7 +140,7 @@
           <path d="M43-13H57L93-49H103"/>
         </g>
         <g data-start="475">
-          <path data-tip="" d="M43-1H77L91-15H118"/>
+          <path id="trace-right" data-tip="" d="M43-1H77L91-15H118"/>
           <path d="M43 3H79L93-11H118"/>
           <path d="M43 7H81L95-7H118"/>
         </g>
@@ -343,6 +343,9 @@
       <g class="board">
         <g class="board-placement" transform="matrix(.86 .3 0 1 424 266.4)">
           <use href="#controller" color="#dbd5ca"/>
+          <g class="board-current" stroke="#ff5039" stroke-width="2.25" stroke-linecap="round" stroke-dasharray="40 210">
+            <use href="#trace-left"/><use href="#trace-top"/><use href="#trace-right"/>
+          </g>
         </g>
       </g>
       <!-- Cut off the threads at the two socket centers as the screws seat. -->
@@ -854,4 +857,4 @@
     </svg>
   </a>
 </footer>
-<script src="main.js?v=forge-4"></script></body></html>
+<script src="main.js?v=forge-5"></script></body></html>

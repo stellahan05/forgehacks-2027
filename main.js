@@ -202,6 +202,13 @@ function watchDividers() {
   const plate = bot?.querySelector(".board-placement");
   const drawing = anchor?.querySelector("svg");
   const seated = plate?.getAttribute("transform");
+  let lift = 0;
+
+  function raiseCase(pixels) {
+    if (lift === pixels) return;
+    lift = pixels;
+    assembly.style.translate = lift ? `0 ${-lift}px` : "";
+  }
 
   function ease(value) {
     const t = Math.max(0, Math.min(value, 1));
@@ -226,6 +233,7 @@ function watchDividers() {
       releaseParts();
       assemble(0);
       assembly.toggleAttribute("data-travelling", true);
+      raiseCase(0);
       plate.setAttribute("transform", seated);
       plate.style.opacity = "0";
       return 0;
@@ -233,8 +241,9 @@ function watchDividers() {
 
     const vh = window.innerHeight;
     const unit = bounds.width / bot.viewBox.baseVal.width;
-    // Open position in the 760 × 570 drawing.
-    const center = bounds.top + y + 266.4 * unit;
+    // Undo the previous lift to measure the open position in the 760 × 570 drawing.
+    const origin = bounds.top + lift;
+    const center = origin + y + 266.4 * unit;
     // A jump to #about must reach the smile, even on a short display.
     // Leave a little space for fractional scroll positions and anchor snapping.
     const landing = about.getBoundingClientRect().top + y;
@@ -242,20 +251,27 @@ function watchDividers() {
     // At its final tilt the lower corner is 136 + .3 × 101 units below
     // the centre. Let it clear the fold before the shell starts to close.
     const visible = center + 167 * unit - .96 * vh;
-    const arrival = Math.max(bounds.top + y - .51 * vh, visible);
+    const arrival = Math.max(origin + y - .51 * vh, visible);
     const meet = Math.max(9, Math.min(arrival, center - .65 * vh, finish - .175 * vh));
+    // Keep the exposed board near the middle while the housing comes up
+    // around it. Release the assembly back into the page as it closes.
+    const travel = (y - meet) / (finish - meet);
+    const clearance = origin + y + bounds.height - meet - vh + 12;
+    const rise = Math.min(finish - meet, Math.max(0, clearance, center - meet - .56 * vh));
+    raiseCase(motion.matches ? 0 : rise * Math.max(0, Math.min(1, 1 - travel)));
     const travellingToCase = !motion.matches && y < meet;
     if (travellingToCase) releaseParts();
     assembly.toggleAttribute("data-travelling", travellingToCase);
-    assemble(manual ?? (motion.matches ? 1 : (y - meet) / (finish - meet)));
+    assemble(manual ?? (motion.matches ? 1 : travel));
     if (travellingToCase) {
       const from = anchor.getBoundingClientRect();
       const t = (y - 8) / (meet - 8);
       const turn = ease(t);
       const start = from.width / drawing.viewBox.baseVal.width / unit;
-      const scale = start + (1 - start) * turn;
+      // Let the board clear its outline before it shrinks.
+      const scale = start + (1 - start) * ease((t - .14) / .86);
       const x = (from.left + from.width / 2 - bounds.left) / unit;
-      const top = (from.top + from.height / 2 - bounds.top) / unit;
+      const top = (from.top + from.height / 2 - origin + lift) / unit;
       // Ease scale and rotation, but track scroll directly on the vertical
       // axis. Easing the entire translation would make the part bob twice.
       // Clear the S before crossing from the right column to a centred bot.
@@ -273,18 +289,18 @@ function watchDividers() {
     // Use the actual arrival point even when a tall viewport brings the
     // board into the case early. Finish the drawing before enabling a drag.
     if (!travellingToCase) return 1;
-    const begin = Math.max(8, bounds.top + y - 1.08 * vh);
+    const begin = Math.max(8, origin + y - 1.08 * vh);
     return Math.max(0, (y - begin) / (meet - begin));
   }
 
-  // Draw the real vector geometry, sequencing the components and their strokes.
+  // Sketch the guides first, then the rear shell and finally the faceplate.
   // Existing patterned strokes retain their original dash patterns.
   const components = document.querySelectorAll(".bizbot > g:not(.board)");
   for (const [componentIndex, component] of [...components].entries()) {
     const lines = component.querySelectorAll("path, circle, rect, line, polyline, polygon, use");
     for (const [lineIndex, line] of [...lines].entries()) {
       if (line.matches(".display-smile")) continue;
-      const start = componentIndex * .095 + lineIndex / Math.max(1, lines.length) * .30;
+      const start = componentIndex * .21 + lineIndex / lines.length * .37;
       line.style.setProperty("--line-start", start.toFixed(3));
       if (line.localName === "use" || line.closest("[stroke-dasharray]")) {
         line.classList.add("draft-detail");
@@ -298,7 +314,7 @@ function watchDividers() {
   let frame = 0;
   function updateDrawings() {
     frame = 0;
-    const bounds = bot?.getBoundingClientRect();
+    const bounds = bot && assembly.getBoundingClientRect();
     dividers.update(window.innerHeight, motion.matches);
     if (!assembly || !bounds) return;
     const value = placeBoard(bounds);

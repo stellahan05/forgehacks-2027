@@ -628,6 +628,14 @@ main {
 #bolt .drive {
   transform: rotate(calc(450deg * var(--fasten, 0)));
 }
+/* Send a pulse along the three copper traces as the case is drawn. */
+.board-current { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .assembly[data-travelling] .board-current {
+    display: inline;
+    stroke-dashoffset: calc(42px - 180px * var(--draft-progress, 0));
+  }
+}
 .board-light { opacity: calc(1 - .92 * var(--contact, 0)); }
 .bizbot .pilot {
   opacity: calc(.08 + .92 * var(--contact));
