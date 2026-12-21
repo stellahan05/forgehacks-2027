@@ -348,15 +348,22 @@ function watchDividers() {
     const lookAhead = () => eyes.style.removeProperty("translate");
     assembly.addEventListener("pointerleave", lookAhead);
     motion.addEventListener("change", lookAhead);
-    function settle(to, strokeMs = 720) {
+    function settle(to, speed) {
       const from = manual ?? phase;
       releaseParts();
       destination = to;
       const start = performance.now();
+      const strokeMs = speed === undefined ? 720 : 490;
       const duration = motion.matches ? 0 : Math.abs(to - from) * strokeMs;
+      // Convert rail speed to phase speed using the derivative of ease().
+      // A lead of one preserves the tap motion. Cap fast throws to avoid overshoot.
+      const slope = Math.max(.1, 6 * from * (1 - from));
+      const lead = speed === undefined
+        ? 1
+        : Math.min(2.5, Math.max(0, speed * Math.sign(to - from) * strokeMs / slope));
       function step(now) {
         const t = duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
-        manual = from + (to - from) * t;
+        manual = from + (to - from) * t * (1 + (lead - 1) * (1 - t) ** 2);
         scheduleDrawings();
         tween = t < 1 ? requestAnimationFrame(step) : 0;
       }
@@ -372,10 +379,18 @@ function watchDividers() {
       if (!event.isPrimary || event.button !== 0 || assembly.disabled) return;
       dragged = false;
       lookAhead();
+      // Catch the visible part immediately, even before the drag threshold.
+      if (tween) {
+        cancelAnimationFrame(tween);
+        tween = 0;
+        manual = phase;
+      }
       grip = {
         id: event.pointerId, x: event.clientX, y: event.clientY,
         dock: event.target.closest(".housing, .board"),
+        seat: ease(phase), time: performance.now(), speed: 0,
       };
+      assembly.dataset.held = "";
       assembly.setPointerCapture(grip.id);
     });
     assembly.addEventListener("pointermove", event => {
@@ -405,15 +420,35 @@ function watchDividers() {
       const distance = (dx + dy * slope) / (1 + slope * slope);
       const travel = Math.max(0, Math.min(1, grip.from + distance / grip.travel));
       const seat = grip.dock ? travel / (2 - travel) : travel;
+      const now = performance.now();
+      const dt = now - grip.time;
+      const speed = (seat - grip.seat) / Math.max(8, dt);
+      grip.speed = dt > 64 ? speed : (grip.speed + speed) / 2;
+      grip.seat = seat;
+      grip.time = now;
       manual = .5 - Math.sin(Math.asin(1 - 2 * seat) / 3);
       scheduleDrawings();
     });
-    assembly.addEventListener("lostpointercapture", event => {
+    function releaseGrip(event) {
       if (grip?.id !== event.pointerId) return;
+      const { seat, speed, time } = grip;
       grip = null;
+      delete assembly.dataset.held;
       delete assembly.dataset.drag;
-      if (dragged && manual !== null) settle(manual < halfway ? 0 : 1, 490);
-    });
+      if (dragged && manual !== null) {
+        // Carry a flick by up to a fifth of the stroke. A pause or a cancelled
+        // gesture leaves the part at the nearer end.
+        const age = performance.now() - time;
+        const decay = Math.max(0, Math.min(1, (64 - age) / 44));
+        const releaseSpeed = event.type === "pointerup" ? speed * decay : 0;
+        const coast = Math.max(-.2, Math.min(.2, releaseSpeed * 60));
+        settle(seat + coast < halfway ? 0 : 1, releaseSpeed);
+      } else if (destination !== null && phase !== destination) {
+        settle(destination);
+      }
+    }
+    assembly.addEventListener("pointerup", releaseGrip);
+    assembly.addEventListener("lostpointercapture", releaseGrip);
   }
   const layout = new ResizeObserver(scheduleDrawings);
   layout.observe(document.body);

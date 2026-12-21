@@ -1095,7 +1095,10 @@ footer svg {
 }
 @media (prefers-reduced-motion: no-preference) {
   .assembly-action .jaw { transition: transform 280ms ease; }
-  .display-eyes { transition: translate 150ms ease-out; }
+  .display-eyes { transition: translate 150ms ease-out, scale 85ms ease-out; }
+  .assembly:is(:active, [data-held])[data-closed]:not([data-drag]) .display-eyes {
+    scale: 1 .32;
+  }
   .assembly:hover[data-closed] .jaw:nth-child(2) { transform: translateX(-3px); }
   .assembly:hover[data-closed] .jaw:last-child { transform: translateX(3px); }
 }
