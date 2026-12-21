@@ -5,7 +5,7 @@
   --gutter: max(6vw, calc((100% - 1460px) / 2));
   --pad: clamp(17px, 2vw, 34px);
   isolation: isolate;
-  padding: clamp(76px, 7vw, 120px) var(--gutter);
+  padding: clamp(40px, 4.5vw, 80px) var(--gutter) clamp(76px, 7vw, 120px);
   color: var(--paper);
 }
 .schedule-head {
@@ -244,7 +244,7 @@
 @media (max-width: 900px) {
   #schedule {
     --pad: clamp(14px, 4vw, 30px);
-    padding-block: 70px 40px;
+    padding-block: 40px;
   }
   .day-program {
     grid-template-columns: 100%;

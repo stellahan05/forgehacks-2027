@@ -476,6 +476,7 @@ main {
   color: var(--paper);
 }
 #about {
+  padding-bottom: clamp(40px, 4.5vw, 80px);
   grid-template-columns: 50% 50%;
   grid-template-areas:
     "title bizbot"

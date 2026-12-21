@@ -1,6 +1,6 @@
 /* A single drafting surface. Each cell owns its right and lower edge. */
 .sponsors {
-  padding: clamp(54px, 6.5vw, 110px) max(6vw, calc((100% - 1460px) / 2));
+  padding: clamp(54px, 6vw, 100px) max(6vw, calc((100% - 1460px) / 2));
   color: var(--paper);
 }
 .sponsor-heading {
@@ -9,10 +9,12 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 6px 20px;
-  margin-bottom: clamp(22px, 3vw, 48px);
+  margin-bottom: clamp(18px, 2.55vw, 42px);
 }
-.mlh-corner ~ main .sponsor-heading {
-  padding-right: max(0px, calc(94px - 6vw));
+/* Reserve the right edge only while the MLH badge is fixed. */
+@media (min-width: 1101px) and (orientation: portrait),
+       (min-height: 630px) and (orientation: landscape) {
+  .sponsor-heading { padding-right: max(0px, 94px - 6vw); }
 }
 .sponsor-heading h2::after {
   content: "";
@@ -43,7 +45,7 @@
   --rule: rgb(240 238 229 / 20%);
   --seam: rgb(240 238 229 / 16%);
   display: grid;
-  grid-template-columns: 44fr 56fr;
+  grid-template-columns: 43fr 57fr;
   border-top: var(--hairline) solid var(--rule);
   border-left: var(--hairline) solid var(--seam);
   background: linear-gradient(110deg, #14141399, #0a0a0aa0 72%);
@@ -66,7 +68,7 @@
 }
 .silver-tier, .bronze-tier { --height: clamp(98px, 8.5vw, 142px); }
 .silver-tier { --columns: 2; }
-.bronze-tier { --columns: 3; }
+.bronze-tier { grid-template-columns: 32fr 40fr 28fr; }
 .inkind-tier {
   --columns: 6;
   --height: clamp(86px, 7.4vw, 124px);
@@ -131,7 +133,7 @@
   filter: brightness(0) invert(.966);
 }
 .qnx-mark {
-  --size: clamp(250px, 23vw, 377px);
+  --size: min(50%, clamp(300px, 23vw, 377px));
   --rest: .94;
 }
 @media (hover: hover) {
@@ -157,53 +159,63 @@
 /* Optical sizing follows the visible ink, including built-in image margins. */
 .cognition, .deepspace {
   --size: auto;
-  font: 500 min(11cqi, 38px)/1 Arial, sans-serif;
+  font: 500 min(11.6cqi, 40px)/1 Arial, sans-serif;
   letter-spacing: -.045em;
 }
 .cognition img, .deepspace img { width: 1.25em; }
-.ombligo { --size: min(73%, 232px); }
-.joescan { --size: min(52%, 182px); translate: 0 -10.5%; mix-blend-mode: screen; }
+.ombligo { --size: min(77%, 237px); }
+.joescan { --size: min(47%, 164px); translate: 0 -10.5%; mix-blend-mode: screen; }
 .brand-link:has(.joescan) { mix-blend-mode: screen; }
 .joescan img { filter: grayscale(1) brightness(2.2) contrast(1.1); }
 .tenstorrent { --size: min(73%, 256px); }
-.tesla { --size: min(71%, 210px); }
-.modal-lockup-on-dark { --size: min(56%, 164px); }
-.notability { --size: min(69%, 156px); }
+.tesla { --size: min(75%, 222px); }
+.modal-lockup-on-dark { --size: min(59%, 170px); }
+.notability { --size: min(76%, 160px); }
 .modal-lockup-on-dark img, .notability img, .deepspace img { filter: grayscale(1); }
-.tech-access { --size: min(79%, 197px); }
-.ntop { --size: min(42%, 104px); }
+.tech-access { --size: min(82%, 209px); }
+.ntop { --size: min(51%, 104px); }
 .delta-controls { --size: min(43%, 100px); }
-.hitec { --size: min(49%, 114px); }
+.hitec { --size: min(46%, 106px); }
 .apify-logo { --size: min(53%, 130px); }
-.la-rosee { --size: min(54%, 136px); }
-.no-starch { --size: min(75%, 182px); }
-.deepspace { font: 400 min(10.2cqi, 23px)/1 system-ui, sans-serif; }
+.la-rosee { --size: min(62%, 148px); }
+.no-starch { --size: min(79%, 188px); }
+.deepspace { font: 400 min(11.2cqi, 25px)/1 system-ui, sans-serif; }
 
-@media (max-width: 980px) {
+/* Reflow the narrowest cells first. Keep the links full width. */
+@media (max-width: 1120px) {
+  .inkind-tier { --columns: 3; --height: clamp(70px, 10vw, 80px); }
+  .inkind-tier .brand-link { padding-inline: max(4%, 50% - 104px); }
+}
+@media (max-width: 1060px) {
   .sponsor-roster { grid-template-columns: minmax(0, 1fr); }
-  .title-tier { --height: clamp(112px, 21vw, 186px); }
-  .qnx-mark { --size: min(47%, 310px); }
-  .gold-tier { --columns: 2; --height: clamp(81px, 17vw, 136px); }
-  .silver-tier { --height: clamp(76px, 14vw, 116px); }
-  .tesla { --size: min(70%, 202px); }
-  .modal-lockup-on-dark { --size: min(55%, 148px); }
-  .bronze-tier { --height: clamp(76px, 13vw, 108px); }
-  .inkind-tier { --columns: 3; --height: clamp(72px, 12vw, 102px); }
+  .title-tier { --height: clamp(96px, 26vw, 154px); }
+  .silver-tier { --height: clamp(69px, 14vw, 96px); }
+  .bronze-tier {
+    --height: clamp(64px, 16vw, 86px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ntop { --size: min(46%, 104px); }
+  .tesla { --size: min(69%, 202px); }
+  .modal-lockup-on-dark { --size: min(55%, 150px); }
+}
+@media (min-width: 901px) and (max-width: 1060px) {
+  .silver-tier .brand-link { padding-inline: calc(50% - 12.25vw); }
+  .bronze-tier .brand-link { padding-inline: calc(50% - 10vw); }
+}
+@media (max-width: 900px) {
+  .gold-tier { --columns: 2; --height: clamp(78px, 16vw, 120px); }
 }
 @media (max-width: 760px) {
-  .mlh-corner ~ main .sponsors { padding-top: 84px; }
-  .mlh-corner ~ main .sponsor-heading { padding-right: 0; }
   .sponsor-contact { font-size: 15px; }
 }
 @media (max-width: 540px) {
-  .sponsor-heading { align-items: center; gap: 0 8px; }
-  .sponsor-heading h2 { font-size: clamp(32px, 10vw, 48px); }
-  .sponsor-contact { font-size: 14px; gap: .35em; }
-  .title-tier { --height: clamp(92px, 26vw, 129px); }
+  .sponsor-heading { gap: 0 8px; }
+  .sponsor-heading h2 { font-size: clamp(34px, 10.6vw, 44px); }
+  .sponsor-contact { font-size: clamp(13px, 3.6vw, 14px); gap: .35em; }
   /* Give the long Tech-Access Canada lockup room on smaller phones. */
-  .bronze-tier { --height: clamp(68px, 18vw, 84px); grid-template-columns: 31fr 44fr 25fr; }
-  .bronze-tier .notability { --size: 82%; }
-  .bronze-tier .tech-access { --size: 85%; }
-  .bronze-tier .ntop { --size: 63%; }
-  .inkind-tier { --columns: 2; --height: clamp(64px, 17vw, 84px); }
+  .bronze-tier { grid-template-columns: 31fr 44fr 25fr; }
+  .notability { --size: 82%; }
+  .tech-access { --size: 85%; }
+  .ntop { --size: 63%; }
+  .inkind-tier { --columns: 2; --height: clamp(61px, 16vw, 75px); }
 }
