@@ -484,6 +484,12 @@ function watchDividers() {
   });
   if (!stops.length || stops.some(s => !(s.fraction >= 0 && s.fraction <= 1))) return;
 
+  // Use the same timestamps for the notches, the handle and keyboard steps.
+  const trace = graph.querySelector("svg");
+  const width = trace.viewBox.baseVal.width;
+  const ticks = stops.map(s => `M${s.fraction * width} 17v8`);
+  trace.querySelector(".clock-stops").setAttribute("d", ticks.join(" "));
+
   const input = document.createElement("input");
   input.type = "range";
   input.className = "clock-input";
@@ -493,8 +499,11 @@ function watchDividers() {
   input.setAttribute("aria-controls", days.id);
   graph.append(input);
 
-  // A half-hour can occupy just three pixels on the trace. On phones the
-  // readout moves one event at a time, with the range still handling keys.
+  // A half-hour can occupy just three pixels. The readout and its buttons
+  // step through events, while the trace stays proportional to elapsed time.
+  function displayedIndex() {
+    return active ? stops.indexOf(active) : input.valueAsNumber;
+  }
   function stepButton(delta) {
     const button = document.createElement("button");
     button.className = "clock-step";
@@ -505,7 +514,7 @@ function watchDividers() {
     button.addEventListener("mousedown", event => event.preventDefault());
     button.addEventListener("click", event => {
       if (event.detail && pressed !== button) return;
-      const index = active ? stops.indexOf(active) : input.valueAsNumber;
+      const index = displayedIndex();
       commit(!active && delta > 0 ? index : index + delta);
     });
     graph.append(button);
@@ -584,16 +593,19 @@ function watchDividers() {
     pressed = key && event.clientY <= key.getBoundingClientRect().bottom ? key : null;
     if (pressed) return;
     event.preventDefault();
-    const fine = window.innerWidth <= 900 && event.target.closest(".build-bounds, .clock-readout");
+    const fine = event.target.closest(".build-bounds, .clock-readout");
     graph.setPointerCapture(event.pointerId);
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
-      start: input.valueAsNumber, fine: fine && Math.min(44, graph.clientWidth / 12),
+      start: displayedIndex(), fine: fine && Math.min(44, graph.clientWidth / 12),
       moving: event.pointerType !== "touch" };
     if (drag.moving) scrub(event.clientX);
   });
   graph.addEventListener("pointermove", event => {
     if (!drag && event.pointerType === "mouse" && window.innerWidth > 900) {
-      if (document.activeElement !== input) scrub(event.clientX, true);
+      // Crossing into the controls must not preview the event underneath a key.
+      if (document.activeElement === input) return;
+      if (event.clientY >= trace.getBoundingClientRect().top) scrub(event.clientX, true);
+      else if (active) restore();
       return;
     }
     if (drag?.id !== event.pointerId) return;
