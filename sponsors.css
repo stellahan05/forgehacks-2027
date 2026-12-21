@@ -45,7 +45,7 @@
   --rule: rgb(240 238 229 / 20%);
   --seam: rgb(240 238 229 / 16%);
   display: grid;
-  grid-template-columns: 43fr 57fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   border-top: var(--hairline) solid var(--rule);
   border-left: var(--hairline) solid var(--seam);
   background: linear-gradient(110deg, #14141399, #0a0a0aa0 72%);
@@ -66,14 +66,16 @@
   --height: clamp(112px, 10vw, 166px);
   --rest: .92;
 }
-.silver-tier, .bronze-tier { --height: clamp(98px, 8.5vw, 142px); }
-.silver-tier { --columns: 2; }
-.bronze-tier { grid-template-columns: 32fr 40fr 28fr; }
+.silver-tier, .bronze-tier {
+  --columns: 2;
+  --height: clamp(98px, 8.5vw, 142px);
+}
 .inkind-tier {
-  --columns: 6;
+  --columns: 4;
   --height: clamp(86px, 7.4vw, 124px);
   --rest: .88;
 }
+.inkind-tier .brand-link { padding-inline: max(4%, 50% - 105px); }
 
 .brand-link {
   position: relative;
@@ -157,12 +159,12 @@
 }
 
 /* Optical sizing follows the visible ink, including built-in image margins. */
-.cognition, .deepspace {
+.cognition {
   --size: auto;
   font: 500 min(11.6cqi, 40px)/1 Arial, sans-serif;
   letter-spacing: -.045em;
 }
-.cognition img, .deepspace img { width: 1.25em; }
+.cognition img { width: 1.25em; }
 .ombligo { --size: min(77%, 237px); }
 .joescan { --size: min(47%, 164px); translate: 0 -10.5%; mix-blend-mode: screen; }
 .brand-link:has(.joescan) { mix-blend-mode: screen; }
@@ -170,52 +172,37 @@
 .tenstorrent { --size: min(73%, 256px); }
 .tesla { --size: min(75%, 222px); }
 .modal-lockup-on-dark { --size: min(59%, 170px); }
-.notability { --size: min(76%, 160px); }
-.modal-lockup-on-dark img, .notability img, .deepspace img { filter: grayscale(1); }
-.tech-access { --size: min(82%, 209px); }
-.ntop { --size: min(51%, 104px); }
+.notability { --size: min(63%, 160px); }
+.modal-lockup-on-dark img, .notability img { filter: grayscale(1); }
+.tech-access { --size: min(77%, 209px); }
 .delta-controls { --size: min(43%, 100px); }
 .hitec { --size: min(46%, 106px); }
 .apify-logo { --size: min(53%, 130px); }
-.la-rosee { --size: min(62%, 148px); }
 .no-starch { --size: min(79%, 188px); }
-.deepspace { font: 400 min(11.2cqi, 25px)/1 system-ui, sans-serif; }
 
-/* Reflow the narrowest cells first. Keep the links full width. */
-@media (max-width: 1120px) {
-  .inkind-tier { --columns: 3; --height: clamp(70px, 10vw, 80px); }
-  .inkind-tier .brand-link { padding-inline: max(4%, 50% - 104px); }
-}
+/* Split one tier at a time as the columns narrow. */
 @media (max-width: 1060px) {
-  .sponsor-roster { grid-template-columns: minmax(0, 1fr); }
+  .inkind-tier { --height: clamp(70px, 8vw, 86px); }
+}
+@media (max-width: 900px) {
   .title-tier { --height: clamp(96px, 26vw, 154px); }
-  .silver-tier { --height: clamp(69px, 14vw, 96px); }
-  .bronze-tier {
-    --height: clamp(64px, 16vw, 86px);
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .ntop { --size: min(46%, 104px); }
+  .gold-tier { --columns: 2; --height: clamp(78px, 16vw, 120px); }
   .tesla { --size: min(69%, 202px); }
   .modal-lockup-on-dark { --size: min(55%, 150px); }
 }
-@media (min-width: 901px) and (max-width: 1060px) {
-  .silver-tier .brand-link { padding-inline: calc(50% - 12.25vw); }
-  .bronze-tier .brand-link { padding-inline: calc(50% - 10vw); }
-}
-@media (max-width: 900px) {
-  .gold-tier { --columns: 2; --height: clamp(78px, 16vw, 120px); }
+@media (max-width: 840px) {
+  .sponsor-roster { grid-template-columns: minmax(0, 1fr); }
+  .silver-tier { --height: clamp(69px, 14vw, 96px); }
+  .bronze-tier { --height: clamp(64px, 16vw, 86px); }
 }
 @media (max-width: 760px) {
   .sponsor-contact { font-size: 15px; }
+}
+@media (max-width: 740px) {
+  .inkind-tier { --columns: 2; --height: clamp(61px, 16vw, 75px); }
 }
 @media (max-width: 540px) {
   .sponsor-heading { gap: 0 8px; }
   .sponsor-heading h2 { font-size: clamp(34px, 10.6vw, 44px); }
   .sponsor-contact { font-size: clamp(13px, 3.6vw, 14px); gap: .35em; }
-  /* Give the long Tech-Access Canada lockup room on smaller phones. */
-  .bronze-tier { grid-template-columns: 31fr 44fr 25fr; }
-  .notability { --size: 82%; }
-  .tech-access { --size: 85%; }
-  .ntop { --size: 63%; }
-  .inkind-tier { --columns: 2; --height: clamp(61px, 16vw, 75px); }
 }
