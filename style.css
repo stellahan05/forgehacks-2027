@@ -117,11 +117,11 @@ svg {
   --print: #eeede8;
   --line: rgb(244 245 240 / 33%);
   --gutter: max(6vw, (100vw - 1460px) / 2);
-  --board-x: min(26.3vw, 435px);
+  --board-x: min(26.3vw, 435px, 49svh);
   --board-size: min(38vw, var(--height) * .61, 651px);
   --height: max(630px, 100svh);
   --type-unit: min(1vw, 2svh);
-  --title-width: min(48vw, var(--height) * .795, 796px);
+  --title-width: min(48vw, var(--height) * .82, 796px);
   --title-height: min(var(--height) * .48, var(--title-width) * .734);
   --midline: calc(var(--height) * .45);
   position: relative;
@@ -218,6 +218,37 @@ svg {
   font-size: clamp(17px, var(--type-unit) * 1.35, 24px);
   gap: 22px;
 }
+
+/* Keep the date and its action in one row the width of the engraving. */
+@media (min-width: 960px) and (min-height: 630px) and (orientation: landscape),
+       (min-width: 1101px) and (orientation: portrait) {
+  .hero {
+    --gutter: max(6vw, (100vw - min(1460px, 163svh)) / 2);
+    --midline: calc(var(--height) * .47);
+    --title-height: min(var(--height) * .495, var(--title-width) * .734);
+  }
+  .intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    bottom: auto;
+    padding-top: calc(var(--midline) + var(--title-height) * .5 + clamp(28px, 5svh, 85px));
+    padding-inline: var(--gutter) calc(100% - var(--gutter) - var(--title-width));
+  }
+  .meta {
+    position: static;
+    gap: .82em;
+    font-size: clamp(13px, var(--type-unit) * 1.12, 21px);
+  }
+  .intro .cta {
+    --spacing: clamp(14px, var(--type-unit) * 1.37, 23px);
+    position: relative;
+    inset: auto;
+    gap: var(--spacing);
+    padding-inline: var(--spacing);
+  }
+}
+
 .scroll {
   position: absolute;
   left: max(64px, var(--gutter));
@@ -258,9 +289,9 @@ svg {
 @media (max-width: 479px), (max-width: 1100px) and (orientation: portrait) {
   .hero {
     --gutter: max(6vw, (100vw - var(--title-height) * 1.4) / 2);
-    --title-height: min(64vw, max(198px, 35svh), 468px);
-    --title-top: 120px;
-    --action-top: calc(var(--title-top) + var(--title-height) + 60px);
+    --title-height: min(64vw, max(198px, 35svh), 490px);
+    --title-top: clamp(92px, 10.5svh, 146px);
+    --action-top: calc(var(--title-top) + var(--title-height) + clamp(76px, 10.7svh, 145px));
     --height: max(100svh, 320px + var(--title-height));
   }
   .mlh-corner {
@@ -269,7 +300,7 @@ svg {
     right: min(6vw, 23px);
   }
   .credits {
-    top: 23px;
+    top: clamp(15px, 2.5svh, 34px);
     gap: 12px;
     font-size: clamp(8px, 2.35vw, 9px);
   }
@@ -286,9 +317,9 @@ svg {
     width: min(17vw, 65px);
   }
   .lead {
-    top: 83px;
+    top: calc(var(--title-top) + var(--title-height) + clamp(15px, 2.5svh, 32px));
     bottom: auto;
-    font-size: clamp(15px, min(4.5vw, 3svh), 23px);
+    font-size: clamp(15px, min(4.75vw, var(--title-height) * .074), 28px);
   }
   .drawing {
     top: var(--title-top);
@@ -296,9 +327,10 @@ svg {
     height: var(--title-height);
   }
   .meta {
-    top: calc(var(--action-top) - 39px);
-    gap: 2.6vw;
-    font-size: clamp(11px, min(3.37vw, 2.25svh), 18px);
+    top: calc(var(--action-top) - clamp(34px, 4.8svh, 60px));
+    gap: min(2.6vw, 1em);
+    color: #d3d1cb;
+    font-size: clamp(11px, min(3.56vw, var(--title-height) * .056), 22px);
   }
   .meta i {
     width: 6px;
@@ -306,6 +338,7 @@ svg {
   }
   .intro .cta {
     top: var(--action-top);
+    width: min(248px, 100% - 2 * var(--gutter) - 110px);
     bottom: auto;
     padding: 0 14px;
     min-height: 44px;
@@ -322,29 +355,24 @@ svg {
   }
 
   @media (max-height: 740px) {
-    .hero {
-      --title-top: 110px;
-      --action-top: calc(var(--title-top) + var(--title-height) + 50px);
-      --board-gap: 6px;
-    }
-    .lead { top: calc(var(--title-top) - 32px); }
-    .meta { top: calc(var(--action-top) - 35px); }
+    .hero { --board-gap: 6px; }
   }
   @media (max-height: 540px) {
     .hero {
       --gutter: max(6vw, (100vw - 304px) / 2);
       --title-top: 92px;
+      --action-top: calc(var(--title-top) + var(--title-height) + 50px);
       --title-height: clamp(118px, 100svh - 198px, 184px);
     }
     .credits { top: 12px; }
     .mlh-corner { width: 34px; }
-    .lead { font-size: clamp(15px, 4.4vw, 18px); }
+    .lead { top: calc(var(--title-top) - 32px); font-size: clamp(15px, 4.4vw, 18px); }
     .drawing {
       width: min(88vw, var(--title-height) * 1.65);
       left: 50%;
       transform: translateX(-50%);
     }
-    .meta { font-size: clamp(11px, 3.3vw, 14px); }
+    .meta { top: calc(var(--action-top) - 35px); font-size: clamp(11px, 3.3vw, 14px); }
   }
 }
 

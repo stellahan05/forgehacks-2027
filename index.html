@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — UBC’s hardware hackathon</title>
 <meta name="description" content="Build a hardware prototype over 36 hours at UBC Vancouver, February 26–28, 2027.">
-<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-2"><link rel="stylesheet" href="style.css?v=forge-5"><link rel="stylesheet" href="sponsors.css?v=forge-4"><link rel="stylesheet" href="schedule.css?v=forge-3">
+<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-2"><link rel="stylesheet" href="style.css?v=forge-6"><link rel="stylesheet" href="sponsors.css?v=forge-4"><link rel="stylesheet" href="schedule.css?v=forge-3">
 <script>
   const returning = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
   if (!returning && !matchMedia("(prefers-reduced-motion: reduce)").matches &&
@@ -19,7 +19,7 @@
 </head>
 <body id="top">
 <div class="blueprint-field" aria-hidden="true"></div>
-<link rel="stylesheet" href="engraving.css?v=forge-3">
+<link rel="stylesheet" href="engraving.css?v=forge-4">
 <header class="mlh-corner">
   <a href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
 </header>
@@ -41,8 +41,14 @@
 <label class="hero-pcb" for="replay" aria-hidden="true">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="-168 -158 336 316" class="etch-board" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">
     <defs>
+      <linearGradient id="board-mask" x2=".55" y2="1">
+        <stop stop-color="#262627"/><stop offset=".42" stop-color="#151617"/><stop offset="1" stop-color="#0b0c0c"/>
+      </linearGradient>
+      <linearGradient id="board-bevel" x2=".58" y2="1">
+        <stop stop-color="#978e7d"/><stop offset=".48" stop-color="#3e3b36"/><stop offset="1" stop-color="#181917"/>
+      </linearGradient>
       <linearGradient id="ceramic" x2=".85" y2="1">
-        <stop stop-color="#31302e"/><stop offset=".52" stop-color="#181816"/><stop offset="1" stop-color="#0d0e0e"/>
+        <stop stop-color="#47443d"/><stop offset=".52" stop-color="#22221e"/><stop offset="1" stop-color="#0d0e0e"/>
       </linearGradient>
       <pattern id="brushed" patternUnits="userSpaceOnUse" width="3" height="3">
         <path d="M0 0H3" stroke="#f4f2ec" stroke-width=".18" opacity=".55"/>
@@ -55,9 +61,9 @@
         <path d="M0-12V12M-12 0H12"/>
       </g>
       <g id="boss">
-        <circle r="9" fill="#161616"/>
+        <circle r="9" fill="url(#board-bevel)"/>
         <circle r="7.1" stroke-width="1.7" stroke-dasharray=".36 .72" opacity=".5"/>
-        <circle r="5.5"/>
+        <circle r="5.5" fill="#080808"/>
         <path d="M-12 0H12M0-12V12" stroke-width=".4" opacity=".65"/>
       </g>
       <g id="chip-pins">
@@ -91,12 +97,13 @@
     <!-- The same copper, holes and bevels are projected into the assembly below. -->
     <g class="board-print">
     <g id="controller" stroke-width=".76" stroke="currentColor" fill="none" stroke-linejoin="round">
-      <use class="substrate" href="#outline" fill="#111" stroke="none"/>
+      <use class="substrate" href="#outline" fill="url(#board-mask)" stroke="none"/>
       <g class="pcb-core" stroke-width="1.12">
         <path data-tip="" d="M-35-35H35V35H-35Z"/>
         <path d="M31 31H-31V-26L-26-31H31Z" stroke-width=".48"/>
       </g>
       <g class="pcb-pins">
+        <rect x="-32.8" y="-32.8" width="65.6" height="65.6" stroke="url(#board-bevel)" stroke-width="3"/>
         <rect x="-30.5" y="-30.5" width="61" height="61" fill="url(#ceramic)" stroke="none"/>
         <rect x="-30.5" y="-30.5" width="61" height="61" fill="url(#brushed)" stroke="none"/>
         <use href="#chip-pins"/><use href="#chip-pins" transform="rotate(90)"/>
@@ -106,7 +113,7 @@
         <path d="M-11-9H11M-11-4H11M-11 1H3" stroke-width="2.4"/>
         <path d="M-11 6H-6M-11 11H-6" stroke-width="2.4"/>
       </g>
-      <g class="pcb-traces" stroke-width=".66" stroke="#bdb7ae">
+      <g class="pcb-traces" stroke-width=".66" stroke="#d9c7b0">
         <g data-start="370">
           <path d="M-43-17H-64L-86-39H-121"/>
           <path d="M-43-13H-66L-88-35H-121"/>
