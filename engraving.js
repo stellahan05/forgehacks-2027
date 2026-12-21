@@ -25,10 +25,10 @@
   const end = 2030;
   const coolingMs = 194;
   const heatStops = [
-    [0, "rgba(174,73,44,0)"],
-    [0.55, "rgba(211,87,50,.24)"],
-    [0.83, "rgba(245,81,41,.6)"],
-    [0.96, "#ff492c"],
+    [0, "#864a5200"],
+    [.28, "#aa606449"],
+    [.71, "#dc5733ba"],
+    [.92, "#ff5022"],
     [1, "#fff4cf"],
   ];
   const clamp = (x) => Math.max(0, Math.min(x, 1));
@@ -91,7 +91,7 @@
     reduced.removeEventListener("change", finish);
   }
 
-  function flare(x, y, power, time) {
+  function flare(x, y, power) {
     if (power <= 0) return;
     pen.save();
     pen.translate(x, y);
@@ -105,22 +105,31 @@
     halo.addColorStop(1, "#bf171700");
     pen.fillStyle = halo;
     pen.fillRect(-22, -22, 44, 44);
-    pen.save();
     pen.scale(1.75, 0.11);
     pen.fillRect(-22, -22, 44, 44);
     pen.restore();
-    // A few filings from each contact. Time based, so the speed is refresh-rate independent.
-    if (power < .36) return pen.restore();
-    for (let i = 0; i < 3; i++) {
-      const age = (time / (95 + i * 11) + 0.221 * i) % 1;
-      const a = i * 2.4 + Math.floor(time / (95 + i * 11) + 0.221 * i) * 1.31;
-      const radius = 3 + age * (11 + i * 3);
-      pen.globalAlpha = power * (1 - age) ** 2;
-      pen.lineWidth = .8;
-      pen.strokeStyle = "#ff784c";
+  }
+
+  // A hot filing leaves the exact point where it was cut. It cools in flight
+  // while the laser continues across the stroke.
+  function filings(stroke, y, age) {
+    const { x, width, duration, start } = stroke;
+    pen.save();
+    pen.globalCompositeOperation = "lighter";
+    pen.strokeStyle = "#ff9a53";
+    pen.lineWidth = .85;
+    for (let i = 1; i <= 3; i++) {
+      const launch = duration * i / 4;
+      const t = (age - launch) / 118;
+      if (t < 0 || t >= 1) continue;
+      const origin = x + width * progress(launch, 0, duration);
+      const angle = start + i * 2.4;
+      const dx = Math.cos(angle) * 18;
+      const dy = Math.sin(angle) * 17;
+      pen.globalAlpha = .86 * (1 - t) ** 2;
       pen.beginPath();
-      pen.moveTo(Math.cos(a) * radius, Math.sin(a) * radius);
-      pen.lineTo(Math.cos(a) * (radius + 3), Math.sin(a) * (radius + 3));
+      pen.moveTo(origin + dx * t, y + dy * t);
+      pen.lineTo(origin + dx * (t + .19), y + dy * (t + .19));
       pen.stroke();
     }
     pen.restore();
@@ -190,7 +199,13 @@
     }
     const pulses = [30, 200, 272, 452, 579, 690, 787, 982, 1064, 1240, 1330, 1505];
     const strokes = dashes.map(({ x, y, width }) => {
-      const burst = pulses[Math.floor(random() * pulses.length)];
+      // Cut every third line early so the name reads before the fill pass.
+      // Offset that first set by one row per letter to avoid a uniform wipe.
+      const row = (y % 259) / 10;
+      const column = Math.floor(x / 136);
+      const early = (row + column) % 3 === 0;
+      const pass = early ? random() * 4 : 1 + random() * (pulses.length - 1);
+      const burst = pulses[Math.floor(pass)];
       const start = burst + random() * 135;
       const duration = 100 + width * 1.14 + random() * 56;
       return { x: x * sx, y: y * sy, width: width * sx, start, duration };
@@ -238,11 +253,13 @@
         pen.restore();
       }
       pen.restore();
-      for (const { x, y, cut, tip, start, duration } of hot) {
-        if (!tip) continue;
-        const age = time - start;
-        const power = clamp(Math.min(age, duration - age) / 32);
-        flare(x + cut, y + rowHeight / 2, .71 * power, age);
+      for (const stroke of hot) {
+        if (!stroke.tip) continue;
+        const age = time - stroke.start;
+        const power = clamp(Math.min(age, stroke.duration - age) / 32);
+        const y = stroke.y + rowHeight / 2;
+        flare(stroke.x + stroke.cut, y, .76 * power);
+        filings(stroke, y, age);
       }
       pen.restore();
     };
@@ -286,7 +303,6 @@
         box.x + (0.5 + p.x / boardW) * box.width,
         box.y + (0.5 + p.y / boardH) * box.height,
         tipPower * intensity,
-        time + start,
       );
     }
     // Seat the pins, then expose the etched runs from the socket out.

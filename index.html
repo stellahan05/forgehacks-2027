@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — UBC’s hardware hackathon</title>
 <meta name="description" content="Build a hardware prototype over 36 hours at UBC Vancouver, February 26–28, 2027.">
-<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-2"><link rel="stylesheet" href="style.css?v=forge-2"><link rel="stylesheet" href="sponsors.css?v=forge-3"><link rel="stylesheet" href="schedule.css?v=forge-2">
+<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-2"><link rel="stylesheet" href="style.css?v=forge-8"><link rel="stylesheet" href="sponsors.css?v=forge-7"><link rel="stylesheet" href="schedule.css?v=forge-5">
 <script>
   const returning = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
   if (!returning && !matchMedia("(prefers-reduced-motion: reduce)").matches &&
@@ -19,14 +19,14 @@
 </head>
 <body id="top">
 <div class="blueprint-field" aria-hidden="true"></div>
-<link rel="stylesheet" href="engraving.css?v=forge-2">
+<link rel="stylesheet" href="engraving.css?v=forge-4">
 <header class="mlh-corner">
   <a href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
 </header>
 <main>
 <link rel="stylesheet" href="laser.css?v=forge-2">
 <script defer src="laser.js?v=forge-2"></script>
-<script defer src="engraving.js?v=forge-2"></script>
+<script defer src="engraving.js?v=forge-3"></script>
 <section class="hero" aria-label="ForgeHacks 2027">
 <div class="intro">
 <div class="drawing">
@@ -41,8 +41,14 @@
 <label class="hero-pcb" for="replay" aria-hidden="true">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="-168 -158 336 316" class="etch-board" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">
     <defs>
+      <linearGradient id="board-mask" x2=".55" y2="1">
+        <stop stop-color="#262627"/><stop offset=".42" stop-color="#151617"/><stop offset="1" stop-color="#0b0c0c"/>
+      </linearGradient>
+      <linearGradient id="board-bevel" x2=".58" y2="1">
+        <stop stop-color="#978e7d"/><stop offset=".48" stop-color="#3e3b36"/><stop offset="1" stop-color="#181917"/>
+      </linearGradient>
       <linearGradient id="ceramic" x2=".85" y2="1">
-        <stop stop-color="#31302e"/><stop offset=".52" stop-color="#181816"/><stop offset="1" stop-color="#0d0e0e"/>
+        <stop stop-color="#47443d"/><stop offset=".52" stop-color="#22221e"/><stop offset="1" stop-color="#0d0e0e"/>
       </linearGradient>
       <pattern id="brushed" patternUnits="userSpaceOnUse" width="3" height="3">
         <path d="M0 0H3" stroke="#f4f2ec" stroke-width=".18" opacity=".55"/>
@@ -55,9 +61,9 @@
         <path d="M0-12V12M-12 0H12"/>
       </g>
       <g id="boss">
-        <circle r="9" fill="#161616"/>
+        <circle r="9" fill="url(#board-bevel)"/>
         <circle r="7.1" stroke-width="1.7" stroke-dasharray=".36 .72" opacity=".5"/>
-        <circle r="5.5"/>
+        <circle r="5.5" fill="#080808"/>
         <path d="M-12 0H12M0-12V12" stroke-width=".4" opacity=".65"/>
       </g>
       <g id="chip-pins">
@@ -91,12 +97,13 @@
     <!-- The same copper, holes and bevels are projected into the assembly below. -->
     <g class="board-print">
     <g id="controller" stroke-width=".76" stroke="currentColor" fill="none" stroke-linejoin="round">
-      <use class="substrate" href="#outline" fill="#111" stroke="none"/>
+      <use class="substrate" href="#outline" fill="url(#board-mask)" stroke="none"/>
       <g class="pcb-core" stroke-width="1.12">
         <path data-tip="" d="M-35-35H35V35H-35Z"/>
         <path d="M31 31H-31V-26L-26-31H31Z" stroke-width=".48"/>
       </g>
       <g class="pcb-pins">
+        <rect x="-32.8" y="-32.8" width="65.6" height="65.6" stroke="url(#board-bevel)" stroke-width="3"/>
         <rect x="-30.5" y="-30.5" width="61" height="61" fill="url(#ceramic)" stroke="none"/>
         <rect x="-30.5" y="-30.5" width="61" height="61" fill="url(#brushed)" stroke="none"/>
         <use href="#chip-pins"/><use href="#chip-pins" transform="rotate(90)"/>
@@ -106,7 +113,7 @@
         <path d="M-11-9H11M-11-4H11M-11 1H3" stroke-width="2.4"/>
         <path d="M-11 6H-6M-11 11H-6" stroke-width="2.4"/>
       </g>
-      <g class="pcb-traces" stroke-width=".66" stroke="#bdb7ae">
+      <g class="pcb-traces" stroke-width=".66" stroke="#d9c7b0">
         <g data-start="370">
           <path d="M-43-17H-64L-86-39H-121"/>
           <path d="M-43-13H-66L-88-35H-121"/>
@@ -116,7 +123,7 @@
         </g>
         <g data-start="510">
           <path d="M-43 7H-78L-112 41V66"/>
-          <path data-tip="" d="M-43 11H-76L-108 43V66"/>
+          <path id="trace-left" data-tip="" d="M-43 11H-76L-108 43V66"/>
           <path d="M-43 15H-74L-104 45V66"/>
           <path d="M-43 19H-72L-100 47V66"/>
         </g>
@@ -127,7 +134,7 @@
           <path d="M-17-43V-64L-31-78V-85"/>
         </g>
         <g data-start="580">
-          <path data-tip="" d="M-5-43V-72L5-82V-100L16-111H72"/>
+          <path id="trace-top" data-tip="" d="M-5-43V-72L5-82V-100L16-111H72"/>
           <path d="M-1-43V-70L9-80V-98L18-107H72"/>
           <path d="M3-43V-68L13-78V-96L20-103H72"/>
           <path d="M7-43V-66L17-76H49L56-83H72"/>
@@ -140,7 +147,7 @@
           <path d="M43-13H57L93-49H103"/>
         </g>
         <g data-start="475">
-          <path data-tip="" d="M43-1H77L91-15H118"/>
+          <path id="trace-right" data-tip="" d="M43-1H77L91-15H118"/>
           <path d="M43 3H79L93-11H118"/>
           <path d="M43 7H81L95-7H118"/>
         </g>
@@ -252,7 +259,7 @@
 <section id="about" aria-labelledby="about-heading">
   <h2 id="about-heading">About ForgeHacks</h2>
   <div class="about-intro">
-    <p>Join 400 students building hardware at UBC. Bring a team or find one on Friday.</p>
+    <p>Join 400 students at UBC to build a working prototype in 36 hours.</p>
   </div>
   <button type="button" class="assembly" disabled aria-label="Pull apart BizBot">
     <svg
@@ -343,6 +350,9 @@
       <g class="board">
         <g class="board-placement" transform="matrix(.86 .3 0 1 424 266.4)">
           <use href="#controller" color="#dbd5ca"/>
+          <g class="board-current" stroke="#ff5039" stroke-width="2.25" stroke-linecap="round" stroke-dasharray="40 210">
+            <use href="#trace-left"/><use href="#trace-top"/><use href="#trace-right"/>
+          </g>
         </g>
       </g>
       <!-- Cut off the threads at the two socket centers as the screws seat. -->
@@ -413,6 +423,7 @@
           <path d="M11 15l4-4h22v26H11zM16 16h16v16H16z"/>
           <path d="M16 5v6m5-6v6m6-6v6m5-6v6M16 37v6m5-6v6m6-6v6m5-6v6M5 16h6m-6 5h6m-6 6h6m-6 5h6M37 16h6m-6 5h6m-6 6h6m-6 5h6"/>
           <path class="hot" d="M19 19h3v3h-3z"/>
+          <path class="signal" d="M5 21h6l3 3h6l4-4v8l4-4h6l3-3h6" pathLength="1"/>
         </svg>
         Hardware library
       </dt>
@@ -421,8 +432,12 @@
     <div>
       <dt>
         <svg viewBox="0 0 48 48" aria-hidden="true">
-          <path d="M17 4v10h14V4M14 4h20M17 8h14M12 14h24v8H12zM17 22l5 7h4l5-7M5 42h38M8 38h32M8 34h8"/>
-          <path class="hot" d="M24 30v4h-7"/>
+          <path d="M5 42h38M8 38h32M8 34h8"/>
+          <path class="filament" d="M16 34h18"/>
+          <g class="nozzle">
+            <path d="M17 4v10h14V4M14 4h20M17 8h14M12 14h24v8H12zM17 22l5 7h4l5-7"/>
+            <path class="hot" d="M24 29v5"/>
+          </g>
         </svg>
         3D printing
       </dt>
@@ -431,12 +446,15 @@
     <div>
       <dt>
         <svg viewBox="0 0 48 48" aria-hidden="true">
-          <path d="M8 42l12-12m5-5 5-5M17.5 28 6 39l3 3 11.5-11M26 17l2.5-7L37 5l6 6-5 8.5-7 2.5zM30 14l6-6m-2 10 6-6M10 6l6 3 1 5 11 11m-3 3L14 17l-5-1-3-6zM22 30l8-8"/>
-          <path class="hot" d="M25 29l4-4 13 13-4 4z"/>
+          <path class="wrench" d="M26 19 6 39l3 3 20.5-20.5M26 17l2.5-7L37 5l6 6-5 8.5-7 2.5zM30 14l6-6m-2 10 6-6"/>
+          <g class="driver">
+            <path fill="var(--ink)" d="M10 6l6 3 1 5 11 11-3 3L14 17l-5-1-3-6zM22 30l8-8"/>
+            <path class="hot" d="M25 29l4-4 13 13-4 4z"/>
+          </g>
         </svg>
         Workshops &amp; mentors
       </dt>
-      <dd>Learn CAD and electronics, or get help with your build.</dd>
+      <dd>Get help with CAD and electronics.</dd>
     </div>
   </dl>
 </section>
@@ -451,6 +469,14 @@
     <div class="sponsor-tier title-tier" role="group" aria-label="Title sponsor">
       <a class="brand-link" href="https://qnx.software/en">
         <span class="sponsor-mark qnx-mark">
+          <svg class="dial" viewBox="-300 -300 600 600" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M286 0h14m-586 0h-14" transform="rotate(15)" stroke-width="1.7" opacity=".8"/>
+            <g class="dial-scale">
+              <circle r="273" pathLength="120" opacity=".78" stroke-width="10" stroke-dasharray=".12 .88" stroke-dashoffset=".06"/>
+              <circle r="268" pathLength="24" opacity=".94" stroke-width="20" stroke-dasharray=".028 .972" stroke-dashoffset=".014"/>
+              <path d="M250 0h28M-250 0h-28" transform="rotate(-15)" stroke="var(--signal)" stroke-width="4.5"/>
+            </g>
+          </svg>
           <img src="qnx.svg" alt="QNX">
         </span>
       </a>
@@ -468,21 +494,21 @@
     <div class="sponsor-tier bronze-tier" role="group" aria-label="Bronze sponsors">
       <a class="brand-link" href="https://notability.com/"><span class="sponsor-mark notability"><img src="logos/notability.svg" alt="Notability"></span></a>
       <a class="brand-link" href="https://tech-access.ca/"><span class="sponsor-mark tech-access"><img src="logos/tech-access.webp" alt="Tech-Access Canada"></span></a>
-      <a class="brand-link" href="https://www.ntop.com/"><span class="sponsor-mark ntop"><img src="logos/ntop.svg" alt="nTop"></span></a>
     </div>
     <div class="sponsor-tier inkind-tier" role="group" aria-label="In-kind sponsors">
       <a class="brand-link" href="https://deltacontrols.com/"><span class="sponsor-mark delta-controls"><img src="logos/delta-controls.webp" alt="Delta Controls"></span></a>
       <a class="brand-link" href="https://www.hiteccs.com/"><span class="sponsor-mark hitec"><img src="logos/hitec.webp" alt="Hitec Commercial Solutions"></span></a>
       <a class="brand-link" href="https://apify.com/"><span class="sponsor-mark apify-logo"><img src="logos/apify-logo.svg" alt="Apify"></span></a>
-      <a class="brand-link" href="https://larosee-cosmetiques.ca/"><span class="sponsor-mark la-rosee"><img src="logos/la-rosee.svg" alt="La Rosée"></span></a>
       <a class="brand-link" href="https://nostarch.com/"><span class="sponsor-mark no-starch"><img src="logos/no-starch.webp" alt="No Starch Press"></span></a>
-      <a class="brand-link" href="https://deep.space/"><span class="sponsor-mark deepspace"><img src="logos/deepspace.svg" alt="">DeepSpace</span></a>
     </div>
   </div>
 </section>
 <section id="schedule" aria-labelledby="schedule-heading">
   <div class="schedule-head">
-    <h2 id="schedule-heading">Schedule</h2>
+    <div class="schedule-title">
+      <h2 id="schedule-heading">Schedule</h2>
+      <span>Vancouver time</span>
+    </div>
     <div class="build-window" data-origin="2027-02-26T16:00-07:00" role="group" aria-label="36-hour build from Friday at 10 PM until submissions close Sunday at 10 AM">
       <div class="build-bounds" aria-hidden="true">
         <span>Fri 10 PM</span><span>36h build</span><span>Sun 10 AM</span>
@@ -499,9 +525,7 @@
           <path d="M0 42H480" stroke-width="6" stroke-dasharray="1 9" stroke-dashoffset=".5"/>
           <path d="M20 39V48M80 39V48M140 39V48M200 39V48M260 39V48M320 39V48M380 39V48M440 39V48"/>
         </g>
-        <g class="clock-span">
-          <path d="M60 21H420" stroke-dasharray="1 4" stroke-width="14"/>
-        </g>
+        <path class="clock-stops" stroke="var(--paper)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
         <path class="clock-level" d="M0 32H56L60 28V12L64 8H416L420 12V28L424 32H480" pathLength="1"/>
       </svg>
       <span aria-hidden="true" class="clock-cursor"></span>
@@ -747,16 +771,16 @@
   </div>
 </section>
 <section class="event-reminder" aria-labelledby="event-dates">
-  <div>
-    <h2 id="event-dates">February 26–28, 2027</h2>
-    <p>UBC Vancouver</p>
-  </div>
-  <a class="cta calendar" href="ForgeHacks-2027.ics" download="ForgeHacks-2027.ics">
-    <span>Save the date</span>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-      <path d="M5 19 19 5M5 5h14v14"></path>
-    </svg>
-  </a>
+  <h2 id="event-dates">February 26–28, 2027</h2>
+  <p>
+    <span>UBC Vancouver</span>
+    <a class="calendar" href="ForgeHacks-2027.ics" download="ForgeHacks-2027.ics">
+      Save the date
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M5 19 19 5M5 5h14v14"></path>
+      </svg>
+    </a>
+  </p>
   <!-- The two crops share the exact ink and spacing of the opening print. -->
   <div class="signature">
     <div class="word forge-print"><img src="type/stacked.svg?v=forge-2" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
@@ -782,7 +806,7 @@
             <circle r="5"/><path d="m-2 2 4-4"/>
           </g>
         </defs>
-        <!-- Keep the shaft behind the ruler even with the date and button stacked. -->
+        <!-- Keep the shaft behind the ruler. -->
         <path d="M66-1320V110" stroke="#656564" stroke-dasharray="8 4 1 4" fill="none"/>
         <path d="M54-1300V34H78V-1300" stroke="#9b9996" fill="url(#shaft)"/>
         <path d="M62-1300V18M75-1300V18" stroke="#898884" stroke-width=".75"/>
@@ -843,4 +867,4 @@
     </svg>
   </a>
 </footer>
-<script src="main.js?v=forge-3"></script></body></html>
+<script src="main.js?v=forge-7"></script></body></html>

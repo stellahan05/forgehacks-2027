@@ -3,7 +3,7 @@
   position: absolute;
   width: var(--board-size);
   aspect-ratio: 336 / 316;
-  top: 45%;
+  top: var(--midline);
   left: calc(50% + var(--board-x));
   transform: translate(-50%, -50%);
   display: block;
@@ -60,6 +60,23 @@
   clip-path: url(#pcb-field);
 }
 .pcb-core { color: var(--chip-color, inherit); }
+/* Align the SVG with the canvas when the last hot line cools. */
+@supports (width: round(100%, 1px)) {
+  .drawing img {
+    width: round(100%, 1px);
+    height: round(100%, 1px);
+  }
+  .drawing {
+    left: round(var(--gutter), 1px);
+    top: round(var(--title-top, calc(var(--midline) - var(--title-height) * .5)), 1px);
+  }
+  @media (max-height: 540px) and ((max-width: 479px) or (orientation: portrait)) {
+    .drawing {
+      left: round(50%, 1px);
+      transform: translateX(round(-50%, 1px));
+    }
+  }
+}
 .hero[data-etching] .drawing img {
   opacity: 0;
 }
@@ -120,10 +137,15 @@ body:has(.hero[data-etching]) {
 @media (max-width: 479px), (max-width: 1100px) and (orientation: portrait) {
   .hero:has(.hero-pcb) {
     /* Centre the board between the controls and the scroll arrow. */
-    --arrow-space: 88px;
+    --arrow-space: 64px;
     --pcb-top: calc(var(--action-top) + 44px + var(--board-gap, 14px));
-    --pcb-size: min(66vw, 32svh, 450px, max(96px, 100svh - var(--pcb-top) - 4px));
+    --pcb-size: min(66vw, 32svh, 450px, max(27svh, 100svh - var(--pcb-top) - var(--arrow-space)));
     --height: max(100svh, var(--pcb-top) + var(--pcb-size) + var(--arrow-space));
+  }
+  @media (max-height: 740px) {
+    .hero:has(.hero-pcb) {
+      --pcb-size: min(66vw, 32svh, max(96px, 100svh - var(--pcb-top) - 4px));
+    }
   }
   .hero-pcb {
     width: var(--pcb-size);

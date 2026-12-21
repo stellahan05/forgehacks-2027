@@ -117,11 +117,11 @@ svg {
   --print: #eeede8;
   --line: rgb(244 245 240 / 33%);
   --gutter: max(6vw, (100vw - 1460px) / 2);
-  --board-x: min(26.3vw, 435px);
+  --board-x: min(26.3vw, 435px, 49svh);
   --board-size: min(38vw, var(--height) * .61, 651px);
   --height: max(630px, 100svh);
   --type-unit: min(1vw, 2svh);
-  --title-width: min(48vw, var(--height) * .795, 796px);
+  --title-width: min(48vw, var(--height) * .82, 796px);
   --title-height: min(var(--height) * .48, var(--title-width) * .734);
   --midline: calc(var(--height) * .45);
   position: relative;
@@ -218,6 +218,37 @@ svg {
   font-size: clamp(17px, var(--type-unit) * 1.35, 24px);
   gap: 22px;
 }
+
+/* Keep the date and its action in one row the width of the engraving. */
+@media (min-width: 960px) and (min-height: 630px) and (orientation: landscape),
+       (min-width: 1101px) and (orientation: portrait) {
+  .hero {
+    --gutter: max(6vw, (100vw - min(1460px, 163svh)) / 2);
+    --midline: calc(var(--height) * .47);
+    --title-height: min(var(--height) * .495, var(--title-width) * .734);
+  }
+  .intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    bottom: auto;
+    padding-top: calc(var(--midline) + var(--title-height) * .5 + clamp(28px, 5svh, 85px));
+    padding-inline: var(--gutter) calc(100% - var(--gutter) - var(--title-width));
+  }
+  .meta {
+    position: static;
+    gap: .82em;
+    font-size: clamp(13px, var(--type-unit) * 1.12, 21px);
+  }
+  .intro .cta {
+    --spacing: clamp(14px, var(--type-unit) * 1.37, 23px);
+    position: relative;
+    inset: auto;
+    gap: var(--spacing);
+    padding-inline: var(--spacing);
+  }
+}
+
 .scroll {
   position: absolute;
   left: max(64px, var(--gutter));
@@ -258,9 +289,9 @@ svg {
 @media (max-width: 479px), (max-width: 1100px) and (orientation: portrait) {
   .hero {
     --gutter: max(6vw, (100vw - var(--title-height) * 1.4) / 2);
-    --title-height: min(64vw, max(198px, 35svh), 468px);
-    --title-top: 120px;
-    --action-top: calc(var(--title-top) + var(--title-height) + 60px);
+    --title-height: min(64vw, max(198px, 35svh), 490px);
+    --title-top: clamp(92px, 10.5svh, 146px);
+    --action-top: calc(var(--title-top) + var(--title-height) + clamp(76px, 10.7svh, 145px));
     --height: max(100svh, 320px + var(--title-height));
   }
   .mlh-corner {
@@ -269,7 +300,7 @@ svg {
     right: min(6vw, 23px);
   }
   .credits {
-    top: 23px;
+    top: clamp(15px, 2.5svh, 34px);
     gap: 12px;
     font-size: clamp(8px, 2.35vw, 9px);
   }
@@ -286,9 +317,9 @@ svg {
     width: min(17vw, 65px);
   }
   .lead {
-    top: 83px;
+    top: calc(var(--title-top) + var(--title-height) + clamp(15px, 2.5svh, 32px));
     bottom: auto;
-    font-size: clamp(15px, min(4.5vw, 3svh), 23px);
+    font-size: clamp(15px, min(4.75vw, var(--title-height) * .074), 28px);
   }
   .drawing {
     top: var(--title-top);
@@ -296,9 +327,10 @@ svg {
     height: var(--title-height);
   }
   .meta {
-    top: calc(var(--action-top) - 39px);
-    gap: 2.6vw;
-    font-size: clamp(11px, min(3.37vw, 2.25svh), 18px);
+    top: calc(var(--action-top) - clamp(34px, 4.8svh, 60px));
+    gap: min(2.6vw, 1em);
+    color: #d3d1cb;
+    font-size: clamp(11px, min(3.56vw, var(--title-height) * .056), 22px);
   }
   .meta i {
     width: 6px;
@@ -306,6 +338,7 @@ svg {
   }
   .intro .cta {
     top: var(--action-top);
+    width: min(248px, 100% - 2 * var(--gutter) - 110px);
     bottom: auto;
     padding: 0 14px;
     min-height: 44px;
@@ -322,29 +355,24 @@ svg {
   }
 
   @media (max-height: 740px) {
-    .hero {
-      --title-top: 110px;
-      --action-top: calc(var(--title-top) + var(--title-height) + 50px);
-      --board-gap: 6px;
-    }
-    .lead { top: calc(var(--title-top) - 32px); }
-    .meta { top: calc(var(--action-top) - 35px); }
+    .hero { --board-gap: 6px; }
   }
   @media (max-height: 540px) {
     .hero {
       --gutter: max(6vw, (100vw - 304px) / 2);
       --title-top: 92px;
+      --action-top: calc(var(--title-top) + var(--title-height) + 50px);
       --title-height: clamp(118px, 100svh - 198px, 184px);
     }
     .credits { top: 12px; }
     .mlh-corner { width: 34px; }
-    .lead { font-size: clamp(15px, 4.4vw, 18px); }
+    .lead { top: calc(var(--title-top) - 32px); font-size: clamp(15px, 4.4vw, 18px); }
     .drawing {
       width: min(88vw, var(--title-height) * 1.65);
       left: 50%;
       transform: translateX(-50%);
     }
-    .meta { font-size: clamp(11px, 3.3vw, 14px); }
+    .meta { top: calc(var(--action-top) - 35px); font-size: clamp(11px, 3.3vw, 14px); }
   }
 }
 
@@ -448,6 +476,7 @@ main {
   color: var(--paper);
 }
 #about {
+  padding-bottom: clamp(40px, 4.5vw, 80px);
   grid-template-columns: 50% 50%;
   grid-template-areas:
     "title bizbot"
@@ -457,9 +486,9 @@ main {
 #about-heading {
   grid-area: title;
   font-size: min(4.6vw, 76px);
-  letter-spacing: -.031em;
+  letter-spacing: -.04em;
   word-spacing: .055em;
-  font-weight: 550;
+  font-weight: 580;
 }
 #about-heading::after,
 #faq-heading::after {
@@ -490,21 +519,21 @@ main {
 }
 .about-intro {
   grid-area: intro;
-  margin-block: clamp(22px, 2vw, 36px) clamp(28px, 2.6vw, 42px);
+  margin-block: clamp(18px, 1.8vw, 26px) clamp(22px, 2.2vw, 36px);
   max-width: 94%;
 }
 .about-intro p {
   margin: 0;
   text-wrap: balance;
-  font-size: clamp(20px, 1.65vw, 28px);
-  line-height: 1.4;
+  font-size: clamp(20px, 1.8vw, 30px);
+  line-height: 1.32;
   letter-spacing: -0.02em;
 }
 .resources dd {
   margin: 4px 0 0;
-  color: #bcbcb9;
+  color: #c8c8c3;
   font-size: clamp(16px, 1.2vw, 19px);
-  line-height: 1.55;
+  line-height: 1.4;
   letter-spacing: -0.005em;
   text-wrap: pretty;
 }
@@ -521,7 +550,7 @@ main {
 }
 .resources dt {
   font-size: clamp(17px, 1.4vw, 23px);
-  font-weight: 500;
+  font-weight: 550;
   line-height: 1.25;
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -538,7 +567,45 @@ main {
   stroke-linejoin: round;
 }
 .resources .hot { fill: var(--signal); stroke: #ff4a3b; }
+.resources .filament, .resources .signal { stroke: #ff4a3b; }
+.resources .signal { opacity: 0; }
+.resources .filament { stroke-dasharray: 18; stroke-dashoffset: 10; }
+
+/* The divider passes each tool once as its row enters the viewport. */
+@media (prefers-reduced-motion: no-preference) {
+  .resources [data-sweep] .signal {
+    stroke-dasharray: .32 1;
+    animation: transmit .75s ease-out .12s;
+  }
+  .resources [data-sweep] .nozzle { animation: extrude 1.2s ease-in-out; }
+  .resources [data-sweep] .filament {
+    animation: lay-filament 1.2s ease-in-out;
+  }
+  .resources [data-sweep] :is(.driver, .wrench) {
+    transform-origin: 24px 24px;
+    animation: engage .8s ease-in-out;
+  }
+  .resources .wrench { --turn: -19deg; }
+  @keyframes transmit {
+    from { stroke-dashoffset: .32; }
+    12%, 83% { opacity: 1; }
+    to { stroke-dashoffset: -1; }
+  }
+  @keyframes extrude {
+    24% { transform: translateX(-8px); }
+    70% { transform: translateX(10px); }
+  }
+  @keyframes lay-filament {
+    24% { stroke-dashoffset: 18; }
+    70% { stroke-dashoffset: 0; }
+  }
+  @keyframes engage {
+    42% { transform: rotate(var(--turn, 19deg)); }
+  }
+}
 .assembly {
+  /* Transfer the controller light to the faceplate before the display wakes. */
+  --contact: clamp(0, (var(--seat, 1) - .46) * 6, 1);
   /* Occlude the scroll laser at the fold with the board substrate. */
   position: relative;
   z-index: 5;
@@ -588,21 +655,41 @@ main {
   opacity: calc(1 - var(--seat, 0));
 }
 #bolt .drive {
-  transform: rotate(calc(300deg * var(--fasten, 0)));
+  transform: rotate(calc(450deg * var(--fasten, 0)));
 }
+/* Send a pulse along the three copper traces as the case is drawn. */
+.board-current { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .assembly[data-travelling] .board-current {
+    display: inline;
+    stroke-dashoffset: calc(42px - 180px * var(--draft-progress, 0));
+  }
+}
+.board-light { opacity: calc(1 - .92 * var(--contact, 0)); }
 .bizbot .pilot {
-  opacity: calc(.35 + .65 * var(--power, 1));
-  filter: drop-shadow(0 0 calc(5px * var(--power, 1)) #ff3226);
+  opacity: calc(.08 + .92 * var(--contact));
+  stroke-width: calc(5px + 2px * (var(--contact) - var(--power, 1)));
+  filter: drop-shadow(0 0 calc(5px * var(--contact)) #ff3226);
 }
+/* A single scan line separates into eyes as the contacts meet. */
 .bizbot .display-eyes {
-  opacity: var(--power, 1);
+  --boot: var(--power, 1);
+  opacity: calc(var(--boot) * 6);
   transform-origin: center;
   transform-box: fill-box;
-  transform: scaleY(var(--power, 1));
+  transform: scaleY(calc(.12 + .88 * var(--boot) * var(--boot)));
 }
+.bizbot .display-eyes circle {
+  transform-origin: center;
+  transform-box: fill-box;
+  transform: translateX(calc(var(--inset, 57px) * (1 - var(--boot))))
+    scaleX(calc(2.6 - 1.6 * var(--boot)));
+}
+.bizbot .display-eyes circle:last-child { --inset: -57px; }
 .bizbot .display-smile {
-  stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--smile, 1));
+  opacity: var(--smile, 1);
+  stroke-dasharray: var(--smile, 1) 1;
+  stroke-dashoffset: calc((var(--smile, 1) - 1) / 2);
 }
 @media (max-width: 900px) {
   #about {
@@ -660,7 +747,7 @@ main {
 }
 @media (max-width: 479px), (max-width: 540px) and (orientation: portrait) {
   .about-intro p {
-    font-size: clamp(18px, 5vw, 23px);
+    font-size: clamp(18px, 4.75vw, 23px);
   }
 }
 
@@ -871,9 +958,6 @@ main {
 /* Event reminder and footer */
 .event-reminder,
 footer {
-  display: flex;
-  align-items: center;
-  gap: clamp(20px, 3vw, 50px);
   /* At 300svh wide, the letter and its full stroke fit in a short window. */
   --gutter: max(6vw, (100% - 1460px) / 2, 50% - 150svh);
   padding-inline: var(--gutter);
@@ -885,9 +969,6 @@ footer {
   --ruler-red-width: 2px;
   position: relative;
   overflow: clip;
-  display: grid;
-  grid-template-columns: minmax(0,1fr) auto 19%;
-  gap: 0;
   padding-block: clamp(50px, 5vw, 84px) clamp(24px, 3.5vw, 60px);
 }
 .event-reminder::before {
@@ -907,21 +988,45 @@ footer {
   background-repeat: repeat-x;
 }
 #event-dates {
-  margin: 0;
   font-size: clamp(28px, min(4vw, 13.5svh), 66px);
   line-height: 1.08;
   letter-spacing: -0.035em;
 }
 .event-reminder p {
-  margin: 0.45em 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.2em;
+  margin: .25em 0 0;
   font-size: clamp(16px, 1.45vw, 22px);
-  letter-spacing: -0.01em;
-  color: #bcbcb9;
+  letter-spacing: -.01em;
+}
+.event-reminder p span {
+  color: #c8c8c3;
+  line-height: 1;
+  padding-right: 1.2em;
+  border-right: 1px solid #ffffff4a;
+}
+.event-reminder .calendar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .45em;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: #ffffff6b;
+  text-underline-offset: .24em;
+}
+.event-reminder .calendar:is(:hover, :focus-visible, :active) {
+  text-decoration-color: var(--signal);
 }
 footer {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 50px);
   padding-block: clamp(16px, 1.7vw, 30px);
   font-size: clamp(14px, 1.2vw, 18px);
-  color: #bcbcb9;
+  color: #c8c8c3;
 }
 footer a {
   display: inline-flex;
@@ -935,6 +1040,7 @@ footer a:first-child {
 footer a:is(:hover, :focus-visible) {
   color: var(--paper);
 }
+.event-reminder .calendar svg,
 footer svg {
   width: 0.9em;
   color: var(--signal);
@@ -945,11 +1051,7 @@ footer svg {
   }
 }
 @media (max-width: 700px) {
-  .event-reminder {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: start;
-    row-gap: 22px;
-  }
+  #event-dates, .event-reminder p { max-width: 84%; }
   #event-dates {
     font-size: clamp(22px, 7vw, 44px);
   }
@@ -964,6 +1066,11 @@ footer svg {
   }
 }
 @media (max-width: 540px) {
+  .event-reminder p {
+    font-size: clamp(14px, 3.85vw, 16px);
+    column-gap: .8em;
+  }
+  .event-reminder p span { padding-right: .8em; }
   #faq-heading {
     font-size: clamp(36px, 10vw, 50px);
   }
@@ -972,11 +1079,13 @@ footer svg {
   .faq-list summary::before,
   .faq-list summary::after,
   .faq-contact svg,
+  .event-reminder .calendar svg,
   footer svg {
     transition:
       transform 220ms ease,
       color 180ms ease;
   }
+  .event-reminder .calendar:is(:hover, :focus-visible) svg,
   .faq-contact:is(:hover, :focus-visible) svg {
     transform: translate(3px, -3px);
   }
@@ -1037,7 +1146,10 @@ footer svg {
 }
 @media (prefers-reduced-motion: no-preference) {
   .assembly-action .jaw { transition: transform 280ms ease; }
-  .display-eyes { transition: translate 150ms ease-out; }
+  .display-eyes { transition: translate 150ms ease-out, scale 85ms ease-out; }
+  .assembly:is(:active, [data-held])[data-closed]:not([data-drag]) .display-eyes {
+    scale: 1 .32;
+  }
   .assembly:hover[data-closed] .jaw:nth-child(2) { transform: translateX(-3px); }
   .assembly:hover[data-closed] .jaw:last-child { transform: translateX(3px); }
 }
@@ -1048,7 +1160,6 @@ footer svg {
   --last-width: 9.60699%;
   position: relative;
   width: 100%;
-  grid-column: 1 / -1;
   aspect-ratio: 1374 / 207;
   margin-top: min(7.7vw, 26svh, 143px);
   pointer-events: none;
@@ -1122,6 +1233,17 @@ footer svg {
 }
 @media (max-width: 700px) {
   .signature { margin-top: 8vw; }
-  .gripper { stroke-width: 2.25; }
-  .event-reminder > div:first-child { max-width: 84%; }
+  /* Widen the housing while keeping the pads on the top stripe. */
+  .gripper {
+    stroke-width: 2.25;
+    width: 145%;
+    left: -20.26%;
+    bottom: 87.3%;
+  }
+  .finger {
+    --open-jaw: translateX(8px);
+    --closed-jaw: translateX(16.6px);
+  }
+  .replay-gripper { height: 230%; }
+  .replay-gripper::before { min-width: max(44px, 128%); }
 }

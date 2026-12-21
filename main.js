@@ -161,9 +161,7 @@ function watchDividers() {
   const dividers = watchDividers();
   const assembly = document.querySelector(".assembly");
 
-  const seatStart = .08;
-  const seatEnd = .69;
-  const halfway = (seatStart + seatEnd) / 2;
+  const halfway = .5;
   const action = assembly?.querySelector(".assembly-action span");
   let manual = null;
   let phase;
@@ -188,13 +186,14 @@ function watchDividers() {
       assembly.setAttribute("aria-label", action.textContent + " BizBot");
     }
     phase = next;
-    const stage = (name, start, end) =>
-      assembly.style.setProperty(name, ease((phase - start) / (end - start)).toFixed(4));
-    stage("--dock", 0, .55);
-    stage("--seat", seatStart, seatEnd);
-    stage("--fasten", .63, .84);
-    stage("--power", .84, .93);
-    stage("--smile", .91, 1);
+    const set = (key, progress) => assembly.style.setProperty(key, progress.toFixed(4));
+    // The rear shell leads the faceplate, slowing as the mounts engage.
+    const seat = ease(phase);
+    set("--dock", 2 * seat / (1 + seat));
+    set("--seat", seat);
+    set("--fasten", ease((phase - .65) / .31));
+    set("--power", ease((phase - .74) / .21));
+    set("--smile", ease((phase - .89) / .11));
   }
 
   const anchor = document.querySelector(".hero-pcb");
@@ -203,6 +202,13 @@ function watchDividers() {
   const plate = bot?.querySelector(".board-placement");
   const drawing = anchor?.querySelector("svg");
   const seated = plate?.getAttribute("transform");
+  let lift = 0;
+
+  function raiseCase(pixels) {
+    if (lift === pixels) return;
+    lift = pixels;
+    assembly.style.translate = lift ? `0 ${-lift}px` : "";
+  }
 
   function ease(value) {
     const t = Math.max(0, Math.min(value, 1));
@@ -227,6 +233,7 @@ function watchDividers() {
       releaseParts();
       assemble(0);
       assembly.toggleAttribute("data-travelling", true);
+      raiseCase(0);
       plate.setAttribute("transform", seated);
       plate.style.opacity = "0";
       return 0;
@@ -234,8 +241,9 @@ function watchDividers() {
 
     const vh = window.innerHeight;
     const unit = bounds.width / bot.viewBox.baseVal.width;
-    // Open position in the 760 × 570 drawing.
-    const center = bounds.top + y + 266.4 * unit;
+    // Undo the previous lift to measure the open position in the 760 × 570 drawing.
+    const origin = bounds.top + lift;
+    const center = origin + y + 266.4 * unit;
     // A jump to #about must reach the smile, even on a short display.
     // Leave a little space for fractional scroll positions and anchor snapping.
     const landing = about.getBoundingClientRect().top + y;
@@ -243,20 +251,27 @@ function watchDividers() {
     // At its final tilt the lower corner is 136 + .3 × 101 units below
     // the centre. Let it clear the fold before the shell starts to close.
     const visible = center + 167 * unit - .96 * vh;
-    const arrival = Math.max(bounds.top + y - .51 * vh, visible);
+    const arrival = Math.max(origin + y - .51 * vh, visible);
     const meet = Math.max(9, Math.min(arrival, center - .65 * vh, finish - .175 * vh));
+    // Keep the exposed board near the middle while the housing comes up
+    // around it. Release the assembly back into the page as it closes.
+    const travel = (y - meet) / (finish - meet);
+    const clearance = origin + y + bounds.height - meet - vh + 12;
+    const rise = Math.min(finish - meet, Math.max(0, clearance, center - meet - .56 * vh));
+    raiseCase(motion.matches ? 0 : rise * Math.max(0, Math.min(1, 1 - travel)));
     const travellingToCase = !motion.matches && y < meet;
     if (travellingToCase) releaseParts();
     assembly.toggleAttribute("data-travelling", travellingToCase);
-    assemble(manual ?? (motion.matches ? 1 : (y - meet) / (finish - meet)));
+    assemble(manual ?? (motion.matches ? 1 : travel));
     if (travellingToCase) {
       const from = anchor.getBoundingClientRect();
       const t = (y - 8) / (meet - 8);
       const turn = ease(t);
       const start = from.width / drawing.viewBox.baseVal.width / unit;
-      const scale = start + (1 - start) * turn;
+      // Let the board clear its outline before it shrinks.
+      const scale = start + (1 - start) * ease((t - .14) / .86);
       const x = (from.left + from.width / 2 - bounds.left) / unit;
-      const top = (from.top + from.height / 2 - bounds.top) / unit;
+      const top = (from.top + from.height / 2 - origin + lift) / unit;
       // Ease scale and rotation, but track scroll directly on the vertical
       // axis. Easing the entire translation would make the part bob twice.
       // Clear the S before crossing from the right column to a centred bot.
@@ -274,18 +289,18 @@ function watchDividers() {
     // Use the actual arrival point even when a tall viewport brings the
     // board into the case early. Finish the drawing before enabling a drag.
     if (!travellingToCase) return 1;
-    const begin = Math.max(8, bounds.top + y - 1.08 * vh);
+    const begin = Math.max(8, origin + y - 1.08 * vh);
     return Math.max(0, (y - begin) / (meet - begin));
   }
 
-  // Draw the real vector geometry, sequencing the components and their strokes.
+  // Sketch the guides first, then the rear shell and finally the faceplate.
   // Existing patterned strokes retain their original dash patterns.
   const components = document.querySelectorAll(".bizbot > g:not(.board)");
   for (const [componentIndex, component] of [...components].entries()) {
     const lines = component.querySelectorAll("path, circle, rect, line, polyline, polygon, use");
     for (const [lineIndex, line] of [...lines].entries()) {
       if (line.matches(".display-smile")) continue;
-      const start = componentIndex * .095 + lineIndex / Math.max(1, lines.length) * .30;
+      const start = componentIndex * .21 + lineIndex / lines.length * .37;
       line.style.setProperty("--line-start", start.toFixed(3));
       if (line.localName === "use" || line.closest("[stroke-dasharray]")) {
         line.classList.add("draft-detail");
@@ -299,7 +314,7 @@ function watchDividers() {
   let frame = 0;
   function updateDrawings() {
     frame = 0;
-    const bounds = bot?.getBoundingClientRect();
+    const bounds = bot && assembly.getBoundingClientRect();
     dividers.update(window.innerHeight, motion.matches);
     if (!assembly || !bounds) return;
     const value = placeBoard(bounds);
@@ -333,15 +348,22 @@ function watchDividers() {
     const lookAhead = () => eyes.style.removeProperty("translate");
     assembly.addEventListener("pointerleave", lookAhead);
     motion.addEventListener("change", lookAhead);
-    function settle(to) {
+    function settle(to, speed) {
+      const from = manual ?? phase;
       releaseParts();
       destination = to;
-      const from = phase;
       const start = performance.now();
-      const duration = motion.matches ? 0 : Math.abs(to - from) * 820;
+      const strokeMs = speed === undefined ? 720 : 490;
+      const duration = motion.matches ? 0 : Math.abs(to - from) * strokeMs;
+      // Convert rail speed to phase speed using the derivative of ease().
+      // A lead of one preserves the tap motion. Cap fast throws to avoid overshoot.
+      const slope = Math.max(.1, 6 * from * (1 - from));
+      const lead = speed === undefined
+        ? 1
+        : Math.min(2.5, Math.max(0, speed * Math.sign(to - from) * strokeMs / slope));
       function step(now) {
         const t = duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
-        manual = from + (to - from) * t;
+        manual = from + (to - from) * t * (1 + (lead - 1) * (1 - t) ** 2);
         scheduleDrawings();
         tween = t < 1 ? requestAnimationFrame(step) : 0;
       }
@@ -357,10 +379,18 @@ function watchDividers() {
       if (!event.isPrimary || event.button !== 0 || assembly.disabled) return;
       dragged = false;
       lookAhead();
+      // Catch the visible part immediately, even before the drag threshold.
+      if (tween) {
+        cancelAnimationFrame(tween);
+        tween = 0;
+        manual = phase;
+      }
       grip = {
         id: event.pointerId, x: event.clientX, y: event.clientY,
-        direction: event.target.closest(".housing") ? -1 : 1,
+        dock: event.target.closest(".housing, .board"),
+        seat: ease(phase), time: performance.now(), speed: 0,
       };
+      assembly.dataset.held = "";
       assembly.setPointerCapture(grip.id);
     });
     assembly.addEventListener("pointermove", event => {
@@ -376,30 +406,49 @@ function watchDividers() {
       const dy = event.clientY - grip.y;
       if (!dragged && (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(dy))) return;
       if (!dragged) {
-        const style = getComputedStyle(face);
+        const style = getComputedStyle(grip.dock || face);
         const stroke = parseFloat(style.getPropertyValue("--closed")) - parseFloat(style.getPropertyValue("--open"));
         grip.travel = stroke * bot.getBoundingClientRect().width / bot.viewBox.baseVal.width;
-        grip.from = ease((phase - seatStart) / (seatEnd - seatStart));
-        grip.start = phase;
+        grip.from = parseFloat(style.getPropertyValue("--seat"));
         dragged = true;
         releaseParts();
         assembly.toggleAttribute("data-drag", true);
       }
-      // Project the hand onto the mounting axis. Undo the seat's smoothstep
-      // so the glass stays under the pointer even at the ends of the stroke.
+      // Project onto the mounting axis and invert the selected part's curve.
+      // The glass, PCB and rear cover each follow the hand for a full pull.
       const slope = -.4 / .86;
       const distance = (dx + dy * slope) / (1 + slope * slope);
-      const seat = Math.max(0, Math.min(1, grip.from + grip.direction * distance / grip.travel));
-      const t = .5 - Math.sin(Math.asin(1 - 2 * seat) / 3);
-      manual = seat === grip.from ? grip.start : seatStart + (seatEnd - seatStart) * t;
+      const travel = Math.max(0, Math.min(1, grip.from + distance / grip.travel));
+      const seat = grip.dock ? travel / (2 - travel) : travel;
+      const now = performance.now();
+      const dt = now - grip.time;
+      const speed = (seat - grip.seat) / Math.max(8, dt);
+      grip.speed = dt > 64 ? speed : (grip.speed + speed) / 2;
+      grip.seat = seat;
+      grip.time = now;
+      manual = .5 - Math.sin(Math.asin(1 - 2 * seat) / 3);
       scheduleDrawings();
     });
-    assembly.addEventListener("lostpointercapture", event => {
+    function releaseGrip(event) {
       if (grip?.id !== event.pointerId) return;
+      const { seat, speed, time } = grip;
       grip = null;
+      delete assembly.dataset.held;
       delete assembly.dataset.drag;
-      if (dragged && manual !== null) settle(manual < halfway ? 0 : 1);
-    });
+      if (dragged && manual !== null) {
+        // Carry a flick by up to a fifth of the stroke. A pause or a cancelled
+        // gesture leaves the part at the nearer end.
+        const age = performance.now() - time;
+        const decay = Math.max(0, Math.min(1, (64 - age) / 44));
+        const releaseSpeed = event.type === "pointerup" ? speed * decay : 0;
+        const coast = Math.max(-.2, Math.min(.2, releaseSpeed * 60));
+        settle(seat + coast < halfway ? 0 : 1, releaseSpeed);
+      } else if (destination !== null && phase !== destination) {
+        settle(destination);
+      }
+    }
+    assembly.addEventListener("pointerup", releaseGrip);
+    assembly.addEventListener("lostpointercapture", releaseGrip);
   }
   const layout = new ResizeObserver(scheduleDrawings);
   layout.observe(document.body);
@@ -435,6 +484,12 @@ function watchDividers() {
   });
   if (!stops.length || stops.some(s => !(s.fraction >= 0 && s.fraction <= 1))) return;
 
+  // Use the same timestamps for the notches, the handle and keyboard steps.
+  const trace = graph.querySelector("svg");
+  const width = trace.viewBox.baseVal.width;
+  const ticks = stops.map(s => `M${s.fraction * width} 17v8`);
+  trace.querySelector(".clock-stops").setAttribute("d", ticks.join(" "));
+
   const input = document.createElement("input");
   input.type = "range";
   input.className = "clock-input";
@@ -444,7 +499,31 @@ function watchDividers() {
   input.setAttribute("aria-controls", days.id);
   graph.append(input);
 
-  let active, drag, timer;
+  // A half-hour can occupy just three pixels. The readout and its buttons
+  // step through events, while the trace stays proportional to elapsed time.
+  function displayedIndex() {
+    return active ? stops.indexOf(active) : input.valueAsNumber;
+  }
+  function stepButton(delta) {
+    const button = document.createElement("button");
+    button.className = "clock-step";
+    button.type = "button";
+    button.tabIndex = -1;
+    button.setAttribute("aria-label", delta < 0 ? "Previous timed event" : "Next timed event");
+    button.setAttribute("aria-controls", days.id);
+    button.addEventListener("mousedown", event => event.preventDefault());
+    button.addEventListener("click", event => {
+      if (event.detail && pressed !== button) return;
+      const index = displayedIndex();
+      commit(!active && delta > 0 ? index : index + delta);
+    });
+    graph.append(button);
+    return button;
+  }
+  const previous = stepButton(-1);
+  const next = stepButton(1);
+
+  let active, drag, pressed, timer;
   function select(index) {
     const stop = stops[index];
     input.value = String(index);
@@ -461,6 +540,8 @@ function watchDividers() {
     if (stop) stop.row.setAttribute("data-probing", "");
     const cursor = stop ?? stops[input.valueAsNumber];
     graph.style.setProperty("--instant", cursor.fraction * 100 + "%");
+    previous.disabled = cursor === stops[0];
+    next.disabled = stop === stops.at(-1);
   }
   function showSelected() {
     const stop = stops[input.valueAsNumber];
@@ -481,33 +562,50 @@ function watchDividers() {
     showSelected();
   });
   input.addEventListener("focus", showSelected);
+  input.addEventListener("keydown", () => graph.removeAttribute("data-pointer"));
   input.addEventListener("blur", () => {
+    graph.removeAttribute("data-pointer");
     // Pressing a row blurs the range after that row has begun its preview.
     if (!active?.row.matches(":hover")) paint(null);
   });
   for (const radio of radios) radio.addEventListener("change", followDay);
 
+  function commit(index) {
+    const bounded = Math.max(0, Math.min(stops.length - 1, index));
+    if (bounded !== input.valueAsNumber) select(bounded);
+    if (document.activeElement !== input) input.focus({ preventScroll: true });
+    graph.setAttribute("data-pointer", "");
+    showSelected();
+  }
   function scrub(x, preview = false) {
+    if (drag?.fine) return commit(drag.start + Math.round((x - drag.x) / drag.fine));
     const box = graph.getBoundingClientRect();
     const t = (x - box.left) / box.width;
     const nearest = stops.findIndex((s, i) =>
       i === stops.length - 1 || t < (s.fraction + stops[i + 1].fraction) / 2);
     if (preview) return paint(stops[nearest]);
-    if (nearest !== input.valueAsNumber) select(nearest);
-    if (document.activeElement !== input) input.focus({ preventScroll: true });
-    showSelected();
+    commit(nearest);
   }
   graph.addEventListener("pointerdown", event => {
     if (!event.isPrimary || event.button !== 0) return;
+    // A browser may expand a touch target into the nearby clock trace.
+    const key = event.target.closest(".clock-step");
+    pressed = key && event.clientY <= key.getBoundingClientRect().bottom ? key : null;
+    if (pressed) return;
     event.preventDefault();
+    const fine = event.target.closest(".build-bounds, .clock-readout");
     graph.setPointerCapture(event.pointerId);
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+      start: displayedIndex(), fine: fine && Math.min(44, graph.clientWidth / 12),
       moving: event.pointerType !== "touch" };
     if (drag.moving) scrub(event.clientX);
   });
   graph.addEventListener("pointermove", event => {
     if (!drag && event.pointerType === "mouse" && window.innerWidth > 900) {
-      if (document.activeElement !== input) scrub(event.clientX, true);
+      // Crossing into the controls must not preview the event underneath a key.
+      if (document.activeElement === input) return;
+      if (event.clientY >= trace.getBoundingClientRect().top) scrub(event.clientX, true);
+      else if (active) restore();
       return;
     }
     if (drag?.id !== event.pointerId) return;
