@@ -19,14 +19,14 @@
 </head>
 <body id="top">
 <div class="blueprint-field" aria-hidden="true"></div>
-<link rel="stylesheet" href="engraving.css?v=forge-6">
+<link rel="stylesheet" href="engraving.css?v=forge-10">
 <header class="mlh-corner">
   <a href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
 </header>
 <main>
 <link rel="stylesheet" href="laser.css?v=forge-2">
 <script defer src="laser.js?v=forge-2"></script>
-<script defer src="engraving.js?v=forge-4"></script>
+<script defer src="engraving.js?v=forge-8"></script>
 <section class="hero" aria-label="ForgeHacks 2027">
 <div class="intro">
 <div class="drawing">
@@ -243,6 +243,24 @@
     </svg>
   </span>
 </button>
+<div class="fuse-outage" aria-hidden="true">
+  <div class="fuse-status">
+    <svg viewBox="0 0 260 60" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M6 36H94L115 19M145 36H254"/>
+      <circle cx="94" cy="36" r="4" fill="black"/>
+      <circle cx="145" cy="36" r="4" fill="black"/>
+      <path class="fuse-bypass" pathLength="1" d="M58 36L84 10H176L202 36"/>
+    </svg>
+    <div class="fuse-fault">
+      <small>ERR_04 &nbsp; // &nbsp; OVERCURRENT</small>
+      <strong>Fuse blown</strong>
+    </div>
+    <div class="fuse-recovery">
+      <small>SYS_01 &nbsp; // &nbsp; REROUTING</small>
+      <strong>Backup power</strong>
+    </div>
+  </div>
+</div>
 <div class="credits">
 <a href="https://ubcbiztech.com/">Organized by<img class="logo" src="biztech-logo.svg" alt="UBC BizTech"></a>
 <a href="https://qnx.software/en">In partnership with<img class="qnx" src="qnx.svg" alt="QNX"></a>

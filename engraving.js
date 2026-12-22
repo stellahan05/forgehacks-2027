@@ -82,7 +82,7 @@
   let arrivalGlow;
 
   function pulse(fromTitle) {
-    if (reduced.matches || hero.hasAttribute("data-etching")) return;
+    if (reduced.matches || hero.hasAttribute("data-etching") || hero.dataset.fuse) return;
     arrivalGlow?.cancel();
     // The leading edge reaches the destination while the tail is still on the trace.
     const timing = { delay: travelMs * 100 / (100 + dashLength), duration: 1100 };
@@ -187,7 +187,17 @@
   let frame,
     current = 0;
 
+  let clicks = 0;
+  let cooldown;
+
+  function resetFuse() {
+    clearTimeout(cooldown);
+    clicks = 0;
+    delete hero.dataset.fuse;
+  }
+
   function finish(reason) {
+    resetFuse();
     cancelAnimationFrame(frame);
     current++;
     document.documentElement.removeAttribute("data-opening");
@@ -446,14 +456,21 @@
     if (event.key === "Tab" || event.key === "Escape") finish();
   }
 
-  function play() {
+  function watchInterruptions() {
+    window.addEventListener("scroll", leavePrint, { passive: true });
+    window.addEventListener("keydown", skipPrint);
+    window.addEventListener("resize", finish);
+    window.addEventListener("pagehide", finish);
+    reduced.addEventListener("change", finish);
+  }
+
+  function play(delay = openingMs) {
     if (reduced.matches) return finish();
     finish();
     const id = ++current;
     try {
       window.scrollTo({ top: 0, behavior: "instant" });
-      window.addEventListener("scroll", leavePrint, { passive: true });
-      window.addEventListener("keydown", skipPrint);
+      watchInterruptions();
       pins.setAttribute("transform", "scale(0)");
       field.setAttribute("r", "0");
       for (const cut of cuts) {
@@ -495,9 +512,7 @@
       pen.translate(-left, -top);
       hero.append(light);
       hero.dataset.etching = "black";
-      window.addEventListener("resize", finish);
-      window.addEventListener("pagehide", finish);
-      reduced.addEventListener("change", finish);
+
       // Start the pause on the first visible frame, including when the page
       // was opened in a background tab. Keep the print timeline unchanged.
       let start;
@@ -505,7 +520,7 @@
         if (id !== current) return;
         if (!hero.isConnected) return finish();
         if (start === undefined && !document.hidden)
-          start = now + (reduced.matches ? 0 : openingMs);
+          start = now + delay;
         if (start === undefined || now < start) {
           frame = requestAnimationFrame(draw);
           return;
@@ -536,8 +551,114 @@
   layout.observe(hero);
   layout.observe(mark);
   layout.observe(board);
-  trigger.addEventListener("click", () => {
-    if (!hero.hasAttribute("data-etching")) play();
+  // Keep the chip hit area stable even while its pins are being engraved.
+  function onProcessor(event) {
+    const box = board.getBoundingClientRect();
+    const radius = Math.max(22, box.width * 35 / boardW);
+    return Math.abs(event.clientX - box.left - box.width / 2) <= radius &&
+      Math.abs(event.clientY - box.top - box.height / 2) <= radius;
+  }
+
+  function tripFuse() {
+    const box = board.getBoundingClientRect();
+    const bounds = hero.getBoundingClientRect();
+    const width = hero.clientWidth;
+    const height = Math.min(hero.clientHeight, innerHeight);
+    const x = box.left + box.width / 2 - bounds.left;
+    const y = box.top + box.height / 2 - bounds.top;
+    // Limit the backing buffer on Retina and ultrawide displays.
+    const scale = Math.min(1.5, Math.sqrt(1800000 / (width * height)));
+    light.width = Math.ceil(width * scale);
+    light.height = Math.ceil(height * scale);
+    Object.assign(light.style, {
+      left: "0", top: "0", width: width + "px", height: height + "px",
+    });
+    pen.scale(scale, scale);
+    pen.translate(x, y);
+    hero.append(light);
+    hero.dataset.fuse = "tripped";
+    const reach = Math.hypot(width, height);
+    const gravity = height * .38;
+    const sparks = Array.from({ length: 164 }, (_, i) => {
+      // Mix short filings with long streaks that cross the wordmark.
+      const angle = Math.random() * Math.PI * 2;
+      const speed = reach * (i % 2 ? .12 + Math.random() * .4 : .65 + Math.random() * .72);
+      return {
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - gravity * .45,
+        life: .48 + Math.random() * .62,
+      };
+    });
+
+    // Cap the simulation step so a slow frame cannot skip the burst.
+    let previous;
+    let elapsed = 0;
+    function draw(now) {
+      elapsed += Math.min(40, now - (previous ?? now));
+      previous = now;
+      const t = elapsed / 1000;
+      pen.clearRect(-x, -y, width, height);
+      pen.beginPath();
+      for (const { vx, vy, life } of sparks) {
+        if (t >= life) continue;
+        const tail = Math.max(0, t - .042 * (1 - t / life));
+        pen.moveTo(vx * tail, vy * tail + gravity * tail * tail);
+        pen.lineTo(vx * t, vy * t + gravity * t * t);
+      }
+      // Stroke the entire bundle together instead of blurring every particle.
+      pen.globalAlpha = 1 - t / 1.1;
+      pen.strokeStyle = "#ff411890";
+      pen.lineWidth = 4;
+      pen.stroke();
+      pen.strokeStyle = "#ffe499";
+      pen.lineWidth = 1.5;
+      pen.stroke();
+      if (t < .24) flare(0, 0, 1 - t / .24);
+      if (t < 1.1) frame = requestAnimationFrame(draw);
+      else light.remove();
+    }
+    frame = requestAnimationFrame(draw);
+  }
+
+  // Advance only after each visible stage completes, even on slower devices.
+  hero.querySelector(".fuse-status").addEventListener("animationend", event => {
+    if (event.animationName === "restore-power" && hero.dataset.fuse === "tripped") {
+      play(0);
+    }
+  });
+
+  function activate(event) {
+    if (reduced.matches || hero.dataset.fuse === "tripped") return;
+    if (!onProcessor(event)) {
+      if (!hero.hasAttribute("data-etching")) play();
+      return;
+    }
+    if (!clicks) {
+      // A single click follows the original engraving timeline. Only a
+      // subsequent click within the overload window heats the processor.
+      play();
+      clicks = 1;
+      cooldown = setTimeout(resetFuse, 800);
+      return;
+    }
+    clearTimeout(cooldown);
+    if (hero.hasAttribute("data-etching")) {
+      finish();
+      watchInterruptions();
+      clicks = 1;
+    }
+    clicks++;
+    if (clicks === 4) return tripFuse();
+    hero.dataset.fuse = clicks === 2 ? "warm" : "hot";
+    cooldown = setTimeout(finish, 800);
+  }
+
+  trigger.addEventListener("click", activate);
+  // On phones the board is a label. Handle the original tap coordinates
+  // before the browser forwards a synthetic click to the replay icon.
+  board.closest("label").addEventListener("click", event => {
+    event.preventDefault();
+    activate(event);
   });
 
   // A late wordmark can enable replay, but must never hide an already

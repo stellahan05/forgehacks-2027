@@ -248,3 +248,94 @@ body:has(.hero[data-etching]) {
   .replay-label { top: min(95%, calc(50% + 36svh)); }
 }
 .hero-pcb[inert] .pcb-pulses { display: none; }
+
+/* Charge the chip in place, then cut power behind the sparks. */
+.hero-pcb, .replay { touch-action: manipulation; }
+.hero[data-fuse] .pcb-pins rect:last-of-type {
+  fill: #b92714;
+  transition: fill 120ms;
+}
+.hero[data-fuse="hot"] .pcb-pins rect:last-of-type,
+.hero[data-fuse="tripped"] .pcb-pins rect:last-of-type {
+  fill: #ff933d;
+}
+.hero[data-fuse] :is(.pcb-links, .pcb-traces, .pcb-traces [data-tip]) {
+  stroke: #ff4a20;
+  stroke-width: 1.15;
+}
+.hero[data-fuse="hot"] .drawing img { opacity: .72; }
+.hero[data-fuse="tripped"] .etch-light { z-index: 3; }
+body:has(.hero[data-fuse="tripped"]) {
+  --hero-details: hold-details 1ms both;
+}
+.fuse-outage {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: black;
+}
+.hero[data-fuse="tripped"] .fuse-outage {
+  display: block;
+  animation: power-cut 320ms ease-out both;
+}
+@keyframes power-cut { from { opacity: 0; } }
+.fuse-status {
+  position: absolute;
+  top: min(50%, 50svh);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  color: #ff5241;
+  font: 600 clamp(20px, 2.3vw, 34px)/1.2 var(--mono);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  text-shadow: 0 0 18px #ff230a66;
+  white-space: nowrap;
+  animation: restore-power 4.4s 620ms both;
+}
+.fuse-status svg {
+  width: min(68vw, 310px);
+  filter: drop-shadow(0 0 5px #ff2c1c88);
+}
+.fuse-fault, .fuse-recovery {
+  grid-area: 2 / 1;
+  text-align: center;
+}
+.fuse-status small {
+  display: block;
+  font-size: clamp(11px, 1vw, 14px);
+  letter-spacing: .14em;
+  margin-bottom: 10px;
+}
+.fuse-status strong {
+  display: block;
+  position: relative;
+  font: bold clamp(28px, 8vw, 60px)/1.15 "Courier New", monospace;
+  letter-spacing: .035em;
+  color: #ff4537;
+  text-shadow: 0 0 9px #ff291c80, 0 0 32px #ff291c55;
+  mask-image: repeating-linear-gradient(black 0 2px, #000a 2px 3px);
+}
+.fuse-fault { animation: warning-off 180ms 3.1s both; }
+.fuse-fault strong { animation: fault-signal 2.2s 690ms steps(1) both; }
+.fuse-recovery { animation: warning-on 180ms 3.28s both; }
+@keyframes fault-signal {
+  0%, 9%, 62%, 100% { opacity: 1; transform: none; }
+  5% { opacity: .48; transform: translateX(2px); }
+  59% { opacity: .65; transform: translateX(-1px); }
+}
+.fuse-bypass {
+  stroke-dasharray: 1;
+  animation: reconnect 900ms 3.28s ease-in-out both;
+}
+@keyframes reconnect { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes warning-off { to { opacity: 0; } }
+@keyframes warning-on { from { opacity: 0; } }
+@keyframes restore-power {
+  0%, 100% { opacity: 0; }
+  4%, 93% { opacity: 1; }
+}
