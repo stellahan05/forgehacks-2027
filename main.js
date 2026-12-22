@@ -184,6 +184,11 @@ function watchDividers() {
       assembly.setAttribute("aria-label", closed ? "Pull apart BizBot" : "Assemble BizBot");
     }
     phase = next;
+    assembly.toggleAttribute("data-powered", phase === 1);
+    if (phase !== 1 && assembly.dataset.expression) {
+      delete assembly.dataset.expression;
+      assembly.querySelector(".display-smile").setAttribute("d", "M-17 31Q0 50 17 31");
+    }
     const set = (key, progress) => assembly.style.setProperty(key, progress.toFixed(4));
     // The rear shell leads the faceplate, slowing as the mounts engage.
     const seat = ease(phase);
@@ -343,9 +348,62 @@ function watchDividers() {
     let dragged = false;
     const face = bot.querySelector(".face");
     const eyes = bot.querySelector(".display-eyes");
+    const mouth = bot.querySelector(".display-smile");
+    const expressions = [
+      { name: "happy", mouth: "M-23 27Q0 56 23 27" },
+      { name: "curious", mouth: "M-12 36Q-1 42 12 32" },
+      { name: "surprised", mouth: "M-8 33A8 10 0 1 1 8 33A8 10 0 1 1 -8 33" },
+      { name: "wink", mouth: "M-18 32Q0 49 18 30" },
+      { name: "smile", mouth: "M-17 31Q0 50 17 31" },
+    ];
+    let expressionIndex = 0;
+    let faceVisible = false;
+    let idleTimer;
     const lookAhead = () => eyes.style.removeProperty("translate");
-    assembly.addEventListener("pointerleave", lookAhead);
-    motion.addEventListener("change", lookAhead);
+    function resetExpression() {
+      delete assembly.dataset.expression;
+      mouth.setAttribute("d", "M-17 31Q0 50 17 31");
+    }
+    function stopTracking() {
+      clearTimeout(idleTimer);
+      delete assembly.dataset.tracking;
+      lookAhead();
+    }
+    function nextExpression() {
+      if (motion.matches || document.hidden || !faceVisible || phase !== 1 || grip || assembly.hasAttribute("data-tracking")) return;
+      const expression = expressions[expressionIndex];
+      assembly.dataset.expression = expression.name;
+      mouth.setAttribute("d", expression.mouth);
+      expressionIndex = (expressionIndex + 1) % expressions.length;
+    }
+    const faceObserver = new IntersectionObserver(([entry]) => {
+      faceVisible = entry.isIntersecting;
+      assembly.toggleAttribute("data-face-visible", faceVisible);
+      if (!faceVisible) stopTracking();
+    }, { threshold: .3 });
+    faceObserver.observe(bot);
+    window.setInterval(nextExpression, 3200);
+    window.addEventListener("pointermove", event => {
+      if (motion.matches || !faceVisible || phase !== 1 || grip || event.pointerType !== "mouse") return;
+      if (!assembly.hasAttribute("data-tracking")) {
+        assembly.dataset.tracking = "";
+        resetExpression();
+      }
+      const box = bot.getBoundingClientRect();
+      const x = Math.max(-1, Math.min(1, (event.clientX - box.left - box.width * .47) / (box.width * .48)));
+      const y = Math.max(-1, Math.min(1, (event.clientY - box.top - box.height * .53) / (box.height * .48)));
+      eyes.style.translate = `${15 * x}px ${11 * y - 5 * x}px`;
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        stopTracking();
+        nextExpression();
+      }, 1600);
+    }, { passive: true });
+    motion.addEventListener("change", () => {
+      if (!motion.matches) return;
+      stopTracking();
+      resetExpression();
+    });
     function settle(to, speed) {
       const from = manual ?? phase;
       releaseParts();
@@ -392,13 +450,6 @@ function watchDividers() {
       assembly.setPointerCapture(grip.id);
     });
     assembly.addEventListener("pointermove", event => {
-      if (!grip && phase === 1 && !motion.matches && event.pointerType === "mouse") {
-        const box = bot.getBoundingClientRect();
-        const x = (event.clientX - box.left) / box.width - .47;
-        const y = (event.clientY - box.top) / box.height - .53;
-        eyes.style.translate = `${24 * x}px ${16 * y - 7 * x}px`;
-        return;
-      }
       if (grip?.id !== event.pointerId) return;
       const dx = event.clientX - grip.x;
       const dy = event.clientY - grip.y;

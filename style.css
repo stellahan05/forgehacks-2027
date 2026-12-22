@@ -691,6 +691,25 @@ main {
   stroke-dasharray: var(--smile, 1) 1;
   stroke-dashoffset: calc((var(--smile, 1) - 1) / 2);
 }
+/* The display comes alive once the board and housing are fully seated. */
+@media (prefers-reduced-motion: no-preference) {
+  .assembly[data-powered][data-face-visible]:not([data-tracking]) .display-eyes {
+    animation: bizbot-blink 4.8s linear infinite;
+  }
+  .assembly[data-powered] .display-eyes circle {
+    transition: scale 160ms ease, translate 160ms ease;
+  }
+  .assembly[data-powered][data-expression="happy"] .display-eyes circle { scale: 1.25 .42; }
+  .assembly[data-powered][data-expression="curious"] .display-eyes circle:first-child { scale: .86 1.1; translate: 0 3px; }
+  .assembly[data-powered][data-expression="curious"] .display-eyes circle:last-child { scale: 1.15 1.35; translate: 0 -5px; }
+  .assembly[data-powered][data-expression="surprised"] .display-eyes circle { scale: 1.18 1.45; }
+  .assembly[data-powered][data-expression="wink"] .display-eyes circle:last-child { scale: 1.25 .14; }
+  .assembly[data-powered][data-held] .display-eyes { animation: none; }
+  @keyframes bizbot-blink {
+    0%, 35%, 40%, 82%, 87%, 100% { scale: 1; }
+    37%, 84% { scale: 1 .09; }
+  }
+}
 @media (max-width: 900px) {
   #about {
     grid-template-columns: 100%;
