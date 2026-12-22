@@ -844,6 +844,15 @@ main {
   letter-spacing: -0.028em;
   text-wrap: balance;
 }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .faq-list summary > span {
+    display: block;
+    transition: transform 220ms ease-out;
+  }
+  .faq-list summary:is(:hover, :focus-visible) > span {
+    transform: translateX(8px);
+  }
+}
 #faq summary::-webkit-details-marker {
   display: none;
 }
