@@ -1127,17 +1127,14 @@ footer svg {
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  gap: 12px;
   margin-top: -2%;
-  font: 450 16px/1.2 var(--sans);
-  color: #d5d4cf;
+  color: #ff5a4e;
   cursor: pointer;
 }
 .assembly-action svg {
   overflow: visible;
   width: 32px;
   rotate: -25deg;
-  color: #ff5a4e;
 }
 .assembly:not([data-closed]) .jaw:last-child { transform: translateX(-22px); }
 .assembly:not([data-closed]) .jaw:nth-child(2) { transform: translateX(22px); }
@@ -1187,6 +1184,40 @@ footer svg {
 .tool-slide { right: 0; width: var(--last-width); }
 .last-cut { inset: 0; }
 .last-cut img { bottom: 0; right: 0; width: 515.15152%; }
+/* All three crops share one laser position measured from the first F. */
+@property --scan-x {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: -240px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .signature {
+    pointer-events: auto;
+    container-type: inline-size;
+  }
+  .signature .gripper { pointer-events: none; }
+  .signature .word::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mask: url("type/stacked.svg?v=forge-2") var(--crop, left top) / var(--ink-width, 100%) 207.91667% no-repeat;
+    background: linear-gradient(90deg, transparent, #ff2316 39%, #fff4d6 50%, #ff3219 58%, transparent);
+    background-size: min(24cqw, 320px) 100%;
+    background-repeat: no-repeat;
+    background-position: calc(var(--scan-x) - var(--offset, 0px) - min(12cqw, 160px)) 0;
+  }
+  .hack-print {
+    --offset: 50.50946cqw;
+    --crop: left bottom;
+    --ink-width: 124.08759%;
+  }
+  .last-cut {
+    --offset: 90.39301cqw;
+    --crop: right bottom;
+    --ink-width: 515.15152%;
+  }
+}
 .gripper {
   position: absolute;
   width: 100%;

@@ -162,7 +162,6 @@ function watchDividers() {
   const assembly = document.querySelector(".assembly");
 
   const halfway = .5;
-  const action = assembly?.querySelector(".assembly-action span");
   let manual = null;
   let phase;
   let tween = 0;
@@ -182,8 +181,7 @@ function watchDividers() {
     const closed = next >= halfway;
     if (phase === undefined || (phase >= halfway) !== closed) {
       assembly.toggleAttribute("data-closed", closed);
-      action.textContent = closed ? "Pull apart" : "Assemble";
-      assembly.setAttribute("aria-label", action.textContent + " BizBot");
+      assembly.setAttribute("aria-label", closed ? "Pull apart BizBot" : "Assemble BizBot");
     }
     phase = next;
     const set = (key, progress) => assembly.style.setProperty(key, progress.toFixed(4));
@@ -703,6 +701,25 @@ function watchDividers() {
   if (replay) {
     let fixture;
     let queued = false;
+    let sweep;
+
+    // Start at the gripper when the S touches down, including on replay.
+    signature.addEventListener("animationstart", event => {
+      if (event.target !== signature.querySelector(".tool-slide") || motion.matches) return;
+      const delay = event.animationName === "lift-letter" ? 1205 : 650;
+      sweep?.cancel();
+      sweep = signature.animate([
+        { "--scan-x": signature.clientWidth + "px" },
+        { "--scan-x": "-240px" },
+      ], { duration: 1350, delay, easing: "cubic-bezier(.3,0,.25,1)" });
+    });
+
+    signature.addEventListener("pointermove", event => {
+      if (motion.matches || event.pointerType === "touch") return;
+      const x = event.clientX - signature.getBoundingClientRect().left;
+      signature.style.setProperty("--scan-x", x + "px");
+    });
+    signature.addEventListener("pointerleave", () => signature.style.removeProperty("--scan-x"));
     function place() {
       if (!signature.hasAttribute("data-ready") || motion.matches) return;
       fixture.disconnect();
@@ -734,6 +751,8 @@ function watchDividers() {
       if (event.animationName === "lift-letter") delete signature.dataset.replay;
     });
     motion.addEventListener("change", () => {
+      sweep?.cancel();
+      signature.style.removeProperty("--scan-x");
       fixture?.disconnect();
       queued = false;
       delete signature.dataset.replay;

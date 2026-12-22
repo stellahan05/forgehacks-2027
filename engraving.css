@@ -188,14 +188,8 @@ body:has(.hero[data-etching]) {
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: #c3c1bc;
-  font: 400 clamp(11px, .9vw, 14px)/1.2 var(--mono);
-  white-space: nowrap;
-  text-transform: uppercase;
-  letter-spacing: .04em;
 }
-.replay-label svg { width: 1.2em; color: #ff6252; }
+.replay-label svg { width: 22px; color: #ff6252; }
 @media (min-width: 1101px), (min-width: 480px) and (orientation: landscape) {
   .hero-pcb[inert] + .replay:not(:focus-visible) { display: none; }
   @media (hover: hover) and (pointer: fine) {
@@ -210,7 +204,9 @@ body:has(.hero[data-etching]) {
 
 @media (max-width: 479px), (max-width: 1100px) and (orientation: portrait) {
   .replay {
-    width: auto;
+    width: 44px;
+    display: grid;
+    place-items: center;
     aspect-ratio: auto;
     transform: none;
     left: auto;
@@ -222,11 +218,7 @@ body:has(.hero[data-etching]) {
   .replay-label {
     position: static;
     transform: none;
-    color: #d4d1ca;
-    font-size: 12px;
-    letter-spacing: normal;
   }
-  .replay-label svg { width: 16px; }
   .hero[data-etching] .replay { opacity: 0; pointer-events: none; }
 }
 
