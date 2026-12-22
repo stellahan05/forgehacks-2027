@@ -559,7 +559,9 @@
       Math.abs(event.clientY - box.top - box.height / 2) <= radius;
   }
 
-  function tripFuse() {
+  function sparkBurst(overload) {
+    // The final discharge replaces any warning sparks still in flight.
+    cancelAnimationFrame(frame);
     const box = board.getBoundingClientRect();
     const bounds = hero.getBoundingClientRect();
     const width = hero.clientWidth;
@@ -576,17 +578,25 @@
     pen.scale(scale, scale);
     pen.translate(x, y);
     hero.append(light);
-    hero.dataset.fuse = "tripped";
     const reach = Math.hypot(width, height);
-    const gravity = height * .38;
-    const sparks = Array.from({ length: 164 }, (_, i) => {
-      // Mix short filings with long streaks that cross the wordmark.
-      const angle = Math.random() * Math.PI * 2;
-      const speed = reach * (i % 2 ? .12 + Math.random() * .4 : .65 + Math.random() * .72);
+    const gravity = overload ? height * .38 : 180;
+    const duration = overload ? 1.1 : .76;
+    const chip = core.getBoundingClientRect();
+    const sparks = Array.from({ length: overload ? 164 : 14 }, (_, i) => {
+      // Warning sparks escape in two uneven bursts from opposite pin banks.
+      const side = i < 9 ? -1 : 1;
+      const angle = overload ? Math.random() * Math.PI * 2
+        : (side < 0 ? Math.PI : -.3) + (Math.random() - .5) * 1.35;
+      const speed = overload
+        ? reach * (i % 2 ? .12 + Math.random() * .4 : .65 + Math.random() * .72)
+        : Math.min(440, box.width * .9) * (.45 + Math.random() * .65);
       return {
+        x: overload ? 0 : side * chip.width * .52,
+        y: overload ? 0 : side * chip.height * .33 + (Math.random() - .5) * chip.height * .2,
+        delay: overload ? 0 : (side < 0 ? 0 : .19) + Math.random() * .09,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - gravity * .45,
-        life: .48 + Math.random() * .62,
+        life: overload ? .48 + Math.random() * .62 : .25 + Math.random() * .22,
       };
     });
 
@@ -599,22 +609,31 @@
       const t = elapsed / 1000;
       pen.clearRect(-x, -y, width, height);
       pen.beginPath();
-      for (const { vx, vy, life } of sparks) {
-        if (t >= life) continue;
-        const tail = Math.max(0, t - .042 * (1 - t / life));
-        pen.moveTo(vx * tail, vy * tail + gravity * tail * tail);
-        pen.lineTo(vx * t, vy * t + gravity * t * t);
+      for (const spark of sparks) {
+        const age = t - spark.delay;
+        if (age <= 0 || age >= spark.life) continue;
+        const trail = (overload ? .042 : .075) * (1 - age / spark.life);
+        const tail = Math.max(0, age - trail);
+        pen.moveTo(spark.x + spark.vx * tail, spark.y + spark.vy * tail + gravity * tail * tail);
+        pen.lineTo(spark.x + spark.vx * age, spark.y + spark.vy * age + gravity * age * age);
       }
       // Stroke the entire bundle together instead of blurring every particle.
-      pen.globalAlpha = 1 - t / 1.1;
-      pen.strokeStyle = "#ff411890";
-      pen.lineWidth = 4;
+      pen.globalAlpha = overload
+        ? Math.max(0, 1 - t / duration)
+        : Math.max(0, Math.min(1, (duration - t) / .24));
+      if (!overload) {
+        pen.strokeStyle = "#ff351c70";
+        pen.lineWidth = 5;
+        pen.stroke();
+      }
+      pen.strokeStyle = overload ? "#ff411890" : "#ff5425";
+      pen.lineWidth = overload ? 4 : 2.8;
       pen.stroke();
-      pen.strokeStyle = "#ffe499";
-      pen.lineWidth = 1.5;
+      pen.strokeStyle = overload ? "#ffe499" : "#fff3be";
+      pen.lineWidth = overload ? 1.5 : 1.4;
       pen.stroke();
-      if (t < .24) flare(0, 0, 1 - t / .24);
-      if (t < 1.1) frame = requestAnimationFrame(draw);
+      if (overload && t < .24) flare(0, 0, 1 - t / .24);
+      if (t < duration) frame = requestAnimationFrame(draw);
       else light.remove();
     }
     frame = requestAnimationFrame(draw);
@@ -648,8 +667,12 @@
       clicks = 1;
     }
     clicks++;
-    if (clicks === 4) return tripFuse();
+    if (clicks === 4) {
+      hero.dataset.fuse = "tripped";
+      return sparkBurst(true);
+    }
     hero.dataset.fuse = clicks === 2 ? "warm" : "hot";
+    if (clicks === 3) sparkBurst(false);
     cooldown = setTimeout(finish, 800);
   }
 

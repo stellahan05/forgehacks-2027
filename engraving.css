@@ -252,19 +252,23 @@ body:has(.hero[data-etching]) {
 /* Charge the chip in place, then cut power behind the sparks. */
 .hero-pcb, .replay { touch-action: manipulation; }
 .hero[data-fuse] .pcb-pins rect:last-of-type {
-  fill: #b92714;
+  fill: #471915;
+  stroke: #fa593e;
+  filter: drop-shadow(0 0 5px #ff2d1c80);
   transition: fill 120ms;
 }
 .hero[data-fuse="hot"] .pcb-pins rect:last-of-type,
 .hero[data-fuse="tripped"] .pcb-pins rect:last-of-type {
-  fill: #ff933d;
+  fill: #69241a;
+  stroke: #ffab81;
+  filter: drop-shadow(0 0 8px #ff3e24);
 }
 .hero[data-fuse] :is(.pcb-links, .pcb-traces, .pcb-traces [data-tip]) {
-  stroke: #ff4a20;
-  stroke-width: 1.15;
+  stroke: #d54e38;
+  stroke-width: .9;
 }
-.hero[data-fuse="hot"] .drawing img { opacity: .72; }
-.hero[data-fuse="tripped"] .etch-light { z-index: 3; }
+.hero[data-fuse="hot"] .drawing img { opacity: .88; }
+.hero:is([data-fuse="hot"], [data-fuse="tripped"]) .etch-light { z-index: 3; }
 body:has(.hero[data-fuse="tripped"]) {
   --hero-details: hold-details 1ms both;
 }
