@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — UBC’s hardware hackathon</title>
 <meta name="description" content="Build a hardware prototype over 36 hours at UBC Vancouver, February 26–28, 2027.">
-<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-2"><link rel="stylesheet" href="style.css?v=forge-10"><link rel="stylesheet" href="sponsors.css?v=forge-7"><link rel="stylesheet" href="schedule.css?v=forge-5">
+<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-2"><link rel="stylesheet" href="style.css?v=forge-11"><link rel="stylesheet" href="sponsors.css?v=forge-7"><link rel="stylesheet" href="schedule.css?v=forge-5">
 <script>
   const returning = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
   if (!returning && !matchMedia("(prefers-reduced-motion: reduce)").matches &&
@@ -19,7 +19,7 @@
 </head>
 <body id="top">
 <div class="blueprint-field" aria-hidden="true"></div>
-<link rel="stylesheet" href="engraving.css?v=forge-12">
+<link rel="stylesheet" href="engraving.css?v=forge-13">
 <header class="mlh-corner">
   <a href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
 </header>
@@ -36,7 +36,7 @@
 <div class="meta">February 26–28, 2027 <i></i> UBC Vancouver</div>
 <a class="cta calendar" href="ForgeHacks-2027.ics" download="ForgeHacks-2027.ics"><span>Save the date</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg></a>
 </div>
-<!-- The board and the small-screen Replay target share one tab stop. -->
+<!-- The board and its replay target share one tab stop. -->
 <label class="hero-pcb" for="replay" aria-hidden="true">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="-168 -158 336 316" class="etch-board" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">
     <defs>
@@ -236,13 +236,7 @@
     </g>
   </svg>
 </label>
-<button type="button" id="replay" class="replay" aria-label="Replay laser engraving" disabled>
-  <span class="replay-label" aria-hidden="true">
-    <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
-      <path d="M3 3v5h5M3 8a6.35 6.35 0 1 1 1 5"/>
-    </svg>
-  </span>
-</button>
+<button type="button" id="replay" class="replay" aria-label="Replay laser engraving" disabled></button>
 <div class="fuse-outage" aria-hidden="true">
   <div class="fuse-status">
     <svg viewBox="0 0 260 60" fill="none" stroke="currentColor" stroke-width="2">
@@ -423,13 +417,7 @@
         </g>
       </g>
     </svg>
-    <span class="assembly-action" aria-hidden="true">
-      <svg viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M6 12h24" stroke-dasharray="2 3" opacity=".55"/>
-        <path class="jaw" d="m9 6-6 6 6 6"/>
-        <path class="jaw" d="m27 6 6 6-6 6"/>
-      </svg>
-    </span>
+
   </button>
   <dl class="resources">
     <div>

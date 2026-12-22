@@ -1121,25 +1121,6 @@ footer svg {
   }
 }
 
-/* The drawing itself is the control, with a single alternate action. */
-.assembly-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  margin-top: -2%;
-  color: #ff5a4e;
-  cursor: pointer;
-}
-.assembly-action svg {
-  overflow: visible;
-  width: 32px;
-  rotate: -25deg;
-}
-.assembly:not([data-closed]) .jaw:last-child { transform: translateX(-22px); }
-.assembly:not([data-closed]) .jaw:nth-child(2) { transform: translateX(22px); }
-.assembly:is(:disabled, [data-travelling]) .assembly-action { visibility: hidden; }
-.assembly:is(:hover, :focus-visible) .assembly-action { color: white; }
 #partners, .sponsor-contact, .brand-link, #faq summary, .faq-contact {
   scroll-margin-top: 100px;
 }
@@ -1151,13 +1132,10 @@ footer svg {
   .faq-switch { position: sticky; top: max(32px, 100dvh - var(--closed-space, 100dvh)); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .assembly-action .jaw { transition: transform 280ms ease; }
   .display-eyes { transition: translate 150ms ease-out, scale 85ms ease-out; }
   .assembly:is(:active, [data-held])[data-closed]:not([data-drag]) .display-eyes {
     scale: 1 .32;
   }
-  .assembly:hover[data-closed] .jaw:nth-child(2) { transform: translateX(-3px); }
-  .assembly:hover[data-closed] .jaw:last-child { transform: translateX(3px); }
 }
 
 /* 680 + 14 + 680. The split in HACKS is in the 13-unit gap before S. */

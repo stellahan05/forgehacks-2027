@@ -84,9 +84,6 @@
    pointer and keyboard navigation until the last engraving stroke. */
 .hero .intro > :not(.drawing),
 .hero .credits,
-.hero .drawing::before,
-.hero .drawing::after,
-.replay-label,
 .hero .scroll,
 .hero::after,
 .mlh-corner,
@@ -147,7 +144,7 @@ body:has(.hero[data-etching]) {
       --pcb-size: min(66vw, 32svh, max(96px, 100svh - var(--pcb-top) - 4px));
     }
   }
-  .hero-pcb {
+  .hero-pcb, .replay {
     width: var(--pcb-size);
     left: calc(100% - var(--pcb-size) * .34);
     top: calc((var(--height) + var(--pcb-top) - var(--arrow-space)) / 2);
@@ -162,64 +159,11 @@ body:has(.hero[data-etching]) {
   }
 }
 
-/* Registration marks bracket the printing area, leaving the ink untouched. */
-.drawing::before, .drawing::after {
-  --length: clamp(9px,1.1vw,20px);
-  --guide: linear-gradient(#eeede880 0 0);
-  content: "";
-  position: absolute;
-  left: -1.6%;
-  right: -1.6%;
-  height: var(--length);
-  background:
-    var(--guide) left center / var(--length) 1px,
-    var(--guide) right center / var(--length) 1px,
-    var(--guide) left calc(var(--length) * .5) top / 1px 100%,
-    var(--guide) right calc(var(--length) * .5) top / 1px 100%;
-  background-repeat: no-repeat;
-  pointer-events: none;
-}
-.drawing::before { bottom: 100%; }
-.drawing::after { top: 100%; }
-.replay-label {
-  position: absolute;
-  top: calc(100% + 12px);
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-}
-.replay-label svg { width: 22px; color: #ff6252; }
-@media (min-width: 1101px), (min-width: 480px) and (orientation: landscape) {
-  .hero-pcb[inert] + .replay:not(:focus-visible) { display: none; }
-  @media (hover: hover) and (pointer: fine) {
-    .replay:not(:hover, :focus-visible) .replay-label { visibility: hidden; }
-  }
-}
+.hero-pcb[inert] + .replay:not(:focus-visible) { display: none; }
 @media (hover: hover) {
   .hero:not([data-etching]) .drawing:hover img {
     filter: brightness(1.22) drop-shadow(0 0 7px #ff492c99) drop-shadow(0 0 16px #dc222555);
   }
-}
-
-@media (max-width: 479px), (max-width: 1100px) and (orientation: portrait) {
-  .replay {
-    width: 44px;
-    display: grid;
-    place-items: center;
-    aspect-ratio: auto;
-    transform: none;
-    left: auto;
-    right: var(--gutter);
-    top: var(--action-top);
-    padding-inline: 6px;
-    min-height: 44px;
-  }
-  .replay-label {
-    position: static;
-    transform: none;
-  }
-  .hero[data-etching] .replay { opacity: 0; pointer-events: none; }
 }
 
 .pcb-links {
@@ -245,7 +189,6 @@ body:has(.hero[data-etching]) {
     --board-x: 34vw;
     --board-size: 51vw;
   }
-  .replay-label { top: min(95%, calc(50% + 36svh)); }
 }
 .hero-pcb[inert] .pcb-pulses { display: none; }
 
