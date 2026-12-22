@@ -39,7 +39,7 @@
 
   // The center and the branches use real path lengths. The adjacent wires in
   // each bundle leave the same IC side a few milliseconds apart.
-  const cuts = [
+  const fixedCuts = [
     ...board.querySelectorAll(".pcb-core path, [data-start] path"),
   ].map((path) => {
     const main = path.closest(".pcb-core");
@@ -67,6 +67,123 @@
       tip: path.hasAttribute("data-tip"),
     };
   });
+  let cuts = fixedCuts;
+  const links = document.createElementNS(board.namespaceURI, "g");
+  links.classList.add("pcb-links");
+  board.querySelector(".board-print").append(links);
+  const pulses = document.createElementNS(board.namespaceURI, "g");
+  pulses.classList.add("pcb-pulses");
+  board.append(pulses);
+
+  const core = board.querySelector(".pcb-pins rect:last-of-type");
+  const travelMs = 1500;
+  const dashLength = 16;
+  pulses.style.strokeDasharray = dashLength + " 110";
+  let arrivalGlow;
+
+  function pulse(fromTitle) {
+    if (reduced.matches || hero.hasAttribute("data-etching")) return;
+    arrivalGlow?.cancel();
+    // The leading edge reaches the destination while the tail is still on the trace.
+    const timing = { delay: travelMs * 100 / (100 + dashLength), duration: 1100 };
+    if (fromTitle) {
+      arrivalGlow = core.animate([
+        { fill: "transparent", stroke: "currentColor", filter: "none" },
+        { fill: "#ff231c88", stroke: "#ffb399",
+          filter: "drop-shadow(0 0 5px #ff2010) drop-shadow(0 0 16px #ff1818)", offset: .14 },
+        { fill: "#ff201044", stroke: "#ff4635",
+          filter: "drop-shadow(0 0 10px #ff2010)", offset: .47 },
+        { fill: "transparent", stroke: "currentColor", filter: "none" },
+      ], timing);
+    } else {
+      arrivalGlow = mark.animate([
+        { filter: "none" },
+        { filter: "brightness(1.5) drop-shadow(0 0 3px #ff3828) drop-shadow(0 0 14px #ff2010)", offset: .14 },
+        { filter: "brightness(1.2) drop-shadow(0 0 2px #ff492caa) drop-shadow(0 0 10px #ff181880)", offset: .47 },
+        { filter: "none" },
+      ], timing);
+    }
+    for (const [index, path] of Array.from(pulses.children).entries()) {
+      for (const animation of path.getAnimations()) animation.cancel();
+      // The visible dash travels from the processor outward, or in reverse.
+      path.animate([
+        { strokeDashoffset: String(dashLength), opacity: 0 },
+        { opacity: 1, offset: .1 },
+        { opacity: 1, offset: .9 },
+        { strokeDashoffset: "-100", opacity: 0 },
+      ], {
+        duration: travelMs,
+        delay: index * 65,
+        direction: fromTitle ? "reverse" : "normal",
+        easing: "linear",
+      });
+    }
+  }
+  mark.addEventListener("pointerenter", () => pulse(true));
+  trigger.addEventListener("pointerenter", () => pulse(false));
+  board.addEventListener("pointerenter", () => pulse(false));
+
+
+  // Match the scan lines of stacked.svg to contacts on the shared BizBot controller.
+  const bundles = [
+    { pin: -124, row: -96, feed: "L-25-25H-61L-97-61H-124", ends: [[671, 5], [671, 15], [671, 25]] },
+    { pin: -126, row: -30, feed: "L-13-13H-66L-88-35H-121", ends: [[654, 105], [654, 115], [654, 125]] },
+    { pin: -126, row: 0, feed: "H-76L-98-23H-126", ends: [[673, 215], [671, 225], [676, 235]], signal: true },
+    { pin: -126, row: 30, feed: "L-11 11H-76L-95 30", ends: [[643, 264], [658, 274], [667, 284]] },
+    { pin: -108, row: 66, feed: "L-11 11H-76L-108 43", ends: [[673, 434], [675, 444], [672, 454]] },
+  ];
+  const portrait = matchMedia("(max-width: 479px), (max-width: 1100px) and (orientation: portrait)");
+
+  function routeLinks() {
+    const pcb = board.getBoundingClientRect();
+    const title = mark.getBoundingClientRect();
+    if (!pcb.width || !title.width) return;
+    const scale = boardW / pcb.width;
+    const right = (title.right - pcb.left) * scale - boardW / 2;
+    arrivalGlow?.cancel();
+    links.replaceChildren();
+    pulses.replaceChildren();
+    cuts = [...fixedCuts];
+    for (const { pin, row, ends, feed, signal } of bundles) {
+      if (portrait.matches && row !== 66) continue;
+      ends.forEach(([x, y], lane) => {
+        const tx = right - title.width * (680 - x) / 680 * scale;
+        const ty = (title.top + title.height * y / 499 - pcb.top) * scale - boardH / 2;
+        const py = row + (lane - 1) * 6;
+        const path = document.createElementNS(board.namespaceURI, "path");
+        let tail;
+        if (portrait.matches) {
+          // Pass outside the date and replay controls before entering the top socket.
+          const edge = right + (hero.clientWidth - title.right) * scale * (.8 - lane * .22);
+          const port = 54 - lane * 6;
+          const bend = -150 - lane * 6;
+          tail = `L${port} -120V${bend + 8}l8 -8H${edge - 8}l8 -8V${ty + 5}l-5 -5H${tx}`;
+        } else {
+          const rise = Math.sign(ty - py);
+          const run = Math.min(Math.abs(ty - py), (pin - tx) * .65);
+          const elbow = (pin + tx + run) / 2 + rise * (lane - 1) * 3;
+          tail = `L${pin} ${py}H${elbow}l${-run} ${rise * run}V${ty}H${tx}`;
+        }
+        const route = "M" + tail.slice(1);
+        if (lane === 1) {
+          const pulsePath = document.createElementNS(board.namespaceURI, "path");
+          const inner = portrait.matches ? "L-5-5V-72L5-82V-100L16-111H48" : feed;
+          pulsePath.setAttribute("d", "M0 0" + inner + tail);
+          pulsePath.setAttribute("pathLength", "100");
+          pulses.append(pulsePath);
+        }
+        path.setAttribute("d", route);
+        if (signal || portrait.matches) path.setAttribute("stroke", "#db3832");
+        links.append(path);
+        cuts.push({
+          path, route: new Path2D(route), length: path.getTotalLength(),
+          width: .72, heat: .65, start: 940 + lane * 40 + row,
+          duration: 580, tip: lane === 1, tipPower: .45,
+        });
+      });
+    }
+  }
+
   let frame,
     current = 0;
 
@@ -89,6 +206,7 @@
     window.removeEventListener("resize", finish);
     window.removeEventListener("pagehide", finish);
     reduced.removeEventListener("change", finish);
+    routeLinks();
   }
 
   function flare(x, y, power) {
@@ -412,6 +530,12 @@
     }
     trigger.disabled = reduced.matches;
   }
+  const layout = new ResizeObserver(() => {
+    if (!hero.hasAttribute("data-etching")) routeLinks();
+  });
+  layout.observe(hero);
+  layout.observe(mark);
+  layout.observe(board);
   trigger.addEventListener("click", () => {
     if (!hero.hasAttribute("data-etching")) play();
   });

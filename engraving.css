@@ -14,7 +14,7 @@
 .replay:disabled { display: none; }
 .hero:not([data-etching]) .hero-pcb:has(+ .replay:is(:hover, :focus-visible)) {
   --chip-color: #ff7855;
-  --pulse: current .74s ease-out both;
+  filter: drop-shadow(0 0 4px #ff492c99);
   color: #fff0dc;
 }
 
@@ -149,7 +149,7 @@ body:has(.hero[data-etching]) {
   }
   .hero-pcb {
     width: var(--pcb-size);
-    left: 50%;
+    left: calc(100% - var(--pcb-size) * .34);
     top: calc((var(--height) + var(--pcb-top) - var(--arrow-space)) / 2);
   }
   #controller { stroke-width: 1.05; }
@@ -202,16 +202,9 @@ body:has(.hero[data-etching]) {
     .replay:not(:hover, :focus-visible) .replay-label { visibility: hidden; }
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  /* Energise the actual copper paths once when pointing at the replay. */
-  .pcb-traces [data-tip] {
-    animation: var(--pulse, none);
-  }
-  .pcb-traces g:nth-child(even) [data-tip] {
-    animation-delay: .14s;
-  }
-  @keyframes current {
-    32% { stroke: #ff4935; stroke-width: 1.42; }
+@media (hover: hover) {
+  .hero:not([data-etching]) .drawing:hover img {
+    filter: brightness(1.22) drop-shadow(0 0 7px #ff492c99) drop-shadow(0 0 16px #dc222555);
   }
 }
 
@@ -237,29 +230,29 @@ body:has(.hero[data-etching]) {
   .hero[data-etching] .replay { opacity: 0; pointer-events: none; }
 }
 
-/* Continue the horizontal datum through the space between the two prints. */
+.pcb-links {
+  pointer-events: none;
+  stroke-linecap: round;
+  stroke-width: .72;
+}
+.pcb-pulses {
+  pointer-events: none;
+  stroke: #ff3828;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 2px #ff1600) drop-shadow(0 0 5px #ff1600)
+    drop-shadow(0 0 12px #ff1010);
+}
+.pcb-pulses path {
+  opacity: 0;
+  vector-effect: non-scaling-stroke;
+}
+
 @media (min-width: 1101px), (min-width: 480px) and (orientation: landscape) {
-  .hero:not(:has(.hero-pcb[inert])) .axis {
-    position: absolute;
-    top: var(--midline);
-    left: calc(var(--gutter) + var(--title-width) + 1vw);
-    right: calc(50% - var(--board-x) + var(--board-size) * 145 / 336);
-    height: 1px;
-    background: repeating-linear-gradient(90deg,#c9c9bf70 0 7px,transparent 7px 11px,#c9c9bf70 11px 13px,transparent 13px 17px);
-    pointer-events: none;
+  .hero {
+    --board-x: 34vw;
+    --board-size: 51vw;
   }
-  .axis::after {
-    content: "";
-    position: absolute;
-    width: 5px;
-    height: 5px;
-    left: calc(100% - 5px);
-    top: -2px;
-    background: #ff5742;
-    box-shadow: 0 0 6px #e52d18;
-  }
+  .replay-label { top: min(95%, calc(50% + 36svh)); }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .hero[data-etched]:not([data-etching]) .axis::after { animation: reach 460ms ease-out; }
-  @keyframes reach { from { left: 0; } }
-}
+.hero-pcb[inert] .pcb-pulses { display: none; }
