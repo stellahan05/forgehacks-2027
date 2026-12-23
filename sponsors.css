@@ -45,7 +45,7 @@
   --rule: rgb(240 238 229 / 20%);
   --seam: rgb(240 238 229 / 16%);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 2fr 3fr;
   border-top: var(--hairline) solid var(--rule);
   border-left: var(--hairline) solid var(--seam);
   background: linear-gradient(110deg, #14141399, #0a0a0aa0 72%);
@@ -66,10 +66,9 @@
   --height: clamp(112px, 10vw, 166px);
   --rest: .92;
 }
-.silver-tier, .bronze-tier {
-  --columns: 2;
-  --height: clamp(98px, 8.5vw, 142px);
-}
+.silver-tier, .bronze-tier { --height: clamp(98px, 8.5vw, 142px); }
+.silver-tier { --columns: 2; }
+.bronze-tier { --columns: 3; }
 .inkind-tier {
   --columns: 4;
   --height: clamp(86px, 7.4vw, 124px);
@@ -134,7 +133,6 @@
   height: auto;
   filter: brightness(0) invert(.966);
 }
-/* The red ticks turn from -15° to the two fixed marks at +15°. */
 .qnx-mark {
   --size: clamp(250px, 23vw, 377px);
   --rest: .94;
@@ -203,6 +201,7 @@
 .notability { --size: min(63%, 160px); }
 .modal-lockup-on-dark img, .notability img { filter: grayscale(1); }
 .tech-access { --size: min(77%, 209px); }
+.dream-labs { --size: min(78%, 201px); }
 .delta-controls { --size: min(43%, 100px); }
 .hitec { --size: min(46%, 106px); }
 .apify-logo { --size: min(53%, 130px); }
@@ -236,6 +235,9 @@
 }
 @media (max-width: 540px) {
   .title-tier { --height: clamp(110px, 27vw, 144px); }
+  .bronze-tier { --columns: 2; }
+  .bronze-tier .brand-link:last-child { grid-column: 1 / -1; }
+  .dream-labs { --size: min(40%, 164px); }
   .sponsor-heading { gap: 0 8px; }
   .sponsor-heading h2 { font-size: clamp(34px, 10.6vw, 44px); }
   .sponsor-contact { font-size: clamp(13px, 3.6vw, 14px); gap: .35em; }
