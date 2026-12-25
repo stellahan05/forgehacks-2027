@@ -917,6 +917,8 @@ function watchDividers() {
     let fixture;
     let queued = false;
     let sweep;
+    let hold;
+    let pickedUp = false;
 
     function scan() {
       sweep?.cancel();
@@ -953,8 +955,40 @@ function watchDividers() {
       state.cycle = "ready";
       fixture.observe(signature);
     }
-    replay.addEventListener("click", () => {
-      if (motion.matches) return;
+    // A tap still clicks. A held press keeps the S in the jaws until release.
+    function arm(delay) {
+      pickedUp = false;
+      if (state.cycle || motion.matches) return;
+      hold = setTimeout(() => {
+        pickedUp = true;
+        cool();
+        state.cycle = "lift";
+      }, delay);
+    }
+    function release() {
+      clearTimeout(hold);
+      hold = 0;
+      if (pickedUp && state.cycle === "ready") place();
+    }
+    replay.addEventListener("pointerdown", event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      replay.setPointerCapture(event.pointerId);
+      // Leave a little longer for a touch to become a scroll.
+      arm(event.pointerType === "touch" ? 170 : 90);
+    });
+    replay.addEventListener("keydown", event => {
+      if (event.code === "Space" && !event.repeat) arm(90);
+    });
+    replay.addEventListener("keyup", event => {
+      if (event.code !== "Space") return;
+      if (pickedUp) event.preventDefault();
+      release();
+    });
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture", "blur"])
+      replay.addEventListener(type, release);
+    window.addEventListener("blur", release);
+    replay.addEventListener("click", event => {
+      if (motion.matches || (event.detail && pickedUp)) return;
       cool();
       if (state.cycle === "ready") place();
       else if (!state.cycle) state.cycle = "lift";
@@ -963,7 +997,10 @@ function watchDividers() {
     // Use the end of each physical stroke to start the next.
     signature.addEventListener("animationend", event => {
       if (motion.matches) return;
-      if (event.animationName === "lift-letter") place();
+      if (event.animationName === "lift-letter") {
+        if (hold) state.cycle = "ready";
+        else place();
+      }
       if (event.animationName === "set-letter") {
         state.cycle = "release";
         scan();
@@ -976,6 +1013,7 @@ function watchDividers() {
     });
     motion.addEventListener("change", () => {
       sweep?.cancel();
+      release();
       cool();
       fixture?.disconnect();
       queued = false;

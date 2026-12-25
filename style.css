@@ -1350,7 +1350,11 @@ footer a:is(:hover, :focus-visible) svg {
     height: calc(100% + max(48px, 112%));
     z-index: 1;
     -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+    cursor: grab;
   }
+  .replay-gripper:active { cursor: grabbing; }
   /* Center the touch target on the S, even on narrow screens. */
   .replay-gripper::before {
     content: "";
