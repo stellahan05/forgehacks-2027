@@ -24,6 +24,10 @@
 <link rel="stylesheet" media="not print" href="schedule.css?v=forge-12">
 <link rel="stylesheet" media="print" href="print.css?v=forge-2">
 <script>
+  // Keep the engraved shapes visible if a texture fails before the scripts load.
+  document.addEventListener("error", event => {
+    if (event.target.matches?.("#controller image")) event.target.remove();
+  }, true);
   // Browsers block external SVG masks when the page opens directly from disk.
   if (location.protocol === "file:") document.documentElement.dataset.localFile = "";
   const returning = performance.getEntriesByType("navigation")[0]?.type === "back_forward";

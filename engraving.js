@@ -783,5 +783,11 @@
     if (document.documentElement.hasAttribute("data-opening") && window.scrollY <= 8)
       play();
     else finish();
-  }, finish);
+  }, () => {
+    if (!mark.naturalWidth) {
+      document.body.dataset.plainTitle = "";
+      mark.replaceWith("FORGE", document.createElement("br"), "HACKS");
+    }
+    finish();
+  });
 })();

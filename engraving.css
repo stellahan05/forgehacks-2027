@@ -80,6 +80,14 @@
 .hero[data-etching] .drawing img {
   opacity: 0;
 }
+/* The copper endpoints and footer crops require the original striped artwork. */
+[data-plain-title] :is(.pcb-links, .pcb-pulses, .pcb-release, .signature) { display: none; }
+[data-plain-title] .drawing h1 {
+  display: grid;
+  align-content: center;
+  font: 680 calc(var(--print-height) * .402) / 1 "Funnel Display", var(--sans);
+  letter-spacing: -.048em;
+}
 /* Keep the layout measurable for the scroll laser, but hide links from
    pointer and keyboard navigation until the last engraving stroke. */
 .hero .intro,
