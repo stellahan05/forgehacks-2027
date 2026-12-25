@@ -692,6 +692,12 @@ main {
 .board-placement .board-lighting { opacity: calc(var(--bank, 0) * var(--mount, 1)); }
 .board-placement .board-relief { opacity: min(1, 16 * var(--bank, 0)); }
 .assembly:not([data-travelling]) .board-reflection { display: none; }
+/* The lead swings behind the faceplate around its plug on the PCB. */
+.assembly:is(:disabled, [data-travelling]) .display-lead { opacity: 0; }
+.display-wires {
+  transform-origin: 452px 383px;
+  transform: rotate(calc(90deg * var(--dock, 0)));
+}
 /* The reflection follows the front lip along its 160-unit stroke. */
 .bizbot .bench {
   --open: -160px;
@@ -725,6 +731,7 @@ main {
 /* The same three traces carry a signal on arrival and when opened. */
 .board-current { display: none; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
+  .assembly:not([data-travelling]) .display-lead { transition: opacity 110ms ease-out; }
   .assembly[data-exposed] .board-current {
     display: inline;
     filter: url(#pulse-light);
