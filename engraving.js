@@ -308,14 +308,16 @@
   let dashes;
   function prepareType(box, scale) {
     dashes ??= findDashes();
-    // Draw the vector at the exact display pixel size, so there is no
-    // resampling or change of sharpness when the resting SVG takes over.
+    // Keep the fractional origin of the actual SVG inside the cached pixels.
+    // Rounding each dash separately blurs the mark at 125% and 150% zoom.
     const ink = document.createElement("canvas");
-    ink.width = Math.round(box.width * scale);
-    ink.height = Math.round(box.height * scale);
-    ink.getContext("2d").drawImage(mark, 0, 0, ink.width, ink.height);
-    const sx = ink.width / (680 * scale);
-    const sy = ink.height / (499 * scale);
+    const dx = box.x * scale % 1;
+    const dy = box.y * scale % 1;
+    ink.width = Math.ceil(dx + box.width * scale);
+    ink.height = Math.ceil(dy + box.height * scale);
+    ink.getContext("2d").drawImage(mark, dx, dy, box.width * scale, box.height * scale);
+    const sx = box.width / 680;
+    const sy = box.height / 499;
     const rowHeight = 10 * sy;
 
     // Reproducible but irregular. Short bursts overlap across both words.
@@ -353,7 +355,7 @@
     return (time) => {
       hot.length = 0;
       pen.save();
-      pen.translate(Math.round(box.x * scale) / scale, Math.round(box.y * scale) / scale);
+      pen.translate(box.x, box.y);
       pen.beginPath();
       for (const stroke of strokes) {
         const age = time - stroke.start;
@@ -365,7 +367,7 @@
       }
       pen.save();
       pen.clip();
-      pen.drawImage(ink, 0, 0, ink.width / scale, ink.height / scale);
+      pen.drawImage(ink, -dx / scale, -dy / scale, ink.width / scale, ink.height / scale);
       pen.globalCompositeOperation = "source-atop";
       pen.globalAlpha = clamp((end - time) / 115);
       pen.fillStyle = trail;
@@ -464,8 +466,19 @@
     reduced.addEventListener("change", finish);
   }
 
+  // Choose a small grid that lands on whole CSS and device pixels.
+  function pixelStep(density) {
+    for (let step = 1; step <= 10; step++) {
+      const pixels = step * density;
+      if (Math.abs(pixels - Math.round(pixels)) < .001) return step;
+    }
+    return 1;
+  }
+
   function play(delay = openingMs) {
     if (reduced.matches) return finish();
+    const step = pixelStep(devicePixelRatio);
+    hero.style.setProperty("--print-step", `${step}px`);
     finish();
     const id = ++current;
     try {
@@ -493,10 +506,12 @@
       // Restrict the backing store to the union of the art and a small glow
       // margin. A 3× phone gets 3× lines without allocating a 3× full page.
       const title = local(mark);
-      const left = Math.floor(Math.min(title.x, pcb.x) - 32);
-      const top = Math.floor(Math.min(title.y, pcb.y) - 32);
-      const width = Math.ceil(Math.max(title.x + title.width, pcb.x + pcb.width) - left + 32);
-      const height = Math.ceil(Math.max(title.y + title.height, pcb.y + pcb.height) - top + 32);
+      const floor = n => Math.floor(n / step) * step;
+      const ceil = n => Math.ceil(n / step) * step;
+      const left = floor(Math.min(title.x, pcb.x) - 32);
+      const top = floor(Math.min(title.y, pcb.y) - 32);
+      const width = ceil(Math.max(title.x + title.width, pcb.x + pcb.width) - left + 32);
+      const height = ceil(Math.max(title.y + title.height, pcb.y + pcb.height) - top + 32);
       const scale = Math.min(
         devicePixelRatio || 1, 3, 4096 / width, 4096 / height,
         Math.sqrt(6_000_000 / (width * height)),
@@ -506,7 +521,7 @@
       light.height = Math.round(height * scale);
       Object.assign(light.style, {
         left: `${left}px`, top: `${top}px`,
-        width: `${light.width / scale}px`, height: `${light.height / scale}px`,
+        width: `${width}px`, height: `${height}px`,
       });
       pen.scale(scale, scale);
       pen.translate(-left, -top);

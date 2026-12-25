@@ -115,6 +115,7 @@ svg {
   --span: min(88vw, 160svh, 1720px);
   --gutter: calc((100% - var(--span)) / 2);
   --title-height: min(52.6svh, var(--span) * .374);
+  --print-height: var(--title-height);
   --headroom: calc(44.5svh - var(--title-height) * .5);
   position: relative;
   isolation: isolate;
@@ -122,7 +123,7 @@ svg {
   display: grid;
   grid-template-areas: "name board" "info inspect";
   grid-template-columns: 54.5% minmax(0, 1fr);
-  grid-template-rows: var(--title-height) auto;
+  grid-template-rows: var(--print-height) auto;
   align-content: start;
   row-gap: clamp(28px, 5.6svh, 74px);
   min-height: 100svh;
@@ -318,7 +319,7 @@ svg {
     --headroom: clamp(85px, 11.15svh, 144px);
     grid-template-areas: "name" "info" "board";
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: var(--title-height) auto minmax(108px, 1fr);
+    grid-template-rows: var(--print-height) auto minmax(108px, 1fr);
     row-gap: clamp(13px, 2.45svh, 30px);
     padding-bottom: clamp(52px, 7svh, 78px);
   }
@@ -367,7 +368,7 @@ svg {
   .credits { gap: 8px; }
   .credits a + a { padding-left: 8px; }
   .mlh-corner { width: 36px; }
-  .meta { gap: .35em; }
+  .meta { gap: .35em; font-size: 11.5px; }
 }
 .cta {
   --cut: .48em;

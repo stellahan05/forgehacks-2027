@@ -7,7 +7,7 @@
 .replay {
   position: absolute;
   /* Match the 290 × 272 perimeter inside the 336 × 316 viewBox to the print. */
-  --board-size: calc(var(--title-height) * 336 / 272);
+  --board-size: calc(var(--print-height) * 336 / 272);
   width: var(--board-size);
   aspect-ratio: 336 / 316;
   top: 50%;
@@ -69,9 +69,14 @@
 .pcb-core { color: var(--chip-color, inherit); }
 /* Align the SVG with the canvas when the last hot line cools. */
 @supports (width: round(100%, 1px)) {
+  .hero {
+    --print-step: 1px;
+    --print-height: round(var(--title-height), var(--print-step));
+    padding-inline: round(var(--gutter), var(--print-step));
+    padding-top: round(var(--headroom), var(--print-step));
+  }
   .drawing img {
-    width: round(100%, 1px);
-    height: round(100%, 1px);
+    width: round(100%, var(--print-step));
   }
 }
 .hero[data-etching] .drawing img {
