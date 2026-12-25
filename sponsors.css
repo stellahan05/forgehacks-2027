@@ -109,7 +109,7 @@
 .title-tier, .gold-tier, .inkind-tier { grid-column: 1 / -1; }
 .title-tier {
   --columns: 1;
-  --height: clamp(240px, 22.25vw, 370px);
+  --height: clamp(178px, 15.4vw, 255px);
   --rest: 1;
 }
 .gold-tier {
@@ -210,10 +210,10 @@
 .qnx-mark:not(:has(img)) { font-size: min(8cqi, 110px); }
 .dial {
   position: absolute;
-  width: 252%;
+  width: 260%;
   height: var(--height);
   color: #f8f3e8;
-  mask-image: linear-gradient(transparent 2%, black 22% 78%, transparent 98%);
+  mask-image: linear-gradient(transparent, black 19% 81%, transparent);
 }
 .dial-scale path { filter: drop-shadow(0 0 3px #ff160e66); }
 @media (hover: hover) {
@@ -296,6 +296,7 @@
 /* Move silver and bronze to separate rows when gold splits in two. */
 @media (max-width: 960px) {
   .sponsor-roster { grid-template-columns: minmax(0, 1fr); }
+  .title-tier { --height: clamp(104px, 60px + 15vw, 178px); }
   .gold-tier { --columns: 2; --height: clamp(76px, 15.5vw, 118px); }
   .silver-tier { --height: clamp(71px, 14vw, 100px); }
   .bronze-tier { --height: clamp(66px, 13vw, 90px); }
@@ -315,7 +316,6 @@
   .sponsor-contact { font-size: 15px; }
 }
 @media (max-width: 600px) {
-  .title-tier { --height: max(112px, 40vw); }
   .bronze-tier { --columns: 2; }
   .bronze-tier .brand-link:last-child { grid-column: 1 / -1; }
   .dream-labs { --size: min(37%, 170px); }
