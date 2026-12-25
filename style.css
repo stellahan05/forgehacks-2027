@@ -1210,6 +1210,7 @@ footer svg {
       height: auto;
     }
     /* The first link must be available on the very next Tab. */
+    .faq-list[data-restoring] details::details-content,
     .faq-list details:has(> summary:focus-visible)::details-content {
       transition: none;
     }

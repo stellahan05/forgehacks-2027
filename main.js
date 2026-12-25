@@ -1,4 +1,5 @@
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const answers = [...document.querySelectorAll("#answers details")];
 
 // Back should return to the link someone followed, even if an earlier
 // jump to About left #about in the URL.
@@ -10,6 +11,8 @@ document.addEventListener("click", event => {
     y: window.scrollY,
     link: [...document.links].indexOf(link),
     keyboard: event.detail === 0,
+    answers: answers.map(item => item.open),
+    stop: document.querySelector(".clock-input")?.valueAsNumber,
   };
   history.scrollRestoration = "manual";
   history.replaceState({ ...history.state, departure }, "");
@@ -18,12 +21,12 @@ document.addEventListener("click", event => {
 const departure = returning && history.state?.departure;
 if (departure) {
   const link = document.links[departure.link];
-  const answer = link?.closest("details");
-  if (answer) {
-    // Use the keyboard opening path so the link is focusable immediately.
-    if (departure.keyboard) answer.querySelector("summary").focus({ preventScroll: true });
-    answer.open = true;
-  }
+  // Restore the height of the page before returning to the saved link.
+  const list = document.getElementById("answers");
+  list.setAttribute("data-restoring", "");
+  answers.forEach((item, i) => {
+    item.open = departure.answers?.[i] || item.contains(link);
+  });
   const restorePosition = () => {
     window.scrollTo({ top: departure.y, behavior: "instant" });
     const rect = link?.getBoundingClientRect();
@@ -31,6 +34,7 @@ if (departure) {
       link.scrollIntoView({ block: "center", behavior: "instant" });
   };
   restorePosition();
+  list.removeAttribute("data-restoring");
   if (departure.keyboard) link?.focus({ preventScroll: true });
   // The footer can move as fonts load. Keep any scroll the reader made.
   const initialY = window.scrollY;
@@ -661,7 +665,14 @@ function watchDividers() {
     select(Math.max(0, index));
     paint(null);
   }
-  followDay();
+  if (stops[departure?.stop]) {
+    // Some browsers restore the form values after the first paint. Keep the
+    // visible cursor, day and spoken label on the same event from the start.
+    select(departure.stop);
+    const { radio } = stops[departure.stop];
+    if (radio) radio.checked = true;
+    paint(null);
+  } else followDay();
   input.addEventListener("input", () => {
     select(input.valueAsNumber);
     showSelected();
@@ -826,7 +837,6 @@ function watchDividers() {
 {
   const key = document.querySelector(".faq-switch");
   const list = document.querySelector("#answers");
-  const answers = [...(list?.querySelectorAll("details") ?? [])];
   function syncKey() {
     const allOpen = answers.every(item => item.open);
     key.setAttribute("aria-label", allOpen ? "Hide all answers" : "Show all answers");
