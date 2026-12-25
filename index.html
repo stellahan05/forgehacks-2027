@@ -27,7 +27,7 @@
 <script>
   // Keep the engraved shapes visible if a texture fails before the scripts load.
   document.addEventListener("error", event => {
-    if (event.target.matches?.("#controller image, .maker")) event.target.remove();
+    if (event.target.matches?.("#controller image, #hand-ink")) event.target.remove();
   }, true);
   // Browsers block external SVG masks when the page opens directly from disk.
   if (location.protocol === "file:") document.documentElement.dataset.localFile = "";
@@ -130,8 +130,17 @@
         Q145 104 141 107L106 133Q102 136 98 136H-98Q-102 136-106 133L-141 107
         Q-145 104-145 100V-100Q-145-104-141-107L-106-133Q-102-136-98-136Z"/>
       <clipPath id="board-edge"><use href="#outline"/></clipPath>
+      <!-- Hinge both fingertips along the creases in one halftone print. -->
+      <image id="hand-ink" href="controller/hand.svg" x="-80" y="-150" width="1024" height="300"/>
+      <clipPath id="palm"><path d="M89-160H950V175H118V55Q83 59 62 51L27 34H-80V-32H27L53-70Q72-76 89-81Z"/></clipPath>
+      <clipPath id="index-tip"><path d="M-80-160H89.9V-81Q72-76 53-70L27-32H-80Z"/></clipPath>
+      <clipPath id="thumb-tip"><path d="M-80 34H27L62 51Q83 59 118.9 55V175H-80Z"/></clipPath>
     </defs>
-    <image class="maker" href="controller/hand.svg" x="-80" y="-150" width="1024" height="300"/>
+    <g class="maker">
+      <use href="#hand-ink" clip-path="url(#palm)"/>
+      <use class="pinch-index" href="#hand-ink" clip-path="url(#index-tip)"/>
+      <use class="pinch-thumb" href="#hand-ink" clip-path="url(#thumb-tip)"/>
+    </g>
     <g class="board-print">
       <g class="pcb-core" stroke-width="1.06" stroke="#eee4cf">
         <path id="processor-edge" data-tip="" d="M-44-36L-36-44H41Q44-44 44-41V36L36 44H-41Q-44 44-44 41Z"/>

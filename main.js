@@ -331,11 +331,6 @@ function watchDividers() {
     }
 
     const vh = window.innerHeight;
-    if (travelling) {
-      const unplug = ease((y - 8) / (.14 * vh)).toFixed(4);
-      if (anchor.style.getPropertyValue("--unplug") !== unplug)
-        anchor.style.setProperty("--unplug", unplug);
-    }
     const unit = bounds.width / bot.viewBox.baseVal.width;
     // Undo the previous lift to measure the open position in the 760 × 570 drawing.
     const origin = bounds.top + lift;
@@ -362,6 +357,12 @@ function watchDividers() {
     if (y >= finish || motion.matches) closedAt = null;
     const close = Math.min(closedAt ?? finish, finish);
     const meet = Math.max(9, Math.min(approach, close - .175 * vh));
+    if (travelling) {
+      const release = Math.min(.145 * vh, .24 * (meet - 8));
+      const unplug = ease((y - 8) / release).toFixed(4);
+      if (anchor.style.getPropertyValue("--unplug") !== unplug)
+        anchor.style.setProperty("--unplug", unplug);
+    }
     const travellingToCase = !motion.matches && y < meet;
     if (travellingToCase) releaseParts();
     assembly.toggleAttribute("data-travelling", travellingToCase);
@@ -370,11 +371,13 @@ function watchDividers() {
     if (travellingToCase) {
       const from = anchor.getBoundingClientRect();
       const t = (y - 8) / (meet - 8);
-      const turn = ease(t);
+      // Let the mountains come into view face-on before banking the board.
+      const rotation = Math.max(0, (t - .22) / .78);
+      const turn = ease(rotation);
       const start = from.width / drawing.viewBox.baseVal.width / unit;
       // Lift toward the viewer, bank toward the light, then settle into
       // the housing. The angles and scale end on its (.86, .30, 0, 1) axes.
-      const bank = Math.sin(Math.PI * t) ** 2;
+      const bank = Math.sin(Math.PI * rotation) ** 2;
       const near = start * (1 + .11 * ease(t / .36));
       const scale = near + (1.10755 - near) * ease((t - .3) / .7);
       const yaw = .68172 * turn + .7 * bank;
@@ -385,7 +388,7 @@ function watchDividers() {
       // axis. Easing the entire translation would make the part bob twice.
       // Let the calendar clear the board before crossing to a centred bot.
       const across = from.left + from.width / 2 > bounds.left + bounds.width * .72;
-      const lateral = across ? ease(t * t) : turn;
+      const lateral = across ? ease(t * t) : ease(t);
       const tx = x + (424 - x) * lateral + 36 * start * bank;
       const ty = top + (266.4 - top) * t;
       const a = scale * Math.cos(yaw);
@@ -403,9 +406,9 @@ function watchDividers() {
       die.setAttribute("transform", `translate(${-dx * .6} ${-dy * .6})`);
 
       // Both reflections retrace their path on a reverse scroll.
-      const sweep = t - .5;
+      const sweep = rotation - .5;
       plate.style.setProperty("--bank", bank.toFixed(4));
-      plate.style.setProperty("--mount", ease((t - .05) / .26).toFixed(4));
+      plate.style.setProperty("--mount", ease((t - .065) / .145).toFixed(4));
       edgeLight.setAttribute("gradientTransform", `translate(0 ${310 * sweep})`);
       reflection.setAttribute("gradientTransform", `translate(${410 * sweep}) skewX(-32)`);
     } else {

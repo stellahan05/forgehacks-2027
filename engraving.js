@@ -841,10 +841,11 @@
     cooldown = setTimeout(resetFuse, 800);
   }
 
-  // Finish on an early tap without forwarding it to a link or replay.
-  // Repeated taps on the processor still count toward the overload.
+  // A tap on the print skips the intro. Real links, including the calendar
+  // download, should already work on their first click.
   hero.addEventListener("click", event => {
     if (!hero.hasAttribute("data-etching") && !document.documentElement.hasAttribute("data-opening")) return;
+    if (event.target.closest("a")) return finish();
     const chip = onProcessor(event);
     if (chip && clicks) return;
     event.preventDefault();

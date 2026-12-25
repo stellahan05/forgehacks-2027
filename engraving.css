@@ -6,11 +6,12 @@
 .hero-pcb,
 .replay {
   position: absolute;
-  --board-size: min(var(--print-height) * 1.2, 120cqw);
+  /* Reserve the full width of the coast as it lifts beside the title. */
+  --board-size: min(var(--print-height) * 1.2, 106cqw);
   width: var(--board-size);
   aspect-ratio: 336 / 316;
   top: 50%;
-  left: 49%;
+  left: 55%;
   transform: translate(-50%, -50%);
   display: block;
   color: #dbd5ca;
@@ -30,19 +31,31 @@
     }
   }
 }
-.maker { pointer-events: none; }
+/* The index finger and thumb open before the palm moves away. */
+.pinch-index { transform-origin: 89px 0; --angle: 5deg; }
+.pinch-thumb { transform-origin: 118px 0; --angle: -4.9deg; }
+.pinch-index, .pinch-thumb { transform: skewY(calc(var(--angle) * var(--open, 0))); }
 .hero-pcb[inert] .maker {
-  opacity: calc(1 - var(--unplug, 0));
-  transform: translateX(calc(220px * var(--unplug, 0)));
+  --lift: min(.68, sqrt(var(--unplug, 0)));
+  --open: min(1, 3.35 * var(--lift));
+  --draw: max(0, (var(--unplug, 0) - .035) / .965);
+  opacity: min(1, 1.35 * (1 - var(--draw)));
+  transform: translate(calc(295px * var(--draw)), calc(47px * var(--lift)));
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero[data-etching="black"] .maker { opacity: 0; }
   .hero[data-etching="printing"] .maker {
     animation: take-chip 740ms 285ms cubic-bezier(.2,.74,.22,1) both;
   }
+  .hero[data-etching="printing"] :is(.pinch-index, .pinch-thumb) {
+    animation: close-grip 260ms 610ms ease-in-out backwards;
+  }
+  @keyframes close-grip {
+    from { transform: skewY(var(--angle)); }
+  }
   @keyframes take-chip {
-    from { transform: translate(172px, -10px); opacity: 0; }
-    48% { opacity: 1; }
+    from { transform: translate(214px, -8px); opacity: 0; }
+    39% { opacity: 1; }
     to { transform: none; opacity: 1; }
   }
 }
@@ -94,8 +107,8 @@
   font: 680 calc(var(--print-height) * .402) / 1 "Funnel Display", var(--sans);
   letter-spacing: -.048em;
 }
-/* Keep the layout measurable for the scroll laser, but hide links from
-   pointer and keyboard navigation until the last engraving stroke. */
+/* Reserve the layout from the start. As the fingers settle, the links
+   become usable even while the last few rows are printing. */
 .hero .intro,
 .hero .credits,
 .hero .scroll,
@@ -114,17 +127,18 @@ main > .laser-trail {
 }
 @keyframes reveal-details {
   from {
+    visibility: hidden;
     opacity: 0;
   }
 }
 /* Follow the actual print state on both autoplay and replay. */
 [data-opening] body,
-body:has(.hero[data-etching]) {
+body:has(.hero[data-etching="black"]) {
   --hero-details: hold-details 1ms both;
 }
 @media (prefers-reduced-motion: no-preference) {
-  body:has(.hero[data-etched="printed"]:not([data-etching])) {
-    --hero-details: reveal-details 280ms ease-out;
+  body:has(.hero[data-etching="printing"]) {
+    --hero-details: reveal-details 265ms 490ms ease-out backwards;
   }
   /* Start on black before the first cut. */
   [data-opening] .hero::before,
