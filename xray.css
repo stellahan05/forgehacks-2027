@@ -82,6 +82,7 @@ html[data-xray] {
   background: #051b31;
 }
 [data-xray] .brand-link {
+  animation: none;
   background:
     repeating-linear-gradient(90deg, transparent 0 10px, #48dcffad 10px 12px) top center / 75% 5px no-repeat,
     repeating-linear-gradient(90deg, transparent 0 10px, #48dcffad 10px 12px) bottom center / 75% 5px no-repeat,

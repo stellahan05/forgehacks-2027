@@ -110,11 +110,6 @@ if (roster) {
 // Each divider tracks its own edge, not the section or its content height.
 // A little space outside the viewport prevents trackpad jitter from replaying it.
 function watchDividers() {
-  const drawMs = 1200;
-  const liftMs = 90;
-  const holdMs = 100;
-  const fadeMs = 450;
-  const duration = drawMs + liftMs + holdMs + fadeMs;
   const lines = Array.from(
     document.querySelectorAll(
       ".resources div, .brand-link, .schedule-day li + li, .faq-list details + details",
@@ -123,33 +118,39 @@ function watchDividers() {
       line,
       bottom: line.matches(".brand-link"),
       entry: 0,
-      animation: null,
     }),
   );
 
-  function reset(item) {
-    item.animation?.cancel();
-    item.animation = null;
-    delete item.line.dataset.sweep;
+  function reset(line) {
+    delete line.dataset.sweep;
+    line.style.removeProperty("--seam-x");
   }
+  function finish(event) {
+    if (event.animationName === "sweep") reset(event.target);
+  }
+  document.addEventListener("animationend", finish);
+  document.addEventListener("animationcancel", finish);
 
+  let lastWidth;
   function update(height, reduced) {
-    // Measure first so starting an animation never forces another layout.
-    const rosterBottom = roster?.getBoundingClientRect().bottom ?? Infinity;
-    const positions = lines.map(({ line, bottom }) => {
-      const rect = line.getBoundingClientRect();
-      // Keep the outer frame fixed even when the sponsor grid wraps.
-      if (!rect.width || (bottom && rect.bottom >= rosterBottom - 1))
-        return null;
-      return bottom ? rect.bottom - 1 : rect.top;
-    });
+    // Measure the frame and its cells in the same layout.
+    const frame = roster?.getBoundingClientRect();
+    const resized = frame?.width !== lastWidth;
+    lastWidth = frame?.width;
+    const inspecting = document.documentElement.hasAttribute("data-xray");
+    const positions = lines.map(({ line }) => line.getBoundingClientRect());
     const inset = Math.min(48, height * 0.05);
     const band = Math.min(190, height * 0.26);
     lines.forEach((item, index) => {
-      const y = positions[index];
-      if (reduced || y === null || y < -8 || y > height + 8) {
-        if (item.animation) reset(item);
-        item.entry = reduced || y === null ? 0 : y < 0 ? -1 : 1;
+      const { line, bottom } = item;
+      const rect = positions[index];
+      const y = bottom ? rect.bottom - 1 : rect.top;
+      if (resized && bottom && line.dataset.sweep) reset(line);
+      // Keep the outer frame fixed even when the sponsor grid wraps.
+      const fixed = reduced || !rect.width || (bottom && (inspecting || rect.bottom >= frame.bottom - 1));
+      if (fixed || y < -8 || y > height + 8) {
+        if (line.dataset.sweep) reset(line);
+        item.entry = fixed ? 0 : y < 0 ? -1 : 1;
         return;
       }
       if (!item.entry) return;
@@ -159,34 +160,9 @@ function watchDividers() {
       // Large jumps should not light up every row in the viewport at once.
       if (distance > band) return;
 
-      item.line.dataset.sweep = item.bottom ? "bottom" : "top";
-      // After the tip clears the edge, the gradient is already the resting
-      // line. Add a faint silver wash over that same pixel, then let it settle.
-      const edge = item.bottom ? "borderBottomColor" : "borderTopColor";
-      const settled = { backgroundPositionX: "0%", [edge]: "transparent" };
-      const shimmer = { ...settled, [edge]: "rgb(215 225 230 / 18%)" };
-      const animation = item.line.animate(
-        [
-          {
-            backgroundPositionX: "100%",
-            [edge]: "transparent",
-            easing: "cubic-bezier(.32,.17,.35,1)",
-          },
-          { ...settled, offset: drawMs / duration, easing: "ease-in-out" },
-          { ...shimmer, offset: (drawMs + liftMs) / duration },
-          {
-            ...shimmer,
-            offset: (drawMs + liftMs + holdMs) / duration,
-            easing: "ease-out",
-          },
-          settled,
-        ],
-        { duration, fill: "both" },
-      );
-      item.animation = animation;
-      animation.onfinish = () => {
-        if (item.animation === animation) reset(item);
-      };
+      // Every cell on this row shows a different slice of the same pass.
+      if (bottom) line.style.setProperty("--seam-x", `${frame.left - rect.left}px`);
+      line.dataset.sweep = bottom ? "bottom" : "top";
     });
   }
   return { update };

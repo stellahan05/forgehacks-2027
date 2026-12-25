@@ -37,10 +37,60 @@
   width: .85em;
 }
 .sponsor-contact:is(:hover, :focus-visible) {
-  text-decoration: underline;
+  text-decoration: underline 1px;
   text-underline-offset: .22em;
 }
+.contact-signal { display: none; }
+/* Use the stop after the title as the first contact on the trace. */
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .contact-signal {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    width: 0;
+    height: auto;
+    margin-inline: -20px -7px;
+    transform: translateY(calc(50% - clamp(2.5px, .35vw, 5.52px)));
+    overflow: visible;
+    pointer-events: none;
+    stroke: var(--xray-line, #64412e);
+    stroke-width: clamp(.88px, 2.2px - .08vw, 1.8px);
+    opacity: 0;
+    transition: opacity 180ms;
+  }
+  .contact-signal use {
+    --length: 5;
+    stroke: var(--xray-amber, #ff562a);
+    stroke-width: clamp(1.5px, 3px - .07vw, 2.55px);
+    stroke-linecap: round;
+    stroke-dasharray: var(--length) 115;
+    stroke-dashoffset: var(--length);
+    filter: drop-shadow(0 0 3px var(--signal));
+  }
+  .contact-signal use + use {
+    --length: .83;
+    stroke: var(--paper);
+    filter: none;
+  }
+  .contact-signal:has(+ .sponsor-contact:is(:hover, :focus-visible)) {
+    opacity: 1;
+    transition-duration: 90ms;
+  }
+  .contact-signal:has(+ .sponsor-contact:is(:hover, :focus-visible)) use {
+    stroke-dashoffset: calc(var(--length) - 105);
+    transition: stroke-dashoffset 550ms cubic-bezier(.26, .08, .5, .97);
+  }
+  .contact-signal:has(+ .sponsor-contact:is(:hover, :focus-visible)) .terminal {
+    stroke: var(--xray-amber, #ff5034);
+    filter: drop-shadow(0 0 3px var(--signal));
+    transition: stroke 90ms 450ms, filter 120ms 450ms;
+  }
+}
+@media (hover: none) {
+  .contact-signal:has(+ .sponsor-contact:not(:focus-visible)) { visibility: hidden; }
+}
 .sponsor-roster {
+  container-type: inline-size;
   --hairline: 1px;
   --rule: rgb(240 238 229 / 21%);
   --seam: rgb(240 238 229 / 18%);

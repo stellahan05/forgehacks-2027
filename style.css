@@ -31,7 +31,10 @@
   color: var(--paper);
   font: 400 17px var(--sans);
   scroll-behavior: smooth;
+  scroll-padding-bottom: clamp(16px, 5vh, 56px);
 }
+/* Keep repeated Tab presses in view. Only the two page jumps need a glide. */
+:root:has(:focus-visible:not([href^="#"])) { scroll-behavior: auto; }
 * {
   box-sizing: border-box;
 }
@@ -827,30 +830,41 @@ main {
   }
 }
 
-/* Each pass is a single hairline. The silver edge travels just beyond
-   both ends so the resting border takes over without a blink. */
+/* Run a thin glint under the existing border. The strip extends 15%
+   past each end so it comes to rest completely outside the drawing. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   [data-sweep] {
-    --tail: clamp(24px, 3.8vw, 60px);
     background-image: linear-gradient(
       to right,
-      var(--rule) calc(50% - var(--tail)),
-      rgb(206 215 220 / 24%) calc(50% - 14px),
-      rgb(223 229 231 / 43%) calc(50% - 2px),
-      rgb(223 229 231 / 38%) 50%,
-      #ffffff12 calc(50% + 10px)
+      transparent 43.6%,
+      #ae9b8952 47%,
+      #f1dfc798 49%,
+      #fff8edc9 50%,
+      transparent 50.4%
     );
-    background-size: calc(200% + 2 * var(--tail)) var(--hairline, 1px);
+    background-size: 230% 1px;
     background-origin: border-box;
     background-repeat: no-repeat;
     background-position-y: top;
+    animation: sweep 1.2s cubic-bezier(.23, .1, .38, 1);
   }
-  :is(.resources, .schedule-day, .faq-list) [data-sweep="top"] {
-    border-top-color: transparent;
-  }
-  main [data-sweep="bottom"] {
-    border-bottom-color: transparent;
+  [data-sweep="bottom"] {
+    --start: calc(var(--seam-x) - 130cqi);
+    background-image: linear-gradient(
+      to right,
+      transparent 43.6%,
+      #bf805130 47%,
+      #f36c4270 49%,
+      #ffb993b3 49.72%,
+      #fff4ea 50%,
+      transparent 50.32%
+    );
+    background-size: 230cqi var(--hairline);
     background-position-y: bottom;
+  }
+  @keyframes sweep {
+    from { background-position-x: var(--start, 100%); }
+    to { background-position-x: var(--seam-x, 0%); }
   }
 }
 @media (prefers-reduced-motion: no-preference) {
