@@ -3,7 +3,7 @@
   --gutter: max(6vw, calc((100% - 1460px) / 2));
   --pad: clamp(16px, 2vw, 36px);
   isolation: isolate;
-  padding: clamp(36px, 4vw, 72px) var(--gutter) clamp(56px, 5vw, 96px);
+  padding: clamp(25px, min(4vw, 20svh - 127px), 72px) var(--gutter) clamp(56px, 5vw, 96px);
   color: var(--paper);
 }
 .schedule-head {
@@ -11,7 +11,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 5vw;
-  margin-bottom: clamp(32px, 2.85vw, 46px);
+  margin-bottom: clamp(22px, min(2.85vw, 14svh - 80px), 46px);
 }
 /* Keep the controls clear of the fixed MLH badge. */
 @media (min-width: 1101px) and (orientation: portrait),
@@ -115,7 +115,7 @@
   --rail: 18px;
   --overhang: clamp(8px, .86vw, 13px);
   --tooth: 4px;
-  --number: clamp(81px, 9vw, 150px);
+  --number: clamp(81px, min(9vw, 16svh), 150px);
   --gap: clamp(12px, 1.37vw, 22px);
   position: relative;
   isolation: isolate;
@@ -287,6 +287,8 @@
   .date-glyphs { filter: drop-shadow(0 1px #000b) drop-shadow(0 -1px #f9f1e632); }
 }
 .event-time {
+  position: relative;
+  justify-self: start;
   font: 400 clamp(13px, 1.15vw, 18px)/1.35 var(--mono);
   letter-spacing: -.018em;
   text-transform: uppercase;
@@ -307,7 +309,8 @@
   align-content: center;
   gap: clamp(9px, .88vw, 16px);
   min-height: 45px;
-  padding: clamp(11px, 1vw, 17px) 0;
+  /* Leave room for all seven rows on a wide, short display. */
+  padding: clamp(9px, min(1vw, 5svh - min(1.92vw, 32px)), 17px) 0;
   font: 450 clamp(15px, 1.36vw, 22px)/1.32 var(--sans);
   letter-spacing: -.009em;
   overflow-wrap: anywhere;
@@ -324,15 +327,6 @@
 .milestone .event-title {
   font-weight: 580;
 }
-.schedule-day li::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 calc(-1 * var(--pad));
-  box-shadow: inset 3px 0 var(--accent);
-  background: #ff491d19;
-  opacity: 0;
-}
 .schedule-day .milestone::after {
   content: "";
   position: absolute;
@@ -343,21 +337,30 @@
   background: var(--accent);
   transform: translate(-50%, -50%);
 }
-.schedule-day li[data-probing]::before {
-  opacity: 1;
+/* The pencil follows the selected time, even when the event wraps. */
+.schedule-day [data-probing] .event-time { color: var(--paper); }
+@media (forced-colors: none) {
+  .schedule-day [data-probing]::after { display: none; }
+  .schedule-day [data-probing] .event-time::after {
+    content: "";
+    position: absolute;
+    inset: -.45em -.54em -.5em -.67em;
+    background: url("type/circle.svg") center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
 }
-.schedule-day li[data-probing]:not(.milestone) .event-time {
-  color: var(--paper);
+@media (min-width: 901px) and (max-width: 980px) {
+  #schedule { --pad: 14px; --gutter: 5vw; }
+  .schedule-day li { grid-template-columns: 56px minmax(0, 1fr); gap: 8px; }
 }
 @media (min-width: 901px) and (max-height: 800px) {
-  #schedule { padding-block: 32px 49px; }
-  .schedule-head { margin-bottom: 29px; }
+  #schedule { padding-bottom: 49px; }
   .program-sheet { padding-bottom: 13px; }
 }
 @media (max-width: 900px) {
   #schedule {
     --pad: clamp(12px, 4vw, 24px);
-    padding-block: 40px;
+    padding-block: clamp(16px, 10svh - 41px, 40px) 40px;
   }
   .timetable {
     --rail: 11px;
@@ -372,6 +375,8 @@
       linear-gradient(#bfbbaf66 0 1px, #161514 1px, #070706 3px, #151311) center bottom / calc(100% - 8px) 6px no-repeat,
       var(--metal);
   }
+  .schedule-head { margin-bottom: clamp(16px, 7svh - 24px, 32px); }
+  .build-window { --trace-height: clamp(30px, 5.7svh - 2px, 42px); }
   .program-sheet { padding-block: var(--rail) 9px; }
   .program-sheet::before { --fold: none; }
   .day-program { grid-template-columns: 100%; }
@@ -379,8 +384,9 @@
   .schedule-day li {
     grid-template-columns: clamp(58px, 17.85vw, 88px) minmax(0, 1fr);
     gap: clamp(7px, 2.4vw, 13px);
-    padding-block: clamp(12px, 3.8vw, 17px);
-    font-size: clamp(16px, 4.48vw, 20px);
+    min-height: 44px;
+    padding-block: clamp(8px, min(3.8vw, 4svh - 18px), 17px);
+    font-size: clamp(16px, min(4.48vw, 2.55svh), 20px);
   }
   .schedule-day .event-time { font-size: clamp(13px, 3.68vw, 17px); }
   .schedule-day .milestone::after { width: 3px; height: 3px; }
@@ -538,7 +544,7 @@
   .schedule-head {
     align-items: start;
     flex-direction: column;
-    gap: 15px;
+    gap: clamp(7px, 5svh - 22px, 15px);
   }
   .schedule-title {
     width: 100%;
@@ -568,8 +574,6 @@
 @media (min-width: 481px) and (max-width: 900px) and (max-height: 540px) {
   #schedule { padding-block: 26px; }
   .schedule-head { margin-bottom: 18px; }
-  .timetable { --number: clamp(37px, 7.7vw, 59px); }
-  .day-option { padding-block: 13px 11px; }
   .day-name { font-size: clamp(16px, 2.6vw, 22px); }
   .day-option .date-month { font-size: 10px; top: 0; }
   .schedule-day li { font-size: 16px; padding-block: 12px; }
@@ -631,6 +635,33 @@
   .clock-step:last-child { left: auto; right: var(--inset); }
   .clock-step:last-child span { scale: -1 1; }
   .clock-step:disabled { opacity: .42; cursor: default; }
+}
+/* At shorter heights trade the weekday suffix for a full-sized touch target. */
+@media (max-width: 900px) and (max-height: 855px) {
+  .build-window :is(.build-bounds, .clock-readout) { height: 46px; margin-bottom: 3px; }
+  .clock-step { top: 1px; }
+  .timetable { --number: clamp(41px, min(13.6vw, 7svh), 66px); }
+  .day-option {
+    gap: 5px;
+    padding-block: clamp(8px, min(4.5vw, 7svh - 36px), 22px);
+  }
+  .schedule-day { padding-bottom: 3px; }
+}
+@media (max-width: 540px) and (max-height: 646px) {
+  .day-option { flex-direction: row; gap: 6px; min-height: 44px; }
+  .day-name { font-size: 16px; margin-top: 11px; }
+  .day-name span { display: none; }
+  .day-option time { position: relative; }
+  .day-option .date-month { position: absolute; right: calc(100% + 6px); top: 0; }
+}
+@media (max-width: 350px) {
+  .timetable { margin-inline: -10px; --rail: 9px; }
+  .schedule-day li { grid-template-columns: 56px minmax(0, 1fr); }
+}
+@media (max-width: 350px) and (max-height: 640px) {
+  .schedule-day { padding-bottom: 0; }
+  .program-sheet { padding-bottom: 6px; }
+  .day-option { padding-block: 6px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .campus :is(.sun, .night) { transition: opacity 220ms ease-out, transform 280ms ease-out; }
