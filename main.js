@@ -42,7 +42,7 @@ document.addEventListener("click", event => {
   if (link.matches('[href^="#"]')) {
     history.scrollRestoration = "auto";
     if (link.closest("#answers")) {
-      const answer = { target: link.hash, y: window.scrollY };
+      const answer = { target: link.hash, y: window.scrollY, stop };
       history.replaceState({ ...history.state, answer }, "");
     } else if (document.querySelector(".day-program :target")) {
       const timetable = { stop, y: window.scrollY };
@@ -753,6 +753,7 @@ function watchDividers() {
   }
   function paint(stop) {
     clearTimeout(timer);
+    window.removeEventListener("scroll", restore);
     if (stop && active === stop) return;
     active?.row.removeAttribute("data-probing");
     active = stop;
@@ -833,7 +834,7 @@ function watchDividers() {
     // On a tall tablet, expanding the FAQ can change where its fragment lands.
     const answer = history.state?.answer;
     if (answer && answer.target === new URL(event.oldURL).hash) {
-      if (linked) followDay();
+      restoreDay(answer.stop);
       window.scrollTo({ top: answer.y, behavior: "instant" });
       return;
     }
@@ -879,13 +880,20 @@ function watchDividers() {
     graph.setAttribute("data-pointer", "");
     showSelected();
   }
-  function scrub(x, preview = false) {
+  // Only pointer movement starts a preview. Moving the page under a
+  // parked cursor should neither select a row nor pin an old preview.
+  function preview(stop) {
+    if (active === stop) return;
+    paint(stop);
+    window.addEventListener("scroll", restore, { once: true, passive: true });
+  }
+  function scrub(x, hovering = false) {
     if (drag?.fine) return commit(drag.start + Math.round((x - drag.x) / drag.fine));
     const box = graph.getBoundingClientRect();
     const t = (x - box.left - (drag?.offset ?? 0)) / box.width;
     const nearest = stops.findIndex((s, i) =>
       i === stops.length - 1 || t < (s.fraction + stops[i + 1].fraction) / 2);
-    if (preview) return paint(stops[nearest]);
+    if (hovering) return preview(stops[nearest]);
     commit(nearest);
   }
   // A few pixels can span two workshops. Keep the finger's original place
@@ -913,15 +921,26 @@ function watchDividers() {
       moving: event.pointerType !== "touch" };
     if (drag.moving) scrub(event.clientX);
   });
+  // A tap or scroll can also produce a synthetic mouse move over the
+  // destination in WebKit. Compare the positions in the viewport.
+  let pointerX, pointerY;
+  function moved(event) {
+    const same = pointerX === event.clientX && pointerY === event.clientY;
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+    return !same;
+  }
+  window.addEventListener("pointerup", moved, { passive: true });
+  window.addEventListener("pointermove", event => {
+    if (event.pointerType === "touch" || !moved(event) || drag) return;
+    if (days.contains(event.target)) return preview(rowAt(event));
+    if (!graph.contains(event.target) || window.innerWidth <= 900) return;
+    // Crossing into the controls must not preview the event underneath a key.
+    if (document.activeElement === input || gripOffset(event) !== null) return;
+    if (event.clientY >= trace.getBoundingClientRect().top) scrub(event.clientX, true);
+    else if (active) restore();
+  }, { passive: true });
   graph.addEventListener("pointermove", event => {
-    if (!drag && event.pointerType === "mouse" && window.innerWidth > 900) {
-      if (linked && !event.movementX && !event.movementY) return;
-      // Crossing into the controls must not preview the event underneath a key.
-      if (document.activeElement === input || gripOffset(event) !== null) return;
-      if (event.clientY >= trace.getBoundingClientRect().top) scrub(event.clientX, true);
-      else if (active) restore();
-      return;
-    }
     if (drag?.id !== event.pointerId) return;
     if (!drag.moving) {
       const dx = Math.abs(event.clientX - drag.x);
@@ -939,14 +958,10 @@ function watchDividers() {
     if (!drag) restore();
   });
   graph.addEventListener("lostpointercapture", () => { drag = null; });
-  function previewRow(event) {
+  function rowAt(event) {
     const row = event.target.closest("li");
-    paint(stops.find(s => s.row === row) ?? linked);
+    return stops.find(s => s.row === row) ?? linked;
   }
-  // A fragment jump can move multiple rows under a stationary pointer.
-  days.addEventListener("pointerover", event => {
-    if (!linked && event.pointerType !== "touch") previewRow(event);
-  });
   // On a touch display the day strip can follow a finger. Taps, keys and
   // the time scale all use the same radios and stay independent of the swipe.
   let swipe, settle;
@@ -964,7 +979,6 @@ function watchDividers() {
       day: radios.findIndex(radio => radio.checked), width: days.clientWidth, start: event.timeStamp };
   });
   days.addEventListener("pointermove", event => {
-    if (linked && event.pointerType === "mouse" && (event.movementX || event.movementY)) previewRow(event);
     if (swipe?.id !== event.pointerId) return;
     const dx = event.clientX - swipe.x;
     if (!swipe.moving) {
@@ -996,7 +1010,7 @@ function watchDividers() {
       return;
     }
     swipe = null;
-    previewRow(event);
+    paint(rowAt(event));
     timer = setTimeout(restore, 1200);
   });
   days.addEventListener("pointerleave", event => {
