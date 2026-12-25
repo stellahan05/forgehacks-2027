@@ -983,7 +983,11 @@ main {
   line-height: 1.48;
   text-wrap: balance;
 }
+/* Give stacked links separate tap areas without changing the line breaks. */
+.faq-list p:has(a) { line-height: max(26px, 1.48em); }
 .faq-list a {
+  position: relative;
+  padding-block: 1px 3px;
   color: var(--paper);
   white-space: nowrap;
   text-decoration: underline;
