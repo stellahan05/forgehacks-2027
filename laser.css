@@ -8,7 +8,7 @@ main:has(> .laser-trail) {
   z-index: 4;
   pointer-events: none;
   visibility: hidden;
-  color: var(--xray-line, #975835);
+  color: #975835;
 }
 .laser-pad {
   fill: var(--ink);

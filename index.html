@@ -13,16 +13,16 @@
 <meta property="og:image:alt" content="The striped ForgeHacks wordmark connected to copper traces carrying a red pulse.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg">
-<link rel="preload" as="image" href="type/stacked.svg?v=forge-3">
+<link rel="preload" as="image" href="type/stacked.svg?v=forge-4">
 <style>
   @font-face { font-family: "IBM Plex Mono"; src: url("type/PlexMono.ttf") format("truetype"); font-weight: 400; font-display: swap; }
   @font-face { font-family: "Geist Sans"; src: url("type/GeistSans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
   @font-face { font-family: "Funnel Display"; src: url("funnel-display-latin.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
 </style>
-<link rel="stylesheet" media="not print" href="style.css?v=forge-31">
-<link rel="stylesheet" media="not print" href="sponsors.css?v=forge-13">
-<link rel="stylesheet" media="not print" href="schedule.css?v=forge-11">
-<link rel="stylesheet" media="print" href="print.css?v=forge-1">
+<link rel="stylesheet" media="not print" href="style.css?v=forge-32">
+<link rel="stylesheet" media="not print" href="sponsors.css?v=forge-14">
+<link rel="stylesheet" media="not print" href="schedule.css?v=forge-12">
+<link rel="stylesheet" media="print" href="print.css?v=forge-2">
 <script>
   // Browsers block external SVG masks when the page opens directly from disk.
   if (location.protocol === "file:") document.documentElement.dataset.localFile = "";
@@ -42,18 +42,17 @@
 </head>
 <body id="top">
 <div class="blueprint-field" aria-hidden="true"></div>
-<link rel="stylesheet" media="not print" href="engraving.css?v=forge-16">
-<link rel="stylesheet" media="not print" href="xray.css?v=15">
+<link rel="stylesheet" media="not print" href="engraving.css?v=forge-17">
 <header class="mlh-corner">
   <a href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
 </header>
 <main>
-<link rel="stylesheet" media="not print" href="laser.css?v=forge-3">
+<link rel="stylesheet" media="not print" href="laser.css?v=forge-4">
 <script defer src="laser.js?v=forge-3"></script>
 <script defer src="engraving.js?v=forge-17"></script>
 <section class="hero" aria-label="ForgeHacks 2027">
 <div class="drawing">
-  <h1><img src="type/stacked.svg?v=forge-3" alt="ForgeHacks" width="680" height="499" fetchpriority="high"></h1>
+  <h1><img src="type/stacked.svg?v=forge-4" alt="ForgeHacks" width="680" height="499" fetchpriority="high"></h1>
 </div>
 <div class="intro">
 <p class="lead">UBC’s 36-hour hardware hackathon</p>
@@ -307,17 +306,6 @@
 </label>
 <button type="button" id="replay" class="replay" aria-label="Replay laser engraving" disabled></button>
 </div>
-<button class="inspect" type="button" aria-pressed="false" hidden>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-    <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>
-    <path class="close-scan" d="M7 7l10 10M17 7 7 17"/>
-    <g>
-      <path d="M7 8h10M7 16h10" opacity=".55"/>
-      <path d="M0 12h24" stroke="var(--signal)" stroke-width="2"/>
-    </g>
-  </svg>
-  X-ray
-</button>
 <div class="fuse-outage" aria-hidden="true">
   <div class="fuse-status">
     <svg viewBox="0 0 260 60" fill="none" stroke="currentColor" stroke-width="2">
@@ -617,7 +605,7 @@
               <circle r="274.5" pathLength="120" opacity=".64" stroke-width="7" stroke-dasharray=".084 .916" stroke-dashoffset="-.458"/>
               <circle r="272" pathLength="120" opacity=".78" stroke-width="12" stroke-dasharray=".12 .88" stroke-dashoffset=".06"/>
               <circle r="268" pathLength="24" opacity=".94" stroke-width="20" stroke-dasharray=".028 .972" stroke-dashoffset=".014"/>
-              <path d="M248 0h32M-248 0h-32" transform="rotate(-15)" stroke="var(--xray-amber, #fc382f)" stroke-width="4.9"/>
+              <path d="M248 0h32M-248 0h-32" transform="rotate(-15)" stroke="#fc382f" stroke-width="4.9"/>
             </g>
           </svg>
           <img src="qnx.svg" alt="QNX">
@@ -822,7 +810,7 @@
             <g>
               <g class="sun" stroke="none">
                 <circle cx="165" cy="27" r="20" fill="url(#clock-halo)"/>
-                <circle cx="165" cy="27" r="7" fill="var(--xray-amber, #ff5b45)"/>
+                <circle cx="165" cy="27" r="7" fill="#ff5b45"/>
               </g>
               <g class="night" fill="var(--paper)" stroke="none">
                 <path d="M167 19a8 8 0 1 0 6 11 7 7 0 0 1-6-11Z"/>
@@ -852,7 +840,7 @@
               <circle r="1.2" fill="var(--signal)" stroke="none"/>
               <path d="M-14 79v-3h34v3Z"/>
             </g>
-            <g color="var(--xray-line, #ded8cd)" transform="translate(231 101)" fill="var(--ink)">
+            <g color="var(--campus-line, #ded8cd)" transform="translate(231 101)" fill="var(--ink)">
               <use href="#stacks" x="-57"/>
               <use href="#stacks" x="-43"/>
               <use href="#stacks" x="29"/>
@@ -865,7 +853,7 @@
               <path class="night" d="M-7-32v10m4-13v13m6-13v13m4-10v10M-25-30v8m3-8v8m45 11v4M-53-23v8m5-8v8m8 5v8m72-21v8m5-8v8m10 5v8" stroke="var(--window)" stroke-width="2"/>
               <path d="M-12 0h24m-28 2h32m-36 2h40"/>
             </g>
-            <g color="var(--xray-line, #bfbcb4)" transform="translate(0 101)">
+            <g color="var(--campus-line, #bfbcb4)" transform="translate(0 101)">
               <use href="#cedar" transform="translate(48) scale(1.06 1.17)"/>
               <use href="#cedar" transform="translate(31) scale(.72 .8)"/>
               <use href="#cedar" transform="translate(66) scale(.96 .94)"/>
@@ -1044,11 +1032,11 @@
   </p>
   <!-- The two crops share the exact ink and spacing of the opening print. -->
   <div class="signature">
-    <div class="word forge-print"><img src="type/stacked.svg?v=forge-3" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
-    <div class="word hack-print"><img src="type/stacked.svg?v=forge-3" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
+    <div class="word forge-print"><img src="type/stacked.svg?v=forge-4" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
+    <div class="word hack-print"><img src="type/stacked.svg?v=forge-4" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
     <button type="button" class="replay-gripper" aria-label="Replay the gripper placing the last S" hidden></button>
     <div class="tool-slide" aria-hidden="true">
-      <div class="word last-cut"><img src="type/stacked.svg?v=forge-3" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
+      <div class="word last-cut"><img src="type/stacked.svg?v=forge-4" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
       <svg class="gripper" viewBox="0 0 132 140" stroke="#d5d4ce" stroke-width="1.35" fill="#111212" stroke-linejoin="round" focusable="false">
         <defs>
           <linearGradient id="shaft">
@@ -1102,14 +1090,14 @@
     <linearGradient id="laser-heat" gradientUnits="userSpaceOnUse">
       <stop stop-color="var(--signal)" stop-opacity="0" />
       <stop offset=".52" stop-color="var(--signal)" />
-      <stop offset=".72" stop-color="var(--xray-line, #ff341d)" />
-      <stop offset=".93" stop-color="var(--xray-amber, #ff8648)" />
+      <stop offset=".72" stop-color="#ff341d" />
+      <stop offset=".93" stop-color="#ff8648" />
       <stop offset="1" stop-color="#fff8e2" />
     </linearGradient>
     <radialGradient id="cut-light">
       <stop offset=".085" stop-color="#fff8e2" />
-      <stop offset=".12" stop-color="var(--xray-amber, #ff9a55)" />
-      <stop offset=".2" stop-color="var(--xray-line, #ff341d)" stop-opacity=".85" />
+      <stop offset=".12" stop-color="#ff9a55" />
+      <stop offset=".2" stop-color="#ff341d" stop-opacity=".85" />
       <stop offset=".45" stop-color="var(--signal)" stop-opacity=".3" />
       <stop offset="1" stop-color="var(--signal)" stop-opacity="0" />
     </radialGradient>
@@ -1138,5 +1126,5 @@
     </svg>
   </a>
 </footer>
-<script src="main.js?v=forge-23"></script>
-<script src="xray.js?v=6"></script></body></html>
+<script src="main.js?v=forge-24"></script>
+</body></html>

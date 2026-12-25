@@ -2,7 +2,7 @@
   --ink: #080808;
   --paper: #f6f6f3;
   --signal: #dc2225;
-  --wordmark: url("type/stacked.svg?v=forge-3");
+  --wordmark: url("type/stacked.svg?v=forge-4");
   /* Plex covers symbols outside the Latin subset, including the FAQ arrow. */
   --sans: "Geist Sans", "IBM Plex Mono", system-ui, sans-serif;
   --mono:
@@ -198,30 +198,6 @@ svg {
   min-height: clamp(46px, var(--span) * .0415, 64px);
   font-size: clamp(16px, var(--span) * .0156, 23px);
 }
-.inspect:not([hidden]) {
-  /* Keep the tool above the path the board follows into the assembly. */
-  position: absolute;
-  top: 5%;
-  right: max(114px, var(--gutter));
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font: 400 clamp(11px, var(--span) * .01, 14px)/1 var(--mono);
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: #ccc9c3;
-}
-.inspect svg { width: 1.55em; }
-.inspect .close-scan { display: none; }
-.inspect:is(:hover, :focus-visible) { color: var(--paper); }
-@media (prefers-reduced-motion: no-preference) {
-  .inspect:is(:hover, :focus-visible) g path:last-child { animation: scan-sample 580ms ease-in-out; }
-  @keyframes scan-sample {
-    25% { transform: translateY(-6px); }
-    72% { transform: translateY(6px); }
-  }
-}
 .scroll {
   position: absolute;
   /* Keep the arrow clickable as BizBot's transparent corners pass over it. */
@@ -280,10 +256,6 @@ svg {
   .intro .cta { min-height: 44px; }
   .scroll { left: var(--gutter); bottom: 5px; }
   .hero::after { left: calc(var(--gutter) + 72px); bottom: 27px; }
-  .inspect:not([hidden]) {
-    top: 4px;
-    right: max(64px, var(--gutter));
-  }
 }
 /* Keep the calendar on the same side as the date when the assembly
    needs a clear path through the right half of a short screen. */
@@ -356,12 +328,6 @@ svg {
     margin-top: clamp(8px, 1svh, 18px);
     font-size: clamp(16px, var(--span) * .044, 22px);
   }
-  .inspect:not([hidden]) {
-    grid-area: board;
-    position: relative;
-    inset: auto;
-    place-self: center start;
-  }
   .scroll {
     left: calc(var(--gutter) - 12px);
     bottom: 13px;
@@ -426,10 +392,10 @@ svg {
 }
 .cta svg { width: 1.1em; height: 1.1em; }
 .keycap:not(:disabled):is(:focus-visible, :active)::before {
-  background-color: var(--xray-amber, #ed3627);
+  background-color: #ed3627;
 }
 @media (hover: hover) {
-  .keycap:not(:disabled):hover::before { background-color: var(--xray-amber, #ed3627); }
+  .keycap:not(:disabled):hover::before { background-color: #ed3627; }
 }
 .cta:is(:hover, :focus-visible, :active) svg { color: #c91f1e; }
 @media (prefers-reduced-motion: no-preference) {
@@ -459,7 +425,6 @@ svg {
 @media (forced-colors: active) {
   .cta { outline: 1px solid ButtonText; }
   .meta i { background: CanvasText; forced-color-adjust: none; }
-  :root[data-xray] h2 { -webkit-text-fill-color: currentColor; -webkit-text-stroke: 0; }
   .drawing img, .word img { filter: url(#system-ink) drop-shadow(0 0 CanvasText); }
   .etch-light, .hero .credits a img { filter: url(#system-ink); }
 }
@@ -919,7 +884,7 @@ main {
 .faq-lights { stroke: #514e49; }
 .faq-lights :is([data-preview], [data-focus]) { stroke: var(--paper); }
 .faq-lights [data-on] {
-  stroke: var(--xray-amber, #ff6e50);
+  stroke: #ff6e50;
   filter: drop-shadow(0 0 2px #ee3219);
 }
 .key-reflection { opacity: .22; }
@@ -927,7 +892,7 @@ main {
 .faq-switch[aria-expanded="true"] .key-reflection { opacity: 1; }
 .faq-list {
   --rule: rgb(233 228 218 / 20%);
-  --active: var(--xray-amber, #ff705e);
+  --active: #ff705e;
   border-block: 1px solid var(--rule);
 }
 .faq-list details + details {
@@ -1354,7 +1319,7 @@ footer a:is(:hover, :focus-visible) svg {
     outline-offset: 0;
   }
   .tool-light {
-    stroke: var(--pilot, var(--xray-amber, #ff4d38));
+    stroke: var(--pilot, #ff4d38);
     filter: var(--pilot-glow, none);
     transition: stroke 90ms, filter 110ms;
   }

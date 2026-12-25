@@ -86,7 +86,6 @@
 /* Keep the layout measurable for the scroll laser, but hide links from
    pointer and keyboard navigation until the last engraving stroke. */
 .hero .intro,
-.hero .inspect,
 .hero .credits,
 .hero .scroll,
 .hero::after,

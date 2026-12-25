@@ -53,14 +53,14 @@
     transform: translateY(calc(50% - clamp(2.5px, .35vw, 5.52px)));
     overflow: visible;
     pointer-events: none;
-    stroke: var(--xray-line, #64412e);
+    stroke: #64412e;
     stroke-width: clamp(.88px, 2.2px - .08vw, 1.8px);
     opacity: 0;
     transition: opacity 180ms;
   }
   .contact-signal use {
     --length: 5;
-    stroke: var(--xray-amber, #ff562a);
+    stroke: #ff562a;
     stroke-width: clamp(1.5px, 3px - .07vw, 2.55px);
     stroke-linecap: round;
     stroke-dasharray: var(--length) 115;
@@ -81,7 +81,7 @@
     transition: stroke-dashoffset 550ms cubic-bezier(.26, .08, .5, .97);
   }
   .contact-signal:has(+ .sponsor-contact:is(:hover, :focus-visible)) .terminal {
-    stroke: var(--xray-amber, #ff5034);
+    stroke: #ff5034;
     filter: drop-shadow(0 0 3px var(--signal));
     transition: stroke 90ms 450ms, filter 120ms 450ms;
   }
@@ -168,7 +168,7 @@
   right: 0;
   width: 11px;
   height: 11px;
-  border: solid var(--xray-amber, #ff3d32);
+  border: solid #ff3d32;
   border-width: 2px 2px 0 0;
   filter: drop-shadow(0 0 4px #ff362188);
 }

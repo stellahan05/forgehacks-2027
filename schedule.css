@@ -39,7 +39,7 @@
 /* The build interval is the high state in a two-day clock trace.
    The two rising/falling edges are at hours 6 and 42 out of 48. */
 .build-window {
-  --lamp: var(--xray-amber, #ff4c32);
+  --lamp: #ff4c32;
   --trace-height: clamp(42px, 3.55vw, 58px);
   position: relative;
   width: 51%;
@@ -90,7 +90,7 @@
   stroke: var(--paper);
 }
 .clock-day {
-  stroke: var(--xray-amber, #ff794e);
+  stroke: #ff794e;
   filter: drop-shadow(0 0 3px var(--lamp));
   clip-path: inset(0 100% 0 0);
 }
@@ -128,7 +128,7 @@
     .schedule-day:has(.campus) { grid-template-columns: 100%; }
     .schedule-day:has(.campus) ol { grid-column: 1; }
     .campus {
-      --window: var(--xray-amber, #ffa56f);
+      --window: #ffa56f;
       display: block;
       position: relative;
       grid-column: 1;

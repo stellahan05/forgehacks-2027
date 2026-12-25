@@ -63,7 +63,7 @@ li {
 }
 .event-time { font: 8.3pt var(--mono); text-transform: uppercase; letter-spacing: 0; }
 .milestone, .milestone .event-time { font-weight: 650; color: var(--signal); }
-.campus { --xray-line: #303030; --window: white; }
+.campus { --campus-line: #303030; --window: white; }
 .campus svg { display: block; width: 100%; height: 44pt; stroke-width: 1.4; }
 .campus .night { display: none; }
 

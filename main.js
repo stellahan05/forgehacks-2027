@@ -151,7 +151,6 @@ function watchDividers() {
     const frame = roster?.getBoundingClientRect();
     const resized = frame?.width !== lastWidth;
     lastWidth = frame?.width;
-    const inspecting = document.documentElement.hasAttribute("data-xray");
     const positions = lines.map(({ line }) => line.getBoundingClientRect());
     const inset = Math.min(48, height * 0.05);
     const band = Math.min(190, height * 0.26);
@@ -161,7 +160,7 @@ function watchDividers() {
       const y = bottom ? rect.bottom - 1 : rect.top;
       if (resized && bottom && line.dataset.sweep) reset(line);
       // Keep the outer frame fixed even when the sponsor grid wraps.
-      const fixed = reduced || !rect.width || (bottom && (inspecting || rect.bottom >= frame.bottom - 1));
+      const fixed = reduced || !rect.width || (bottom && rect.bottom >= frame.bottom - 1);
       if (fixed || y < -8 || y > height + 8) {
         if (line.dataset.sweep) reset(line);
         item.entry = fixed ? 0 : y < 0 ? -1 : 1;
