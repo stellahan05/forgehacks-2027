@@ -1,6 +1,6 @@
 /* A single drafting surface. Each cell owns its right and lower edge. */
 .sponsors {
-  padding: clamp(54px, 6vw, 100px) max(6vw, calc((100% - 1460px) / 2));
+  padding: clamp(48px, 5.15vw, 86px) max(6vw, calc((100% - 1460px) / 2));
   color: var(--paper);
 }
 .sponsor-heading {
@@ -9,7 +9,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 6px 20px;
-  margin-bottom: clamp(18px, 2.55vw, 42px);
+  margin-bottom: clamp(18px, 2.15vw, 38px);
 }
 /* Reserve the right edge only while the MLH badge is fixed. */
 @media (min-width: 1101px) and (orientation: portrait),
@@ -42,13 +42,13 @@
 }
 .sponsor-roster {
   --hairline: 1px;
-  --rule: rgb(240 238 229 / 20%);
-  --seam: rgb(240 238 229 / 16%);
+  --rule: rgb(240 238 229 / 21%);
+  --seam: rgb(240 238 229 / 18%);
   display: grid;
-  grid-template-columns: 2fr 3fr;
+  grid-template-columns: 42fr 58fr;
   border-top: var(--hairline) solid var(--rule);
   border-left: var(--hairline) solid var(--seam);
-  background: linear-gradient(110deg, #14141399, #0a0a0aa0 72%);
+  background: linear-gradient(112deg, #17161480, #09090999 72%);
 }
 .sponsor-tier {
   display: grid;
@@ -59,22 +59,23 @@
 .title-tier, .gold-tier, .inkind-tier { grid-column: 1 / -1; }
 .title-tier {
   --columns: 1;
-  --height: clamp(154px, 15vw, 250px);
+  --height: clamp(240px, 22.25vw, 370px);
+  --rest: 1;
 }
 .gold-tier {
   --columns: 4;
-  --height: clamp(112px, 10vw, 166px);
-  --rest: .92;
+  --height: clamp(106px, 9.5vw, 158px);
+  --rest: .95;
 }
-.silver-tier, .bronze-tier { --height: clamp(98px, 8.5vw, 142px); }
-.silver-tier { --columns: 2; }
-.bronze-tier { --columns: 3; }
+.silver-tier, .bronze-tier { --height: clamp(92px, 8vw, 134px); }
+.silver-tier { --columns: 2; --rest: .93; }
+.bronze-tier { --columns: 3; --rest: .85; }
 .inkind-tier {
   --columns: 4;
-  --height: clamp(86px, 7.4vw, 124px);
-  --rest: .88;
+  --height: clamp(80px, 7vw, 117px);
+  --rest: .84;
 }
-.inkind-tier .brand-link { padding-inline: max(4%, 50% - 105px); }
+.inkind-tier .brand-link { padding-inline: max(14%, 50% - 100px); }
 
 .brand-link {
   position: relative;
@@ -133,16 +134,18 @@
   height: auto;
   filter: brightness(0) invert(.966);
 }
-.qnx-mark {
-  --size: clamp(250px, 23vw, 377px);
-  --rest: .94;
-}
+/* Leave a full Q of clear space even at 112%. The dial moves out on
+   the same curve so the innermost marks stay clear through the turn. */
+.qnx-mark { --size: min(38.5%, var(--height) * .855); }
+.qnx-mark img { filter: brightness(0) invert(1); }
 .dial {
   position: absolute;
-  width: 193%;
+  width: 252%;
   height: var(--height);
-  mask-image: linear-gradient(transparent, black 15% 85%, transparent);
+  color: #f8f3e8;
+  mask-image: linear-gradient(transparent 2%, black 22% 78%, transparent 98%);
 }
+.dial-scale path { filter: drop-shadow(0 0 3px #ff160e66); }
 @media (hover: hover) {
   .brand-link:hover { --lit: 1; --strength: 1; }
 }
@@ -163,8 +166,9 @@
   .dial-scale {
     transform-box: fill-box;
     transform-origin: center;
+    scale: calc(1 + var(--lit, 0) * .12);
     transform: rotate(calc(30deg * var(--lit, 0)));
-    transition: transform 780ms cubic-bezier(.22, .72, .25, 1.1);
+    transition: transform 680ms cubic-bezier(.22, .75, .23, 1.09), scale 360ms cubic-bezier(.2, .75, .2, 1);
   }
 }
 @media (hover: none) and (prefers-reduced-motion: no-preference) {
@@ -175,7 +179,7 @@
     .dial-scale {
       animation: turn-dial 1s ease-in-out both;
       animation-timeline: --dial-entry;
-      animation-range: entry 85% cover 52%;
+      animation-range: entry 85% cover 47%;
     }
   }
 }
@@ -187,57 +191,56 @@
 /* Optical sizing follows the visible ink, including built-in image margins. */
 .cognition {
   --size: auto;
-  font: 500 min(11.6cqi, 40px)/1 Arial, sans-serif;
+  font: 500 min(12.35cqi, 41px)/1 Arial, sans-serif;
   letter-spacing: -.045em;
 }
 .cognition img { width: 1.25em; }
-.ombligo { --size: min(77%, 237px); }
-.joescan { --size: min(47%, 164px); translate: 0 -10.5%; mix-blend-mode: screen; }
+.ombligo { --size: min(77%, 237px); --rest: 1; }
+.joescan { --size: min(45.5%, 160px); translate: 0 -13.5%; mix-blend-mode: screen; }
 .brand-link:has(.joescan) { mix-blend-mode: screen; }
 .joescan img { filter: grayscale(1) brightness(2.2) contrast(1.1); }
-.tenstorrent { --size: min(73%, 256px); }
-.tesla { --size: min(75%, 222px); }
-.modal-lockup-on-dark { --size: min(59%, 170px); }
-.notability { --size: min(63%, 160px); }
+.tenstorrent { --size: min(75%, 260px); }
+.tesla { --size: min(76%, 228px); }
+.modal-lockup-on-dark { --size: min(61%, 180px); }
+.notability { --size: min(60%, 155px); }
 .modal-lockup-on-dark img, .notability img { filter: grayscale(1); }
-.tech-access { --size: min(77%, 209px); }
-.dream-labs { --size: min(78%, 201px); }
+.tech-access { --size: min(78%, 208px); --rest: .96; }
+.dream-labs { --size: min(76%, 194px); }
 .delta-controls { --size: min(43%, 100px); }
 .hitec { --size: min(46%, 106px); }
 .apify-logo { --size: min(53%, 130px); }
 .no-starch { --size: min(79%, 188px); }
 
-/* Split one tier at a time as the columns narrow. */
-@media (max-width: 1060px) {
-  .inkind-tier { --height: clamp(70px, 8vw, 86px); }
-}
-@media (max-width: 980px) {
-  .title-tier { --height: clamp(118px, 20vw, 190px); }
-  .qnx-mark { --size: min(42%, 292px); }
-  .dial { width: 180%; }
-}
-@media (max-width: 900px) {
-  .gold-tier { --columns: 2; --height: clamp(78px, 16vw, 120px); }
-  .tesla { --size: min(69%, 202px); }
-  .modal-lockup-on-dark { --size: min(55%, 150px); }
-}
-@media (max-width: 840px) {
+/* Move silver and bronze to separate rows when gold splits in two. */
+@media (max-width: 960px) {
   .sponsor-roster { grid-template-columns: minmax(0, 1fr); }
-  .silver-tier { --height: clamp(69px, 14vw, 96px); }
-  .bronze-tier { --height: clamp(64px, 16vw, 86px); }
+  .gold-tier { --columns: 2; --height: clamp(76px, 15.5vw, 118px); }
+  .silver-tier { --height: clamp(71px, 14vw, 100px); }
+  .bronze-tier { --height: clamp(66px, 13vw, 90px); }
+  .inkind-tier { --height: clamp(66px, 9.6vw, 80px); }
+  .inkind-tier .brand-link { padding-inline: max(4%, 50% - 90px); }
+  .cognition { font-size: min(12cqi, 33px); }
+  .ombligo { --size: min(77%, 215px); }
+  .joescan { --size: min(45.5%, 130px); }
+  .tenstorrent { --size: min(74%, 212px); }
+  .tesla { --size: min(73%, 204px); }
+  .modal-lockup-on-dark { --size: min(59%, 164px); }
+  .notability { --size: min(60%, 146px); }
+  .tech-access { --size: min(78%, 187px); }
+  .dream-labs { --size: min(76%, 182px); }
 }
 @media (max-width: 760px) {
-  .title-tier { --height: clamp(116px, 24vw, 181px); }
   .sponsor-contact { font-size: 15px; }
 }
-@media (max-width: 740px) {
-  .inkind-tier { --columns: 2; --height: clamp(61px, 16vw, 75px); }
-}
-@media (max-width: 540px) {
-  .title-tier { --height: clamp(110px, 27vw, 144px); }
+@media (max-width: 600px) {
+  .title-tier { --height: max(112px, 40vw); }
   .bronze-tier { --columns: 2; }
   .bronze-tier .brand-link:last-child { grid-column: 1 / -1; }
-  .dream-labs { --size: min(40%, 164px); }
+  .dream-labs { --size: min(37%, 170px); }
+  .inkind-tier { --columns: 2; --height: clamp(60px, 13vw, 76px); }
+  .inkind-tier .brand-link { padding-inline: max(8%, 50% - 82px); }
+}
+@media (max-width: 540px) {
   .sponsor-heading { gap: 0 8px; }
   .sponsor-heading h2 { font-size: clamp(34px, 10.6vw, 44px); }
   .sponsor-contact { font-size: clamp(13px, 3.6vw, 14px); gap: .35em; }
