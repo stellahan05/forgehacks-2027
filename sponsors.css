@@ -274,6 +274,14 @@
 .apify-logo { --size: min(53%, 130px); }
 .no-starch { --size: min(79%, 188px); }
 
+@media (forced-colors: active) {
+  :root .sponsor-mark .dial { color: CanvasText; }
+  .brand-link .sponsor-mark { opacity: 1; }
+  :root .brand-link .sponsor-mark img { filter: url(#system-ink); }
+  .brand-link:has(.joescan), .joescan { mix-blend-mode: normal; }
+  :root .brand-link .joescan img { filter: url(#system-cutout); }
+}
+
 /* Move silver and bronze to separate rows when gold splits in two. */
 @media (max-width: 960px) {
   .sponsor-roster { grid-template-columns: minmax(0, 1fr); }

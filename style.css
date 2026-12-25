@@ -459,6 +459,10 @@ svg {
 }
 @media (forced-colors: active) {
   .cta { outline: 1px solid ButtonText; }
+  .meta i { background: CanvasText; forced-color-adjust: none; }
+  :root[data-xray] h2 { -webkit-text-fill-color: currentColor; -webkit-text-stroke: 0; }
+  .drawing img, .word img { filter: url(#system-ink) drop-shadow(0 0 CanvasText); }
+  .etch-light, .hero .credits a img { filter: url(#system-ink); }
 }
 @media (max-width: 760px) {
   .mlh-corner { position: absolute; }

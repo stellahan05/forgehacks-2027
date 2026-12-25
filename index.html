@@ -19,9 +19,9 @@
   @font-face { font-family: "Geist Sans"; src: url("type/GeistSans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
   @font-face { font-family: "Funnel Display"; src: url("funnel-display-latin.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
 </style>
-<link rel="stylesheet" media="not print" href="style.css?v=forge-29">
-<link rel="stylesheet" media="not print" href="sponsors.css?v=forge-11">
-<link rel="stylesheet" media="not print" href="schedule.css?v=forge-10">
+<link rel="stylesheet" media="not print" href="style.css?v=forge-30">
+<link rel="stylesheet" media="not print" href="sponsors.css?v=forge-12">
+<link rel="stylesheet" media="not print" href="schedule.css?v=forge-11">
 <link rel="stylesheet" media="print" href="print.css?v=forge-1">
 <script>
   // Browsers block external SVG masks when the page opens directly from disk.
@@ -89,6 +89,17 @@
       <filter id="pulse-light" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
         <feGaussianBlur stdDeviation="1.7" result="heat"/>
         <feMerge><feMergeNode in="heat"/><feMergeNode in="heat"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <!-- In contrast themes, cut the marks out of the reader's text color.
+           JoeScan uses a dark matte instead of a transparent background. -->
+      <filter id="system-ink" color-interpolation-filters="sRGB">
+        <feFlood flood-color="CanvasText"/>
+        <feComposite in2="SourceAlpha" operator="in"/>
+      </filter>
+      <filter id="system-cutout" color-interpolation-filters="sRGB">
+        <feColorMatrix type="luminanceToAlpha" result="mark"/>
+        <feFlood flood-color="CanvasText"/>
+        <feComposite in2="mark" operator="in"/>
       </filter>
       <clipPath id="pcb-pin-window"><rect x="-46" y="-46" width="92" height="92"/></clipPath>
       <clipPath id="pcb-field"><circle r="200"/></clipPath>
