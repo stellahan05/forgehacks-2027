@@ -7,9 +7,14 @@ document.addEventListener("click", event => {
   if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
   const link = event.target.closest("a[href]");
   if (!link) return;
+  const stop = document.querySelector(".clock-input")?.valueAsNumber;
   // Native fragment history should remember the section we leave.
   if (link.matches('[href^="#"]')) {
     history.scrollRestoration = "auto";
+    if (document.querySelector(".schedule-day:target")) {
+      const timetable = { stop, y: window.scrollY };
+      history.replaceState({ ...history.state, timetable }, "");
+    }
     return;
   }
   if (!link.matches('[href^="https://"]')) return;
@@ -18,7 +23,7 @@ document.addEventListener("click", event => {
     link: [...document.links].indexOf(link),
     keyboard: event.detail === 0,
     answers: answers.map(item => item.open),
-    stop: document.querySelector(".clock-input")?.valueAsNumber,
+    stop,
   };
   history.scrollRestoration = "manual";
   history.replaceState({ ...history.state, departure }, "");
@@ -683,14 +688,34 @@ function watchDividers() {
     select(Math.max(0, index));
     paint(null);
   }
-  if (stops[departure?.stop]) {
-    // Some browsers restore the form values after the first paint. Keep the
-    // visible cursor, day and spoken label on the same event from the start.
-    select(departure.stop);
-    const { radio } = stops[departure.stop];
-    if (radio) radio.checked = true;
-    paint(null);
-  } else followDay();
+  // Include the date picker and Vancouver time when linking to a day.
+  function alignDays() {
+    const top = days.getBoundingClientRect().top - schedule.getBoundingClientRect().top;
+    days.style.setProperty("--day-inset", `${top}px`);
+  }
+  new ResizeObserver(alignDays).observe(schedule);
+  function restoreDay(saved) {
+    if (stops[saved]) {
+      select(saved);
+      const { radio } = stops[saved];
+      if (radio) radio.checked = true;
+      paint(null);
+      return;
+    }
+    const day = radios.find(radio => radio.getAttribute("aria-controls") === location.hash.slice(1));
+    if (day) {
+      day.checked = true;
+      alignDays();
+    }
+    followDay();
+  }
+  restoreDay(departure?.stop);
+  window.addEventListener("hashchange", () => {
+    if (!days.querySelector(":target")) return;
+    const saved = history.state?.timetable;
+    restoreDay(saved?.stop);
+    if (saved) window.scrollTo({ top: saved.y, behavior: "instant" });
+  });
   input.addEventListener("input", () => {
     select(input.valueAsNumber);
     showSelected();

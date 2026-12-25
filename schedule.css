@@ -119,6 +119,7 @@
 }
 .schedule-day {
   position: relative;
+  scroll-margin-top: var(--day-inset, 96px);
   padding-bottom: clamp(8px, .7vw, 14px);
 }
 /* Saturday has two spare rows. The drawing never sets their height. */
