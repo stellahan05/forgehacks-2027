@@ -622,6 +622,7 @@ function watchDividers() {
   const eventLabel = graph?.querySelector(".clock-event");
   if (!days || !stampLabel || !eventLabel) return;
 
+  const table = days.closest(".timetable");
   const origin = Date.parse(graph.dataset.origin);
   const campus = days.querySelector(".campus");
   const radios = [...schedule.querySelectorAll(".day-option input")];
@@ -733,7 +734,8 @@ function watchDividers() {
   }
   // Include the date picker and Vancouver time when linking to a day.
   function alignDays() {
-    const top = days.getBoundingClientRect().top - schedule.getBoundingClientRect().top;
+    // Measure from the fixed slot even while the paper is moving.
+    const top = table.getBoundingClientRect().top - schedule.getBoundingClientRect().top + days.offsetTop;
     days.style.setProperty("--day-inset", `${top}px`);
   }
   new ResizeObserver(alignDays).observe(schedule);
@@ -861,7 +863,6 @@ function watchDividers() {
   });
   // On a touch display the day strip can follow a finger. Taps, keys and
   // the time scale all use the same radios and stay independent of the swipe.
-  const table = days.closest(".timetable");
   let swipe, settle;
   function endSwipe() {
     clearTimeout(settle);
