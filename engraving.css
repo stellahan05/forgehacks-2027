@@ -48,6 +48,8 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero-pcb { transition: color 220ms; }
+  /* Keep the 364 stripes on one layer while the board moves past them. */
+  .drawing img { will-change: opacity; }
 }
 .etch-light {
   position: absolute;
