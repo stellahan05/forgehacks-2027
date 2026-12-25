@@ -333,6 +333,7 @@
       <!-- All three planes share the same mounting points. A step along the
        mounting axis projects to (0.86, -0.4) in the drawing. -->
       <defs>
+        <linearGradient id="tilt-light" href="#chip-sheen" gradientTransform="translate(-120)"/>
         <linearGradient id="afterglow" x2="0" y2="1">
           <stop stop-color="#ebdecd" stop-opacity="0"/>
           <stop offset=".96" stop-color="#f9efdb" stop-opacity=".4"/>
@@ -440,6 +441,10 @@
       <g class="board">
         <g class="board-placement" transform="matrix(.86 .3 0 1 424 266.4)">
           <use href="#controller" color="#dbd5ca"/>
+          <g class="board-reflection">
+            <use href="#processor-cap" fill="url(#tilt-light)" fill-opacity=".6" stroke="none"/>
+            <use href="#contacts" stroke="url(#tilt-light)"/>
+          </g>
           <g class="board-current" stroke="#ff4b32" stroke-width="2.65" stroke-linecap="round" stroke-dasharray="24 210">
             <g id="current-paths">
               <use href="#trace-left"/><use href="#trace-top"/><use href="#trace-right"/>
@@ -518,9 +523,9 @@
         <svg viewBox="0 0 48 48" aria-hidden="true">
           <path d="M11 15l4-4h18l4 4v18l-4 4H15l-4-4z" fill="#111112"/>
           <path d="M16 5v6m5-6v6m6-6v6m5-6v6M16 37v6m5-6v6m6-6v6m5-6v6M5 16h6m-6 5h6m-6 6h6m-6 5h6M37 16h6m-6 5h6m-6 6h6m-6 5h6"/>
-          <path class="metal" d="M16 19l3-3h13v16H16z"/>
-          <path d="M20 20h8M20 22h8M20 24h6M20 26h2M20 28h2" stroke-width="1.5" stroke-linecap="round"/>
-          <path class="hot" d="M13.5 14.5h1.7v1.7h-1.7z"/>
+          <path class="metal" d="M16 19l3-3h13v13l-3 3H16z" stroke-width="1.6"/>
+          <use href="#processor-f" transform="translate(24 24) scale(.25)" fill="#ece5d8" stroke="none"/>
+          <circle cx="14" cy="15.5" r="1.55" fill="#ff4a3b" stroke="none"/>
           <path class="signal" d="M5 21h6l5-2 3-3h13v8l3 3h8" pathLength="1"/>
         </svg>
         Hardware library

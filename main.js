@@ -236,6 +236,7 @@ function watchDividers() {
   const about = document.querySelector("#about");
   const bot = assembly?.querySelector(".bizbot");
   const plate = bot?.querySelector(".board-placement");
+  const reflection = bot?.querySelector("#tilt-light");
   const drawing = anchor?.querySelector("svg");
   const seated = plate?.getAttribute("transform");
   let lift = 0;
@@ -332,6 +333,8 @@ function watchDividers() {
       const a = scale * (1 - .14 * turn);
       const b = scale * .30 * turn;
       plate.setAttribute("transform", `matrix(${a} ${b} 0 ${scale} ${tx} ${ty})`);
+      // The reflection follows the board's angle, including on the way back.
+      reflection.setAttribute("gradientTransform", `translate(${240 * turn - 120}) skewX(-32)`);
     } else if (plate.getAttribute("transform") !== seated) {
       plate.setAttribute("transform", seated);
     }
