@@ -165,20 +165,14 @@ if (roster) {
   window.addEventListener("resize", follow);
 }
 
-// Each divider tracks its own edge, not the section or its content height.
-// A little space outside the viewport prevents trackpad jitter from replaying it.
-function watchDividers() {
-  const lines = Array.from(
-    document.querySelectorAll(
-      ".resources div, .brand-link, .schedule-day li + li, .faq-list details + details",
-    ),
-    (line) => ({
-      line,
-      bottom: line.matches(".brand-link"),
-      entry: 0,
-    }),
+// Let the browser track how much of each row has crossed the page edge.
+// Watch the lower edge of sponsor cells and the upper edge of other rows.
+{
+  const enabled = matchMedia("(prefers-reduced-motion: no-preference) and (forced-colors: none)");
+  const lines = document.querySelectorAll(
+    ".resources div, .brand-link, .faq-list details + details",
   );
-
+  const ready = new WeakSet();
   function reset(line) {
     delete line.dataset.sweep;
     line.style.removeProperty("--seam-x");
@@ -188,45 +182,46 @@ function watchDividers() {
   }
   document.addEventListener("animationend", finish);
   document.addEventListener("animationcancel", finish);
-
-  let lastWidth;
-  function update(height, reduced) {
-    // Measure the frame and its cells in the same layout.
-    const frame = roster?.getBoundingClientRect();
-    const resized = frame?.width !== lastWidth;
-    lastWidth = frame?.width;
-    const positions = lines.map(({ line }) => line.getBoundingClientRect());
-    const inset = Math.min(48, height * 0.05);
-    const band = Math.min(190, height * 0.26);
-    lines.forEach((item, index) => {
-      const { line, bottom } = item;
-      const rect = positions[index];
-      const y = bottom ? rect.bottom - 1 : rect.top;
-      if (resized && bottom && line.dataset.sweep) reset(line);
-      // Keep the outer frame fixed even when the sponsor grid wraps.
-      const fixed = reduced || !rect.width || (bottom && rect.bottom >= frame.bottom - 1);
-      if (fixed || y < -8 || y > height + 8) {
-        if (line.dataset.sweep) reset(line);
-        item.entry = fixed ? 0 : y < 0 ? -1 : 1;
-        return;
+  const observer = new IntersectionObserver(records => {
+    if (!enabled.matches) return;
+    let frame;
+    for (const { target: line, boundingClientRect: rect, isIntersecting, rootBounds } of records) {
+      if (!rootBounds) continue;
+      if (!isIntersecting) {
+        ready.add(line);
+        continue;
       }
-      if (!item.entry) return;
-      const distance = item.entry < 0 ? y : height - y;
-      if (distance < inset) return;
-      item.entry = 0;
-      // Large jumps should not light up every row in the viewport at once.
-      if (distance > band) return;
-
-      // Every cell on this row shows a different slice of the same pass.
-      if (bottom) line.style.setProperty("--seam-x", `${frame.left - rect.left}px`);
+      if (!ready.has(line)) continue;
+      const bottom = line.matches(".brand-link");
+      const edge = bottom ? rect.bottom - 1 : rect.top;
+      const distance = Math.min(edge - rootBounds.top, rootBounds.bottom - edge);
+      if (distance < -1) continue;
+      ready.delete(line);
+      // Skip jumps past the edge and trackpad jitter during a sweep.
+      if (distance > 160 || line.dataset.sweep) continue;
+      if (bottom) {
+        // All logos on a row share one pass across the entire frame.
+        frame ??= roster.getBoundingClientRect();
+        if (rect.bottom >= frame.bottom - 1) continue;
+        line.style.setProperty("--seam-x", `${frame.left - rect.left}px`);
+      }
       line.dataset.sweep = bottom ? "bottom" : "top";
-    });
+    }
+  }, { rootMargin: "-36px 0px", threshold: [0, .999] });
+  function watch() {
+    observer.disconnect();
+    for (const line of lines) {
+      ready.delete(line);
+      if (line.dataset.sweep) reset(line);
+      if (enabled.matches) observer.observe(line);
+    }
   }
-  return { update };
+  enabled.addEventListener("change", watch);
+  window.addEventListener("resize", watch);
+  watch();
 }
 
 {
-  const dividers = watchDividers();
   const assembly = document.querySelector(".assembly");
 
   const halfway = .5;
@@ -447,7 +442,6 @@ function watchDividers() {
   function updateDrawings() {
     frame = 0;
     const bounds = bot && assembly.getBoundingClientRect();
-    dividers.update(window.innerHeight, motion.matches);
     if (!assembly || !bounds) return;
     const value = placeBoard(bounds);
     const next = value.toFixed(4);
