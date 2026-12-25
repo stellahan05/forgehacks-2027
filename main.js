@@ -75,6 +75,12 @@ if (blueprintField) {
 // when the wheel carries a different sponsor under the same pointer.
 const roster = document.querySelector(".sponsor-roster");
 if (roster) {
+  // A failed logo can clip its own alt text. Let the company name use the cell.
+  for (const logo of roster.querySelectorAll("img")) {
+    const showName = () => logo.replaceWith(logo.alt);
+    if (!logo.complete) logo.addEventListener("error", showName, { once: true });
+    else if (!logo.naturalWidth) showName();
+  }
   let pointer;
   let hold;
   function light(link, x, y) {

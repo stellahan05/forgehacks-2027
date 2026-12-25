@@ -197,6 +197,17 @@
    the same curve so the innermost marks stay clear through the turn. */
 .qnx-mark { --size: min(38.5%, var(--height) * .855); }
 .qnx-mark img { filter: brightness(0) invert(1); }
+.sponsor-mark:not(:has(img)) {
+  /* Match the other names in a tier when one cell spans both columns. */
+  font: 550 clamp(14px, min(8.6cqi, 3.8vw), 23px)/1.14 var(--sans);
+  letter-spacing: -.03em;
+  text-align: center;
+  white-space: normal;
+  text-wrap: balance;
+  translate: none;
+}
+.sponsor-mark:not(.qnx-mark, :has(img)) { width: 92%; }
+.qnx-mark:not(:has(img)) { font-size: min(8cqi, 110px); }
 .dial {
   position: absolute;
   width: 252%;
