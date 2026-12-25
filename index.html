@@ -752,7 +752,19 @@
   <div class="schedule-head">
     <div class="schedule-title">
       <h2 id="schedule-heading">Schedule</h2>
-      <span>Vancouver time</span>
+      <div class="schedule-meta">
+        <span>Vancouver time</span>
+        <button type="button" class="save-program" aria-label="Save as image, full weekend schedule (PNG)" hidden>
+          Save as image
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 2v14m-7-7 7 7 7-7M3 15v6h18v-6"/>
+            <g>
+              <path d="M2 3h20v18H2zM2 17l6-6 7 7 4-4 3 3"/>
+              <circle cx="16" cy="8.5" r="1.5"/>
+            </g>
+          </svg>
+        </button>
+      </div>
     </div>
     <div class="build-window" data-origin="2027-02-26T16:00-07:00" role="group" aria-label="36-hour build from Friday at 10 PM until submissions close Sunday at 10 AM">
       <div class="build-bounds" aria-hidden="true">
@@ -1273,4 +1285,5 @@
   </a>
 </footer>
 <script src="main.js?v=forge-27"></script>
+<script src="program.js?v=forge-1"></script>
 </body></html>

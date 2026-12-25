@@ -6,6 +6,6 @@ For an offline preview, open `index.html`. Use localhost to test downloads. Some
 
 - Edit the event, schedule, FAQ and sponsor links in `index.html`. Keep the dates in `ForgeHacks-2027.ics` in sync. Its all-day end date is the day after the event.
 - The hand and BizBot share the `#processor-face` drawing in `index.html`. The hand and the coastal print are in `controller/`. The opening uses `engraving.js` and `engraving.css`.
-- `main.js` drives the page interactions. `laser.js` and `laser.css` draw the scroll path. Layout lives in `style.css`, with separate styles for sponsors, the schedule and print.
+- `main.js` drives the page interactions. `program.js` draws the downloadable PNG from the timetable when requested. `laser.js` and `laser.css` draw the scroll path. Layout lives in `style.css`, with separate styles for sponsors, the schedule and print.
 
 For parallel work, start a branch from the latest `main` and open a pull request with desktop and mobile screenshots for visual changes.
