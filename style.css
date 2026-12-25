@@ -395,10 +395,12 @@ svg {
   .mlh-corner { width: 36px; }
   .meta { gap: .35em; font-size: 11.5px; }
 }
-.cta {
+.keycap {
   --cut: .48em;
   --depth: 3px;
   isolation: isolate;
+}
+.cta {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
@@ -413,18 +415,18 @@ svg {
 }
 /* Only the face moves. The lower edge and hit area stay put. */
 .cta:focus-visible { outline-offset: 6px; }
-.cta::before,
-.cta::after {
+.keycap::before,
+.keycap::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: var(--rim, 0px);
   z-index: -1;
   pointer-events: none;
   clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)),
     calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
 }
+.keycap::before { translate: 0 var(--depth); }
 .cta::before {
-  translate: 0 var(--depth);
   background: linear-gradient(100deg, #88857b, #aaa79d 15%, transparent 95%) #827f76;
 }
 .cta::after {
@@ -432,14 +434,19 @@ svg {
   box-shadow: inset 0 1px #fff;
 }
 .cta svg { width: 1.1em; height: 1.1em; }
-.cta:is(:hover, :focus-visible, :active)::before { background-color: #ed3627; }
+.keycap:not(:disabled):is(:focus-visible, :active)::before {
+  background-color: var(--xray-amber, #ed3627);
+}
+@media (hover: hover) {
+  .keycap:not(:disabled):hover::before { background-color: var(--xray-amber, #ed3627); }
+}
 .cta:is(:hover, :focus-visible, :active) svg { color: #c91f1e; }
 @media (prefers-reduced-motion: no-preference) {
-  .cta::before { transition: background-color 200ms; }
-  .cta::after, .cta span, .cta svg {
+  .keycap::before { transition: background-color 200ms; }
+  .keycap::after, .keycap > * {
     transition: translate 180ms cubic-bezier(.2,.75,.2,1), color 160ms;
   }
-  .cta:active::after, .cta:active :is(span, svg) {
+  .keycap:active::after, .keycap:active > * {
     translate: 0 var(--depth);
     transition-duration: 65ms;
   }

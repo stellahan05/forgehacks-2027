@@ -39,7 +39,6 @@ html[data-xray] {
   background: linear-gradient(165deg, #d0fcff, #6bdeff);
 }
 [data-xray] .cta::before { background: #328cae; }
-[data-xray] .cta:is(:hover, :focus-visible, :active)::before { background: var(--xray-amber); }
 [data-xray] .cta:is(:hover, :focus-visible, :active) svg { color: #004872; }
 [data-xray] .laser-trail { opacity: .33; }
 [data-xray] .signature img { filter: url(#xray-outline) drop-shadow(0 0 4px #2ac6ff66); }
@@ -110,6 +109,11 @@ html[data-xray] {
   --seam: #3c9ed6a0;
   --accent: var(--signal);
   --selection: #1b94d735;
+}
+[data-xray] .clock-step::before { background-image: none; }
+[data-xray] .clock-step::after {
+  background: #0b2942;
+  box-shadow: inset 0 0 0 1px var(--xray-line);
 }
 [data-xray] :is(.timetable, .faq-list, .resources) { background-color: #061a2b70; }
 [data-xray] :is(footer, #faq details, .resources > div) { border-color: #327eb4aa; }

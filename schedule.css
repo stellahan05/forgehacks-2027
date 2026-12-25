@@ -39,7 +39,8 @@
 /* The build interval is the high state in a two-day clock trace.
    The two rising/falling edges are at hours 6 and 42 out of 48. */
 .build-window {
-  --trace-height: clamp(36px, 3.3vw, 54px);
+  --lamp: var(--xray-amber, #ff4c32);
+  --trace-height: clamp(42px, 3.55vw, 58px);
   position: relative;
   width: 51%;
   margin-top: .35em;
@@ -80,32 +81,18 @@
   stroke-width: 1;
 }
 .clock-grid {
-  opacity: .45;
+  opacity: .55;
 }
 .clock-stops {
-  opacity: .86;
+  opacity: .93;
 }
 .clock-level {
-  stroke: #e8e7e1;
-  stroke-width: 1.35;
-}
-.build-window::before,
-.build-window::after {
-  content: "";
-  position: absolute;
-  width: 5px;
-  height: 5px;
-  bottom: calc(var(--trace-height) * .8333);
-  left: 12.5%;
-  transform: translate(-50%, 50%);
-  background: var(--signal);
-}
-.build-window::after {
-  left: 87.5%;
+  stroke: var(--paper);
 }
 .clock-day {
+  stroke: var(--xray-amber, #ff794e);
+  filter: drop-shadow(0 0 3px var(--lamp));
   clip-path: inset(0 100% 0 0);
-  opacity: .13;
 }
 .clock-cursor {
   position: absolute;
@@ -115,7 +102,7 @@
   height: var(--trace-height);
   transform: translateX(-50%);
   pointer-events: none;
-  background: var(--accent);
+  background: linear-gradient(var(--accent), var(--lamp) 72%);
   opacity: 0;
 }
 
@@ -374,9 +361,9 @@
 .clock-step { display: none; }
 @media screen {
   .build-window :is(.build-bounds, .clock-readout) {
-    margin: 0 auto 6px;
+    margin: 0 auto 4px;
     width: calc(100% - 88px);
-    height: 44px;
+    height: 52px;
     align-content: center;
     gap: 3px 1.8ch;
   }
@@ -393,60 +380,47 @@
   }
   .clock-event, .build-bounds span:nth-child(2) {
     text-transform: none;
-    font: 520 clamp(14px, 3.8vw, 17px)/1.08 "Geist Sans", system-ui, sans-serif;
-    letter-spacing: -.01em;
+    font: 550 clamp(15px, 1.5vw, 21px)/1.08 "Funnel Display", var(--sans);
+    letter-spacing: -.022em;
+    text-align: center;
   }
-  /* The ridges echo the grip on the handle below. */
-  .build-window:has(.clock-input) .build-bounds span:first-child::before,
-  .build-window:has(.clock-input) .build-bounds span:last-child::after,
-  .clock-stamp::before, .clock-stamp::after {
-    content: "";
-    display: inline-block;
-    vertical-align: middle;
-    margin-inline: .8em;
-    width: 1px;
-    height: 9px;
-    color: #fff8;
-    background: currentColor;
-    box-shadow: -3px 0, 3px 0;
+  .clock-event { white-space: normal; text-wrap: balance; }
+  @media (max-width: 540px) {
+    .clock-event, .build-bounds span:nth-child(2) {
+      font-size: clamp(14px, 4.12vw, 18px);
+    }
   }
+  /* Align with the two terminals while the longest title fits in between. */
   .clock-step {
-    /* Align to the build edges where the longest event fits between them. */
-    --inset: clamp(0px, 50% - 191px, 12.5% - 22px);
+    --inset: clamp(0px, 50% - 188px, 12.5% - 22px);
+    --cut: 5px;
+    --depth: 2px;
+    --rim: 5px;
     position: absolute;
-    top: 0;
+    top: 4px;
     left: var(--inset);
     display: grid;
     place-items: center;
     width: 44px;
     height: 44px;
+    color: var(--paper);
   }
-  .clock-step:last-child {
-    left: auto;
-    right: var(--inset);
-    transform: scaleX(-1);
+  .clock-step::before {
+    background: linear-gradient(100deg, #39363199, #938a7d88 30%, transparent 75%) #443f3a;
   }
-  .clock-step::before, .clock-step::after {
-    content: "";
-    position: absolute;
-    border-left: 2px solid;
-  }
-  .clock-step::before { height: 14px; margin-right: 10px; }
   .clock-step::after {
-    width: 10px;
-    height: 10px;
-    border-bottom: 2px solid;
-    transform: translateX(5px) rotate(45deg);
+    background: linear-gradient(158deg, #403e3b, #1c1b1a 75%);
+    box-shadow: inset 0 1px #c9c5bba6, inset 0 0 0 1px #cac1b35e;
   }
-  .clock-step:disabled { opacity: .3; cursor: default; }
-  .clock-step:enabled:active {
-    color: var(--accent);
-    background: var(--selection);
-    box-shadow: inset 0 -2px var(--accent);
+  .clock-step span {
+    width: 8px;
+    height: 14px;
+    background: currentColor;
+    clip-path: polygon(0 50%, 80% 0, 100% 12%, 31% 50%, 100% 88%, 80% 100%);
   }
-}
-@media (hover: hover) {
-  .clock-step:enabled:hover { color: var(--accent); }
+  .clock-step:last-child { left: auto; right: var(--inset); }
+  .clock-step:last-child span { scale: -1 1; }
+  .clock-step:disabled { opacity: .42; cursor: default; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .day-option {
@@ -458,18 +432,21 @@
   }
   @supports (view-timeline-name: --schedule-clock) {
     .build-window { view-timeline-name: --schedule-clock; }
-    .clock-level {
+    .build-window:not([data-instant]) .clock-wave {
       animation: print-window linear both;
       animation-timeline: --schedule-clock;
       animation-range: entry 0% cover 25%;
     }
   }
   @keyframes print-window {
-    from { stroke-dasharray: 1; stroke-dashoffset: 1; }
-    to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
   }
 }
 @media (forced-colors: active) {
+  .clock-step span { background: ButtonText; forced-color-adjust: none; }
+  .clock-step:disabled span { background: GrayText; }
+  .clock-step { border: 1px solid ButtonText; }
   .day-option:has(:checked) { outline: 2px solid Highlight; }
   .day-option:has(:focus-visible) { outline-color: CanvasText; }
 }
@@ -527,19 +504,29 @@
   position: absolute;
   inset: 0 -21px -14px;
   pointer-events: auto;
+  background: radial-gradient(circle 4px at 50% calc(var(--trace-height) * var(--level)),
+    #fff9ed 38%, var(--lamp) 53% 74%, transparent 95%);
 }
 .clock-cursor::after {
   content: "";
   position: absolute;
-  bottom: -4px;
+  bottom: -6px;
   left: 50%;
   transform: translateX(-50%);
-  width: 16px;
-  height: 14px;
-  clip-path: polygon(50% 0, 100% 4px, 100% 100%, 0 100%, 0 4px);
-  background: repeating-linear-gradient(90deg, #fff9 0 1px, transparent 1px 3px)
-    center 75% / 7px 6px no-repeat, #dc2225;
+  width: 18px;
+  height: 16px;
+  clip-path: polygon(50% 0, 100% 5px, 100% 14px, 16px 100%, 2px 100%, 0 14px, 0 5px);
+  background:
+    repeating-linear-gradient(90deg, #fff9e6 0 1px, #5c140962 1px 2px, transparent 2px 3px)
+      center 78% / 7px 6px no-repeat,
+    linear-gradient(164deg, var(--lamp), var(--signal) 70%);
+  box-shadow: inset 0 -2px #08080855;
 }
 .build-window[data-instant] .clock-cursor::after {
-  background-color: #f04234;
+  filter: brightness(1.18);
+}
+@media (forced-colors: active) {
+  .clock-cursor, .clock-cursor::after { background: Highlight; forced-color-adjust: none; }
+  .clock-level { fill: none; stroke: CanvasText; }
+  .clock-day { fill: none; stroke: Highlight; filter: none; }
 }

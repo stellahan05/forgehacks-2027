@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — UBC’s hardware hackathon</title>
 <meta name="description" content="Build a hardware prototype over 36 hours at UBC Vancouver, February 26–28, 2027.">
-<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-3"><link rel="stylesheet" href="style.css?v=forge-19"><link rel="stylesheet" href="sponsors.css?v=forge-11"><link rel="stylesheet" href="schedule.css?v=forge-5">
+<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-3"><link rel="stylesheet" href="style.css?v=forge-20"><link rel="stylesheet" href="sponsors.css?v=forge-11"><link rel="stylesheet" href="schedule.css?v=forge-6">
 <script>
   // Browsers block external SVG masks when the page opens directly from disk.
   if (location.protocol === "file:") document.documentElement.dataset.localFile = "";
@@ -22,7 +22,7 @@
 <body id="top">
 <div class="blueprint-field" aria-hidden="true"></div>
 <link rel="stylesheet" href="engraving.css?v=forge-16">
-<link rel="stylesheet" href="xray.css?v=8">
+<link rel="stylesheet" href="xray.css?v=9">
 <header class="mlh-corner">
   <a href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
 </header>
@@ -37,7 +37,7 @@
 <div class="intro">
 <p class="lead">UBC’s 36-hour hardware hackathon</p>
 <div class="meta">February 26–28, 2027 <i></i> UBC Vancouver</div>
-<a class="cta calendar" href="ForgeHacks-2027.ics" download="ForgeHacks-2027.ics" aria-label="Save the date (download calendar file)">
+<a class="cta calendar keycap" href="ForgeHacks-2027.ics" download="ForgeHacks-2027.ics" aria-label="Save the date (download calendar file)">
   <span>Save the date</span>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
     <path d="M12 2v14m-7-7 7 7 7-7"/><path d="M3 15v6h18v-6"/>
@@ -630,15 +630,29 @@
       </div>
       <!-- One division per hour from Friday 4 PM to Sunday 4 PM. -->
       <svg viewBox="0 0 480 48" fill="none" aria-hidden="true" preserveAspectRatio="none">
-        <path class="clock-day" d="M0 0H480V48H0Z" fill="var(--accent)" stroke="none"/>
+        <defs>
+          <linearGradient id="interval" x2="0" y2="1">
+            <stop stop-color="var(--paper)" stop-opacity=".11"/>
+            <stop offset="1" stop-color="var(--paper)" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="reading" x2="0" y2="1">
+            <stop stop-color="var(--signal)" stop-opacity=".28"/>
+            <stop offset="1" stop-color="var(--signal)" stop-opacity="0"/>
+          </linearGradient>
+          <path id="build-trace" d="M0 32H56L60 28V12L64 8H416L420 12V28L424 32H480" vector-effect="non-scaling-stroke"/>
+        </defs>
         <g class="clock-grid">
-          <path d="M0 32H480M60 2V47M420 2V47" stroke-dasharray="2 3"/>
-          <path d="M80 4V47M320 4V47"/>
-          <path d="M0 42H480" stroke-width="6" stroke-dasharray="1 9" stroke-dashoffset=".5"/>
+          <path opacity=".62" d="M0 32H480M60 2V47M420 2V47" stroke-dasharray="2 3"/>
+          <path opacity=".66" d="M80 4V47M320 4V47"/>
+          <path d="M0 42H480" stroke-width="5" stroke-dasharray="1 9" stroke-dashoffset=".5"/>
           <path d="M20 39V48M80 39V48M140 39V48M200 39V48M260 39V48M320 39V48M380 39V48M440 39V48"/>
         </g>
-        <path class="clock-stops" stroke="var(--paper)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
-        <path class="clock-level" d="M0 32H56L60 28V12L64 8H416L420 12V28L424 32H480" pathLength="1"/>
+        <g class="clock-wave" stroke-linejoin="round">
+          <use class="clock-level" href="#build-trace" fill="url(#interval)" stroke-width="1.5"/>
+          <use class="clock-day" href="#build-trace" fill="url(#reading)" stroke-width="2"/>
+          <path d="M60 8h.01M420 8h.01" stroke="var(--lamp)" stroke-width="5" stroke-linecap="square" vector-effect="non-scaling-stroke"/>
+          <path class="clock-stops" stroke="var(--paper)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+        </g>
       </svg>
       <span aria-hidden="true" class="clock-cursor"></span>
     </div>
@@ -979,5 +993,5 @@
     </svg>
   </a>
 </footer>
-<script src="main.js?v=forge-14"></script>
+<script src="main.js?v=forge-15"></script>
 <script src="xray.js?v=5"></script></body></html>

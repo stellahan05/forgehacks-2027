@@ -591,11 +591,12 @@ function watchDividers() {
   }
   function stepButton(delta) {
     const button = document.createElement("button");
-    button.className = "clock-step";
+    button.className = "clock-step keycap";
     button.type = "button";
     button.tabIndex = -1;
     button.setAttribute("aria-label", delta < 0 ? "Previous timed event" : "Next timed event");
     button.setAttribute("aria-controls", days.id);
+    button.append(document.createElement("span"));
     button.addEventListener("mousedown", event => event.preventDefault());
     button.addEventListener("click", event => {
       if (event.detail && pressed !== button) return;
@@ -625,6 +626,9 @@ function watchDividers() {
     if (stop) stop.row.setAttribute("data-probing", "");
     const cursor = stop ?? stops[input.valueAsNumber];
     graph.style.setProperty("--instant", cursor.fraction * 100 + "%");
+    // The two shoulders of the trace sit at hours 6 and 42.
+    const high = cursor.fraction >= 6 / 48 && cursor.fraction <= 42 / 48;
+    graph.style.setProperty("--level", high ? 8 / 48 : 32 / 48);
     previous.disabled = cursor === stops[0];
     next.disabled = stop === stops.at(-1);
   }
@@ -654,6 +658,21 @@ function watchDividers() {
     if (!active?.row.matches(":hover")) paint(null);
   });
   for (const radio of radios) radio.addEventListener("change", followDay);
+  // Some browsers stop at the ends of a radio group. Keep native movement
+  // between days and make the two outer keys wrap the same way everywhere.
+  schedule.querySelector(".day-picker").addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const first = radios[0], last = radios.at(-1);
+    let target;
+    if (event.key === "Home" || (event.target === last && ["ArrowRight", "ArrowDown"].includes(event.key))) {
+      target = first;
+    } else if (event.key === "End" || (event.target === first && ["ArrowLeft", "ArrowUp"].includes(event.key))) {
+      target = last;
+    } else return;
+    event.preventDefault();
+    target.focus({ preventScroll: true });
+    target.click();
+  });
 
   function commit(index) {
     const bounded = Math.max(0, Math.min(stops.length - 1, index));
@@ -665,11 +684,22 @@ function watchDividers() {
   function scrub(x, preview = false) {
     if (drag?.fine) return commit(drag.start + Math.round((x - drag.x) / drag.fine));
     const box = graph.getBoundingClientRect();
-    const t = (x - box.left) / box.width;
+    const t = (x - box.left - (drag?.offset ?? 0)) / box.width;
     const nearest = stops.findIndex((s, i) =>
       i === stops.length - 1 || t < (s.fraction + stops[i + 1].fraction) / 2);
     if (preview) return paint(stops[nearest]);
     commit(nearest);
+  }
+  // A few pixels can span two workshops. Keep the finger's original place
+  // on the grip while leaving the rest of the scale available for direct taps.
+  function gripOffset(event) {
+    const grip = event.target.closest(".clock-cursor");
+    if (!grip) return null;
+    const box = grip.getBoundingClientRect();
+    const dx = event.clientX - box.left - box.width / 2;
+    if (event.clientY < box.bottom - 10 || Math.abs(dx) > (event.pointerType === "touch" ? 20 : 10))
+      return null;
+    return dx;
   }
   graph.addEventListener("pointerdown", event => {
     if (!event.isPrimary || event.button !== 0) return;
@@ -681,14 +711,14 @@ function watchDividers() {
     const fine = event.target.closest(".build-bounds, .clock-readout");
     graph.setPointerCapture(event.pointerId);
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
-      start: displayedIndex(), fine: fine && Math.min(44, graph.clientWidth / 12),
+      start: displayedIndex(), offset: gripOffset(event), fine: fine && Math.min(44, graph.clientWidth / 12),
       moving: event.pointerType !== "touch" };
     if (drag.moving) scrub(event.clientX);
   });
   graph.addEventListener("pointermove", event => {
     if (!drag && event.pointerType === "mouse" && window.innerWidth > 900) {
       // Crossing into the controls must not preview the event underneath a key.
-      if (document.activeElement === input) return;
+      if (document.activeElement === input || gripOffset(event) !== null) return;
       if (event.clientY >= trace.getBoundingClientRect().top) scrub(event.clientX, true);
       else if (active) restore();
       return;
@@ -703,7 +733,8 @@ function watchDividers() {
   });
   graph.addEventListener("pointerup", event => {
     if (drag?.id !== event.pointerId) return;
-    if (drag.moving || Math.abs(event.clientY - drag.y) < 6) scrub(event.clientX);
+    if (drag.moving) scrub(event.clientX);
+    else if (Math.abs(event.clientY - drag.y) < 6) scrub(drag.x);
   });
   graph.addEventListener("pointerleave", () => {
     if (!drag) restore();
