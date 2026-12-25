@@ -123,7 +123,7 @@ svg {
 }
 .credits {
   position: absolute;
-  top: 5%;
+  top: min(5%, 112px);
   left: var(--gutter);
   display: flex;
   align-items: center;
@@ -297,17 +297,6 @@ svg {
   }
 }
 @media (max-width: 479px), (max-width: 1100px) and (orientation: portrait) {
-  .hero {
-    --span: min(88vw, max(286px, 53svh), 692px);
-    --gutter: max(20px, (100% - var(--span)) / 2);
-    --title-height: min(var(--span) * .72, max(156px, 32svh), 490px);
-    --headroom: clamp(72px, 11.15svh, 144px);
-    grid-template-areas: "name" "info" "board";
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: var(--print-height) auto minmax(108px, 1fr);
-    row-gap: clamp(13px, 2.45svh, 30px);
-    padding-bottom: clamp(46px, 7svh, 78px);
-  }
   .mlh-corner {
     width: clamp(35px, 5.45svh, 42px);
     right: min(6vw, 23px);
@@ -321,32 +310,45 @@ svg {
   .credits a + a { padding-left: 12px; }
   .logo { width: min(29vw, 115px); }
   .credits .qnx { width: min(17vw, 65px); }
+}
+@media (max-width: 479px), (orientation: portrait) {
+  .hero {
+    --span: min(88vw, max(286px, 53svh), 1250px);
+    --gutter: max(20px, (100% - var(--span)) / 2);
+    --title-height: min(var(--span) * .72, max(156px, 32svh));
+    --headroom: clamp(72px, 11.15svh, 216px);
+    grid-template-areas: "name" "info" "board";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--print-height) auto minmax(108px, 1fr);
+    row-gap: clamp(13px, 2.45svh, 44px);
+    padding-bottom: clamp(46px, 7svh, 110px);
+  }
   .intro {
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 6px;
   }
-  .lead { align-self: auto; font-size: clamp(15px, var(--span) * .055, 28px); }
-  .meta { font-size: clamp(12px, var(--span) * .041, 22px); }
+  .lead { align-self: auto; font-size: clamp(15px, var(--span) * .055, 45px); }
+  .meta { font-size: clamp(12px, var(--span) * .041, 33px); }
   .intro .cta {
-    min-height: clamp(44px, var(--span) * .12, 60px);
+    min-height: clamp(44px, var(--span) * .12, 88px);
     margin-top: clamp(8px, 1svh, 18px);
-    font-size: clamp(16px, var(--span) * .044, 22px);
+    font-size: clamp(16px, var(--span) * .044, 34px);
   }
   .scroll {
-    left: calc(var(--gutter) - 12px);
+    left: calc(var(--gutter) - 16px);
     bottom: 13px;
   }
   .hero::after {
     bottom: 35px;
-    left: calc(var(--gutter) + 50px);
+    left: calc(var(--gutter) + 46px);
   }
 }
 /* Wider portrait screens have room for a full key and a second column. */
-@media (min-width: 740px) and (max-width: 1100px) and (min-aspect-ratio: 13/20) and (orientation: portrait) {
+@media (min-width: 680px) and (min-aspect-ratio: 13/20) and (orientation: portrait) {
   .hero {
-    --span: min(88vw, 74svh);
+    --span: min(88vw, max(572px, 74svh), 1720px);
     --title-height: min(var(--span) * .72, 46svh);
     grid-template-areas: "name name" "info board";
     grid-template-columns: max(260px, 46%) minmax(0, 1fr);
@@ -358,7 +360,7 @@ svg {
   .meta { font-size: max(12px, var(--span) * .02); }
   .intro .cta {
     margin-top: 8px;
-    min-height: clamp(46px, var(--span) * .08, 64px);
+    min-height: clamp(46px, var(--span) * .08, 98px);
     font-size: max(16px, var(--span) * .026);
   }
   .hero .hero-pcb, .hero .replay {

@@ -155,7 +155,7 @@
     { row: 30, start: 1015, feed: "trace-lower", ends: [[643, 264], [658, 274], [667, 284]] },
     { row: 66, start: 1110, feed: "trace-low", ends: [[673, 434], [675, 444], [672, 454]] },
   ];
-  const portrait = matchMedia("(max-width: 479px), (max-width: 1100px) and (orientation: portrait)");
+  const portrait = matchMedia("(max-width: 479px), (orientation: portrait)");
 
   function routeLinks() {
     const pcb = board.getBoundingClientRect();
@@ -163,7 +163,7 @@
     if (!pcb.width || !title.width) return;
     const scale = boardW / pcb.width;
     const right = (title.right - pcb.left) * scale - boardW / 2;
-    const margin = Math.min(32, hero.clientWidth - title.right - 6);
+    const margin = Math.min(Math.max(32, 20 / scale), hero.clientWidth - title.right - 6);
     clearSignals();
     links.replaceChildren();
     release.replaceChildren();
