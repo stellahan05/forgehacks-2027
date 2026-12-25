@@ -747,7 +747,7 @@
   }, true);
 
   function activate(event) {
-    if (reduced.matches || hero.dataset.fuse === "tripped") return;
+    if (trigger.disabled || reduced.matches || hero.dataset.fuse === "tripped") return;
     if (!onProcessor(event)) {
       if (!hero.hasAttribute("data-etching")) play();
       return;
@@ -789,17 +789,22 @@
 
   // A late wordmark can enable replay, but must never hide an already
   // visible page or pull someone back from a section link.
+  function showTitle() {
+    const plain = !mark.naturalWidth;
+    document.body.toggleAttribute("data-plain-title", plain);
+    mark.style.display = plain ? "none" : "";
+    mark.nextElementSibling.hidden = !plain;
+  }
+  showTitle();
   mark.decode().then(() => {
+    showTitle();
     syncReplay();
     reduced.addEventListener("change", syncReplay);
     if (document.documentElement.hasAttribute("data-opening") && window.scrollY <= 8)
       play();
     else finish();
   }, () => {
-    if (!mark.naturalWidth) {
-      document.body.dataset.plainTitle = "";
-      mark.replaceWith("FORGE", document.createElement("br"), "HACKS");
-    }
+    showTitle();
     finish();
   });
 })();
