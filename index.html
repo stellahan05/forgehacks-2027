@@ -147,7 +147,7 @@
         <path id="processor-cap" d="M42 35L35 42H-40Q-42 42-42 40V-35L-35-42H40Q42-42 42-40Z" stroke-width=".52"/>
       </g>
       <!-- The metalwork is static. The mark, copper and lights stay live. -->
-      <g class="pcb-pins" stroke="none">
+      <g id="processor-face" class="pcb-pins" stroke="none">
         <use href="#processor-cap" fill="url(#ceramic)"/>
         <use href="#contacts" stroke="#8d8476"/>
         <image href="controller/processor.webp" x="-58" y="-58" width="116" height="116"/>
@@ -334,6 +334,24 @@
        mounting axis projects to (0.86, -0.4) in the drawing. -->
       <defs>
         <linearGradient id="tilt-light" href="#chip-sheen" gradientTransform="translate(-120)"/>
+        <clipPath id="die-clip"><use href="#processor-cap"/></clipPath>
+        <linearGradient id="flight-edge" gradientUnits="userSpaceOnUse" x2="0" y1="-124" y2="124">
+          <stop stop-color="#5b2e23"/><stop offset=".26" stop-color="#f33410"/>
+          <stop offset=".42" stop-color="#ff8f34"/><stop offset=".50" stop-color="#fff6be"/>
+          <stop offset=".57" stop-color="#ffac5b"/><stop offset=".74" stop-color="#ff3914"/>
+          <stop offset="1" stop-color="#522214"/>
+        </linearGradient>
+        <radialGradient id="flight-glow">
+          <stop stop-color="#ffae57"/><stop offset=".24" stop-color="#ff4709" stop-opacity=".78"/>
+          <stop offset=".59" stop-color="#fb1d05" stop-opacity=".26"/><stop offset="1" stop-color="#de2106" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="flight-falloff" x1=".08" y1=".3" x2="1" y2=".52">
+          <stop stop-color="#000" stop-opacity=".56"/><stop offset=".69" stop-color="#070300" stop-opacity=".14"/>
+          <stop offset=".90" stop-color="#ff6515" stop-opacity=".11"/><stop offset="1" stop-color="#ff4e0b" stop-opacity=".34"/>
+        </linearGradient>
+        <radialGradient id="flight-shadow">
+          <stop offset=".54" stop-color="#000" stop-opacity=".93"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+        </radialGradient>
         <linearGradient id="afterglow" x2="0" y2="1">
           <stop stop-color="#ebdecd" stop-opacity="0"/>
           <stop offset=".96" stop-color="#f9efdb" stop-opacity=".4"/>
@@ -440,10 +458,24 @@
       </g>
       <g class="board">
         <g class="board-placement" transform="matrix(.86 .3 0 1 424 266.4)">
+          <g class="board-reflection board-lighting" stroke="none">
+            <ellipse cy="12" rx="192" ry="174" fill="url(#flight-shadow)"/>
+            <ellipse class="edge-glow" cx="145" rx="156" ry="130" fill="url(#flight-glow)"/>
+            <use class="cut-edge" href="#outline" fill="url(#flight-edge)" stroke="#ff8e5f" stroke-width=".6"/>
+            <use class="laminate" href="#outline" fill="#24110e" stroke="#ffa484" stroke-width=".66"/>
+          </g>
           <use href="#controller" color="#dbd5ca"/>
-          <g class="board-reflection">
-            <use href="#processor-cap" fill="url(#tilt-light)" fill-opacity=".6" stroke="none"/>
-            <use href="#contacts" stroke="url(#tilt-light)"/>
+          <g class="board-reflection board-relief" stroke="none">
+            <g class="board-lighting">
+              <use href="#outline" fill="url(#flight-falloff)"/>
+              <use href="#outline" fill="url(#tilt-light)" fill-opacity=".66"/>
+              <use href="#contacts" stroke="url(#tilt-light)"/>
+            </g>
+            <use href="#processor-cap" fill="url(#sleeve)" stroke="#523629"/>
+            <g class="raised-die">
+              <use href="#processor-face" clip-path="url(#die-clip)"/>
+              <use href="#processor-cap" fill="url(#tilt-light)" stroke="url(#lip)"/>
+            </g>
           </g>
           <g class="board-current" stroke="#ff4b32" stroke-width="2.65" stroke-linecap="round" stroke-dasharray="24 210">
             <g id="current-paths">

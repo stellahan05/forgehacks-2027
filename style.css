@@ -670,6 +670,8 @@ main {
 }
 /* Stop painting the copper behind the closed faceplate. */
 .assembly[data-powered] .board { visibility: hidden; }
+.board-placement .board-lighting { opacity: var(--bank, 0); }
+.board-placement .board-relief { opacity: min(1, 16 * var(--bank, 0)); }
 .assembly:not([data-travelling]) .board-reflection { display: none; }
 .bizbot .face {
   --open: -14px;

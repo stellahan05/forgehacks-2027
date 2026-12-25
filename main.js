@@ -242,9 +242,26 @@ function watchDividers() {
   const bot = assembly?.querySelector(".bizbot");
   const plate = bot?.querySelector(".board-placement");
   const reflection = bot?.querySelector("#tilt-light");
+  const edgeLight = bot?.querySelector("#flight-edge");
+  const glow = plate?.querySelector(".edge-glow");
+  const edge = plate?.querySelector(".cut-edge");
+  const laminate = plate?.querySelector(".laminate");
+  const die = plate?.querySelector(".raised-die");
   const drawing = anchor?.querySelector("svg");
   const seated = plate?.getAttribute("transform");
+  const restingLight = reflection?.getAttribute("gradientTransform");
   let lift = 0;
+
+  // A single scroll can skip the whole descent, in either direction.
+  function resetProjection() {
+    if (plate.getAttribute("transform") === seated) return;
+    plate.setAttribute("transform", seated);
+    plate.style.removeProperty("--bank");
+    for (const layer of [edge, laminate, die]) layer.removeAttribute("transform");
+    edgeLight.removeAttribute("gradientTransform");
+    glow.removeAttribute("cy");
+    reflection.setAttribute("gradientTransform", restingLight);
+  }
 
   function raiseCase(pixels) {
     if (lift === pixels) return;
@@ -270,14 +287,17 @@ function watchDividers() {
     ) return 1;
     const y = Math.max(0, window.scrollY);
     const travelling = !motion.matches && y > 8;
-    if (anchor.inert !== travelling) anchor.inert = travelling;
+    if (anchor.inert !== travelling) {
+      anchor.inert = travelling;
+      if (!travelling) anchor.style.removeProperty("--unplug");
+    }
     if (!travelling && !motion.matches) {
       releaseParts();
       closedAt = null;
       assemble(0);
       assembly.toggleAttribute("data-travelling", true);
       raiseCase(0);
-      plate.setAttribute("transform", seated);
+      resetProjection();
       plate.style.opacity = "0";
       return 0;
     }
@@ -324,8 +344,13 @@ function watchDividers() {
       const t = (y - 8) / (meet - 8);
       const turn = ease(t);
       const start = from.width / drawing.viewBox.baseVal.width / unit;
-      // Let the board clear its outline before it shrinks.
-      const scale = start + (1 - start) * ease((t - .14) / .86);
+      // Lift toward the viewer, bank toward the light, then settle into
+      // the housing. The angles and scale end on its (.86, .30, 0, 1) axes.
+      const bank = Math.sin(Math.PI * t) ** 2;
+      const near = start * (1 + .11 * ease(t / .36));
+      const scale = near + (1.10755 - near) * ease((t - .3) / .7);
+      const yaw = .68172 * turn + .7 * bank;
+      const pitch = .44434 * turn + .12 * bank;
       const x = (from.left + from.width / 2 - bounds.left) / unit;
       const top = (from.top + from.height / 2 - origin + lift) / unit;
       // Ease scale and rotation, but track scroll directly on the vertical
@@ -333,15 +358,30 @@ function watchDividers() {
       // Let the calendar clear the board before crossing to a centred bot.
       const across = from.left + from.width / 2 > bounds.left + bounds.width * .72;
       const lateral = across ? ease(t * t) : turn;
-      const tx = x + (424 - x) * lateral;
+      const tx = x + (424 - x) * lateral + 36 * start * bank;
       const ty = top + (266.4 - top) * t;
-      const a = scale * (1 - .14 * turn);
-      const b = scale * .30 * turn;
-      plate.setAttribute("transform", `matrix(${a} ${b} 0 ${scale} ${tx} ${ty})`);
-      // The reflection follows the board's angle, including on the way back.
-      reflection.setAttribute("gradientTransform", `translate(${240 * turn - 120}) skewX(-32)`);
-    } else if (plate.getAttribute("transform") !== seated) {
-      plate.setAttribute("transform", seated);
+      const a = scale * Math.cos(yaw);
+      const b = scale * Math.sin(yaw) * Math.sin(pitch);
+      const d = scale * Math.cos(pitch);
+      plate.setAttribute("transform",
+        `translate(${tx} ${ty}) rotate(${10 * bank * bank}) matrix(${a} ${b} 0 ${d} 0 0)`);
+
+      // Project the laminate and processor along the board normal.
+      const depth = 9.5 * bank;
+      const dx = depth * Math.tan(yaw);
+      const dy = -depth * Math.tan(pitch) / Math.cos(yaw);
+      edge.setAttribute("transform", `translate(${dx} ${dy})`);
+      laminate.setAttribute("transform", `translate(${dx * .55} ${dy * .55})`);
+      die.setAttribute("transform", `translate(${-dx * .6} ${-dy * .6})`);
+
+      // Both reflections retrace their path on a reverse scroll.
+      const sweep = t - .5;
+      plate.style.setProperty("--bank", bank.toFixed(4));
+      edgeLight.setAttribute("gradientTransform", `translate(0 ${310 * sweep})`);
+      glow.setAttribute("cy", 156 * sweep);
+      reflection.setAttribute("gradientTransform", `translate(${410 * sweep}) skewX(-32)`);
+    } else {
+      resetProjection();
     }
     plate.style.opacity = "1";
     // Use the actual arrival point even when a tall viewport brings the
@@ -388,6 +428,9 @@ function watchDividers() {
   window.addEventListener("scroll", scheduleDrawings, { passive: true });
   window.addEventListener("resize", scheduleDrawings, { passive: true });
   window.addEventListener("load", scheduleDrawings);
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) updateDrawings();
+  });
   // The front panel slides along the projected mounting axis. A tap or a
   // keyboard press completes the stroke without requiring a precise drag.
   if (assembly) {
