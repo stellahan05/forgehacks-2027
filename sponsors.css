@@ -1,4 +1,4 @@
-/* A single drafting surface. Each cell owns its right and lower edge. */
+/* Adjacent tiers have different column widths. Only draw the rows. */
 .sponsors {
   padding: clamp(48px, 5.15vw, 86px) max(6vw, calc((100% - 1460px) / 2));
   color: var(--paper);
@@ -148,16 +148,9 @@
   min-width: 0;
   overflow: hidden;
   box-shadow: inset 0 -1px var(--rule);
-  /* The short registration marks align each row without boxing in the logos. */
-  border-right: 1px solid transparent;
-  border-image: linear-gradient(#f5e7d15c 0 7px, transparent 7px calc(100% - 8px), #f5e7d15c 0) 0 1 0 0;
   -webkit-tap-highlight-color: transparent;
 }
-.brand-link:last-child { border-right: 0; }
-@media (min-width: 961px) {
-  .silver-tier .brand-link:last-child { border-right-width: 1px; }
-}
-/* Keep the registration mark on the corner while the logo scales. */
+/* The arrow stays in the corner while the logo scales. */
 .brand-link::before, .brand-link::after {
   content: "";
   position: absolute;
@@ -358,7 +351,7 @@
 
 @media (forced-colors: active) {
   .qnx-vents, .dial-light, .qnx-mark::before { display: none; }
-  .brand-link { border-image: none; border-bottom: 1px solid CanvasText; }
+  .brand-link { border-bottom: 1px solid CanvasText; }
   :root .sponsor-mark .dial { color: CanvasText; }
   .brand-link .sponsor-mark { opacity: 1; }
   :root .brand-link .sponsor-mark img { filter: url(#system-ink); }
@@ -372,7 +365,6 @@
   .brand-link::after { top: 6px; right: 6px; width: 9px; height: 9px; }
   .sponsor-roster { grid-template-columns: minmax(0, 1fr); }
   .title-tier { --height: clamp(96px, min(60px + 15vw, 24svh - 42px), 178px); }
-  .gold-tier .brand-link:nth-child(even) { border-right: 0; }
   .gold-tier { --columns: 2; --height: clamp(70px, min(15.5vw, 12.3svh), 118px); }
   .silver-tier { --height: clamp(66px, min(14vw, 11svh), 100px); }
   .bronze-tier { --height: clamp(60px, min(13vw, 10svh), 90px); }
@@ -397,7 +389,6 @@
   .gold-tier { --height: clamp(53px, 9.35svh, 92px); }
   .silver-tier { --height: clamp(50px, 8.85svh, 85px); }
   .bronze-tier { --columns: 2; --height: clamp(47px, 8.3svh, 80px); }
-  :is(.bronze-tier, .inkind-tier) .brand-link:nth-child(even) { border-right: 0; }
   .bronze-tier .brand-link:last-child { grid-column: 1 / -1; }
   .dream-labs { --size: min(37%, 170px); }
   .inkind-tier { --columns: 2; --height: clamp(44px, 7.75svh, 76px); }
