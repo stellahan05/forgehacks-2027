@@ -576,26 +576,27 @@ main {
   transform: translateY(-50%);
   width: clamp(36px, 3.2vw, 58px);
   fill: none;
-  stroke: #d4d3ce;
-  stroke-width: 1.5;
+  stroke: #ece5d8;
+  stroke-width: 1.78;
   stroke-linejoin: round;
 }
-.resources .hot { fill: var(--signal); stroke: #ff4a3b; }
+.resources .metal { stroke: #d99d75; }
+.resources .hot { fill: #ed3627; stroke: #ff4a3b; }
 .resources .filament, .resources .signal { stroke: #ff4a3b; }
 .resources .signal { opacity: 0; }
 .resources .filament { stroke-dasharray: 18; stroke-dashoffset: 10; }
 
-/* The divider passes each tool once as its row enters the viewport. */
+/* Run with the divider on entry, then let the pointer try each tool. */
 @media (prefers-reduced-motion: no-preference) {
-  .resources [data-sweep] .signal {
+  .resources div:is([data-sweep], :hover) .signal {
     stroke-dasharray: .32 1;
     animation: transmit .75s ease-out .12s;
   }
-  .resources [data-sweep] .nozzle { animation: extrude 1.2s ease-in-out; }
-  .resources [data-sweep] .filament {
+  .resources div:is([data-sweep], :hover) .nozzle { animation: extrude 1.2s ease-in-out; }
+  .resources div:is([data-sweep], :hover) .filament {
     animation: lay-filament 1.2s ease-in-out;
   }
-  .resources [data-sweep] :is(.driver, .wrench) {
+  .resources div:is([data-sweep], :hover) :is(.driver, .wrench) {
     transform-origin: 24px 24px;
     animation: engage .8s ease-in-out;
   }
@@ -634,9 +635,25 @@ main {
 }
 .assembly:is(:disabled, [data-travelling]) { pointer-events: none; }
 .assembly[data-drag] { cursor: grabbing; }
+.assembly:is(:hover, :focus-visible) .grip-strip { stroke: #eddbc3; }
+.assembly[data-held] .grip-strip { stroke: #ff5747; }
 .bizbot {
-  color: #e4e5e2;
+  color: #e1ddd3;
   overflow: visible;
+}
+.case-focus { visibility: hidden; }
+@media (forced-colors: none) {
+  .assembly:focus-visible { outline: none; }
+  .assembly:focus-visible .case-focus {
+    visibility: visible;
+    stroke: var(--signal);
+    stroke-width: 2.5;
+    scale: calc(1 - .36 * var(--seat)) calc(1 - .14 * var(--seat));
+    transform-origin: 47.5% 48%;
+  }
+}
+@media (min-width: 901px) and (min-height: 721px) {
+  .assembly { width: 107%; }
 }
 /* The face and PCB meet at x=358. The rear shell seats against the
    32-unit bevel, projected onto the same (0.86, -0.4) mounting axis. */
@@ -671,12 +688,23 @@ main {
 #bolt .drive {
   transform: rotate(calc(450deg * var(--fasten, 0)));
 }
-/* Send a pulse along the three copper traces as the case is drawn. */
-.board-current { display: none; }
+/* The same three traces carry a signal on arrival and when opened. */
+.board-current { display: none; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .assembly[data-travelling] .board-current {
+  .assembly[data-exposed] .board-current {
     display: inline;
-    stroke-dashoffset: calc(42px - 180px * var(--draft-progress, 0));
+    filter: url(#pulse-light);
+  }
+  .board-current > use { --tip: 19px; }
+  .assembly[data-travelling] .board-current > * {
+    stroke-dashoffset: calc(26px - 170px * var(--draft-progress, 0) - var(--tip, 0px));
+  }
+  .assembly[data-exposed]:not([data-travelling]) .board-current > * {
+    animation: test-current 540ms ease-out both;
+  }
+  @keyframes test-current {
+    from { stroke-dashoffset: calc(26px - var(--tip, 0px)); }
+    to { stroke-dashoffset: calc(-144px - var(--tip, 0px)); }
   }
 }
 .board-light { opacity: calc(1 - .92 * var(--contact, 0)); }
@@ -685,7 +713,16 @@ main {
   stroke-width: calc(5px + 2px * (var(--contact) - var(--power, 1)));
   filter: drop-shadow(0 0 calc(5px * var(--contact)) #ff3226);
 }
-/* A single scan line separates into eyes as the contacts meet. */
+/* Scan the glass once on contact. The eyes light as the beam passes. */
+.bizbot .raster {
+  --row: clamp(0, (var(--seat, 0) - .707) * 3.65, 1);
+  transform: translateY(calc(230px * var(--row)));
+  opacity: calc(1.85 * var(--row) * (1 - var(--row)));
+}
+.bizbot :is(.display-eyes, .display-smile) {
+  color: #fff9ed;
+  filter: drop-shadow(0 0 4px #fff9df5c);
+}
 .bizbot .display-eyes {
   --boot: var(--power, 1);
   opacity: calc(var(--boot) * 6);
@@ -707,9 +744,15 @@ main {
 }
 /* The display comes alive once the board and housing are fully seated. */
 @media (prefers-reduced-motion: no-preference) {
-  .assembly[data-powered][data-face-visible]:not([data-tracking]) .display-eyes {
+  .display-eyes { transition: translate 150ms ease-out, scale 85ms ease-out; }
+  .bizbot .glint { transition: translate 260ms ease-out; }
+  .assembly:is(:active, [data-held])[data-closed]:not([data-drag]) .display-eyes {
+    scale: 1 .32;
+  }
+  .assembly[data-awake]:not([data-tracking], [data-expression]) .display-eyes {
     animation: bizbot-blink 4.8s linear infinite;
   }
+  .assembly .grip-strip { transition: stroke 140ms ease-out; }
   .assembly[data-powered] .display-eyes circle {
     transition: scale 160ms ease, translate 160ms ease;
   }
@@ -718,7 +761,7 @@ main {
   .assembly[data-powered][data-expression="curious"] .display-eyes circle:last-child { scale: 1.15 1.35; translate: 0 -5px; }
   .assembly[data-powered][data-expression="surprised"] .display-eyes circle { scale: 1.18 1.45; }
   .assembly[data-powered][data-expression="wink"] .display-eyes circle:last-child { scale: 1.25 .14; }
-  .assembly[data-powered][data-held] .display-eyes { animation: none; }
+  .assembly[data-awake] .display-smile { transition: d 160ms ease-out; }
   @keyframes bizbot-blink {
     0%, 35%, 40%, 82%, 87%, 100% { scale: 1; }
     37%, 84% { scale: 1 .09; }
@@ -1161,12 +1204,6 @@ footer svg {
 @media (min-width: 761px) and (orientation: portrait) {
   .faq-aside { position: static; align-self: stretch; }
   .faq-switch { position: sticky; top: max(32px, 100dvh - var(--closed-space, 100dvh)); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .display-eyes { transition: translate 150ms ease-out, scale 85ms ease-out; }
-  .assembly:is(:active, [data-held])[data-closed]:not([data-drag]) .display-eyes {
-    scale: 1 .32;
-  }
 }
 
 /* 680 + 14 + 680. The split in HACKS is in the 13-unit gap before S. */

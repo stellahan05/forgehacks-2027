@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — UBC’s hardware hackathon</title>
 <meta name="description" content="Build a hardware prototype over 36 hours at UBC Vancouver, February 26–28, 2027.">
-<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-3"><link rel="stylesheet" href="style.css?v=forge-17"><link rel="stylesheet" href="sponsors.css?v=forge-8"><link rel="stylesheet" href="schedule.css?v=forge-5">
+<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-3"><link rel="stylesheet" href="style.css?v=forge-18"><link rel="stylesheet" href="sponsors.css?v=forge-8"><link rel="stylesheet" href="schedule.css?v=forge-5">
 <script>
   // Browsers block external SVG masks when the page opens directly from disk.
   if (location.protocol === "file:") document.documentElement.dataset.localFile = "";
@@ -22,7 +22,7 @@
 <body id="top">
 <div class="blueprint-field" aria-hidden="true"></div>
 <link rel="stylesheet" href="engraving.css?v=forge-16">
-<link rel="stylesheet" href="xray.css?v=5">
+<link rel="stylesheet" href="xray.css?v=6">
 <header class="mlh-corner">
   <a href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
 </header>
@@ -333,16 +333,44 @@
       <!-- All three planes share the same mounting points. A step along the
        mounting axis projects to (0.86, -0.4) in the drawing. -->
       <defs>
-        <linearGradient id="enclosure" x1="0" y1="0" x2=".92" y2=".72">
-          <stop stop-color="#343737"/><stop offset=".42" stop-color="#191b1b"/><stop offset="1" stop-color="#111213"/>
+        <linearGradient id="afterglow" x2="0" y2="1">
+          <stop stop-color="#ebdecd" stop-opacity="0"/>
+          <stop offset=".96" stop-color="#f9efdb" stop-opacity=".4"/>
+          <stop offset="1" stop-color="#fff9ed"/>
         </linearGradient>
-        <linearGradient id="glass" x2=".95" y2=".85">
-          <stop stop-color="#242626"/><stop offset=".44" stop-color="#101212"/>
-          <stop offset=".45" stop-color="#080909"/><stop offset="1" stop-color="#070808"/>
+        <linearGradient id="enclosure" x2=".65" y2=".92">
+          <stop stop-color="#464845"/><stop offset=".25" stop-color="#303230"/>
+          <stop offset=".59" stop-color="#181a1a"/><stop offset="1" stop-color="#101112"/>
         </linearGradient>
+        <linearGradient id="sleeve" x2=".22" y2="1">
+          <stop stop-color="#393a39"/><stop offset=".3" stop-color="#272828"/>
+          <stop offset=".4" stop-color="#101212"/><stop offset=".63" stop-color="#1e2021"/>
+          <stop offset=".93" stop-color="#0c0e0f"/><stop offset="1" stop-color="#2c2e2d"/>
+        </linearGradient>
+        <linearGradient id="lip" x2=".65" y2=".92">
+          <stop stop-color="#fff4e2"/><stop offset=".23" stop-color="#ded9cf"/>
+          <stop offset=".42" stop-color="#9e9588"/><stop offset=".49" stop-color="#645e56"/>
+          <stop offset=".7" stop-color="#c4bdae"/><stop offset=".86" stop-color="#70685c"/>
+          <stop offset="1" stop-color="#fff0db"/>
+        </linearGradient>
+        <linearGradient id="glass" x2=".65" y2=".92">
+          <stop stop-color="#242527"/><stop offset=".31" stop-color="#0c0d0f"/>
+          <stop offset=".74" stop-color="#060708"/><stop offset="1" stop-color="#151718"/>
+        </linearGradient>
+        <linearGradient id="reflection" x1=".2" x2=".66" y2=".86">
+          <stop stop-color="white" stop-opacity="0"/>
+          <stop offset=".39" stop-color="white" stop-opacity=".1"/>
+          <stop offset=".398" stop-color="white" stop-opacity=".015"/>
+          <stop offset=".43" stop-color="white" stop-opacity=".04"/>
+          <stop offset=".5" stop-color="white" stop-opacity="0"/>
+        </linearGradient>
+        <pattern id="phosphor" width="5" height="5" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r=".7" fill="#fff6e1" stroke="none"/>
+        </pattern>
         <path id="shell" d="M-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114L100 142Q80 156 48 156H-48Q-80 156-100 142L-140 114Q-164 97-164 62V-62Q-164-97-140-114L-100-142Q-80-156-48-156Z"/>
         <path id="seam" d="M-100-142Q-80-156-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114"/>
         <path id="screen" d="M-138 26L-130-9C-116-78-73-99 0-99S116-78 130-9L138 26Q151 85 84 85H-84Q-151 85-138 26Z"/>
+        <clipPath id="lens"><use href="#screen"/></clipPath>
         <g id="socket" stroke-width="1.4">
           <circle r="9" fill="#141617"/>
           <circle r="5.5" fill="#080909"/>
@@ -358,8 +386,10 @@
           <path d="m5-12 8 12m-4-14.8 8 12m-4-14.8 8 12m-4-14.8 8 12m-4-14.8 8 12m-4-14.8 8 12" stroke-width="1.3" stroke="#a2a7a6"/>
         </g>
         <g id="bolt">
-          <path d="m-8-11 9-6.3a13.6 13.6 0 0 1 16 22L8 11Z" fill="#222526"/>
-          <circle r="13.6" fill="#101112"/>
+          <path d="m-8-11 9-6.3a13.6 13.6 0 0 1 16 22L8 11Z" fill="url(#sleeve)"/>
+          <circle r="13.6" fill="url(#sleeve)" stroke="url(#lip)" stroke-width="1.65"/>
+          <circle r="11.45" stroke="url(#lip)" stroke-width="2.65" stroke-dasharray=".61 .85"/>
+          <circle r="8.6" stroke-width=".8" opacity=".66"/>
           <g class="drive">
             <path d="M0-7 6-3.5V3.5L0 7-6 3.5V-3.5Z"/>
             <path d="M0-9V-12" stroke="#ff5543" stroke-width="3"/>
@@ -375,7 +405,8 @@
         </g>
         <g id="aerial">
           <path d="M-10-65V-149Q-10-156-5-160L4-166Q19-174 19-159V-69Z" fill="#242728"/>
-          <rect x="-10" y="-159" width="20" height="103" rx="10" fill="#101213"/>
+          <rect x="-10" y="-159" width="20" height="103" rx="10" fill="url(#sleeve)"/>
+          <path d="M-6-146H6" stroke="#bbb8ae" stroke-width="15" stroke-dasharray="1 2" opacity=".56"/>
           <path d="M-9-132H9L19-139M-9-125H9L19-132" stroke="#858a8a" stroke-width="1.3"/>
           <path d="M-9-91H9L19-98" stroke="var(--signal)" stroke-width="4"/>
         </g>
@@ -389,7 +420,7 @@
       </g>
       <g class="housing">
         <g transform="matrix(.86 .3 0 1 566 200.35)">
-          <path fill="#232526" transform="translate(46 -32.2)" d="M-186-81.8-100-142Q-80-156-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114L54 174.2Z"/>
+          <path fill="url(#sleeve)" stroke="#bebbb4" transform="translate(46 -32.2)" d="M-186-81.8-100-142Q-80-156-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114L54 174.2Z"/>
           <use href="#seam" transform="translate(35 -24.5)" stroke="#8e9292" stroke-width="1.2"/>
           <path d="M-48-156l46-32.2M48-156l46-32.2M164-62l46-32.2M164 62l46-32.2" stroke="#a6a9a9" stroke-width="1.2"/>
           <use href="#shell" fill="#181a1a"/>
@@ -409,8 +440,11 @@
       <g class="board">
         <g class="board-placement" transform="matrix(.86 .3 0 1 424 266.4)">
           <use href="#controller" color="#dbd5ca"/>
-          <g class="board-current" stroke="#ff5039" stroke-width="2.25" stroke-linecap="round" stroke-dasharray="40 210">
-            <use href="#trace-left"/><use href="#trace-top"/><use href="#trace-right"/>
+          <g class="board-current" stroke="#ff4b32" stroke-width="2.65" stroke-linecap="round" stroke-dasharray="24 210">
+            <g id="current-paths">
+              <use href="#trace-left"/><use href="#trace-top"/><use href="#trace-right"/>
+            </g>
+            <use href="#current-paths" stroke="#fff8d8" stroke-dasharray="5 210" stroke-width="3.5"/>
           </g>
         </g>
       </g>
@@ -426,23 +460,30 @@
           <rect x="-209" y="-68" width="57" height="136" rx="21" fill="#141617"/>
           <path d="M-197-65V65" stroke="#8e9595" stroke-width="1.3"/>
           <!-- Machined case and front bevel -->
-          <path fill="#232526" transform="translate(32 -22.4)" d="M-172-91.6-100-142Q-80-156-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114L68 164.4Z"/>
+          <path fill="url(#sleeve)" stroke="#bebbb4" transform="translate(32 -22.4)" d="M-172-91.6-100-142Q-80-156-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114L68 164.4Z"/>
           <use href="#seam" transform="translate(9 -6.3)" stroke="#929797" stroke-width="1.1"/>
           <path d="M-48-156l32-22.4M48-156l32-22.4M140-114l32-22.4M140 114l32-22.4" stroke="#9ba09e" stroke-width="1.3"/>
           <path d="M-14-166h48m-42-5h48" stroke="#7c8283" stroke-width="1.4"/>
-          <use href="#shell" fill="url(#enclosure)"/>
+          <use href="#shell" fill="url(#enclosure)" stroke="url(#lip)" stroke-width="2.65"/>
           <use href="#shell" transform="scale(.964)" stroke="#878d8c" stroke-width="1.1"/>
-          <use href="#screen" transform="scale(1.05 1.07)" fill="#252828"/>
-          <use href="#screen" fill="url(#glass)"/>
-          <use href="#screen" transform="scale(.964 .95)" stroke="#777d7e" stroke-width="1.1"/>
+          <use href="#screen" transform="scale(1.05 1.07)" fill="#080809" stroke="url(#lip)" stroke-width="3.15"/>
+          <use href="#screen" fill="url(#glass)" stroke="#ced3d9" stroke-width="1.6"/>
+          <use href="#screen" transform="scale(.964 .95)" stroke="#8f887e" stroke-width="1.1"/>
+          <g class="lens" clip-path="url(#lens)" stroke="none">
+            <use href="#screen" fill="url(#phosphor)" opacity=".15"/>
+            <rect class="glint" x="-196" y="-136" width="370" height="273" fill="url(#reflection)"/>
+            <rect class="raster" x="-145" y="-138" width="290" height="36" fill="url(#afterglow)"/>
+          </g>
           <!-- BizBot's display -->
           <g class="display-eyes" stroke="none" fill="currentColor">
             <circle cx="-57" cy="0" r="11"/><circle cx="57" cy="0" r="11"/>
           </g>
           <path class="display-smile" pathLength="1" d="M-17 31Q0 50 17 31" stroke-width="6" stroke-linecap="round"/>
-          <path d="M-14-129H14" stroke="#090909" stroke-width="9"/>
+          <rect x="-18" y="-135" width="36" height="12" rx="2" stroke="url(#lip)" stroke-width="1.2" fill="#090909"/>
           <path class="pilot" d="M-12-129H12" stroke="#ff4839" stroke-width="5"/>
-          <path d="M-27 132H27" stroke="#929797" stroke-width="5" stroke-dasharray="2 4"/>
+          <path d="M-32 131H32" stroke="#090909" stroke-width="8.5" stroke-linecap="round"/>
+          <path d="M-27 131H27" stroke="#bcb1a2" stroke-width="4.8" stroke-dasharray="1.2 3.2"/>
+          <path d="M-153 54V27M153 54V27" stroke="#aca89d" stroke-width="7" stroke-dasharray="1.4 4"/>
           <use href="#socket-pair"/>
           <use href="#socket-pair" transform="scale(1 -1)"/>
           <!-- Near receiver -->
@@ -451,6 +492,8 @@
           <path d="M163-66h28q20 0 20 21v92q0 20-20 20h-28Z" fill="#141617"/>
           <path d="M174-66V67M202-63l29-20M211-44l28-20M211 43l28-20" stroke-width="1.4" stroke="#999e9d"/>
           <path d="M220-35v49m6-53v49m6-53V6" stroke="#b4b8b6" stroke-width="2"/>
+          <path class="grip-strip" stroke="#898580" stroke-width="1.45" stroke-dasharray="1.9 2.3"
+            d="M195-38v74m4-74v74m-8-74v74m-4-74v74m-4-74v74m-4-74v74m-4-74v74M-195-42v84m4-84v84m-8-84v84m12-84v84m4-84v84"/>
         </g>
         <g clip-path="url(#bizbot-sockets)">
           <g class="screws">
@@ -465,17 +508,20 @@
           </g>
         </g>
       </g>
+      <path class="case-focus" vector-effect="non-scaling-stroke"
+        d="M12 65V43L43 12H65M695 12H717L748 43V65M748 505V527L717 558H695M65 558H43L12 527V505"/>
     </svg>
-
   </button>
   <dl class="resources">
     <div>
       <dt>
         <svg viewBox="0 0 48 48" aria-hidden="true">
-          <path d="M11 15l4-4h22v26H11zM16 16h16v16H16z"/>
+          <path d="M11 15l4-4h18l4 4v18l-4 4H15l-4-4z" fill="#111112"/>
           <path d="M16 5v6m5-6v6m6-6v6m5-6v6M16 37v6m5-6v6m6-6v6m5-6v6M5 16h6m-6 5h6m-6 6h6m-6 5h6M37 16h6m-6 5h6m-6 6h6m-6 5h6"/>
-          <path class="hot" d="M19 19h3v3h-3z"/>
-          <path class="signal" d="M5 21h6l3 3h6l4-4v8l4-4h6l3-3h6" pathLength="1"/>
+          <path class="metal" d="M16 19l3-3h13v16H16z"/>
+          <path d="M20 20h8M20 22h8M20 24h6M20 26h2M20 28h2" stroke-width="1.5" stroke-linecap="round"/>
+          <path class="hot" d="M13.5 14.5h1.7v1.7h-1.7z"/>
+          <path class="signal" d="M5 21h6l5-2 3-3h13v8l3 3h8" pathLength="1"/>
         </svg>
         Hardware library
       </dt>
@@ -484,11 +530,13 @@
     <div>
       <dt>
         <svg viewBox="0 0 48 48" aria-hidden="true">
-          <path d="M5 42h38M8 38h32M8 34h8"/>
-          <path class="filament" d="M16 34h18"/>
+          <path d="M4 41.5h40M7.5 38h33M7.5 34.5H16"/>
+          <path class="filament" d="M16 34.5H34"/>
           <g class="nozzle">
-            <path d="M17 4v10h14V4M14 4h20M17 8h14M12 14h24v8H12zM17 22l5 7h4l5-7"/>
-            <path class="hot" d="M24 29v5"/>
+            <path d="M19 4v10h10V4M14 4h20M14 7.5h20M14 11h20" fill="#191919"/>
+            <path d="M13 14h22l2 2v6H11v-6ZM18 22v3l4 4h4l4-4v-3" fill="#151616"/>
+            <path class="metal" d="M20 25h8m-12-8v3m3-3v3m3-3v3M30 18.5h3"/>
+            <path class="hot" d="M24 29v5.5"/>
           </g>
         </svg>
         3D printing
@@ -498,10 +546,15 @@
     <div>
       <dt>
         <svg viewBox="0 0 48 48" aria-hidden="true">
-          <path class="wrench" d="M26 19 6 39l3 3 20.5-20.5M26 17l2.5-7L37 5l6 6-5 8.5-7 2.5zM30 14l6-6m-2 10 6-6"/>
+          <g class="wrench">
+            <path d="M25 18L7 36a3.5 3.5 0 0 0 5 5l18-18h6l6-6V9l-7 7-3-3 7-7h-8l-6 6Z" fill="#111212"/>
+            <circle cx="10" cy="39" r="1.25" class="metal"/>
+          </g>
           <g class="driver">
-            <path fill="var(--ink)" d="M10 6l6 3 1 5 11 11-3 3L14 17l-5-1-3-6zM22 30l8-8"/>
-            <path class="hot" d="M25 29l4-4 13 13-4 4z"/>
+            <path fill="var(--ink)" d="M7 5l7 4 1 4 14 14-3 3-14-14-4-1-4-7z"/>
+            <path d="M21 30l9-9"/>
+            <path class="hot" d="M23 29l6-6 12 12a4 4 0 0 1-6 6Z"/>
+            <path d="M28 28l10 10" stroke="#1a1616"/>
           </g>
         </svg>
         Workshops &amp; mentors
@@ -919,5 +972,5 @@
     </svg>
   </a>
 </footer>
-<script src="main.js?v=forge-11"></script>
+<script src="main.js?v=forge-12"></script>
 <script src="xray.js?v=5"></script></body></html>

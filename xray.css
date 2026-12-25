@@ -62,6 +62,7 @@ html[data-xray] {
 [data-xray] .etch-board .pcb-pins > circle { fill: var(--xray-amber); }
 [data-xray] :is(.board-light, .pcb-pins > circle, .bizbot .pilot) { filter: drop-shadow(0 0 3px #ff8a3baa); }
 [data-xray] .etch-board .board-focus { stroke: var(--xray-amber); }
+[data-xray] .bizbot .lens { visibility: hidden; }
 [data-xray] .bizbot .display-eyes { fill: var(--paper); }
 [data-xray] .bizbot .display-smile { stroke: var(--paper); }
 /* The assembled board shows through the enclosure, as do the switch contacts. */

@@ -163,7 +163,9 @@ function watchDividers() {
 
   const halfway = .5;
   let manual = null;
+  let closedAt = null;
   let phase;
+  let refreshFace;
   let tween = 0;
   let destination = null;
 
@@ -183,11 +185,12 @@ function watchDividers() {
       assembly.toggleAttribute("data-closed", closed);
       assembly.setAttribute("aria-label", closed ? "Pull apart BizBot" : "Assemble BizBot");
     }
+    const powerChanged = (phase === 1) !== (next === 1);
     phase = next;
-    assembly.toggleAttribute("data-powered", phase === 1);
-    if (phase !== 1 && assembly.dataset.expression) {
-      delete assembly.dataset.expression;
-      assembly.querySelector(".display-smile").setAttribute("d", "M-17 31Q0 50 17 31");
+    assembly.toggleAttribute("data-exposed", next === 0);
+    if (powerChanged) {
+      assembly.toggleAttribute("data-powered", phase === 1);
+      refreshFace();
     }
     const set = (key, progress) => assembly.style.setProperty(key, progress.toFixed(4));
     // The rear shell leads the faceplate, slowing as the mounts engage.
@@ -234,6 +237,7 @@ function watchDividers() {
     if (anchor.inert !== travelling) anchor.inert = travelling;
     if (!travelling && !motion.matches) {
       releaseParts();
+      closedAt = null;
       assemble(0);
       assembly.toggleAttribute("data-travelling", true);
       raiseCase(0);
@@ -260,17 +264,25 @@ function watchDividers() {
     // the centre. Let it clear the fold before the shell starts to close.
     const visible = center + 167 * unit - .96 * vh;
     const arrival = Math.max(origin + y - .51 * vh, visible);
-    const meet = Math.max(9, Math.min(arrival, center - .65 * vh, finish - .175 * vh));
+    const approach = Math.max(9, Math.min(arrival, center - .65 * vh, finish - .175 * vh));
     // Keep the exposed board near the middle while the housing comes up
     // around it. Release the assembly back into the page as it closes.
-    const travel = (y - meet) / (finish - meet);
-    const clearance = origin + y + bounds.height - meet - vh + 12;
-    const rise = Math.min(finish - meet, Math.max(0, clearance, center - meet - .56 * vh));
+    const travel = (y - approach) / (finish - approach);
+    const clearance = origin + y + bounds.height - approach - vh + 12;
+    const rise = Math.min(finish - approach, Math.max(0, clearance, center - approach - .56 * vh));
     raiseCase(motion.matches ? 0 : rise * Math.max(0, Math.min(1, 1 - travel)));
+
+    // A tap can close the case halfway through its arrival. Give the parts
+    // room to open again on the way up, without jumping the whole drawing.
+    if (manual === 1 && destination === 1 && !tween) releaseParts();
+    if (y >= finish || motion.matches) closedAt = null;
+    const close = Math.min(closedAt ?? finish, finish);
+    const meet = Math.max(9, Math.min(approach, close - .175 * vh));
     const travellingToCase = !motion.matches && y < meet;
     if (travellingToCase) releaseParts();
     assembly.toggleAttribute("data-travelling", travellingToCase);
-    assemble(manual ?? (motion.matches ? 1 : travel));
+    const progress = motion.matches ? 1 : Math.min(1, (y - meet) / Math.max(1, close - meet));
+    assemble((manual ?? 1) * progress);
     if (travellingToCase) {
       const from = anchor.getBoundingClientRect();
       const t = (y - 8) / (meet - 8);
@@ -353,65 +365,72 @@ function watchDividers() {
     let dragged = false;
     const face = bot.querySelector(".face");
     const eyes = bot.querySelector(".display-eyes");
+    const glint = bot.querySelector(".glint");
     const mouth = bot.querySelector(".display-smile");
+    const smile = mouth.getAttribute("d");
     const expressions = [
-      { name: "happy", mouth: "M-23 27Q0 56 23 27" },
-      { name: "curious", mouth: "M-12 36Q-1 42 12 32" },
-      { name: "surprised", mouth: "M-8 33A8 10 0 1 1 8 33A8 10 0 1 1 -8 33" },
-      { name: "wink", mouth: "M-18 32Q0 49 18 30" },
-      { name: "smile", mouth: "M-17 31Q0 50 17 31" },
+      { name: "happy", mouth: "M-23 27Q0 56 23 27", ms: 920 },
+      { name: "curious", mouth: "M-12 36Q-1 42 12 32", ms: 1220 },
+      { name: "surprised", mouth: "M-8 33A8 10 0 1 1 8 33A8 10 0 1 1 -8 33", ms: 650 },
+      { name: "wink", mouth: "M-18 32Q0 49 18 30", ms: 370 },
     ];
     let expressionIndex = 0;
-    let faceVisible = false;
+    let visible = false;
     let idleTimer;
-    const lookAhead = () => eyes.style.removeProperty("translate");
-    function resetExpression() {
-      delete assembly.dataset.expression;
-      mouth.setAttribute("d", "M-17 31Q0 50 17 31");
-    }
-    function stopTracking() {
+    const awake = () => visible && phase === 1 && !grip && !motion.matches && !document.hidden;
+
+    function neutral() {
       clearTimeout(idleTimer);
-      delete assembly.dataset.tracking;
-      lookAhead();
+      delete assembly.dataset.expression;
+      mouth.setAttribute("d", smile);
     }
-    function nextExpression() {
-      if (motion.matches || document.hidden || !faceVisible || phase !== 1 || grip || assembly.hasAttribute("data-tracking")) return;
+    function lookAhead() {
+      delete assembly.dataset.tracking;
+      eyes.style.removeProperty("translate");
+      glint.style.removeProperty("translate");
+    }
+    function react() {
+      lookAhead();
+      if (!awake()) return;
       const expression = expressions[expressionIndex];
+      expressionIndex = (expressionIndex + 1) % expressions.length;
       assembly.dataset.expression = expression.name;
       mouth.setAttribute("d", expression.mouth);
-      expressionIndex = (expressionIndex + 1) % expressions.length;
+      idleTimer = setTimeout(refreshFace, expression.ms);
     }
-    const faceObserver = new IntersectionObserver(([entry]) => {
-      faceVisible = entry.isIntersecting;
-      assembly.toggleAttribute("data-face-visible", faceVisible);
-      if (!faceVisible) stopTracking();
-    }, { threshold: .3 });
-    faceObserver.observe(bot);
-    window.setInterval(nextExpression, 3200);
+    // Only run one reaction at a time. Sleep when the display loses power
+    // or leaves the viewport, even in the middle of a wink.
+    refreshFace = () => {
+      neutral();
+      lookAhead();
+      assembly.toggleAttribute("data-awake", awake());
+      if (awake()) idleTimer = setTimeout(react, 4300);
+    };
+    new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .25;
+      refreshFace();
+    }, { threshold: .25 }).observe(bot);
+    document.addEventListener("visibilitychange", refreshFace);
+    motion.addEventListener("change", refreshFace);
     window.addEventListener("pointermove", event => {
-      if (motion.matches || !faceVisible || phase !== 1 || grip || event.pointerType !== "mouse") return;
-      if (!assembly.hasAttribute("data-tracking")) {
-        assembly.dataset.tracking = "";
-        resetExpression();
-      }
+      if (event.pointerType !== "mouse" || !awake()) return;
       const box = bot.getBoundingClientRect();
+      if (!assembly.hasAttribute("data-tracking")) {
+        neutral();
+        assembly.dataset.tracking = "";
+      }
       const x = Math.max(-1, Math.min(1, (event.clientX - box.left - box.width * .47) / (box.width * .48)));
       const y = Math.max(-1, Math.min(1, (event.clientY - box.top - box.height * .53) / (box.height * .48)));
       eyes.style.translate = `${15 * x}px ${11 * y - 5 * x}px`;
+      glint.style.translate = `${-17 * x}px ${-9 * y + 6 * x}px`;
       clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => {
-        stopTracking();
-        nextExpression();
-      }, 1600);
+      idleTimer = setTimeout(react, 1600);
     }, { passive: true });
-    motion.addEventListener("change", () => {
-      if (!motion.matches) return;
-      stopTracking();
-      resetExpression();
-    });
+
     function settle(to, speed) {
       const from = manual ?? phase;
       releaseParts();
+      closedAt = window.scrollY;
       destination = to;
       const start = performance.now();
       const strokeMs = speed === undefined ? 720 : 490;
@@ -433,13 +452,11 @@ function watchDividers() {
 
     assembly.addEventListener("click", event => {
       if (dragged && event.detail) return;
-      lookAhead();
       settle((destination ?? phase) < halfway ? 1 : 0);
     });
     assembly.addEventListener("pointerdown", event => {
       if (!event.isPrimary || event.button !== 0 || assembly.disabled) return;
       dragged = false;
-      lookAhead();
       // Catch the visible part immediately, even before the drag threshold.
       if (tween) {
         cancelAnimationFrame(tween);
@@ -451,6 +468,7 @@ function watchDividers() {
         dock: event.target.closest(".housing, .board"),
         seat: ease(phase), time: performance.now(), speed: 0,
       };
+      refreshFace();
       assembly.dataset.held = "";
       assembly.setPointerCapture(grip.id);
     });
@@ -466,6 +484,7 @@ function watchDividers() {
         grip.from = parseFloat(style.getPropertyValue("--seat"));
         dragged = true;
         releaseParts();
+        closedAt = window.scrollY;
         assembly.toggleAttribute("data-drag", true);
       }
       // Project onto the mounting axis and invert the selected part's curve.
@@ -487,6 +506,7 @@ function watchDividers() {
       if (grip?.id !== event.pointerId) return;
       const { seat, speed, time } = grip;
       grip = null;
+      refreshFace();
       delete assembly.dataset.held;
       delete assembly.dataset.drag;
       if (dragged && manual !== null) {
