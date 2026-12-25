@@ -106,17 +106,17 @@
 /* Only the paper moves. The slot, its shadow and the space for the
    fully extended sheet stay put while scrolling in either direction. */
 .timetable {
-  --ink: #edeae0;
-  --paper: #181713;
-  --muted: #514f47;
-  --accent: #af2417;
-  --rule: rgb(34 31 25 / 20%);
-  --seam: rgb(34 31 25 / 38%);
+  --ink: #252421;
+  --paper: #f1efe9;
+  --muted: #c9c4ba;
+  --accent: #ff7965;
+  --rule: rgb(240 237 228 / 16%);
+  --seam: rgb(240 237 228 / 30%);
   --rail: 18px;
   --overhang: clamp(8px, .86vw, 13px);
   --tooth: 4px;
-  --number: clamp(106px, 11.85vw, 191px);
-  --gap: clamp(12px, 1.37vw, 22px);
+  --number: clamp(86px, 8.55vw, 142px);
+  --gap: clamp(12px, 1.26vw, 21px);
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -133,7 +133,7 @@
   z-index: 1;
   inset: var(--rail) var(--overhang) auto;
   height: 28px;
-  background: linear-gradient(#100b0473, #3528110f 12px, transparent);
+  background: linear-gradient(#030201b5, #07060324 12px, transparent);
 }
 .timetable::after {
   --rivet: radial-gradient(circle closest-side, #080808 35%, #695e55 47%, #958d81 55%, #080808 83%, transparent);
@@ -155,15 +155,16 @@
   padding: calc(var(--rail) + clamp(24px, 1.65vw, 28px)) var(--pad) clamp(14px, 1.34vw, 24px);
 }
 .program-sheet::before {
-  --fold: linear-gradient(to right, transparent 36%, #47301a05 47%, #3726070e 50%, #fff4 50.3%, transparent 64%);
+  --fold: linear-gradient(to right, transparent 27%, #0706040d 44%, #0100003b 50%, #fff3da16 50.3%, transparent 75%);
   z-index: -1;
   inset: 0;
   background:
-    linear-gradient(transparent 92%, #fffbef33 98%, #97765716),
+    linear-gradient(transparent 95%, #fff1dd0b 98%, #efe3cf19),
     var(--fold) 25% / calc(100% / 3) 100% no-repeat,
     var(--fold) 75% / calc(100% / 3) 100% no-repeat,
-    linear-gradient(#f3f0e6f1, #f4f1e7f1),
+    linear-gradient(#2d2b28f8, #1d1d1bf8 86%),
     url("type/grain.svg") 0 0 / 180px 180px, var(--ink);
+  box-shadow: inset 0 0 0 1px #f1e3cb26;
   mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--tooth)) no-repeat,
     conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) 0 100% / calc(2 * var(--tooth)) var(--tooth) repeat-x;
 }
@@ -186,8 +187,8 @@
     .schedule-day:has(.campus) { grid-template-columns: 100%; }
     .schedule-day:has(.campus) ol { grid-column: 1; }
     .campus {
-      --window: #bd3925;
-      --campus-line: #2f2e28;
+      --window: #ff744b;
+      --campus-line: #ddd4c4;
       display: block;
       position: relative;
       grid-column: 1;
@@ -201,7 +202,7 @@
       opacity: .94;
     }
     .campus .sun circle:first-child { opacity: .3; }
-    .campus .sun circle + circle { fill: #c23822; }
+    .campus .sun circle + circle { fill: var(--window); }
     .campus:not([data-night]) .night, .campus[data-night] .sun { opacity: 0; }
   }
   @media screen and (max-width: 900px) {
@@ -216,7 +217,7 @@
     position: absolute;
     inset: 0 auto 0 calc(-1 * var(--pad));
     width: 1px;
-    background: repeating-linear-gradient(to bottom, #4f47324f 0 3px, transparent 3px 9px);
+    background: repeating-linear-gradient(to bottom, var(--seam) 0 3px, transparent 3px 9px);
   }
 }
 /* Keep time rows aligned if the longest title spans two lines. */
@@ -244,11 +245,11 @@
 }
 .schedule-day h3 {
   justify-content: flex-end;
-  padding: .08em 0 .56em;
+  padding: .08em 0 .51em;
   margin: 0;
-  font: 580 clamp(23px, 2.6vw, 44px)/1.06 "Funnel Display", var(--sans);
-  letter-spacing: -.045em;
-  border-bottom: 1px solid;
+  font: 580 clamp(22px, 2.3vw, 38px)/1.06 "Funnel Display", var(--sans);
+  letter-spacing: -.037em;
+  border-bottom: 1px solid #f0ede48c;
 }
 .schedule-day h3 time, .day-option time {
   position: relative;
@@ -256,8 +257,8 @@
 .date-month {
   position: absolute;
   left: calc(100% + var(--gap));
-  bottom: 3.05em;
-  font: 400 clamp(12px, 1.2vw, 19px)/1 var(--mono);
+  bottom: 2.65em;
+  font: 400 clamp(12px, 1.12vw, 17px)/1 var(--mono);
   text-transform: uppercase;
   letter-spacing: .04em;
   color: var(--muted);
@@ -276,8 +277,8 @@
   stroke-linecap: round;
 }
 .event-time {
-  font: 400 clamp(13px, 1.03vw, 16px)/1.35 var(--mono);
-  letter-spacing: -.012em;
+  font: 400 clamp(13px, 1.15vw, 19px)/1.35 var(--mono);
+  letter-spacing: -.008em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -291,14 +292,14 @@
 .schedule-day li {
   position: relative;
   display: grid;
-  grid-template-columns: clamp(63px, 6.28vw, 104px) minmax(0, 1fr);
+  grid-template-columns: clamp(69px, 5.8vw, 97px) minmax(0, 1fr);
   align-items: baseline;
   align-content: center;
-  gap: 10px;
+  gap: clamp(10px, .9vw, 16px);
   min-height: 45px;
-  padding: clamp(12px, .95vw, 17px) 0;
-  font: 470 clamp(15px, 1.26vw, 21px)/1.35 var(--sans);
-  letter-spacing: -.018em;
+  padding: clamp(11px, .94vw, 17px) 0;
+  font: 455 clamp(15px, 1.385vw, 23px)/1.32 var(--sans);
+  letter-spacing: -.008em;
   overflow-wrap: anywhere;
 }
 .event-title {
@@ -320,7 +321,7 @@
   z-index: -1;
   inset: 0 calc(-1 * var(--pad));
   box-shadow: inset 3px 0 var(--accent);
-  background: #e240291a;
+  background: #e240291f;
   opacity: 0;
 }
 .schedule-day .milestone::after {
@@ -340,18 +341,15 @@
   color: var(--paper);
 }
 @media (min-width: 901px) and (max-width: 1100px) {
-  .timetable { --number: 11vw; }
-  .schedule-day h3 { font-size: 2.53vw; }
   .schedule-day li { grid-template-columns: 60px 1fr; gap: 8px; }
 }
 @media (min-width: 901px) and (max-height: 800px) {
   #schedule { padding-block: 32px 49px; }
   .schedule-head { margin-bottom: 29px; }
-  .timetable { --number: clamp(94px, 10.75vw, 149px); }
+  .timetable { --number: clamp(86px, 8.5vw, 133px); }
   .program-sheet { padding-block: calc(var(--rail) + 14px) 13px; }
-  .schedule-day h3 { padding-bottom: .4em; font-size: clamp(23px, 2.52vw, 37px); }
-  .date-month { bottom: 2.8em; font-size: clamp(12px, 1.2vw, 16px); }
-  .schedule-day li { padding-block: 11px; font-size: clamp(15px, 1.27vw, 19px); }
+  .schedule-day h3 { padding-bottom: .42em; }
+  .schedule-day li { padding-block: clamp(11px, .84vw, 13px); }
 }
 @media (max-width: 900px) {
   #schedule {
@@ -379,10 +377,9 @@
     grid-template-columns: clamp(55px, 17.44vw, 100px) minmax(0, 1fr);
     gap: 8px;
     padding-block: clamp(12px, 3.8vw, 17px);
-    font-size: clamp(16px, 4.23vw, 19px);
+    font-size: clamp(16px, 4.56vw, 21px);
   }
-  .schedule-day .event-time { font-size: clamp(13px, 3.5vw, 16px); }
-  .schedule-day .event-title { letter-spacing: -.022em; }
+  .schedule-day .event-time { font-size: clamp(13px, 3.72vw, 18px); }
   .schedule-day .milestone::after { width: 3px; height: 3px; }
   /* Browsers without :has display the days in order. Tab through the
      native radio group and use arrow keys to change the active day. */
@@ -629,7 +626,7 @@
   .day-option { transition: color 160ms ease; }
   @media (forced-colors: none) {
     .schedule-day [data-sweep] {
-      background-image: linear-gradient(to right, transparent 44%, #774c252c 49%, #10090077 50%, transparent 51%);
+      background-image: linear-gradient(to right, transparent 44%, #ff995513 49%, #ffaf7040 50%, transparent 51%);
     }
   }
   .day-picker::before, .timetable[data-swipe="release"] .schedule-day {
