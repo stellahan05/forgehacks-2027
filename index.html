@@ -690,13 +690,49 @@
   <div class="sponsor-roster">
     <div class="sponsor-tier title-tier" role="group" aria-label="Title sponsor">
       <a class="brand-link" href="https://qnx.software/en">
+        <span class="qnx-vents" aria-hidden="true">
+          <svg>
+            <defs>
+              <g id="qnx-pins">
+                <circle cx="4.5" cy="11" r="1.5"/><circle cx="10.5" cy="11" r="1.5"/>
+              </g>
+              <g id="qnx-slot">
+                <rect x="1.5" y="2" width="12" height="3" rx="1.5"/>
+                <use href="#qnx-pins"/>
+              </g>
+              <pattern id="qnx-grille" width="15" height="15" patternUnits="userSpaceOnUse">
+                <use href="#qnx-slot" y=".8" fill="#dfcba7" opacity=".38"/>
+                <use href="#qnx-slot" fill="#030303"/>
+              </pattern>
+              <pattern id="qnx-lit" href="#qnx-grille">
+                <use href="#qnx-pins" fill="#ff5631"/>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#qnx-grille)"/>
+          </svg>
+          <svg class="vent-light">
+            <rect width="100%" height="100%" fill="url(#qnx-lit)"/>
+          </svg>
+        </span>
         <span class="sponsor-mark qnx-mark">
           <svg class="dial" viewBox="-325 -325 650 650" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" aria-hidden="true">
-            <g class="dial-scale">
-              <circle r="274" pathLength="96" opacity=".54" stroke-width="8" stroke-dasharray=".08 .92" stroke-dashoffset="-.46"/>
-              <circle r="271.5" pathLength="96" opacity=".89" stroke-width="13" stroke-dasharray=".11 .89" stroke-dashoffset=".055"/>
-              <circle r="267" pathLength="24" opacity=".94" stroke-width="22" stroke-dasharray=".035 .965" stroke-dashoffset=".0175"/>
-              <path d="M248 0h32M-248 0h-32" transform="rotate(-15)" stroke="#fc382f" stroke-width="5.4"/>
+            <defs>
+              <radialGradient id="dial-heat">
+                <stop stop-color="#ff380c" stop-opacity=".76"/>
+                <stop offset=".3" stop-color="#ff380c" stop-opacity=".29"/>
+                <stop offset="1" stop-color="#ff380c" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <g class="dial-zoom">
+              <g class="dial-scale">
+                <g class="dial-light" transform="rotate(-15)" fill="url(#dial-heat)" stroke="none">
+                  <ellipse cx="251" rx="37" ry="64"/><ellipse cx="-251" rx="37" ry="64"/>
+                </g>
+                <circle r="274" pathLength="96" opacity=".54" stroke-width="8" stroke-dasharray=".08 .92" stroke-dashoffset="-.46"/>
+                <circle r="271.5" pathLength="96" opacity=".89" stroke-width="13" stroke-dasharray=".11 .89" stroke-dashoffset=".055"/>
+                <circle r="267" pathLength="24" opacity=".94" stroke-width="22" stroke-dasharray=".035 .965" stroke-dashoffset=".0175"/>
+                <path d="M248 0h32M-248 0h-32" transform="rotate(-15)" stroke="#fc382f" stroke-width="5.4"/>
+              </g>
             </g>
           </svg>
           <img src="qnx.svg" alt="QNX">

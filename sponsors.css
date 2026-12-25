@@ -111,6 +111,10 @@
   --columns: 1;
   --height: clamp(178px, 15.4vw, 255px);
   --rest: 1;
+  background:
+    radial-gradient(ellipse 37% 151%, #080808d7 38%, transparent 80%),
+    linear-gradient(144deg, #252421c7, #141413d4 38%, #121211dc);
+  box-shadow: inset 0 1px #fff6d011, inset 0 -1px #000b;
 }
 .gold-tier {
   --columns: 4;
@@ -154,6 +158,7 @@
 .brand-link::before {
   inset: 0;
   border: 1px solid transparent;
+  box-shadow: inset 0 1px #fff5de38, inset 0 -2px #110a08cf, inset 1px 0 #fff5de17;
   border-image: radial-gradient(circle 126px at var(--light), #ff9472b8, #ff432c8e 24%, transparent) 1;
   background:
     radial-gradient(circle 105px at var(--light), #f6361a55, transparent),
@@ -193,9 +198,49 @@
   height: auto;
   filter: brightness(0) invert(.966);
 }
+/* Mask each side to the space left by the dial at full zoom. */
+.qnx-vents {
+  --space: max(0px, 50% - var(--height) * 1.08);
+  --field: radial-gradient(ellipse 47% 48%, black 6%, #0007 59%, transparent);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .8;
+  mask:
+    var(--field) left / var(--space) 100% no-repeat,
+    var(--field) right / var(--space) 100% no-repeat;
+}
+.qnx-vents svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.title-tier .brand-link::before { mask: none; }
+.vent-light {
+  mask-image: radial-gradient(circle 136px at var(--light), black, transparent);
+  opacity: calc(var(--lit, 0) * .68);
+}
+.dial-light { opacity: calc(.41 + var(--lit, 0) * .5); }
 /* Leave a full Q of clear space even at 112%. The dial moves out on
    the same curve so the innermost marks stay clear through the turn. */
-.qnx-mark { --size: min(38.5%, var(--height) * .855); }
+.qnx-mark {
+  --size: min(38.5%, var(--height) * .855);
+  isolation: isolate;
+}
+.qnx-mark::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 199%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 54%, #0008 70%, #f8d6a33b 70.57%, transparent 71%),
+    linear-gradient(140deg, #ede1cb16, transparent 53%);
+  box-shadow: inset 0 1px #efd7ad2e, 0 1px #eacc9c21, 0 0 0 2px #0007;
+}
 .qnx-mark img { filter: brightness(0) invert(1); }
 .sponsor-mark:not(:has(img)) {
   /* Match the other names in a tier when one cell spans both columns. */
@@ -227,24 +272,27 @@
 @media (prefers-reduced-motion: no-preference) {
   .sponsor-contact svg { transition: transform 220ms ease; }
   .sponsor-contact:is(:hover, :focus-visible) svg { transform: translate(3px, -3px); }
-  .brand-link:not(:focus-visible)::before { --light: var(--pointer, var(--corner)); }
-  .brand-link::before { transition: opacity 210ms ease; }
+  .brand-link:not(:focus-visible) { --light: var(--pointer, var(--corner)); }
+  .brand-link::before, .vent-light, .dial-light { transition: opacity 210ms ease; }
   .brand-link::after { transition: opacity 130ms ease; }
   .brand-link:is(:active, [data-press])::before { transition-duration: 70ms; }
   .brand-link:is(:active, [data-press])::after { transition: none; }
   .sponsor-mark {
     transition: transform var(--lift-time), opacity 210ms ease;
   }
-  .sponsor-mark:not(.qnx-mark), .qnx-mark img {
+  .sponsor-mark:not(.qnx-mark), .qnx-mark img, .qnx-mark::before {
     transform: scale(var(--zoom));
   }
-  .qnx-mark img { transition: inherit; }
+  .qnx-mark img, .qnx-mark::before { transition: inherit; }
+  /* Keep the zoom and rotation on separate groups. Chromium can drop
+     the scale while the longer rotation is running on the same group. */
+  .dial-zoom {
+    transform: scale(var(--zoom));
+    transition: transform var(--lift-time);
+  }
   .dial-scale {
-    transform-box: fill-box;
-    transform-origin: center;
-    scale: var(--zoom);
     transform: rotate(calc(30deg * var(--lit, 0)));
-    transition: transform 680ms cubic-bezier(.22, .75, .23, 1.09), scale var(--lift-time);
+    transition: transform 680ms cubic-bezier(.22, .75, .23, 1.09);
   }
 }
 @media (hover: none) and (prefers-reduced-motion: no-preference) {
@@ -286,6 +334,7 @@
 .no-starch { --size: min(79%, 188px); }
 
 @media (forced-colors: active) {
+  .qnx-vents, .dial-light, .qnx-mark::before { display: none; }
   :root .sponsor-mark .dial { color: CanvasText; }
   .brand-link .sponsor-mark { opacity: 1; }
   :root .brand-link .sponsor-mark img { filter: url(#system-ink); }
