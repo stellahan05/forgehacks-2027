@@ -166,9 +166,6 @@
 }
 .brand-link::before {
   inset: 0;
-  border: 1px solid transparent;
-  box-shadow: inset 0 1px #fff5de38, inset 0 -2px #110a08cf, inset 1px 0 #fff5de17;
-  border-image: radial-gradient(circle 126px at var(--light), #ff9472b8, #ff432c8e 24%, transparent) 1;
   background:
     radial-gradient(circle 105px at var(--light), #f6361a3b, transparent),
     radial-gradient(ellipse 80% 155% at var(--light), #dc222537, #dc222510 56%, transparent);
