@@ -5,8 +5,14 @@ const answers = [...document.querySelectorAll("#answers details")];
 // jump to About left #about in the URL.
 document.addEventListener("click", event => {
   if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-  const link = event.target.closest('a[href^="https://"]');
+  const link = event.target.closest("a[href]");
   if (!link) return;
+  // Native fragment history should remember the section we leave.
+  if (link.matches('[href^="#"]')) {
+    history.scrollRestoration = "auto";
+    return;
+  }
+  if (!link.matches('[href^="https://"]')) return;
   const departure = {
     y: window.scrollY,
     link: [...document.links].indexOf(link),
