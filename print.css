@@ -13,7 +13,7 @@
 body, h1, h2, h3, p, dl, dd, ol { margin: 0; padding: 0; }
 p, dd { text-wrap: pretty; }
 a { color: inherit; text-decoration: none; }
-button, canvas, svg, .board-stage, .fuse-outage, .scroll, .cta, .keycap,
+.site-nav, button, canvas, svg, .board-stage, .fuse-outage, .scroll, .cta, .keycap,
 .build-window, .day-picker, .event-reminder, .sponsor-contact { display: none; }
 main {
   display: grid;

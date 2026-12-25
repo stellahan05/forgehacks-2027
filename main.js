@@ -1,6 +1,36 @@
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const answers = [...document.querySelectorAll("#answers details")];
 
+// Keep native fragment navigation and browser history. The marker also
+// follows people who move between the same sections by scrolling.
+const navigation = document.querySelector(".site-nav");
+const bar = navigation.querySelector(".nav-bar");
+const jumps = [...navigation.querySelectorAll(".nav-links a")];
+const destinations = jumps.map(link => document.getElementById(link.hash.slice(1)));
+let marked = -1;
+let navFrame = 0;
+function updateNav() {
+  navFrame = 0;
+  const docked = bar.getBoundingClientRect().top <= .5;
+  const guide = Math.min(innerHeight * .33, 206);
+  let current = -1;
+  for (let i = 0; i < destinations.length; i++) {
+    if (destinations[i].getBoundingClientRect().top <= guide) current = i;
+  }
+  navigation.toggleAttribute("data-docked", docked);
+  if (marked === current) return;
+  jumps[marked]?.removeAttribute("aria-current");
+  jumps[current]?.setAttribute("aria-current", "location");
+  marked = current;
+}
+function scheduleNav() {
+  if (!navFrame) navFrame = requestAnimationFrame(updateNav);
+}
+window.addEventListener("scroll", scheduleNav, { passive: true });
+window.addEventListener("resize", scheduleNav);
+if (window.ResizeObserver) new ResizeObserver(scheduleNav).observe(document.body);
+updateNav();
+
 // Back should return to the link someone followed, even if an earlier
 // jump to About left #about in the URL.
 document.addEventListener("click", event => {
