@@ -377,6 +377,11 @@
 }
 @media (forced-colors: none) {
   .schedule-day [data-probing]::after { display: none; }
+  .schedule-day li:focus-visible { outline: none; }
+  .schedule-day li:focus-visible .event-title {
+    text-decoration: underline var(--accent) 2px;
+    text-underline-offset: .21em;
+  }
   .schedule-day [data-probing] .event-time::after {
     content: "";
     position: absolute;

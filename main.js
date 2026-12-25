@@ -54,11 +54,12 @@ document.addEventListener("click", event => {
   const link = event.target.closest("a[href]");
   if (!link) return;
   const stop = document.querySelector(".clock-input")?.valueAsNumber;
+  const keyboard = event.detail === 0 || link.matches(":focus-visible");
   // Native fragment history should remember the section we leave.
   if (link.matches('[href^="#"]')) {
     history.scrollRestoration = "auto";
     if (link.closest("#answers")) {
-      const answer = { target: link.hash, y: window.scrollY, stop };
+      const answer = { target: link.hash, y: window.scrollY, stop, keyboard };
       history.replaceState({ ...history.state, answer }, "");
     } else if (document.querySelector(".day-program :target")) {
       const timetable = { stop, y: window.scrollY };
@@ -70,13 +71,27 @@ document.addEventListener("click", event => {
   const departure = {
     y: window.scrollY,
     link: [...document.links].indexOf(link),
-    keyboard: event.detail === 0,
+    keyboard,
     answers: answers.map(item => item.open),
     stop,
   };
   history.scrollRestoration = "manual";
   history.replaceState({ ...history.state, departure }, "");
 });
+
+// Reflow after a rotation can move the source link off the saved screen.
+function returnToLink(link, position) {
+  window.scrollTo({ top: position.y, behavior: "instant" });
+  const rect = link?.getBoundingClientRect();
+  if (rect && (rect.top < bar.getBoundingClientRect().bottom || rect.bottom > innerHeight)) {
+    const faq = link.closest("#faq");
+    if (faq && faq.offsetHeight <= innerHeight - bar.offsetHeight)
+      faq.scrollIntoView({ behavior: "instant" });
+    else
+      link.scrollIntoView({ block: "center", behavior: "instant" });
+  }
+  if (position.keyboard) link?.focus({ preventScroll: true });
+}
 
 const departure = returning && history.state?.departure;
 if (departure) {
@@ -87,15 +102,9 @@ if (departure) {
   answers.forEach((item, i) => {
     item.open = departure.answers?.[i] || item.contains(link);
   });
-  const restorePosition = () => {
-    window.scrollTo({ top: departure.y, behavior: "instant" });
-    const rect = link?.getBoundingClientRect();
-    if (rect && (rect.top < 0 || rect.bottom > innerHeight))
-      link.scrollIntoView({ block: "center", behavior: "instant" });
-  };
+  const restorePosition = () => returnToLink(link, departure);
   restorePosition();
   list.removeAttribute("data-restoring");
-  if (departure.keyboard) link?.focus({ preventScroll: true });
   // The fallback font can make the page too short to reach the footer.
   // Settle once the text fits, unless the reader has already taken over.
   const waiting = new AbortController();
@@ -861,7 +870,8 @@ if (roster) {
     const answer = history.state?.answer;
     if (answer && answer.target === new URL(event.oldURL).hash) {
       restoreDay(answer.stop);
-      window.scrollTo({ top: answer.y, behavior: "instant" });
+      const source = [...document.querySelectorAll("#answers a")].find(link => link.hash === answer.target);
+      returnToLink(source, answer);
       return;
     }
     if (!days.querySelector(":target")) {
@@ -870,7 +880,9 @@ if (roster) {
     }
     const saved = history.state?.timetable;
     restoreDay(saved?.stop);
+    linked?.row.focus({ preventScroll: true });
     if (saved) window.scrollTo({ top: saved.y, behavior: "instant" });
+    else linked?.row.scrollIntoView({ block: "start" });
   });
   input.addEventListener("input", () => {
     select(input.valueAsNumber);
