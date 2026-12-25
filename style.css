@@ -642,16 +642,6 @@ main {
 }
 .assembly:is(:disabled, [data-travelling]) { pointer-events: none; }
 .assembly[data-drag] { cursor: grabbing; }
-.assembly-note {
-  position: absolute;
-  width: min(24%, 148px);
-  top: 66%;
-  right: 71%;
-  color: #dfd4bc;
-  pointer-events: none;
-  opacity: 0;
-}
-.assembly[data-powered]:not([data-held], [data-opened]) .assembly-note { opacity: 1; }
 .assembly:is(:hover, :focus-visible) .grip-strip { stroke: #eddbc3; }
 .assembly[data-held] .grip-strip { stroke: #ff5747; }
 .bizbot {
@@ -788,8 +778,6 @@ main {
 .assembly[data-expression="route"] :is(.display-eyes, .display-smile) { display: none; }
 /* The display comes alive once the board and housing are fully seated. */
 @media (prefers-reduced-motion: no-preference) {
-  .assembly-note { transition: opacity 80ms ease-out; }
-  .assembly[data-powered]:not([data-held]) .assembly-note { transition: opacity 240ms ease-out 420ms; }
   .display-eyes { transition: translate 150ms ease-out, scale 85ms ease-out; }
   .bizbot .glint { transition: translate 260ms ease-out; }
   .assembly:is(:active, [data-held])[data-closed]:not([data-drag]) .display-eyes {

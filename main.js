@@ -246,7 +246,7 @@ if (roster) {
     const closed = next >= halfway;
     if (phase === undefined || (phase >= halfway) !== closed) {
       assembly.toggleAttribute("data-closed", closed);
-      assembly.setAttribute("aria-label", closed ? "Pull apart BizBot" : "Assemble BizBot");
+      assembly.setAttribute("aria-label", closed ? "Disassemble BizBot" : "Assemble BizBot");
     }
     const powerChanged = (phase === 1) !== (next === 1);
     phase = next;
@@ -567,7 +567,6 @@ if (roster) {
         scheduleDrawings();
         tween = t < 1 ? requestAnimationFrame(step) : 0;
         if (t === 1) {
-          if (!to) assembly.dataset.opened = "";
           if (to && opened) requestAnimationFrame(catchBus);
           opened = !to;
         }
