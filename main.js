@@ -501,14 +501,24 @@ function watchDividers() {
       eyes.style.removeProperty("translate");
       glint.style.removeProperty("translate");
     }
-    function react() {
+    function react(expression) {
       lookAhead();
       if (!awake()) return;
-      const expression = expressions[expressionIndex];
-      expressionIndex = (expressionIndex + 1) % expressions.length;
+      if (!expression) {
+        expression = expressions[expressionIndex];
+        expressionIndex = (expressionIndex + 1) % expressions.length;
+      }
       assembly.dataset.expression = expression.name;
       mouth.setAttribute("d", expression.mouth);
       idleTimer = setTimeout(refreshFace, expression.ms);
+    }
+    // Catch the 99 to campus only after a full, hands-on reassembly.
+    function catchBus() {
+      if (!awake()) return;
+      neutral();
+      lookAhead();
+      assembly.dataset.expression = "route";
+      idleTimer = setTimeout(() => react(expressions.at(-1)), 1250);
     }
     // Only run one reaction at a time. Sleep when the display loses power
     // or leaves the viewport, even in the middle of a wink.
@@ -525,7 +535,7 @@ function watchDividers() {
     document.addEventListener("visibilitychange", refreshFace);
     motion.addEventListener("change", refreshFace);
     window.addEventListener("pointermove", event => {
-      if (event.pointerType !== "mouse" || !awake()) return;
+      if (event.pointerType !== "mouse" || !awake() || assembly.dataset.expression === "route") return;
       const box = bot.getBoundingClientRect();
       if (!assembly.hasAttribute("data-tracking")) {
         neutral();
@@ -539,6 +549,7 @@ function watchDividers() {
       idleTimer = setTimeout(react, 1600);
     }, { passive: true });
 
+    let opened = false;
     function settle(to, speed) {
       const from = manual ?? phase;
       releaseParts();
@@ -558,6 +569,11 @@ function watchDividers() {
         manual = from + (to - from) * t * (1 + (lead - 1) * (1 - t) ** 2);
         scheduleDrawings();
         tween = t < 1 ? requestAnimationFrame(step) : 0;
+        if (t === 1) {
+          if (!to) assembly.dataset.opened = "";
+          if (to && opened) requestAnimationFrame(catchBus);
+          opened = !to;
+        }
       }
       step(start);
     }

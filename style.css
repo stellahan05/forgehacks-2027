@@ -597,9 +597,7 @@ main {
 }
 .resources .metal { stroke: #d99d75; }
 .resources .hot { fill: #ed3627; stroke: #ff4a3b; }
-.resources .filament, .resources .signal { stroke: #ff4a3b; }
-.resources .signal { opacity: 0; }
-.resources .filament { stroke-dasharray: 18; stroke-dashoffset: 10; }
+.resources .signal { stroke: #ff4a3b; opacity: 0; }
 
 /* Run with the divider on entry, then let the pointer try each tool. */
 @media (prefers-reduced-motion: no-preference) {
@@ -608,9 +606,6 @@ main {
     animation: transmit .75s ease-out .12s;
   }
   .resources div:is([data-sweep], :hover) .nozzle { animation: extrude 1.2s ease-in-out; }
-  .resources div:is([data-sweep], :hover) .filament {
-    animation: lay-filament 1.2s ease-in-out;
-  }
   .resources div:is([data-sweep], :hover) :is(.driver, .wrench) {
     transform-origin: 24px 24px;
     animation: engage .8s ease-in-out;
@@ -622,12 +617,8 @@ main {
     to { stroke-dashoffset: -1; }
   }
   @keyframes extrude {
-    24% { transform: translateX(-8px); }
-    70% { transform: translateX(10px); }
-  }
-  @keyframes lay-filament {
-    24% { stroke-dashoffset: 18; }
-    70% { stroke-dashoffset: 0; }
+    16%, 60% { transform: translateX(-5px); }
+    38%, 82% { transform: translateX(5px); }
   }
   @keyframes engage {
     42% { transform: rotate(var(--turn, 19deg)); }
@@ -651,6 +642,16 @@ main {
 }
 .assembly:is(:disabled, [data-travelling]) { pointer-events: none; }
 .assembly[data-drag] { cursor: grabbing; }
+.assembly-note {
+  position: absolute;
+  width: min(24%, 148px);
+  top: 66%;
+  right: 71%;
+  color: #dfd4bc;
+  pointer-events: none;
+  opacity: 0;
+}
+.assembly[data-powered]:not([data-held], [data-opened]) .assembly-note { opacity: 1; }
 .assembly:is(:hover, :focus-visible) .grip-strip { stroke: #eddbc3; }
 .assembly[data-held] .grip-strip { stroke: #ff5747; }
 .bizbot {
@@ -776,8 +777,12 @@ main {
   stroke-dasharray: var(--smile, 1) 1;
   stroke-dashoffset: calc((var(--smile, 1) - 1) / 2);
 }
+.assembly:not([data-expression="route"]) .display-route,
+.assembly[data-expression="route"] :is(.display-eyes, .display-smile) { display: none; }
 /* The display comes alive once the board and housing are fully seated. */
 @media (prefers-reduced-motion: no-preference) {
+  .assembly-note { transition: opacity 80ms ease-out; }
+  .assembly[data-powered]:not([data-held]) .assembly-note { transition: opacity 240ms ease-out 420ms; }
   .display-eyes { transition: translate 150ms ease-out, scale 85ms ease-out; }
   .bizbot .glint { transition: translate 260ms ease-out; }
   .assembly:is(:active, [data-held])[data-closed]:not([data-drag]) .display-eyes {

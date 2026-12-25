@@ -405,6 +405,12 @@
         <path id="shell" d="M-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114L100 142Q80 156 48 156H-48Q-80 156-100 142L-140 114Q-164 97-164 62V-62Q-164-97-140-114L-100-142Q-80-156-48-156Z"/>
         <path id="seam" d="M-100-142Q-80-156-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114"/>
         <path id="eye-bars" d="M-6-12H6M-10-8H10M-11-4H11M-11 0H11M-11 4H11M-10 8H10M-6 12H6" stroke="#fff9ed" stroke-width="3" stroke-linecap="round"/>
+        <!-- Dot-matrix destination sign on the 99 B-Line to campus. -->
+        <path id="nine" d="M1 0H3.01M0 1V2.01M4 1V4.01M1 3H3.01M3 5h.01M1 6H2.01"/>
+        <g id="route" transform="translate(0 -3) scale(6.5) translate(-15 -3)" stroke="#ffc36a" stroke-width=".75" stroke-linecap="round" stroke-dasharray=".01 .99">
+          <use href="#nine"/><use href="#nine" x="6"/>
+          <path d="M14 0V5.01M18 0V5.01M15 6H17.01M20 0V6.01M21 0H23.01M21 3H23.01M21 6H23.01M24 1V2.01M24 4V5.01M27 0H30.01M26 1V5.01M27 6H30.01"/>
+        </g>
         <path id="screen" d="M-138 26L-130-9C-116-78-73-99 0-99S116-78 130-9L138 26Q151 85 84 85H-84Q-151 85-138 26Z"/>
         <clipPath id="lens"><use href="#screen"/></clipPath>
         <g id="socket" stroke-width="1.2">
@@ -548,6 +554,7 @@
             <use href="#screen" fill="url(#phosphor)" fill-opacity=".085"/>
             <rect class="raster" x="-145" y="-138" width="290" height="36" fill="url(#afterglow)"/>
             <g filter="url(#display-glow)">
+              <use class="display-route" href="#route"/>
               <g class="display-eyes">
                 <g><use href="#eye-bars" x="-57"/></g>
                 <g><use href="#eye-bars" x="57"/></g>
@@ -593,6 +600,13 @@
       <path class="case-focus" vector-effect="non-scaling-stroke"
         d="M12 65V43L43 12H65M695 12H717L748 43V65M748 505V527L717 558H695M65 558H43L12 527V505"/>
     </svg>
+    <svg class="assembly-note" viewBox="0 0 142 86" fill="none" stroke="currentColor" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g transform="rotate(-8 56 67)">
+        <path d="M9 56 4 81M8 62C15 51 22 55 19 62Q16 69 8 69M25 55Q18 82 35 55Q30 73 36 69M40 67Q43 50 47 46Q50 50 41 62Q38 72 44 68M49 66Q54 46 57 48Q58 52 50 63Q48 71 54 68"/>
+        <path d="M79 58C78 51 67 58 66 66S75 66 79 57Q75 73 81 68M86 56 82 80M86 61C96 50 100 57 96 63Q93 69 86 69M113 59C110 51 101 59 100 66S110 65 113 56Q109 71 115 68M119 57 116 69Q122 53 128 56M135 50Q124 77 137 68M129 60 140 58"/>
+      </g>
+      <path d="M82 39Q81 17 111 15Q123 14 134 3M116 4 134 3 130 20"/>
+    </svg>
   </button>
   <dl class="resources">
     <div>
@@ -612,13 +626,14 @@
     <div>
       <dt>
         <svg viewBox="0 0 48 48" aria-hidden="true">
-          <path d="M4 41.5h40M7.5 38h33M7.5 34.5H16"/>
-          <path class="filament" d="M16 34.5H34"/>
+          <path d="M4 44H44M7 40.6H41"/>
+          <path d="M14.5 38.7 18.85 23h10.3l4.35 15.7z" fill="#e8e1d2" stroke-width="1"/>
+          <path d="M26.7 26.5H21.5v9h5.8M22 31h4" stroke="#bf2c16" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"/>
           <g class="nozzle">
-            <path d="M19 4v10h10V4M14 4h20M14 7.5h20M14 11h20" fill="#191919"/>
-            <path d="M13 14h22l2 2v6H11v-6ZM18 22v3l4 4h4l4-4v-3" fill="#151616"/>
-            <path class="metal" d="M20 25h8m-12-8v3m3-3v3m3-3v3M30 18.5h3"/>
-            <path class="hot" d="M24 29v5.5"/>
+            <path d="M19 2v7h10V2M14 2h20M14 5.5h20" fill="#151515"/>
+            <path d="M13 9h22l2 2v4.8H11V11ZM19 16l3 3h4l3-3" fill="#151616"/>
+            <path class="metal" d="M16 11v3m3-3v3m3-3v3M30 12.5h3"/>
+            <path class="hot" d="M24 19v4.5"/>
           </g>
         </svg>
         3D printing
