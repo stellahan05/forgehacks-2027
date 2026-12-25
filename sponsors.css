@@ -9,7 +9,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 6px 20px;
-  margin-bottom: clamp(18px, min(2.15vw, 6.2svh - 24px), 38px);
+  margin-bottom: clamp(14px, min(2.15vw, 6.2svh - 24px), 38px);
 }
 @media (min-width: 961px) {
   .sponsors { padding-top: clamp(58px, min(5.15vw, 13svh - 37px), 86px); }
@@ -368,12 +368,14 @@
 
 /* Move silver and bronze to separate rows when gold splits in two. */
 @media (max-width: 960px) {
+  .sponsors { padding-top: clamp(36px, 13svh - 37px, 48px); }
+  .brand-link::after { top: 6px; right: 6px; width: 9px; height: 9px; }
   .sponsor-roster { grid-template-columns: minmax(0, 1fr); }
-  .title-tier { --height: clamp(104px, min(60px + 15vw, 19.5svh), 178px); }
+  .title-tier { --height: clamp(96px, min(60px + 15vw, 24svh - 42px), 178px); }
   .gold-tier .brand-link:nth-child(even) { border-right: 0; }
-  .gold-tier { --columns: 2; --height: clamp(76px, min(15.5vw, 13.5svh), 118px); }
-  .silver-tier { --height: clamp(71px, min(14vw, 12svh), 100px); }
-  .bronze-tier { --height: clamp(66px, min(13vw, 11svh), 90px); }
+  .gold-tier { --columns: 2; --height: clamp(70px, min(15.5vw, 12.3svh), 118px); }
+  .silver-tier { --height: clamp(66px, min(14vw, 11svh), 100px); }
+  .bronze-tier { --height: clamp(60px, min(13vw, 10svh), 90px); }
   .inkind-tier { --height: clamp(64px, min(9.6vw, 9.4svh), 80px); }
   .inkind-tier .brand-link { padding-inline: max(4%, 50% - 90px); }
   .cognition { font-size: min(12cqi, 33px); }
@@ -388,24 +390,18 @@
 }
 @media (max-width: 760px) {
   .sponsor-contact { font-size: 15px; }
-  .brand-link::after { top: 6px; right: 6px; width: 9px; height: 9px; }
 }
 @media (max-width: 600px) {
-  .bronze-tier { --columns: 2; }
+  .sponsor-heading { margin-bottom: clamp(10px, 5svh - 18px, 18px); }
+  .title-tier { --height: clamp(88px, min(60px + 15vw, 15.5svh), 148px); }
+  .gold-tier { --height: clamp(53px, 9.35svh, 92px); }
+  .silver-tier { --height: clamp(50px, 8.85svh, 85px); }
+  .bronze-tier { --columns: 2; --height: clamp(47px, 8.3svh, 80px); }
   :is(.bronze-tier, .inkind-tier) .brand-link:nth-child(even) { border-right: 0; }
   .bronze-tier .brand-link:last-child { grid-column: 1 / -1; }
   .dream-labs { --size: min(37%, 170px); }
-  .inkind-tier { --columns: 2; --height: clamp(60px, 13vw, 76px); }
+  .inkind-tier { --columns: 2; --height: clamp(44px, 7.75svh, 76px); }
   .inkind-tier .brand-link { padding-inline: max(8%, 50% - 82px); }
-}
-@media (max-width: 600px) and (max-height: 790px) {
-  .sponsors { padding-top: clamp(36px, 13svh - 37px, 48px); }
-  .sponsor-heading { margin-bottom: clamp(10px, 5svh - 18px, 18px); }
-  .title-tier { --height: clamp(88px, 15.5svh, 128px); }
-  .gold-tier { --height: clamp(53px, 9.35svh, 76px); }
-  .silver-tier { --height: clamp(50px, 8.85svh, 71px); }
-  .bronze-tier { --height: clamp(47px, 8.3svh, 66px); }
-  .inkind-tier { --height: clamp(44px, 7.75svh, 60px); }
 }
 @media (max-width: 540px) {
   .sponsor-heading { gap: 0 8px; }
