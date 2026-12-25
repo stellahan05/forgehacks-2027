@@ -1187,6 +1187,12 @@ footer a:is(:hover, :focus-visible) svg {
   color: var(--signal);
 }
 .event-reminder .calendar svg { width: .9em; }
+@media (forced-colors: active) {
+  .event-reminder .calendar svg, footer .keycap svg {
+    forced-color-adjust: auto;
+    color: LinkText;
+  }
+}
 @media (max-width: 700px) {
   #event-dates, .event-reminder p { max-width: 87%; }
   #event-dates { font-size: clamp(20px, 7.15vw, 45px); }
@@ -1275,7 +1281,7 @@ footer a:is(:hover, :focus-visible) svg {
   pointer-events: none;
   user-select: none;
 }
-.word, .tool-slide { position: absolute; height: 100%; top: 0; }
+.word, .tool-slide, .letter-contacts { position: absolute; height: 100%; top: 0; }
 .word { overflow: clip; }
 .word img {
   position: absolute;
@@ -1285,7 +1291,8 @@ footer a:is(:hover, :focus-visible) svg {
 .forge-print { left: 0; width: 49.49054%; }
 .hack-print { left: 50.50946%; width: 39.88355%; }
 .hack-print img { bottom: 0; width: 124.08759%; }
-.tool-slide { right: 0; width: var(--last-width); }
+.tool-slide, .letter-contacts { right: 0; width: var(--last-width); }
+.letter-contacts { display: none; }
 .last-cut { inset: 0; }
 .last-cut img { bottom: 0; right: 0; width: 515.15152%; }
 /* All three crops share one laser position measured from the first F. */
@@ -1307,7 +1314,7 @@ footer a:is(:hover, :focus-visible) svg {
     pointer-events: none;
     mask: var(--wordmark) var(--crop, left top) / var(--ink-width, 100%) 207.91667% no-repeat;
     --beam: min(22cqw, 308px);
-    background: linear-gradient(90deg, transparent, #ff381a 20%, #ff8360 27%, #fff8d5 31%, #ff7a44 37%, #fe341b 46%, #ff3026b0 59%, transparent);
+    background: linear-gradient(90deg, transparent, #ff2c11 17%, #ff662c 23%, #fff3be 31%, #ff8848 38%, #f7361a 53%, transparent);
     background-size: var(--beam) 100%;
     background-repeat: no-repeat;
     background-position: calc(var(--scan) * 100cqw - var(--offset, 0px) - var(--beam) * .31) 0;
@@ -1404,6 +1411,73 @@ footer a:is(:hover, :focus-visible) svg {
   .signature[data-cycle="release"] .gripper { animation: withdraw 360ms 170ms cubic-bezier(.4,0,.18,1) backwards; }
   @keyframes release { from { transform: var(--closed-jaw); } }
   @keyframes withdraw { from { transform: none; } }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  /* The pins travel half as far as the carriage. Match its curves from the
+     first lift to halfway up, and from halfway down until the S seats. */
+  .letter-contacts {
+    display: block;
+    pointer-events: none;
+    filter: drop-shadow(0 .38cqw .72cqw #ff401688);
+    transform-origin: 50% 99%;
+    transform: scaleY(0);
+  }
+  .signature:is([data-cycle="lift"], [data-cycle="ready"]) .letter-contacts { transform: none; }
+  .signature[data-cycle="lift"] .letter-contacts {
+    transition: transform 114ms 336ms cubic-bezier(.54, 0, .71, .5);
+  }
+  .signature[data-cycle="lower"] .letter-contacts {
+    transition: transform 311ms 209ms cubic-bezier(.204, .5, .459, 1);
+  }
+  .tool-slide::before {
+    content: "";
+    position: absolute;
+    inset: -38% -18% 62%;
+    background: radial-gradient(ellipse 47% 36% at 52% 38%, #ff521553, transparent);
+    opacity: 0;
+    transition: opacity 180ms;
+  }
+  .signature:is([data-cycle="lift"], [data-cycle="ready"], [data-cycle="lower"]) .tool-slide::before { opacity: 1; }
+  .signature[data-cycle="lift"] .tool-slide::before { transition-delay: 240ms; }
+  .signature[data-cycle="release"] .tool-slide::after {
+    content: "";
+    position: absolute;
+    inset: 0 -12% -11%;
+    background:
+      radial-gradient(ellipse 44% 1.3% at 50% 89%, #ffea98, #ff4c08bd 46%, transparent),
+      radial-gradient(ellipse 41% 9% at 50% 89%, #ff570e90, transparent);
+    animation: seat-letter 290ms ease-out both;
+  }
+  @keyframes seat-letter {
+    from { transform: scaleX(.62); }
+    to { transform: scaleX(1.15); opacity: 0; }
+  }
+  /* The same beam travels across the ink and the perforated surface beneath it. */
+  .signature { isolation: isolate; }
+  .signature::before, .signature::after {
+    content: "";
+    position: absolute;
+    inset: -32% -6% -24%;
+    z-index: -1;
+    pointer-events: none;
+    background-size: 24cqw 100%;
+    background-position: calc(var(--scan) * 100cqw - 6cqw) 0;
+    background-repeat: no-repeat;
+    opacity: var(--heat, 0);
+    transition: opacity 100ms ease-out;
+  }
+  .signature::before {
+    background-image:
+      radial-gradient(ellipse 48% 13% at 50% 84%, #ff491253, transparent),
+      radial-gradient(ellipse 36% 43% at 50% 56%, #ff330d24, transparent);
+  }
+  .signature::after {
+    background-image:
+      radial-gradient(ellipse 50% 17% at 50% 82%, #ff591490, transparent),
+      radial-gradient(ellipse 40% 40% at 50% 56%, #ff2d0c34, transparent),
+      radial-gradient(ellipse 46% 19% at 50% 25%, #ff3c1350, transparent);
+    mask: radial-gradient(ellipse 50% 36%, black 62%, transparent 87%) center / max(.72cqw, 4.6px) max(.37cqw, 2.75px);
+  }
 }
 @media (max-width: 700px) {
   .signature { margin-top: 8vw; }
