@@ -620,8 +620,9 @@ main {
   }
 }
 .assembly {
-  /* Transfer the controller light to the faceplate before the display wakes. */
+  /* Measure both lights here, before the rear cover switches to --dock. */
   --contact: clamp(0, (var(--seat, 1) - .46) * 6, 1);
+  --ignite: clamp(0, (var(--seat, 1) - .72) / .16, 1);
   /* Occlude the scroll laser at the fold with the board substrate. */
   position: relative;
   z-index: 5;
@@ -673,6 +674,15 @@ main {
 .board-placement .board-lighting { opacity: var(--bank, 0); }
 .board-placement .board-relief { opacity: min(1, 16 * var(--bank, 0)); }
 .assembly:not([data-travelling]) .board-reflection { display: none; }
+/* The reflection follows the front lip along its 160-unit stroke. */
+.bizbot .bench {
+  --open: -160px;
+  --closed: 0px;
+  opacity: var(--power, 0);
+}
+@media (forced-colors: active) {
+  .bizbot .bench { display: none; }
+}
 .bizbot .face {
   --open: -14px;
   --closed: 146px;
@@ -681,7 +691,7 @@ main {
   --open: 26.66px;
   --closed: 53.32px;
 }
-.bizbot :is(.housing, .board, .face, .screws) {
+.bizbot :is(.housing, .board, .bench, .face, .screws) {
   --travel: calc(var(--open) + (var(--closed) - var(--open)) * var(--seat, 0));
   transform: translate(var(--travel), calc(var(--travel) * -0.4 / 0.86));
 }
@@ -714,35 +724,37 @@ main {
   }
 }
 .board-light { opacity: calc(1 - .92 * var(--contact, 0)); }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  /* Keep the rim bright until only a thin strip remains. */
+  .bizbot .gasket {
+    opacity: calc(var(--ignite) * (1 - var(--power, 1) * var(--power, 1)));
+  }
+}
+.bizbot .pilot-core { opacity: var(--contact); }
 .bizbot .pilot {
   opacity: calc(.08 + .92 * var(--contact));
   stroke-width: calc(5px + 2px * (var(--contact) - var(--power, 1)));
-  filter: drop-shadow(0 0 calc(5px * var(--contact)) #ff3226);
 }
-/* Scan the glass once on contact. The eyes light as the beam passes. */
+/* Scan the glass once, then split a single line into two eyes. */
 .bizbot .raster {
   --row: clamp(0, (var(--seat, 0) - .707) * 3.65, 1);
   transform: translateY(calc(230px * var(--row)));
   opacity: calc(1.85 * var(--row) * (1 - var(--row)));
 }
-.bizbot :is(.display-eyes, .display-smile) {
-  color: #fff9ed;
-  filter: drop-shadow(0 0 4px #fff9df5c);
-}
 .bizbot .display-eyes {
-  --boot: var(--power, 1);
+  --boot: clamp(0, (var(--power, 1) - .25) / .75, 1);
   opacity: calc(var(--boot) * 6);
   transform-origin: center;
   transform-box: fill-box;
   transform: scaleY(calc(.12 + .88 * var(--boot) * var(--boot)));
 }
-.bizbot .display-eyes circle {
+.bizbot .display-eyes > g {
   transform-origin: center;
   transform-box: fill-box;
   transform: translateX(calc(var(--inset, 57px) * (1 - var(--boot))))
     scaleX(calc(2.6 - 1.6 * var(--boot)));
 }
-.bizbot .display-eyes circle:last-child { --inset: -57px; }
+.bizbot .display-eyes > g:last-child { --inset: -57px; }
 .bizbot .display-smile {
   opacity: var(--smile, 1);
   stroke-dasharray: var(--smile, 1) 1;
@@ -759,14 +771,14 @@ main {
     animation: bizbot-blink 4.8s linear infinite;
   }
   .assembly .grip-strip { transition: stroke 140ms ease-out; }
-  .assembly[data-powered] .display-eyes circle {
+  .assembly[data-powered] .display-eyes > g {
     transition: scale 160ms ease, translate 160ms ease;
   }
-  .assembly[data-powered][data-expression="happy"] .display-eyes circle { scale: 1.25 .42; }
-  .assembly[data-powered][data-expression="curious"] .display-eyes circle:first-child { scale: .86 1.1; translate: 0 3px; }
-  .assembly[data-powered][data-expression="curious"] .display-eyes circle:last-child { scale: 1.15 1.35; translate: 0 -5px; }
-  .assembly[data-powered][data-expression="surprised"] .display-eyes circle { scale: 1.18 1.45; }
-  .assembly[data-powered][data-expression="wink"] .display-eyes circle:last-child { scale: 1.25 .14; }
+  .assembly[data-powered][data-expression="happy"] .display-eyes > g { scale: 1.25 .42; }
+  .assembly[data-powered][data-expression="curious"] .display-eyes > g:first-child { scale: .86 1.1; translate: 0 3px; }
+  .assembly[data-powered][data-expression="curious"] .display-eyes > g:last-child { scale: 1.15 1.35; translate: 0 -5px; }
+  .assembly[data-powered][data-expression="surprised"] .display-eyes > g { scale: 1.18 1.45; }
+  .assembly[data-powered][data-expression="wink"] .display-eyes > g:last-child { scale: 1.25 .14; }
   .assembly[data-awake] .display-smile { transition: d 160ms ease-out; }
   @keyframes bizbot-blink {
     0%, 35%, 40%, 82%, 87%, 100% { scale: 1; }

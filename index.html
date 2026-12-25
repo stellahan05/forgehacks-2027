@@ -357,14 +357,21 @@
           <stop offset=".96" stop-color="#f9efdb" stop-opacity=".4"/>
           <stop offset="1" stop-color="#fff9ed"/>
         </linearGradient>
-        <linearGradient id="enclosure" x2=".65" y2=".92">
-          <stop stop-color="#464845"/><stop offset=".25" stop-color="#303230"/>
-          <stop offset=".59" stop-color="#181a1a"/><stop offset="1" stop-color="#101112"/>
+        <linearGradient id="enclosure" x2=".68" y2="1">
+          <stop stop-color="#474541"/><stop offset=".32" stop-color="#2b2b29"/>
+          <stop offset=".68" stop-color="#1c1c1b"/><stop offset=".92" stop-color="#101111"/>
+          <stop offset="1" stop-color="#232220"/>
         </linearGradient>
-        <linearGradient id="sleeve" x2=".22" y2="1">
-          <stop stop-color="#393a39"/><stop offset=".3" stop-color="#272828"/>
-          <stop offset=".4" stop-color="#101212"/><stop offset=".63" stop-color="#1e2021"/>
-          <stop offset=".93" stop-color="#0c0e0f"/><stop offset="1" stop-color="#2c2e2d"/>
+        <linearGradient id="sleeve" x2=".12" y2="1">
+          <stop stop-color="#58554f"/><stop offset=".12" stop-color="#3b3a35"/>
+          <stop offset=".265" stop-color="#202120"/><stop offset=".4" stop-color="#0f1010"/>
+          <stop offset=".63" stop-color="#20201f"/><stop offset=".86" stop-color="#101010"/>
+          <stop offset="1" stop-color="#2d2b27"/>
+        </linearGradient>
+        <linearGradient id="gunmetal" x2=".92" y2=".35">
+          <stop stop-color="#151515"/><stop offset=".2" stop-color="#43423e"/>
+          <stop offset=".36" stop-color="#252523"/><stop offset=".82" stop-color="#131413"/>
+          <stop offset="1" stop-color="#3b3a37"/>
         </linearGradient>
         <linearGradient id="lip" x2=".65" y2=".92">
           <stop stop-color="#fff4e2"/><stop offset=".23" stop-color="#ded9cf"/>
@@ -383,17 +390,56 @@
           <stop offset=".43" stop-color="white" stop-opacity=".04"/>
           <stop offset=".5" stop-color="white" stop-opacity="0"/>
         </linearGradient>
-        <pattern id="phosphor" width="5" height="5" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r=".7" fill="#fff6e1" stroke="none"/>
+        <radialGradient id="bench-shadow">
+          <stop offset=".22" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="bench-light">
+          <stop stop-color="#edd9b9"/><stop offset="1" stop-color="#edd9b9" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="bench-heat">
+          <stop stop-color="#ff663b"/><stop offset="1" stop-color="#f5482d" stop-opacity="0"/>
+        </radialGradient>
+        <!-- The grid catches two faint reflections along the lower rim. -->
+        <g id="bench" stroke="none">
+          <ellipse cx="393" cy="447" rx="295" ry="85" transform="rotate(-3 393 447)" fill="url(#bench-light)" opacity=".14"/>
+          <ellipse cx="412" cy="453" rx="190" ry="44" transform="rotate(-4 412 453)" fill="url(#bench-shadow)"/>
+          <ellipse cx="436" cy="474" rx="127" ry="18" transform="rotate(-5 436 474)" fill="url(#bench-shadow)"/>
+          <ellipse cx="354" cy="464" rx="91" ry="38" transform="rotate(17 354 464)" fill="url(#bench-light)" opacity=".085"/>
+          <ellipse cx="455" cy="468" rx="80" ry="19" transform="rotate(-23 455 468)" fill="url(#bench-heat)" opacity=".125"/>
+        </g>
+        <radialGradient id="gasket-light" r=".56">
+          <stop offset=".64" stop-color="#380d08"/><stop offset=".82" stop-color="#e32e0b"/>
+          <stop offset=".9" stop-color="#ff5e28"/><stop offset="1" stop-color="#9d1d10"/>
+        </radialGradient>
+        <filter id="display-glow" filterUnits="userSpaceOnUse" x="-116" y="-47" width="232" height="123" color-interpolation-filters="sRGB">
+          <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#ffedc6" flood-opacity=".58"/>
+        </filter>
+        <radialGradient id="pilot-glow">
+          <stop stop-color="#ff5b36" stop-opacity=".71"/>
+          <stop offset=".4" stop-color="#ff391d" stop-opacity=".19"/>
+          <stop offset="1" stop-color="#ff391d" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="visor" cx=".54" cy=".51" r=".64">
+          <stop stop-color="#0b0c0d"/><stop offset=".67" stop-color="#070809"/>
+          <stop offset=".91" stop-color="#171819"/><stop offset="1" stop-color="#313237"/>
+        </radialGradient>
+        <linearGradient id="canopy" x1=".23" x2=".37" y2="1">
+          <stop stop-color="#fffdf7" stop-opacity="0"/>
+          <stop offset=".68" stop-color="#fffdf7" stop-opacity=".05"/>
+          <stop offset="1" stop-color="#fffdf7" stop-opacity=".155"/>
+        </linearGradient>
+        <pattern id="phosphor" width="4.75" height="4.75" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r=".95" fill="#fff6e1" stroke="none"/>
         </pattern>
         <path id="shell" d="M-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114L100 142Q80 156 48 156H-48Q-80 156-100 142L-140 114Q-164 97-164 62V-62Q-164-97-140-114L-100-142Q-80-156-48-156Z"/>
         <path id="seam" d="M-100-142Q-80-156-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114"/>
+        <path id="eye-bars" d="M-6-12H6M-10-8H10M-11-4H11M-11 0H11M-11 4H11M-10 8H10M-6 12H6" stroke="#fff9ed" stroke-width="3" stroke-linecap="round"/>
         <path id="screen" d="M-138 26L-130-9C-116-78-73-99 0-99S116-78 130-9L138 26Q151 85 84 85H-84Q-151 85-138 26Z"/>
         <clipPath id="lens"><use href="#screen"/></clipPath>
-        <g id="socket" stroke-width="1.4">
-          <circle r="9" fill="#141617"/>
-          <circle r="5.5" fill="#080909"/>
-          <path d="M-4 2Q-4-4 2-4" stroke="#777d7e"/>
+        <g id="socket" stroke-width="1.2">
+          <circle r="9.5" fill="#0d0d0c" stroke="url(#board-copper)"/>
+          <circle r="7.2" fill="url(#sleeve)" stroke="url(#lip)"/>
+          <circle r="4.8" fill="#080807" stroke="#857967"/>
         </g>
         <g id="stud">
           <path d="M-6-9 20-27A11 11 0 0 1 32-9L6 9Z" fill="#232526"/>
@@ -405,12 +451,12 @@
           <path d="m5-12 8 12m-4-14.8 8 12m-4-14.8 8 12m-4-14.8 8 12m-4-14.8 8 12m-4-14.8 8 12" stroke-width="1.3" stroke="#a2a7a6"/>
         </g>
         <g id="bolt">
-          <path d="m-8-11 9-6.3a13.6 13.6 0 0 1 16 22L8 11Z" fill="url(#sleeve)"/>
+          <path d="m-8-11 9-6.3a13.6 13.6 0 0 1 16 22L8 11Z" fill="url(#sleeve)" stroke="url(#lip)" stroke-width="1.4"/>
           <circle r="13.6" fill="url(#sleeve)" stroke="url(#lip)" stroke-width="1.65"/>
           <circle r="11.45" stroke="url(#lip)" stroke-width="2.65" stroke-dasharray=".61 .85"/>
-          <circle r="8.6" stroke-width=".8" opacity=".66"/>
+          <circle r="8.6" stroke-width=".8" fill="url(#gunmetal)" opacity=".8"/>
           <g class="drive">
-            <path d="M0-7 6-3.5V3.5L0 7-6 3.5V-3.5Z"/>
+            <path d="M0-7 6-3.5V3.5L0 7-6 3.5V-3.5Z" fill="#090908" stroke-width="1.2" stroke="url(#lip)"/>
             <path d="M0-9V-12" stroke="#ff5543" stroke-width="3"/>
           </g>
         </g>
@@ -422,14 +468,22 @@
           <rect x="-6" y="-45" width="12" height="90" rx="6" fill="#090a0a"/>
           <path d="M-2 43V-35Q-2-42 4-41"/>
         </g>
-        <g id="aerial">
+        <path id="slots" d="M-6-36H6M-10-28H10M-10-20H10M-10-12H10M-10-4H10M-10 4H10M-10 12H10M-10 20H10M-10 28H10M-6 36H6"/>
+        <g id="grille" stroke-linecap="round">
+          <use href="#slots" y=".95" stroke="#a49781" stroke-width="4.8"/>
+          <use href="#slots" stroke="#070706" stroke-width="5"/>
+          <use href="#slots" stroke-width="2.4"/>
+        </g>
+        <g id="aerial" stroke="url(#lip)" stroke-width="1.8">
           <path d="M-10-65V-149Q-10-156-5-160L4-166Q19-174 19-159V-69Z" fill="#242728"/>
-          <rect x="-10" y="-159" width="20" height="103" rx="10" fill="url(#sleeve)"/>
-          <path d="M-6-146H6" stroke="#bbb8ae" stroke-width="15" stroke-dasharray="1 2" opacity=".56"/>
+          <rect x="-10" y="-159" width="20" height="103" rx="10" fill="url(#gunmetal)"/>
+          <path d="M-6-146H6" stroke="#e7d6bf" stroke-width="15" stroke-dasharray="1 2" opacity=".52"/>
           <path d="M-9-132H9L19-139M-9-125H9L19-132" stroke="#858a8a" stroke-width="1.3"/>
-          <path d="M-9-91H9L19-98" stroke="var(--signal)" stroke-width="4"/>
+          <path d="M-9-91H9L19-98" stroke="#410e0a" stroke-width="6"/>
+          <path class="pilot-core" d="M-9-91H9L19-98" stroke="#ff4328" stroke-width="3.5"/>
         </g>
       </defs>
+      <use class="bench" href="#bench" pointer-events="none"/>
       <g class="guides">
         <g stroke="#acb1b1" stroke-width="1.1" opacity=".5">
           <path stroke-dasharray="17 6 3 6" d="M0 463.6 760 110.1"/>
@@ -438,10 +492,10 @@
         </g>
       </g>
       <g class="housing">
-        <g transform="matrix(.86 .3 0 1 566 200.35)">
-          <path fill="url(#sleeve)" stroke="#bebbb4" transform="translate(46 -32.2)" d="M-186-81.8-100-142Q-80-156-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114L54 174.2Z"/>
+        <g transform="matrix(.86 .3 0 1 566 200.35)" stroke="url(#lip)" stroke-width="1.5">
+          <path fill="url(#sleeve)" transform="translate(46 -32.2)" d="M-186-81.8-100-142Q-80-156-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114L54 174.2Z"/>
           <use href="#seam" transform="translate(35 -24.5)" stroke="#8e9292" stroke-width="1.2"/>
-          <path d="M-48-156l46-32.2M48-156l46-32.2M164-62l46-32.2M164 62l46-32.2" stroke="#a6a9a9" stroke-width="1.2"/>
+          <path d="M-48-156l46-32.2M48-156l46-32.2M164-62l46-32.2M164 62l46-32.2" stroke="#88847d" stroke-width="1.2"/>
           <use href="#shell" fill="#181a1a"/>
           <use href="#shell" transform="scale(.947)" fill="#0e1011"/>
           <use href="#shell" transform="scale(.9)" stroke="#73797a" stroke-width="1.1"/>
@@ -450,7 +504,15 @@
           <use href="#vent" x="77"/><use href="#vent" x="98"/><use href="#vent" x="119"/>
           <g transform="translate(182 0) skewY(-35)">
             <rect x="-10" y="-24" width="20" height="48" rx="9" fill="#080909"/>
-            <path d="M0-13V13" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M0-13V13" stroke="#cec5b6" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+          <!-- The front bevel covers the three light strips as the case closes. -->
+          <g class="gasket" pointer-events="none" opacity="0">
+            <use href="#shell" fill="url(#gasket-light)" stroke="#ff3520" stroke-width="2"/>
+            <use href="#shell" transform="scale(.952)" stroke="#ff7040" stroke-width="7" filter="url(#pulse-light)"/>
+            <use href="#shell" transform="scale(.982)" stroke="#ffb36c" stroke-width="1.5"/>
+            <use href="#shell" transform="scale(.952)" stroke="#ffedb7" stroke-width="1.5"/>
+            <use href="#shell" transform="scale(.922)" stroke="#ff8c4f" stroke-width="1.5"/>
           </g>
           <use href="#stud" x="-136" y="-97.8"/><use href="#stud" x="84" y="-97.8"/>
           <use href="#stud" x="-136" y="134.2"/><use href="#stud" x="84" y="134.2"/>
@@ -490,47 +552,59 @@
         <path d="M40 418h63.4l28 60H40ZM230 484h62.6l28 60H230Z" />
       </clipPath>
       <g class="face">
-        <g transform="matrix(.86 .3 0 1 212 365)">
+        <g transform="matrix(.86 .3 0 1 212 365)" stroke="url(#lip)" stroke-width="1.6">
           <!-- Far receiver and antenna -->
           <use href="#aerial" x="-184"/>
-          <path d="M-202-61l27-19q7-5 18-5h32V48l-28 20h-31q-25 0-25-24v-88q0-11 7-17Z" fill="#252828"/>
-          <rect x="-209" y="-68" width="57" height="136" rx="21" fill="#141617"/>
-          <path d="M-197-65V65" stroke="#8e9595" stroke-width="1.3"/>
+          <path d="M-202-61l27-19q7-5 18-5h32V48l-28 20h-31q-25 0-25-24v-88q0-11 7-17Z" fill="url(#sleeve)"/>
+          <rect x="-209" y="-68" width="57" height="136" rx="21" fill="url(#enclosure)"/>
+          <path d="M-170-67V67" stroke="#8e887e" stroke-width="1.1"/>
           <!-- Machined case and front bevel -->
-          <path fill="url(#sleeve)" stroke="#bebbb4" transform="translate(32 -22.4)" d="M-172-91.6-100-142Q-80-156-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114L68 164.4Z"/>
+          <path fill="url(#sleeve)" transform="translate(32 -22.4)" d="M-172-91.6-100-142Q-80-156-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114L68 164.4Z"/>
+          <g class="gasket" pointer-events="none" opacity="0">
+            <use href="#seam" transform="translate(31 -21.7)" stroke="#ff965b" stroke-width="1.5" filter="url(#pulse-light)"/>
+          </g>
           <use href="#seam" transform="translate(9 -6.3)" stroke="#929797" stroke-width="1.1"/>
-          <path d="M-48-156l32-22.4M48-156l32-22.4M140-114l32-22.4M140 114l32-22.4" stroke="#9ba09e" stroke-width="1.3"/>
-          <path d="M-14-166h48m-42-5h48" stroke="#7c8283" stroke-width="1.4"/>
-          <use href="#shell" fill="url(#enclosure)" stroke="url(#lip)" stroke-width="2.65"/>
-          <use href="#shell" transform="scale(.964)" stroke="#878d8c" stroke-width="1.1"/>
-          <use href="#screen" transform="scale(1.05 1.07)" fill="#080809" stroke="url(#lip)" stroke-width="3.15"/>
-          <use href="#screen" fill="url(#glass)" stroke="#ced3d9" stroke-width="1.6"/>
-          <use href="#screen" transform="scale(.964 .95)" stroke="#8f887e" stroke-width="1.1"/>
+          <path d="M-48-156l32-22.4M48-156l32-22.4M140-114l32-22.4M140 114l32-22.4" stroke="#90877b" stroke-width="1.3"/>
+          <path d="M-14-166h48m-42-5h48" stroke="#aba59a" stroke-width="1.2"/>
+          <use href="#shell" fill="url(#enclosure)" stroke="url(#lip)" stroke-width="2.15"/>
+          <use href="#shell" transform="scale(.987)" stroke="#070807" stroke-width="1.8"/>
+          <use href="#shell" transform="scale(.966)" stroke="#787168" stroke-width=".8"/>
+          <use href="#screen" transform="scale(1.055 1.079)" fill="#070707" stroke="url(#lip)" stroke-width="2.8"/>
+          <use href="#screen" transform="scale(1.027 1.041)" fill="url(#gunmetal)" stroke="#5c5348" stroke-width="1.4"/>
+          <use href="#screen" fill="url(#visor)" stroke="url(#lip)" stroke-width="1.75"/>
           <g class="lens" clip-path="url(#lens)" stroke="none">
-            <use href="#screen" fill="url(#phosphor)" opacity=".15"/>
-            <rect class="glint" x="-196" y="-136" width="370" height="273" fill="url(#reflection)"/>
+            <!-- Drawing the outline animates opacity, so dim the dot fill itself. -->
+            <use href="#screen" fill="url(#phosphor)" fill-opacity=".085"/>
             <rect class="raster" x="-145" y="-138" width="290" height="36" fill="url(#afterglow)"/>
+            <g filter="url(#display-glow)">
+              <g class="display-eyes">
+                <g><use href="#eye-bars" x="-57"/></g>
+                <g><use href="#eye-bars" x="57"/></g>
+              </g>
+              <path class="display-smile" pathLength="1" d="M-20 28Q0 52 20 28" stroke="#fff9ed" stroke-width="6.5" stroke-linecap="round"/>
+            </g>
+            <path class="glint" d="M-178 9Q-50-47 178-67V-136H-178Z" fill="url(#canopy)"/>
           </g>
-          <!-- BizBot's display -->
-          <g class="display-eyes" stroke="none" fill="currentColor">
-            <circle cx="-57" cy="0" r="11"/><circle cx="57" cy="0" r="11"/>
-          </g>
-          <path class="display-smile" pathLength="1" d="M-17 31Q0 50 17 31" stroke-width="6" stroke-linecap="round"/>
-          <rect x="-18" y="-135" width="36" height="12" rx="2" stroke="url(#lip)" stroke-width="1.2" fill="#090909"/>
-          <path class="pilot" d="M-12-129H12" stroke="#ff4839" stroke-width="5"/>
-          <path d="M-32 131H32" stroke="#090909" stroke-width="8.5" stroke-linecap="round"/>
-          <path d="M-27 131H27" stroke="#bcb1a2" stroke-width="4.8" stroke-dasharray="1.2 3.2"/>
-          <path d="M-153 54V27M153 54V27" stroke="#aca89d" stroke-width="7" stroke-dasharray="1.4 4"/>
+          <use href="#screen" transform="scale(.97 .965)" stroke="#bcae99" stroke-opacity=".44" stroke-width=".96"/>
+          <rect x="-20" y="-136" width="40" height="14" rx="3.5" fill="#101010" stroke-width="1.25"/>
+          <rect x="-16" y="-133" width="32" height="8" rx="1.5" stroke="#47352a" stroke-width="1" fill="#200e0c"/>
+          <ellipse class="pilot-core" cy="-129" rx="29" ry="13" fill="url(#pilot-glow)" stroke="none"/>
+          <path class="pilot" d="M-13-129H13" stroke="#ff3e25" stroke-width="5"/>
+          <path class="pilot-core" d="M-12-130.5H12" stroke="#ffdeb6" stroke-width="1"/>
+          <rect x="-28" y="124" width="56" height="12" rx="6" fill="#080807" stroke="url(#board-bevel)" stroke-width="1.1"/>
+          <path d="M-21 130H21" stroke="url(#board-copper)" stroke-width="5" stroke-dasharray="2 3"/>
           <use href="#socket-pair"/>
           <use href="#socket-pair" transform="scale(1 -1)"/>
           <!-- Near receiver -->
           <use href="#aerial" x="188"/>
-          <path d="M164-65l27-19q7-5 17-5h10q21 0 21 21v93q0 15-9 21l-26 18-35 1Z" fill="#252829"/>
-          <path d="M163-66h28q20 0 20 21v92q0 20-20 20h-28Z" fill="#141617"/>
-          <path d="M174-66V67M202-63l29-20M211-44l28-20M211 43l28-20" stroke-width="1.4" stroke="#999e9d"/>
-          <path d="M220-35v49m6-53v49m6-53V6" stroke="#b4b8b6" stroke-width="2"/>
-          <path class="grip-strip" stroke="#898580" stroke-width="1.45" stroke-dasharray="1.9 2.3"
-            d="M195-38v74m4-74v74m-8-74v74m-4-74v74m-4-74v74m-4-74v74m-4-74v74M-195-42v84m4-84v84m-8-84v84m12-84v84m4-84v84"/>
+          <path d="M164-65l27-19q7-5 17-5h10q21 0 21 21v93q0 15-9 21l-26 18-35 1Z" fill="url(#sleeve)"/>
+          <path d="M163-66h28q20 0 20 21v92q0 20-20 20h-28Z" fill="url(#enclosure)"/>
+          <path d="M170-66V67M202-63l29-20M211-44l28-20M211 43l28-20" stroke-width="1.4" stroke="#999e9d"/>
+          <path d="M220-35v49m6-53v49m6-53V6" stroke="#827967" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M219-35v49m6-53v49m6-53V6" stroke="#070707" stroke-width="2.5" stroke-linecap="round"/>
+          <g class="grip-strip" stroke="#39352f">
+            <use href="#grille" x="-189"/><use href="#grille" x="190"/>
+          </g>
         </g>
         <g clip-path="url(#bizbot-sockets)">
           <g class="screws">
