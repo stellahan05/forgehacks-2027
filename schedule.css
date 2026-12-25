@@ -320,8 +320,6 @@
   .date-glyphs { filter: drop-shadow(0 1px #000b) drop-shadow(0 -1px #f9f1e632); }
 }
 .event-time {
-  position: relative;
-  justify-self: start;
   font: 400 clamp(13px, 1.15vw, 18px)/1.35 var(--mono);
   letter-spacing: -.018em;
   text-transform: uppercase;
@@ -354,7 +352,9 @@
 .schedule-day li + li {
   border-top: 1px solid var(--rule);
 }
-.schedule-day .milestone .event-time {
+.schedule-day .milestone .event-time,
+.schedule-day [data-probing],
+.schedule-day [data-probing] .event-time {
   color: var(--accent);
 }
 .milestone .event-title {
@@ -370,24 +370,14 @@
   background: var(--accent);
   transform: translate(-50%, -50%);
 }
-/* The pencil follows the selected time, even when the event wraps. */
-.schedule-day [data-probing] .event-time { color: var(--paper); }
 @media (scripting: none) {
   .schedule-day li:target { outline: 1px solid var(--accent); outline-offset: 2px; }
 }
 @media (forced-colors: none) {
-  .schedule-day [data-probing]::after { display: none; }
   .schedule-day li:focus-visible { outline: none; }
   .schedule-day li:focus-visible .event-title {
     text-decoration: underline var(--accent) 2px;
     text-underline-offset: .21em;
-  }
-  .schedule-day [data-probing] .event-time::after {
-    content: "";
-    position: absolute;
-    inset: -.45em -.54em -.5em -.67em;
-    background: url("type/circle.svg") center / 100% 100% no-repeat;
-    pointer-events: none;
   }
 }
 @media (min-width: 901px) and (max-width: 980px) {
