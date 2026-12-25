@@ -98,10 +98,12 @@ svg {
   .mlh-corner { position: fixed; }
   .mlh-corner ~ main #faq { padding-right: max(var(--gutter), 96px); }
 }
-/* The five bundles leave the title and meet the board on the same plane. */
+/* The opening is a two-ink print. The drafting grid begins below it. */
 .hero {
   color-scheme: dark;
-  --print: #eeede8;
+  --print: #eeeade;
+  background: linear-gradient(#131311 82%, transparent 100%);
+  isolation: isolate;
   --line: rgb(244 245 240 / 33%);
   --span: min(88vw, 160svh, 1720px);
   --gutter: calc((100% - var(--span)) / 2);
@@ -120,6 +122,19 @@ svg {
   padding: var(--headroom) var(--gutter) 84px;
   font-family: var(--mono);
   color: var(--print);
+}
+.hero .intro { z-index: 1; }
+@media (forced-colors: none) {
+  .hero::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: 0;
+    z-index: 1;
+    background: url("type/grain.svg");
+    opacity: .048;
+    mask-image: linear-gradient(black 82%, transparent);
+  }
 }
 .credits {
   position: absolute;
@@ -179,7 +194,7 @@ svg {
   align-self: end;
   margin: 0;
   font: 450 clamp(16px, var(--span) * .0202, 31px)/1.14 var(--sans);
-  letter-spacing: -.025em;
+  letter-spacing: -.018em;
 }
 .meta {
   display: flex;
@@ -194,7 +209,7 @@ svg {
   flex: none;
   width: .46em;
   height: .46em;
-  background: var(--signal);
+  background: #ff5035;
 }
 .intro .cta {
   --spacing: clamp(14px, var(--span) * .016, 24px);
@@ -217,20 +232,13 @@ svg {
   color: var(--paper);
 }
 .scroll svg { width: 42px; height: 42px; overflow: visible; }
-.scroll-echo { color: var(--signal); opacity: .65; }
-.scroll-arrow { filter: drop-shadow(0 0 5px #ff492c80); }
 .scroll:is(:hover, :focus-visible) { color: #ff7855; }
 @media (prefers-reduced-motion: no-preference) {
   .scroll-arrow { animation: invite-scroll 1.85s ease-in-out 2; }
-  .scroll-echo { animation: scroll-echo 1.85s ease-in-out 2; }
-  .scroll:is(:hover, :focus-visible) :is(.scroll-arrow, .scroll-echo) { animation-duration: .8s; }
+  .scroll:is(:hover, :focus-visible) .scroll-arrow { animation-duration: .8s; }
   @keyframes invite-scroll {
     0%, 100% { transform: translateY(-2px); }
     50% { transform: translateY(6px); }
-  }
-  @keyframes scroll-echo {
-    0%, 100% { opacity: .2; transform: translateY(-5px); }
-    50% { opacity: .85; transform: translateY(4px); }
   }
 }
 .hero::after {
@@ -262,6 +270,13 @@ svg {
   .intro .cta { min-height: 44px; }
   .scroll { left: var(--gutter); bottom: 5px; }
   .hero::after { left: calc(var(--gutter) + 72px); bottom: 27px; }
+}
+@media (min-width: 940px) and (min-height: 536px) and (orientation: landscape) {
+  .hero {
+    grid-template-columns: 59% minmax(0, 1fr);
+    --title-height: min(56svh, var(--span) * .405);
+    row-gap: clamp(26px, 4.9svh, 65px);
+  }
 }
 /* Keep the calendar on the same side as the date when the assembly
    needs a clear path through the right half of a short screen. */
@@ -362,11 +377,6 @@ svg {
     margin-top: 8px;
     min-height: clamp(46px, var(--span) * .08, 98px);
     font-size: max(16px, var(--span) * .026);
-  }
-  .hero .hero-pcb, .hero .replay {
-    --board-size: min(116cqh, 115cqw);
-    top: 50%;
-    left: calc(100% - var(--board-size) * 145 / 336);
   }
 }
 @media (max-width: 319px) {
@@ -671,9 +681,11 @@ main {
   --open: 0px;
   --closed: -66px;
 }
+/* As the fingers let go, the chip picks up the board underneath it. */
+.board-placement :is(.inlet, .board-current) { opacity: var(--mount, 1); }
 /* Stop painting the copper behind the closed faceplate. */
 .assembly[data-powered] .board { visibility: hidden; }
-.board-placement .board-lighting { opacity: var(--bank, 0); }
+.board-placement .board-lighting { opacity: calc(var(--bank, 0) * var(--mount, 1)); }
 .board-placement .board-relief { opacity: min(1, 16 * var(--bank, 0)); }
 .assembly:not([data-travelling]) .board-reflection { display: none; }
 /* The reflection follows the front lip along its 160-unit stroke. */
@@ -725,7 +737,6 @@ main {
     to { stroke-dashoffset: calc(-144px - var(--tip, 0px)); }
   }
 }
-.board-light { opacity: calc(1 - .92 * var(--contact, 0)); }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   /* Keep the rim bright until only a thin strip remains. */
   .bizbot .gasket {
@@ -1574,7 +1585,7 @@ footer a:is(:hover, :focus-visible) svg {
 .nav-home:is(:hover, :active, :focus-visible) { color: #ff674a; }
 @media (prefers-reduced-motion: no-preference) {
   .nav-links a::after { transition: transform 150ms ease-out; }
-  .nav-bar { transition: background-color 150ms, box-shadow 150ms; }
+  .nav-bar { transition: box-shadow 150ms; }
   .nav-links { transition: margin-left 220ms ease-out; }
 }
 @media (forced-colors: active) {
@@ -1617,8 +1628,16 @@ footer a:is(:hover, :focus-visible) svg {
   .hero { --headroom: calc(var(--nav-start) + var(--nav-height) + clamp(10px, 1.6svh, 21px)); }
 }
 @media (min-width: 480px) and (max-width: 594px) and (orientation: landscape) {
-  :root { --nav-start: 57px; }
-  .hero { --headroom: 118px; }
+  :root { --nav-start: 3px; --nav-height: 44px; }
+  .hero { --headroom: 62px; }
+  .credits { gap: 10px; font-size: clamp(7px, 1.41vw, 8px); }
+  .credits a + a { padding-left: 10px; }
+  .credits .logo { width: min(17vw, 98px); }
+  .site-nav:not([data-docked]) .nav-links {
+    width: min(44vw, 245px);
+    margin: 0 50px 0 auto;
+    font-size: clamp(12px, 2.36vw, 14px);
+  }
 }
 @media (max-width: 340px) {
   .site-nav .nav-links { font-size: 13px; }

@@ -5,7 +5,7 @@ Run `python3 -m http.server 8000 --bind 127.0.0.1` in this folder and open [loca
 For an offline preview, open `index.html`. Use localhost to test downloads. Some browsers display the calendar as plain text when opening files directly.
 
 - Edit the event, schedule, FAQ and sponsor links in `index.html`. Keep the dates in `ForgeHacks-2027.ics` in sync. Its all-day end date is the day after the event.
-- The opening and BizBot share the `#controller` drawing in `index.html`. The F, contacts and traces sit over textures in `controller/`. The opening uses `engraving.js` and `engraving.css`.
+- The hand and BizBot share the `#processor-face` drawing in `index.html`. The hand and the coastal print are in `controller/`. The opening uses `engraving.js` and `engraving.css`.
 - `main.js` drives the page interactions. `laser.js` and `laser.css` draw the scroll path. Layout lives in `style.css`, with separate styles for sponsors, the schedule and print.
 
 For parallel work, start a branch from the latest `main` and open a pull request with desktop and mobile screenshots for visual changes.

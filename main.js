@@ -273,7 +273,6 @@ function watchDividers() {
   const plate = bot?.querySelector(".board-placement");
   const reflection = bot?.querySelector("#tilt-light");
   const edgeLight = bot?.querySelector("#flight-edge");
-  const glow = plate?.querySelector(".edge-glow");
   const edge = plate?.querySelector(".cut-edge");
   const laminate = plate?.querySelector(".laminate");
   const die = plate?.querySelector(".raised-die");
@@ -287,9 +286,9 @@ function watchDividers() {
     if (plate.getAttribute("transform") === seated) return;
     plate.setAttribute("transform", seated);
     plate.style.removeProperty("--bank");
+    plate.style.removeProperty("--mount");
     for (const layer of [edge, laminate, die]) layer.removeAttribute("transform");
     edgeLight.removeAttribute("gradientTransform");
-    glow.removeAttribute("cy");
     reflection.setAttribute("gradientTransform", restingLight);
   }
 
@@ -304,8 +303,7 @@ function watchDividers() {
     return t * t * (3 - 2 * t);
   }
 
-  // The replay button is the top-down registration mark. Its drawing and
-  // BizBot's middle layer both reference #controller. As soon as we scroll,
+  // The hand and BizBot share the same #processor-face. As soon as we scroll,
   // render only the middle layer so the shell can pass behind it and the face
   // can pass in front. All distances come from layout, never elapsed time.
   function placeBoard(bounds) {
@@ -407,8 +405,8 @@ function watchDividers() {
       // Both reflections retrace their path on a reverse scroll.
       const sweep = t - .5;
       plate.style.setProperty("--bank", bank.toFixed(4));
+      plate.style.setProperty("--mount", ease((t - .05) / .26).toFixed(4));
       edgeLight.setAttribute("gradientTransform", `translate(0 ${310 * sweep})`);
-      glow.setAttribute("cy", 156 * sweep);
       reflection.setAttribute("gradientTransform", `translate(${410 * sweep}) skewX(-32)`);
     } else {
       resetProjection();
