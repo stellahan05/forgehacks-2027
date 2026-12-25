@@ -128,8 +128,8 @@ html[data-xray] {
   --accent: var(--signal);
   --selection: #1b94d735;
 }
-[data-xray] .clock-step::before { background-image: none; }
-[data-xray] .clock-step::after,
+[data-xray] :is(.clock-step, footer .keycap)::before { background-image: none; }
+[data-xray] :is(.clock-step, footer .keycap)::after,
 [data-xray] #faq summary::before, [data-xray] #faq [open] summary::before {
   background: #0b2942;
   box-shadow: inset 0 0 0 1px var(--xray-line);
