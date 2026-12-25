@@ -1,17 +1,18 @@
 (() => {
   const root = document.documentElement;
   const main = document.querySelector('main');
-  if (!main) return;
+  const toggle = document.querySelector('.inspect');
+  if (!main || !toggle) return;
   const namespace = 'http://www.w3.org/2000/svg';
   const layer = document.createElementNS(namespace, 'svg');
   layer.classList.add('xray-network');
   layer.setAttribute('aria-hidden', 'true');
   document.body.append(layer);
 
-  const readout = document.createElement('div');
+  const readout = document.createElement('button');
+  readout.type = 'button';
   readout.className = 'xray-readout';
-  readout.setAttribute('aria-hidden', 'true');
-  readout.innerHTML = '<i></i>X-RAY / ACTIVE <span>RELEASE SPACE TO EXIT</span>';
+  readout.hidden = true;
   document.body.append(readout);
 
   // A shaped outline from each image's own pixels preserves the original logo.
@@ -32,9 +33,11 @@
       <feColorMatrix type="matrix" values="0 0 0 0 .44  0 0 0 0 .88  0 0 0 0 1  .32 .52 .26 0 0"/>
     </filter>
     <filter id="xray-luminance" color-interpolation-filters="sRGB">
-      <feColorMatrix type="matrix" values="0 0 0 0 .72  0 0 0 0 .86  0 0 0 0 .88  .33 .34 .33 0 0" result="ink"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .69  0 0 0 0 .95  0 0 0 0 1  .65 .63 0 0 0" result="ink"/>
       <feMorphology in="ink" operator="erode" radius="1" result="interior"/>
-      <feComposite in="ink" in2="interior" operator="out"/>
+      <feComposite in="ink" in2="interior" operator="out" result="edge"/>
+      <feComponentTransfer in="ink" result="base"><feFuncA type="linear" slope=".32"/></feComponentTransfer>
+      <feMerge><feMergeNode in="base"/><feMergeNode in="edge"/></feMerge>
     </filter>
   </defs>`;
   document.body.append(filters);
@@ -57,7 +60,7 @@
     if (!active) return;
     const width = root.clientWidth;
     const scroll = window.scrollY;
-    const height = Math.ceil((footer || main).getBoundingClientRect().bottom + scroll);
+    const height = round((footer || main).getBoundingClientRect().bottom + scroll);
     layer.setAttribute('viewBox', `0 0 ${width} ${height}`);
     layer.style.width = `${width}px`;
     layer.style.height = `${height}px`;
@@ -77,7 +80,7 @@
       pad(x, top); pad(width - x, top);
       pad(x, end); pad(width - x, end);
     }
-    const names = ['BOOT / HERO', 'ASSEMBLY / ABOUT', 'PARTNERS / SPONSORS', 'CLOCK / SCHEDULE', 'HELP / FAQ', 'OUTPUT / EVENT'];
+    const names = ['PRINT', 'ASSEMBLY', 'PARTNERS', 'CLOCK', 'FAQ', 'OUTPUT'];
     sections.forEach((section, index) => {
       const box = section.getBoundingClientRect();
       const y = round(box.top + scroll);
@@ -101,16 +104,19 @@
       pad(leftNode, seam); pad(rightNode, seam);
       junction(rail, seam + 14); junction(lastX, seam + 14);
       const labelY = index === 0 ? seam - 8 : seam + 18;
-      text(leftNode + 8, labelY, `0${index + 1}  ${names[index] || section.id.toUpperCase()}`, { class: 'signal-label' });
-      if (width > 500) text(rightNode - 8, labelY, `${round(box.width)} × ${round(box.height)} PX`, { 'text-anchor': 'end' });
+      const labelX = index === 0 ? section.querySelector('.scroll').getBoundingClientRect().right + 12 : leftNode + 8;
+      text(labelX, labelY, `0${index + 1} / ${names[index]}`, { class: 'signal-label' });
+      if (!mobile) text(rightNode - 8, labelY, `${round(box.width)} × ${round(box.height)} PX`, { 'text-anchor': 'end' });
       if (!headingBox) return;
       const headingTop = round(headingBox.top + scroll);
       const left = Math.max(inner, headingBox.left);
       const right = Math.min(width - inner, headingBox.right);
-      if (right - left < 70 || headingTop < y + 30) return;
-      const lineY = headingTop - 7;
+      if (right - left < 70 || headingTop < y + 52) return;
+      const lineY = headingTop - 14;
       path(`M${left} ${lineY + 4}v-8 M${left} ${lineY}H${right} M${right} ${lineY + 4}v-8`, 'dimension');
-      if (!mobile) text((left + right) / 2, lineY - 4, `${round(right - left)} PX`, { 'text-anchor': 'middle' });
+      if (!mobile && (index === 0 || lineY > seam + 42)) {
+        text((left + right) / 2, lineY - 4, `${round(right - left)} PX`, { 'text-anchor': 'middle' });
+      }
     });
     // Sponsor packages connect to the same backbone, with one numbered
     // component and its rendered dimensions on each real grid cell.
@@ -123,8 +129,8 @@
       const left = round(box.left);
       const right = round(box.right);
       const annotation = `U${String(index + 1).padStart(2, '0')}`;
-      text(left + 17, y + 24, annotation, { class: 'signal-label' });
-      if (!mobile && box.height > 100) text(right - 17, y + 24, `${round(box.width)}×${round(box.height)}`, { 'text-anchor': 'end' });
+      text(left + 14, y + 13, annotation, { class: 'signal-label' });
+      if (!mobile && box.height > 100) text(right - 14, y + 13, `${round(box.width)}×${round(box.height)}`, { 'text-anchor': 'end' });
       const row = rows.get(center) || { left, right };
       row.left = Math.min(row.left, left);
       row.right = Math.max(row.right, right);
@@ -141,31 +147,63 @@
   function queueMeasure() {
     if (active && !frame) frame = requestAnimationFrame(measure);
   }
-  function enter() {
-    if (active) return;
-    active = true;
-    root.setAttribute('data-xray', '');
-    measure();
-  }
-  function exit() {
-    if (!active) return;
-    active = false;
-    root.removeAttribute('data-xray');
-    cancelAnimationFrame(frame);
-    frame = 0;
-    layer.replaceChildren();
+  // The in-place switch becomes a fixed exit only after leaving the screen.
+  new IntersectionObserver(([entry]) => {
+    readout.hidden = entry.isIntersecting;
+  }).observe(toggle);
+  let transition;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function paint() {
+    if (active) {
+      root.setAttribute('data-xray', '');
+      readout.textContent = active === 'held' ? 'Release Space to exit' : 'Exit X-ray';
+      measure();
+    } else {
+      root.removeAttribute('data-xray');
+      cancelAnimationFrame(frame);
+      frame = 0;
+      layer.replaceChildren();
+    }
   }
 
+  function display(next, animate = false) {
+    if (next === active) return;
+    transition?.skipTransition();
+    active = next;
+    toggle.setAttribute('aria-pressed', String(Boolean(active)));
+    if (!animate || reduced.matches || !document.startViewTransition) return paint();
+    root.classList.add('scanning');
+    const wipe = document.startViewTransition(paint);
+    transition = wipe;
+    wipe.finished.then(() => {
+      if (transition === wipe) {
+        root.classList.remove('scanning');
+        transition = null;
+      }
+    });
+  }
+
+  function scan() {
+    display(active ? false : 'on', true);
+  }
+  function release() {
+    if (active === 'held') display(false);
+  }
+  toggle.hidden = false;
+  toggle.addEventListener('click', scan);
+  readout.addEventListener('click', scan);
   window.addEventListener('keydown', event => {
+    if (event.key === 'Escape') display(false);
     if (event.code !== 'Space' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.target instanceof Element && event.target.closest('input, textarea, select, button, summary, [contenteditable]:not([contenteditable="false"])')) return;
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented || active === 'on' || transition) return;
     event.preventDefault();
-    enter();
+    if (!active && !event.repeat) display('held');
   });
-  window.addEventListener('keyup', event => { if (event.code === 'Space') exit(); });
-  window.addEventListener('blur', exit);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) exit(); });
+  window.addEventListener('keyup', event => { if (event.code === 'Space') release(); });
+  window.addEventListener('blur', release);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
   window.addEventListener('resize', queueMeasure, { passive: true });
   const observer = new ResizeObserver(queueMeasure);
   observer.observe(main);

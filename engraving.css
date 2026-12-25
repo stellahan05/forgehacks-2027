@@ -1,10 +1,17 @@
+.board-stage {
+  grid-area: board;
+  position: relative;
+  container-type: size;
+}
 .hero-pcb,
 .replay {
   position: absolute;
+  /* Match the 290 × 272 perimeter inside the 336 × 316 viewBox to the print. */
+  --board-size: calc(var(--title-height) * 336 / 272);
   width: var(--board-size);
   aspect-ratio: 336 / 316;
-  top: var(--midline);
-  left: calc(50% + var(--board-x));
+  top: 50%;
+  left: calc(100% - var(--board-size) * 145 / 336);
   transform: translate(-50%, -50%);
   display: block;
   color: #dbd5ca;
@@ -66,23 +73,14 @@
     width: round(100%, 1px);
     height: round(100%, 1px);
   }
-  .drawing {
-    left: round(var(--gutter), 1px);
-    top: round(var(--title-top, calc(var(--midline) - var(--title-height) * .5)), 1px);
-  }
-  @media (max-height: 540px) and ((max-width: 479px) or (orientation: portrait)) {
-    .drawing {
-      left: round(50%, 1px);
-      transform: translateX(round(-50%, 1px));
-    }
-  }
 }
 .hero[data-etching] .drawing img {
   opacity: 0;
 }
 /* Keep the layout measurable for the scroll laser, but hide links from
    pointer and keyboard navigation until the last engraving stroke. */
-.hero .intro > :not(.drawing),
+.hero .intro,
+.hero .inspect,
 .hero .credits,
 .hero .scroll,
 .hero::after,
@@ -132,31 +130,12 @@ body:has(.hero[data-etching]) {
   }
 }
 @media (max-width: 479px), (max-width: 1100px) and (orientation: portrait) {
-  .hero:has(.hero-pcb) {
-    /* Centre the board between the controls and the scroll arrow. */
-    --arrow-space: 64px;
-    --pcb-top: calc(var(--action-top) + 44px + var(--board-gap, 14px));
-    --pcb-size: min(66vw, 32svh, 450px, max(27svh, 100svh - var(--pcb-top) - var(--arrow-space)));
-    --height: max(100svh, var(--pcb-top) + var(--pcb-size) + var(--arrow-space));
-  }
-  @media (max-height: 740px) {
-    .hero:has(.hero-pcb) {
-      --pcb-size: min(66vw, 32svh, max(96px, 100svh - var(--pcb-top) - 4px));
-    }
-  }
   .hero-pcb, .replay {
-    width: var(--pcb-size);
-    left: calc(100% - var(--pcb-size) * .34);
-    top: calc((var(--height) + var(--pcb-top) - var(--arrow-space)) / 2);
+    --board-size: min(max(110px, 109cqh), (100cqw - 90px) * 1.15, 488px);
   }
   #controller { stroke-width: 1.05; }
   .pcb-rim { stroke-width: 1.55; }
   .pcb-traces { stroke-width: .92; }
-  .hero:has(.hero-pcb) .intro .cta {
-    font-size: 16px;
-    padding-inline: clamp(12px, 3.5vw, 16px);
-    gap: clamp(10px, 3vw, 16px);
-  }
 }
 
 .hero-pcb[inert] + .replay:not(:focus-visible) { display: none; }
@@ -184,12 +163,6 @@ body:has(.hero[data-etching]) {
   vector-effect: non-scaling-stroke;
 }
 
-@media (min-width: 1101px), (min-width: 480px) and (orientation: landscape) {
-  .hero {
-    --board-x: 34vw;
-    --board-size: 51vw;
-  }
-}
 .hero-pcb[inert] .pcb-pulses { display: none; }
 
 /* Charge the chip in place, then cut power behind the sparks. */
