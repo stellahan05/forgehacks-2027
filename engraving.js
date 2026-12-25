@@ -513,6 +513,8 @@
 
   // Restore the normal focus order before the browser chooses a target.
   function skipPrint(event) {
+    // Space on the focused button would otherwise click Replay again on keyup.
+    if (event.code === "Space" && event.target === trigger) event.preventDefault();
     if (event.key === "Tab" || event.key === "Escape" || event.code === "Space") finish();
   }
 
@@ -767,6 +769,9 @@
     cooldown = setTimeout(finish, 800);
   }
 
+  trigger.addEventListener("keydown", event => {
+    if (event.key === "Enter" && event.repeat) event.preventDefault();
+  });
   trigger.addEventListener("click", activate);
   // On phones the board is a label. Handle the original tap coordinates
   // before the browser forwards a synthetic click to the replay icon.

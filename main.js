@@ -700,17 +700,16 @@ function watchDividers() {
     if (!active?.row.matches(":hover")) paint(null);
   });
   for (const radio of radios) radio.addEventListener("change", followDay);
-  // Some browsers stop at the ends of a radio group. Keep native movement
-  // between days and make the two outer keys wrap the same way everywhere.
+  // Move focus with the selection, including when wrapping between Fri and Sun.
   schedule.querySelector(".day-picker").addEventListener("keydown", event => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const first = radios[0], last = radios.at(-1);
+    const i = radios.indexOf(event.target);
     let target;
-    if (event.key === "Home" || (event.target === last && ["ArrowRight", "ArrowDown"].includes(event.key))) {
-      target = first;
-    } else if (event.key === "End" || (event.target === first && ["ArrowLeft", "ArrowUp"].includes(event.key))) {
-      target = last;
-    } else return;
+    if (event.key === "Home") target = radios[0];
+    else if (event.key === "End") target = radios.at(-1);
+    else if (event.key === "ArrowRight" || event.key === "ArrowDown") target = radios[(i + 1) % radios.length];
+    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") target = radios.at(i - 1);
+    else return;
     event.preventDefault();
     target.focus({ preventScroll: true });
     target.click();
@@ -981,6 +980,10 @@ function watchDividers() {
       hold = 0;
       if (pickedUp && state.cycle === "ready") place();
     }
+    replay.addEventListener("focus", () => {
+      if (replay.matches(":focus-visible"))
+        replay.scrollIntoView({ block: "nearest", behavior: "instant" });
+    });
     replay.addEventListener("pointerdown", event => {
       if (!event.isPrimary || event.button !== 0) return;
       replay.setPointerCapture(event.pointerId);

@@ -84,7 +84,7 @@ svg {
   color: white;
 }
 .mlh-corner {
-  position: fixed;
+  position: absolute;
   z-index: 20;
   top: 0;
   right: clamp(16px, 1.6vw, 28px);
@@ -92,6 +92,12 @@ svg {
   filter: drop-shadow(0 3px 5px #0008);
 }
 .mlh-corner a { display: block; }
+/* Reserve a lane beside the FAQ keys only while the badge stays on screen. */
+@media (min-width: 761px) and (min-height: 630px) and (orientation: landscape),
+       (min-width: 1101px) and (orientation: portrait) {
+  .mlh-corner { position: fixed; }
+  .mlh-corner ~ main #faq { padding-right: max(var(--gutter), 96px); }
+}
 /* The five bundles leave the title and meet the board on the same plane. */
 .hero {
   color-scheme: dark;
@@ -250,7 +256,7 @@ svg {
   .credits a + a { padding-left: 14px; }
   .credits .logo { width: 98px; }
   .credits .qnx { width: 51px; }
-  .mlh-corner { position: absolute; width: 32px; right: 10px; }
+  .mlh-corner { width: 32px; right: 10px; }
   .lead { font-size: clamp(14px, 3.2svh, 18px); }
   .meta { font-size: clamp(11px, 2.4svh, 13px); gap: .65em; }
   .intro .cta { min-height: 44px; }
@@ -302,7 +308,6 @@ svg {
     padding-bottom: clamp(52px, 7svh, 78px);
   }
   .mlh-corner {
-    position: absolute;
     width: 42px;
     right: min(6vw, 23px);
   }
@@ -429,7 +434,6 @@ svg {
   .etch-light, .hero .credits a img { filter: url(#system-ink); }
 }
 @media (max-width: 760px) {
-  .mlh-corner { position: absolute; }
   .cta { min-height: 44px; padding: 0 16px; gap: 16px; font-size: 16px; }
 }
 h2 {
@@ -860,11 +864,6 @@ main {
 #faq {
   grid-template-columns: 35% minmax(0, 1fr);
   align-items: start;
-}
-@media (min-width: 761px) {
-  .mlh-corner ~ main #faq {
-    padding-right: max(var(--gutter), 96px);
-  }
 }
 .faq-aside {
   display: grid;

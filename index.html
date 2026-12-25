@@ -40,6 +40,7 @@
     const skipOpening = () => page.removeAttribute("data-opening");
     window.addEventListener("scroll", skipOpening, { once: true });
     window.addEventListener("keydown", skipOpening, { once: true });
+    window.addEventListener("click", skipOpening, { once: true });
     setTimeout(skipOpening, 500);
   }
 </script>
