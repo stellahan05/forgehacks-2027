@@ -710,7 +710,7 @@
   .campus :is(.sun, .night) { transition: opacity 220ms ease-out, transform 280ms ease-out; }
   .campus :is(.hour-hand, .minute-hand) { transition: transform 180ms ease-out; }
   .day-option { transition: color 160ms ease; }
-  .day-picker::before, .timetable[data-swipe="release"] .schedule-day {
+  .timetable[data-aligned] .day-picker::before, .timetable[data-swipe="release"] .schedule-day {
     transition: translate 200ms cubic-bezier(.22,.7,.2,1);
   }
   .timetable[data-swipe="held"] .day-picker::before { transition: none; }

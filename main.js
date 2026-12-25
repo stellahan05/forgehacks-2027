@@ -733,14 +733,23 @@ if (roster) {
     input.value = String(index);
     input.setAttribute("aria-valuetext", stop.full);
   }
-  let hourTurns = 0;
+  // Use the offset in the schedule, even on devices with old Vancouver
+  // time-zone data. All three days of the event share that offset.
+  function minutesToday(day) {
+    if (!day) return;
+    const midnight = Date.parse(day.value + "T00:00" + graph.dataset.origin.slice(-6));
+    const minutes = Math.floor((Date.now() - midnight) / 60000);
+    if (minutes >= 0 && minutes < 1440) return minutes;
+  }
+
+  let hourTurns = 0, minuteTurns = 0;
   function setTower(minutes) {
     // Take the short way across 12, even when the next event is on another day.
-    const turns = minutes / 720;
-    hourTurns = turns + Math.round(hourTurns - turns);
-    campus.querySelector(".hour-hand").style.transform = `rotate(${hourTurns}turn)`;
-    campus.querySelector(".minute-hand").style.transform = `rotate(${minutes % 60 / 60}turn)`;
     const hours = minutes / 60;
+    hourTurns = hours / 12 + Math.round(hourTurns - hours / 12);
+    minuteTurns = hours + Math.round(minuteTurns - hours);
+    campus.querySelector(".hour-hand").style.transform = `rotate(${hourTurns}turn)`;
+    campus.querySelector(".minute-hand").style.transform = `rotate(${minuteTurns}turn)`;
     campus.toggleAttribute("data-night", hours >= 18 || hours < 7);
     const offset = hours - 12;
     campus.querySelector(".sun").style.transform = `translate(${4 * offset}px, ${2 * Math.abs(offset) - 10}px)`;
@@ -756,7 +765,7 @@ if (roster) {
     graph.toggleAttribute("data-instant", !!stop);
     if (stop) stop.row.setAttribute("data-probing", "");
     const cursor = stop ?? stops[input.valueAsNumber];
-    if (campus) setTower(cursor.minutes);
+    if (campus) setTower(stop?.minutes ?? minutesToday(cursor.radio) ?? cursor.minutes);
     graph.style.setProperty("--instant", cursor.fraction * 100 + "%");
     // The two shoulders of the trace sit at hours 6 and 42.
     const high = cursor.fraction >= 6 / 48 && cursor.fraction <= 42 / 48;
@@ -791,18 +800,20 @@ if (roster) {
     linkedStops.forEach(({ row }, i) => {
       row.style.scrollMarginTop = `min(${offsets[i]}px, 100svh - 140px)`;
     });
+    table.toggleAttribute("data-aligned", true);
   }
   new ResizeObserver(alignDays).observe(schedule);
   function restoreDay(saved) {
+    const target = linkedStops.find(stop => stop.row.id === location.hash.slice(1));
     linked = null;
-    if (stops[saved]) {
+    if (stops[saved] && stops[saved] !== target) {
       select(saved);
       const { radio } = stops[saved];
       if (radio) radio.checked = true;
       paint(null);
       return;
     }
-    linked = linkedStops.find(stop => stop.row.id === location.hash.slice(1));
+    linked = target;
     if (linked) {
       select(stops.indexOf(linked));
       if (linked.radio) linked.radio.checked = true;
@@ -816,6 +827,12 @@ if (roster) {
       alignDays();
     }
     followDay();
+  }
+  // Pick the local day once. Preserve links, history and early tab presses.
+  const untouched = radios.every(r => r.checked === r.defaultChecked && r !== document.activeElement);
+  if (!returning && untouched && !days.querySelector(":target")) {
+    const today = radios.find(r => minutesToday(r) !== undefined);
+    if (today) today.checked = true;
   }
   restoreDay(departure?.stop);
   // Following the same fragment twice does not fire hashchange.
