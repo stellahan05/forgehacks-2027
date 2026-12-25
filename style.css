@@ -1024,6 +1024,51 @@ main {
   line-height: 1.48;
   text-wrap: balance;
 }
+/* The little build sketch uses the space between the question and its key. */
+.build-example {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .7em;
+}
+.rover {
+  position: absolute;
+  grid-column: 2 / 3;
+  container-type: inline-size;
+  aspect-ratio: 270 / 96;
+  right: 0;
+  top: calc(var(--space) + .625em);
+  translate: 0 -50%;
+  width: min(100%, 5.2em);
+  pointer-events: none;
+  opacity: 0;
+}
+[open] .rover { opacity: 1; }
+/* Leave the whole line to the question if the drawing would be illegible. */
+@container (width < 68px) {
+  .rover > * { display: none; }
+}
+@media (min-width: 1160px) {
+  .rover {
+    width: min(43%, 8em);
+    top: calc(var(--space) + 1.65em);
+  }
+  .build-example + p { max-width: min(62ch, 62%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rover { transition: opacity 85ms ease; }
+  [open] .rover { transition-delay: 110ms; }
+  [open] .echo path { animation: sonar 360ms 125ms ease-out backwards; }
+  [open] .echo path:nth-child(2) { animation-delay: 200ms; }
+  [open] .echo path:nth-child(3) { animation-delay: 275ms; }
+  [open] .rover .patch { animation: reflect 260ms 365ms ease-out; }
+  @keyframes sonar {
+    from { opacity: 0; }
+    45% { opacity: 1; stroke: #ffb48f; }
+  }
+  @keyframes reflect {
+    32% { fill: #fff2db; stroke: #fff2db; }
+  }
+}
 /* Give stacked links separate tap areas without changing the line breaks. */
 .faq-list p:has(a) { line-height: max(26px, 1.48em); }
 .faq-list a {
