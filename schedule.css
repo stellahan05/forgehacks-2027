@@ -282,33 +282,41 @@
     padding-block: 40px;
   }
   .schedule-head { margin-bottom: 32px; }
-  .timetable {
-    background: rgb(8 8 8 / 52%);
-    border: 1px solid var(--seam);
-  }
-  .schedule-day { padding-inline: var(--pad); }
   .schedule-day li::before { right: calc(-1 * var(--pad)); }
   .day-program {
     grid-template-columns: 100%;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--ink) 72%, transparent) 14% 72%, transparent);
   }
   .schedule-day + .schedule-day {
     border-top: 1px solid var(--seam);
   }
   .schedule-day li {
-    grid-template-columns: clamp(66px, 19vw, 122px) 1fr;
-    padding-block: clamp(13px, 3.7vw, 16px);
-    font-size: clamp(16px, 2.5vw, 19px);
+    grid-template-columns: clamp(66px, 20.75vw, 120px) minmax(0, 1fr);
+    padding-block: clamp(13px, 3.8vw, 17px);
+    font-size: clamp(16px, 4.23vw, 19px);
   }
   .schedule-day .event-time {
-    font-size: clamp(13px, 2vw, 16px);
+    font-size: clamp(13px, 3.5vw, 16px);
   }
   /* Browsers without :has display the days in order. Tab through the
      native radio group and use arrow keys to change the active day. */
   @supports selector(:has(:checked)) {
+    .timetable:has(.day-option:nth-child(2) :checked) { --day: 100%; }
+    .timetable:has(.day-option:nth-child(3) :checked) { --day: 200%; }
     .day-picker {
+      position: relative;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       border-bottom: 1px solid var(--seam);
+    }
+    .day-picker::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto -1px 0;
+      width: calc(100% / 3);
+      translate: calc(var(--day, 0%) - var(--drag, 0%));
+      background: radial-gradient(ellipse 84% 112% at center bottom, var(--selection), transparent);
+      box-shadow: inset 0 -2px var(--signal);
     }
     .day-option {
       position: relative;
@@ -316,12 +324,16 @@
       justify-items: center;
       -webkit-tap-highlight-color: transparent;
       gap: 5px;
-      padding: 13px 2px;
+      padding: 10px 0 12px;
       color: #c1c1bb;
       cursor: pointer;
     }
-    .day-option + .day-option {
-      border-left: 1px solid var(--rule);
+    .day-option + .day-option::before {
+      content: "";
+      position: absolute;
+      inset: 26% auto 26% 0;
+      width: 1px;
+      background: var(--seam);
     }
     .day-option input {
       position: absolute;
@@ -337,20 +349,42 @@
       outline-offset: -5px;
     }
     .day-name {
-      font: 550 clamp(21px, 4.05vw, 28px)/1.1 var(--sans);
-      letter-spacing: -.04em;
+      font: 560 clamp(22px, 4.1vw, 29px)/1.05 "Funnel Display", var(--sans);
+      letter-spacing: -.03em;
     }
-    .day-option:has(:checked) {
-      color: var(--paper);
-      background: var(--selection);
-      box-shadow: inset 0 -2px var(--signal);
+    .day-option time {
+      color: #b8b6af;
+      font-size: clamp(12px, 3.55vw, 15px);
+      letter-spacing: .035em;
     }
-    .day-option:has(:checked) time {
-      color: var(--accent);
+    .day-option:has(:checked) { color: var(--paper); }
+    .day-option:has(:checked) time { color: var(--accent); }
+    @media (min-width: 670px), (min-width: 481px) and (max-height: 540px) {
+      .day-option {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: .85ch;
+        padding: 14px 0;
+      }
+      .day-name { font-size: clamp(20px, 3vw, 27px); }
+      .day-option time { font-size: clamp(12px, 1.85vw, 14px); }
     }
     /* Share one grid cell so changing day never moves the section below. */
+    .day-program {
+      margin-inline: calc(-1 * var(--pad));
+      overflow: clip;
+    }
+    #schedule:has(.clock-input) .day-program { touch-action: pan-y pinch-zoom; }
+    .timetable[data-swipe] .schedule-day {
+      visibility: visible;
+      translate: calc(var(--slot, 0%) - var(--day, 0%) + var(--drag, 0%));
+    }
+    .schedule-day:nth-child(2) { --slot: 100%; }
+    .schedule-day:nth-child(3) { --slot: 200%; }
     .schedule-day {
       grid-area: 1 / 1;
+      padding-inline: var(--pad);
       visibility: hidden;
     }
     .schedule-day,
@@ -408,7 +442,12 @@
     justify-content: space-between;
     gap: 10px;
   }
-  .schedule-title span { margin-top: 0; font-family: var(--sans); font-size: 13px; }
+  .schedule-title span {
+    margin-top: 0;
+    text-align: right;
+    font: 400 13px/1.25 var(--sans);
+  }
+  #schedule-heading { white-space: nowrap; }
   .build-window {
     width: 100%;
     margin: 0;
@@ -418,6 +457,16 @@
 @media (max-width: 540px) {
   .day-name span { display: none; }
   #schedule-heading { font-size: clamp(34px, 10.6vw, 44px); }
+}
+@media (max-width: 340px) {
+  .schedule-day li { font-size: 15px; grid-template-columns: 62px 1fr; gap: 8px; }
+  .schedule-day .event-time { font-size: 12px; }
+}
+@media (min-width: 481px) and (max-width: 900px) and (max-height: 540px) {
+  #schedule { padding-block: 28px; }
+  .schedule-head { margin-bottom: 16px; }
+  .schedule-day li { font-size: 16px; padding-block: 12px; }
+  .schedule-day .event-time { font-size: 13px; }
 }
 
 /* One full-width timeline, with a separate line for precise single steps. */
@@ -488,9 +537,11 @@
 @media (prefers-reduced-motion: no-preference) {
   .campus :is(.sun, .night) { transition: opacity 220ms ease-out, transform 280ms ease-out; }
   .campus :is(.hour-hand, .minute-hand) { transition: transform 180ms ease-out; }
-  .day-option {
-    transition: background 160ms ease, color 160ms ease;
+  .day-option, .day-option time { transition: color 160ms ease; }
+  .day-picker::before, .timetable[data-swipe="release"] .schedule-day {
+    transition: translate 200ms cubic-bezier(.22,.7,.2,1);
   }
+  .timetable[data-swipe="held"] .day-picker::before { transition: none; }
   /* Day tabs can ease across. A probe reading and its row must agree immediately. */
   .build-window:not([data-instant]) .clock-day {
     transition: clip-path 180ms ease-out;

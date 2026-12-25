@@ -763,17 +763,63 @@ function watchDividers() {
   days.addEventListener("pointerover", event => {
     if (event.pointerType !== "touch") previewRow(event);
   });
+  // On a touch display the day strip can follow a finger. Taps, keys and
+  // the time scale all use the same radios and stay independent of the swipe.
+  const table = days.closest(".timetable");
+  let swipe, settle;
+  function endSwipe() {
+    clearTimeout(settle);
+    swipe = null;
+    table.removeAttribute("data-swipe");
+    table.style.removeProperty("--drag");
+  }
+  days.addEventListener("pointerdown", event => {
+    if (event.pointerType !== "touch" || !radios[0].offsetWidth) return;
+    endSwipe();
+    if (!event.isPrimary) return;
+    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY,
+      day: radios.findIndex(radio => radio.checked), width: days.clientWidth, start: event.timeStamp };
+  });
+  days.addEventListener("pointermove", event => {
+    if (swipe?.id !== event.pointerId) return;
+    const dx = event.clientX - swipe.x;
+    if (!swipe.moving) {
+      if (Math.abs(dx) < Math.max(8, 1.2 * Math.abs(event.clientY - swipe.y))) return;
+      swipe.moving = true;
+      if (!motion.matches) table.dataset.swipe = "held";
+    }
+    if (motion.matches) return;
+    const distance = dx / swipe.width;
+    // Give a little resistance at the first and last day.
+    const travel = radios[swipe.day - Math.sign(dx)] ? distance : .15 * Math.tanh(distance);
+    table.style.setProperty("--drag", travel * 100 + "%");
+  });
   days.addEventListener("pointerup", event => {
     // A scroll cancels the touch before release and leaves the selection alone.
     if (event.pointerType !== "touch" || !event.isPrimary) return;
     input.blur();
+    if (swipe?.moving && swipe.id === event.pointerId) {
+      const { x, y, day, width, start } = swipe;
+      swipe = null;
+      const dx = event.clientX - x;
+      const flick = Math.abs(dx) > 32 && Math.abs(dx) > (event.timeStamp - start) * .42;
+      if ((flick || Math.abs(dx) > width / 4) && Math.abs(dx) > Math.abs(event.clientY - y))
+        radios[day - Math.sign(dx)]?.click();
+      if (motion.matches) return endSwipe();
+      table.dataset.swipe = "release";
+      table.style.removeProperty("--drag");
+      settle = setTimeout(endSwipe, 230);
+      return;
+    }
+    swipe = null;
     previewRow(event);
     timer = setTimeout(restore, 1200);
   });
   days.addEventListener("pointerleave", event => {
     if (event.pointerType !== "touch") restore();
   });
-  days.addEventListener("pointercancel", restore);
+  days.addEventListener("pointercancel", () => { endSwipe(); restore(); });
+  window.addEventListener("resize", endSwipe);
 })();
 
 // The key operates the whole bank. Individual questions stay native.

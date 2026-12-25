@@ -115,7 +115,7 @@ html[data-xray] {
   background: #0b2942;
   box-shadow: inset 0 0 0 1px var(--xray-line);
 }
-[data-xray] :is(.timetable, .faq-list, .resources) { background-color: #061a2b70; }
+[data-xray] :is(.faq-list, .resources) { background-color: #061a2b70; }
 [data-xray] :is(footer, #faq details, .resources > div) { border-color: #327eb4aa; }
 [data-xray] footer { background-color: #031728c0; }
 
