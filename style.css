@@ -411,6 +411,8 @@ svg {
 }
 
 .cta {
+  --cut: .48em;
+  --depth: 3px;
   isolation: isolate;
   display: inline-flex;
   align-items: center;
@@ -419,30 +421,60 @@ svg {
   min-height: 50px;
   padding: 0 21px;
   gap: 24px;
-  background: #eeede8;
   color: var(--ink);
   font: 500 18px/1.15 "Funnel Display", var(--sans);
   white-space: nowrap;
   letter-spacing: -.025em;
 }
-.cta::before {
+/* Only the face moves. The lower edge and hit area stay put. */
+.cta:focus-visible { outline-offset: 6px; }
+.cta::before,
+.cta::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: #c91f1e;
-  transform: scaleX(0);
-  transform-origin: left;
+  pointer-events: none;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
 }
-.cta svg { width: 1.15em; height: 1.15em; }
-.cta:is(:hover, :focus-visible, :active) { color: white; }
-.cta:is(:hover, :focus-visible, :active)::before { transform: scaleX(1); }
+.cta::before {
+  translate: 0 var(--depth);
+  background: linear-gradient(100deg, #88857b, #aaa79d 15%, transparent 95%) #827f76;
+}
+.cta::after {
+  background: linear-gradient(165deg, #f7f6f1, #e8e7e1);
+  box-shadow: inset 0 1px #fff;
+}
+.cta svg { width: 1.1em; height: 1.1em; }
+.cta:is(:hover, :focus-visible, :active)::before { background-color: #ed3627; }
+.cta:is(:hover, :focus-visible, :active) svg { color: #c91f1e; }
 @media (prefers-reduced-motion: no-preference) {
-  .cta { transition: color .18s; }
-  .cta::before { transition: transform .22s cubic-bezier(.22,.68,.3,1); }
-  .cta:focus-visible, .cta:focus-visible::before { transition: none; }
-  .cta svg { transition: transform .22s ease-out; }
-  .cta:is(:hover, :focus-visible) svg { transform: translate(2px,-2px); }
+  .cta::before { transition: background-color 200ms; }
+  .cta::after, .cta span, .cta svg {
+    transition: translate 180ms cubic-bezier(.2,.75,.2,1), color 160ms;
+  }
+  .cta:active::after, .cta:active :is(span, svg) {
+    translate: 0 var(--depth);
+    transition-duration: 65ms;
+  }
+}
+/* The outward arrow turns into a download. Touch shows the destination directly. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .calendar path {
+    transform-origin: 12px 9px;
+    transition: transform 240ms cubic-bezier(.2,.75,.2,1), opacity 150ms;
+  }
+  .calendar:not(:hover, :focus-visible, :active) path:first-child {
+    transform: translateY(3px) rotate(-135deg) scale(1.22);
+  }
+  .calendar:not(:hover, :focus-visible, :active) path:last-child {
+    transform: translateY(4px);
+    opacity: 0;
+  }
+}
+@media (forced-colors: active) {
+  .cta { outline: 1px solid ButtonText; }
 }
 @media (max-width: 760px) {
   .cta { min-height: 44px; padding: 0 16px; gap: 16px; font-size: 16px; }
@@ -1107,13 +1139,11 @@ footer svg {
   .faq-list summary::before,
   .faq-list summary::after,
   .faq-contact svg,
-  .event-reminder .calendar svg,
   footer svg {
     transition:
       transform 220ms ease,
       color 180ms ease;
   }
-  .event-reminder .calendar:is(:hover, :focus-visible) svg,
   .faq-contact:is(:hover, :focus-visible) svg {
     transform: translate(3px, -3px);
   }
