@@ -104,7 +104,6 @@ svg {
   --print-height: var(--title-height);
   --headroom: calc(44.5svh - var(--title-height) * .5);
   position: relative;
-  isolation: isolate;
   overflow: hidden;
   display: grid;
   grid-template-areas: "name board" "info .";
@@ -226,6 +225,8 @@ svg {
 }
 .scroll {
   position: absolute;
+  /* Keep the arrow clickable as BizBot's transparent corners pass over it. */
+  z-index: 6;
   left: max(64px, var(--gutter));
   bottom: clamp(15px, 3vh, 42px);
   width: 56px;
