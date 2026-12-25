@@ -712,6 +712,23 @@
     }
   });
 
+  function primeFuse() {
+    clicks = 1;
+    cooldown = setTimeout(resetFuse, 800);
+  }
+
+  // Finish on an early tap without forwarding it to a link or replay.
+  // Repeated taps on the processor still count toward the overload.
+  hero.addEventListener("click", event => {
+    if (!hero.hasAttribute("data-etching") && !document.documentElement.hasAttribute("data-opening")) return;
+    const chip = onProcessor(event);
+    if (chip && clicks) return;
+    event.preventDefault();
+    event.stopPropagation();
+    finish();
+    if (chip) primeFuse();
+  }, true);
+
   function activate(event) {
     if (reduced.matches || hero.dataset.fuse === "tripped") return;
     if (!onProcessor(event)) {
@@ -722,8 +739,7 @@
       // A single click follows the original engraving timeline. Only a
       // subsequent click within the overload window heats the processor.
       play();
-      clicks = 1;
-      cooldown = setTimeout(resetFuse, 800);
+      primeFuse();
       return;
     }
     clearTimeout(cooldown);

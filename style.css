@@ -53,23 +53,25 @@ body {
   position: fixed;
   z-index: -1;
   inset: 0;
+  perspective: max(1250px, 100vh);
   overflow: hidden;
   pointer-events: none;
 }
 .blueprint-field::before {
   content: "";
   position: absolute;
-  inset: -65% -55%;
+  /* Allow for the tilt across the opposite axis, then one half tile
+     of travel and four pixels for rounding. */
+  inset: calc(-24% - 6vw - 104px) calc(-17% - 7vh - 104px);
   background-image:
     linear-gradient(90deg, #e0e9e90e 1px, transparent 1px),
     linear-gradient(#e0e9e90e 1px, transparent 1px),
     linear-gradient(90deg, #e0e9e915 1px, transparent 1px),
     linear-gradient(#e0e9e915 1px, transparent 1px);
   background-size: 40px 40px, 40px 40px, 200px 200px, 200px 200px;
-  transform-origin: 50% 50%;
-  transform: perspective(1250px) rotateX(26deg) rotateZ(-5deg)
+  background-position: center;
+  transform: rotateX(26deg) rotateZ(-5deg)
     translate(var(--grid-side, 0px), var(--grid-travel, 0px));
-
 }
 @media (prefers-reduced-motion: reduce) {
   .blueprint-field::before { --grid-travel: 0px; --grid-side: 0px; }

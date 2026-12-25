@@ -23,6 +23,7 @@ html[data-xray] {
     linear-gradient(90deg, #42d4ff32 1px, transparent 1px),
     linear-gradient(#42d4ff32 1px, transparent 1px);
   background-size: 32px 32px, 32px 32px, 160px 160px, 160px 160px;
+  background-position: 0 0;
   transform: none;
   inset: 0;
 }
