@@ -296,6 +296,7 @@ if (roster) {
   const plate = bot?.querySelector(".board-placement");
   const reflection = bot?.querySelector("#tilt-light");
   const edgeLight = bot?.querySelector("#flight-edge");
+  const glow = plate?.querySelector(".edge-glow");
   const edge = plate?.querySelector(".cut-edge");
   const laminate = plate?.querySelector(".laminate");
   const die = plate?.querySelector(".raised-die");
@@ -309,9 +310,9 @@ if (roster) {
     if (plate.getAttribute("transform") === seated) return;
     plate.setAttribute("transform", seated);
     plate.style.removeProperty("--bank");
-    plate.style.removeProperty("--mount");
     for (const layer of [edge, laminate, die]) layer.removeAttribute("transform");
     edgeLight.removeAttribute("gradientTransform");
+    glow.removeAttribute("cy");
     reflection.setAttribute("gradientTransform", restingLight);
   }
 
@@ -326,7 +327,8 @@ if (roster) {
     return t * t * (3 - 2 * t);
   }
 
-  // The hand and BizBot share the same #processor-face. As soon as we scroll,
+  // The replay button is the top-down registration mark. Its drawing and
+  // BizBot's middle layer both reference #controller. As soon as we scroll,
   // render only the middle layer so the shell can pass behind it and the face
   // can pass in front. All distances come from layout, never elapsed time.
   function placeBoard(bounds) {
@@ -354,6 +356,11 @@ if (roster) {
     }
 
     const vh = window.innerHeight;
+    if (travelling) {
+      const unplug = ease((y - 8) / (.14 * vh)).toFixed(4);
+      if (anchor.style.getPropertyValue("--unplug") !== unplug)
+        anchor.style.setProperty("--unplug", unplug);
+    }
     const unit = bounds.width / bot.viewBox.baseVal.width;
     // Undo the previous lift to measure the open position in the 760 × 570 drawing.
     const origin = bounds.top + lift;
@@ -380,12 +387,6 @@ if (roster) {
     if (y >= finish || motion.matches) closedAt = null;
     const close = Math.min(closedAt ?? finish, finish);
     const meet = Math.max(9, Math.min(approach, close - .175 * vh));
-    if (travelling) {
-      const release = Math.min(.145 * vh, .24 * (meet - 8));
-      const unplug = ease((y - 8) / release).toFixed(4);
-      if (anchor.style.getPropertyValue("--unplug") !== unplug)
-        anchor.style.setProperty("--unplug", unplug);
-    }
     const travellingToCase = !motion.matches && y < meet;
     if (travellingToCase) releaseParts();
     assembly.toggleAttribute("data-travelling", travellingToCase);
@@ -394,13 +395,11 @@ if (roster) {
     if (travellingToCase) {
       const from = anchor.getBoundingClientRect();
       const t = (y - 8) / (meet - 8);
-      // Let the mountains come into view face-on before banking the board.
-      const rotation = Math.max(0, (t - .22) / .78);
-      const turn = ease(rotation);
+      const turn = ease(t);
       const start = from.width / drawing.viewBox.baseVal.width / unit;
       // Lift toward the viewer, bank toward the light, then settle into
       // the housing. The angles and scale end on its (.86, .30, 0, 1) axes.
-      const bank = Math.sin(Math.PI * rotation) ** 2;
+      const bank = Math.sin(Math.PI * t) ** 2;
       const near = start * (1 + .11 * ease(t / .36));
       const scale = near + (1.10755 - near) * ease((t - .3) / .7);
       const yaw = .68172 * turn + .7 * bank;
@@ -411,7 +410,7 @@ if (roster) {
       // axis. Easing the entire translation would make the part bob twice.
       // Let the calendar clear the board before crossing to a centred bot.
       const across = from.left + from.width / 2 > bounds.left + bounds.width * .72;
-      const lateral = across ? ease(t * t) : ease(t);
+      const lateral = across ? ease(t * t) : turn;
       const tx = x + (424 - x) * lateral + 36 * start * bank;
       const ty = top + (266.4 - top) * t;
       const a = scale * Math.cos(yaw);
@@ -429,10 +428,10 @@ if (roster) {
       die.setAttribute("transform", `translate(${-dx * .6} ${-dy * .6})`);
 
       // Both reflections retrace their path on a reverse scroll.
-      const sweep = rotation - .5;
+      const sweep = t - .5;
       plate.style.setProperty("--bank", bank.toFixed(4));
-      plate.style.setProperty("--mount", ease((t - .065) / .145).toFixed(4));
       edgeLight.setAttribute("gradientTransform", `translate(0 ${310 * sweep})`);
+      glow.setAttribute("cy", 156 * sweep);
       reflection.setAttribute("gradientTransform", `translate(${410 * sweep}) skewX(-32)`);
     } else {
       resetProjection();

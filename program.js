@@ -5,7 +5,6 @@
   const days = document.querySelectorAll(".schedule-day");
   const year = days[0].querySelector("time").dateTime.slice(0, 4);
   const mark = document.querySelector("h1 img");
-  const scene = document.querySelector("#controller image");
   const paper = "#f4efe5", muted = "#d1cabc", orange = "#ff876b", ink = "#191815";
 
   function drawCover(ctx, photo) {
@@ -48,7 +47,7 @@
 
   async function program() {
     const photo = new Image();
-    if (scene) photo.src = scene.href.baseVal;
+    photo.src = "controller/inlet.webp";
     await Promise.all([mark.decode(), document.fonts.ready]);
     const cover = await photo.decode().then(() => photo, () => null);
     const sheet = document.createElement("canvas");

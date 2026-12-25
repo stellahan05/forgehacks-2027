@@ -6,19 +6,18 @@
 .hero-pcb,
 .replay {
   position: absolute;
-  /* Reserve the full width of the coast as it lifts beside the title. */
-  --board-size: min(var(--print-height) * 1.2, 106cqw);
+  /* Match the 290 × 272 perimeter inside the 336 × 316 viewBox to the print. */
+  --board-size: calc(var(--print-height) * 336 / 272);
   width: var(--board-size);
   aspect-ratio: 336 / 316;
   top: 50%;
-  left: 55%;
+  left: calc(100% - var(--board-size) * 145 / 336);
   transform: translate(-50%, -50%);
   display: block;
   color: #dbd5ca;
   -webkit-tap-highlight-color: transparent;
 }
-.hero-pcb { pointer-events: none; }
-.replay { width: max(48px, var(--board-size) * .38); aspect-ratio: 1; }
+.hero-pcb:has(+ .replay:enabled) { cursor: pointer; }
 .replay:disabled { display: none; }
 @supports selector(:has(*)) {
   @media (forced-colors: none) {
@@ -31,35 +30,24 @@
     }
   }
 }
-/* The index finger and thumb open before the palm moves away. */
-.pinch-index { transform-origin: 89px 0; --angle: 5deg; }
-.pinch-thumb { transform-origin: 118px 0; --angle: -4.9deg; }
-.pinch-index, .pinch-thumb { transform: skewY(calc(var(--angle) * var(--open, 0))); }
-.hero-pcb[inert] .maker {
-  --lift: min(.68, sqrt(var(--unplug, 0)));
-  --open: min(1, 3.35 * var(--lift));
-  --draw: max(0, (var(--unplug, 0) - .035) / .965);
-  opacity: min(1, 1.35 * (1 - var(--draw)));
-  transform: translate(calc(295px * var(--draw)), calc(47px * var(--lift)));
+.hero:not([data-etching]) .hero-pcb:has(+ .replay:is(:hover, :focus-visible)) {
+  --chip-color: #f18764;
+  color: #f0e5d8;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .hero[data-etching="black"] .maker { opacity: 0; }
-  .hero[data-etching="printing"] .maker {
-    animation: take-chip 740ms 285ms cubic-bezier(.2,.74,.22,1) both;
+
+.chip-face { filter: url(#pulse-light); }
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .hero:not([data-etching], [data-fuse]) .hero-pcb:not([inert]) .board-glint {
+    transition: opacity 170ms ease-out;
   }
-  .hero[data-etching="printing"] :is(.pinch-index, .pinch-thumb) {
-    animation: close-grip 260ms 610ms ease-in-out backwards;
-  }
-  @keyframes close-grip {
-    from { transform: skewY(var(--angle)); }
-  }
-  @keyframes take-chip {
-    from { transform: translate(214px, -8px); opacity: 0; }
-    39% { opacity: 1; }
-    to { transform: none; opacity: 1; }
+  .hero:not([data-etching], [data-fuse]) .hero-pcb:not([inert]):has(+ .replay:hover) .board-glint {
+    opacity: 1;
   }
 }
-.pcb-traces .signal-line { stroke: #e44a31; }
+.pcb-pins > circle, .board-light { filter: drop-shadow(0 0 3px #ff311ba6); }
+:is(.pcb-links, .pcb-traces) .signal-line {
+  stroke: #ed3b2d;
+}
 .etch-board {
   width: 100%;
   height: auto;
@@ -67,6 +55,8 @@
   display: block;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .hero-pcb { transition: color 220ms; }
+  .hero[data-etching] :is(.chip-face, .pcb-pins > circle, .board-light) { filter: none; }
   /* Keep the 364 stripes on one layer while the board moves past them. */
   .drawing img { will-change: opacity; }
 }
@@ -78,12 +68,14 @@
   height: 100%;
   z-index: 1;
 }
+.hero-pcb:not([inert]) .footprint,
 .hero-pcb[inert] .board-print {
   opacity: 0;
 }
 .hero[data-etching] .pcb-pins {
   clip-path: url(#pcb-pin-window);
 }
+.pcb-core { color: var(--chip-color, inherit); }
 /* Align the SVG with the canvas when the last hot line cools. */
 @supports (width: round(100%, 1px)) {
   .hero {
@@ -99,16 +91,15 @@
 .hero[data-etching] .drawing img {
   opacity: 0;
 }
-/* The current and footer crops require the original striped artwork. */
-[data-plain-title] :is(.pcb-pulses, .signature) { display: none; }
+/* The copper endpoints and footer crops require the original striped artwork. */
+[data-plain-title] :is(.pcb-links, .pcb-pulses, .pcb-release, .signature) { display: none; }
 [data-plain-title] .drawing h1 {
   display: grid;
   align-content: center;
   font: 680 calc(var(--print-height) * .402) / 1 "Funnel Display", var(--sans);
   letter-spacing: -.048em;
 }
-/* Reserve the layout from the start. As the fingers settle, the links
-   become usable even while the last few rows are printing. */
+/* Keep the calendar usable while the title finishes printing. */
 .hero .intro,
 .hero .credits,
 .hero .scroll,
@@ -140,7 +131,8 @@ body:has(.hero[data-etching="black"]) {
   body:has(.hero[data-etching="printing"]) {
     --hero-details: reveal-details 265ms 490ms ease-out backwards;
   }
-  /* Start on black before the first cut. */
+  /* Cover the grid and chips from first paint. The laser canvas paints
+     above this layer as the blueprint comes up behind the first spark. */
   [data-opening] .hero::before,
   .hero[data-etching]::before {
     content: "";
@@ -149,8 +141,6 @@ body:has(.hero[data-etching="black"]) {
     z-index: 1;
     pointer-events: none;
     background: #000;
-    opacity: 1;
-    mask-image: none;
   }
   .hero[data-etching="printing"]::before {
     animation: lift-black 160ms ease-out forwards;
@@ -163,18 +153,14 @@ body:has(.hero[data-etching="black"]) {
 }
 @media (max-width: 479px), (orientation: portrait) {
   .hero-pcb, .replay {
-    --board-size: min(115cqh, 98cqw);
+    /* Leave space for the arrow as the board lifts past it. */
+    --board-size: min(107cqh, (100cqw - 100px) * 1.28, 98cqw);
     top: 52%;
-    left: 44%;
+    left: 50%;
   }
-  .pcb-traces { stroke-width: .92; }
-}
-@media (min-width: 680px) and (min-aspect-ratio: 13/20) and (orientation: portrait) {
-  .hero-pcb, .replay {
-    --board-size: min(116cqh, 115cqw);
-    top: 50%;
-    left: 46%;
-  }
+  .pcb-traces :where(#trace-top) { stroke: #ed3b2d; }
+  .pcb-rim { stroke-width: 1.55; }
+  .pcb-traces, .hero-pcb .pcb-links { stroke-width: .92; }
 }
 
 .hero-pcb[inert] + .replay:not(:focus-visible) { display: none; }
@@ -189,11 +175,36 @@ body:has(.hero[data-etching="black"]) {
   pointer-events: none;
 }
 
+.pcb-links {
+  pointer-events: none;
+  stroke-linecap: round;
+  stroke-width: .72;
+}
+.pcb-release { display: none; }
+.hero-pcb[inert] .footprint { opacity: min(.34, var(--unplug)); }
+.hero-pcb[inert] .pcb-links {
+  opacity: calc(1 - var(--unplug));
+}
+.hero-pcb[inert] .pcb-links path {
+  stroke-dasharray: var(--wire);
+  stroke-dashoffset: calc(var(--unplug) * var(--wire));
+}
+.hero-pcb[inert] .pcb-release {
+  display: inline;
+  opacity: calc(3 * var(--unplug) * (1 - var(--unplug)));
+  stroke: #ff6338;
+  stroke-width: 1.35;
+  stroke-dasharray: 13 110;
+  stroke-dashoffset: calc((var(--unplug) - 1) * 100);
+  filter: url(#pulse-light);
+}
+.pcb-release path:nth-child(3n + 2) { stroke: #ffcf8c; }
 .pcb-pulses {
   pointer-events: none;
   stroke: #ff4826;
   stroke-width: 1.7;
   stroke-linecap: round;
+  filter: url(#pulse-light);
 }
 .pcb-pulses path { opacity: 0; }
 .pcb-pulses path:nth-child(even) { stroke: #ffeabe; stroke-width: 1.45; }
@@ -214,6 +225,10 @@ body:has(.hero[data-etching="black"]) {
   fill: #69241a;
   stroke: #ffab81;
   filter: drop-shadow(0 0 8px #ff3e24);
+}
+.hero[data-fuse] :is(.pcb-links, .pcb-traces, .signal-line) {
+  stroke: #d54e38;
+  stroke-width: .9;
 }
 .hero[data-fuse="hot"] .drawing img { opacity: .88; }
 .hero:is([data-fuse="hot"], [data-fuse="tripped"]) .etch-light { z-index: 3; }
@@ -290,4 +305,43 @@ body:has(.hero[data-fuse="tripped"]) {
 @keyframes restore-power {
   0%, 100% { opacity: 0; }
   4%, 93% { opacity: 1; }
+}
+
+/* Light escapes through the vents at the top of the controller. The
+   socket stays on the bench and loses power as the board lifts. */
+@media (forced-colors: none) {
+  .hero-pcb::before, .hero-pcb::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    opacity: calc(.12 * var(--power, 1));
+  }
+  .hero-pcb::before {
+    z-index: -1;
+    inset: -30%;
+    background: url("controller/bed.svg") center / cover no-repeat;
+    mask-image: linear-gradient(90deg, transparent 8%, black 19%);
+  }
+  .hero-pcb::after {
+    inset: 0;
+    background:
+      radial-gradient(ellipse 8% 1.2% at 50% 7.2%, #ffdf9f99, #ff5a1a81 38%, transparent),
+      radial-gradient(ellipse 22% 0.61% at 50% 7.2%, #ff6846bd, transparent),
+      radial-gradient(ellipse 20% 8% at 50% 7.2%, #ff350da6, transparent),
+      radial-gradient(ellipse 31% 9% at 42% 93.2%, #ff5b191f, transparent);
+  }
+  .hero-pcb[inert] { --power: calc(1 - var(--unplug, 0)); }
+  .hero[data-etching="black"] .hero-pcb { --power: 0; }
+  /* Let the vents come on as the trace reaches the top edge. */
+  .hero[data-etching="printing"] .hero-pcb::before,
+  .hero[data-etching="printing"] .hero-pcb::after {
+    animation: power-on 520ms 1320ms cubic-bezier(.4,0,.4,1) backwards;
+  }
+  @keyframes power-on { from { opacity: 0; } }
+  .hero .intro { z-index: 1; }
+  @media (max-width: 479px), (orientation: portrait) {
+    .hero-pcb::before {
+      mask-image: linear-gradient(transparent 16%, black 23% 81%, transparent 95%);
+    }
+  }
 }
