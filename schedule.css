@@ -372,6 +372,9 @@
 }
 /* The pencil follows the selected time, even when the event wraps. */
 .schedule-day [data-probing] .event-time { color: var(--paper); }
+@media (scripting: none) {
+  .schedule-day li:target { outline: 1px solid var(--accent); outline-offset: 2px; }
+}
 @media (forced-colors: none) {
   .schedule-day [data-probing]::after { display: none; }
   .schedule-day [data-probing] .event-time::after {
@@ -541,7 +544,7 @@
   /* A fragment alone cannot check a radio button. Leave every day
      reachable when opening a direct link with scripting disabled. */
   @media (scripting: none) {
-    .timetable:has(.schedule-day:target) .day-picker { display: none; }
+    .timetable:has(.day-program :target) .day-picker { display: none; }
     .day-program:has(:target) .schedule-day {
       grid-area: auto;
       grid-template-rows: auto;

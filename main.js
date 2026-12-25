@@ -41,7 +41,10 @@ document.addEventListener("click", event => {
   // Native fragment history should remember the section we leave.
   if (link.matches('[href^="#"]')) {
     history.scrollRestoration = "auto";
-    if (document.querySelector(".schedule-day:target")) {
+    if (link.closest("#answers")) {
+      const answer = { target: link.hash, y: window.scrollY };
+      history.replaceState({ ...history.state, answer }, "");
+    } else if (document.querySelector(".day-program :target")) {
       const timetable = { stop, y: window.scrollY };
       history.replaceState({ ...history.state, timetable }, "");
     }
@@ -730,7 +733,7 @@ function watchDividers() {
   const previous = stepButton(-1);
   const next = stepButton(1);
 
-  let active, drag, pressed, timer;
+  let active, drag, pressed, timer, linked;
   function select(index) {
     const stop = stops[index];
     input.value = String(index);
@@ -767,31 +770,49 @@ function watchDividers() {
     next.disabled = stop === stops.at(-1);
   }
   function showSelected() {
+    linked = null;
     const stop = stops[input.valueAsNumber];
     if (stop.radio) stop.radio.checked = true;
     paint(stop);
   }
   function restore() {
-    paint(document.activeElement === input ? stops[input.valueAsNumber] : null);
+    paint(document.activeElement === input ? stops[input.valueAsNumber] : linked);
   }
   function followDay() {
+    linked = null;
     const index = stops.findIndex(s => s.radio?.checked);
     select(Math.max(0, index));
     paint(null);
   }
   // Include the date picker and Vancouver time when linking to a day.
+  const linkedStops = stops.filter(stop => stop.row.id);
   function alignDays() {
     // Measure from the fixed slot even while the paper is moving.
     const top = table.getBoundingClientRect().top - schedule.getBoundingClientRect().top + days.offsetTop;
+    // The FAQ links point to rows. Keep the date and dial above them in view.
+    const start = top + parseFloat(getComputedStyle(schedule).scrollMarginTop);
+    const offsets = linkedStops.map(({ row }) => start + row.offsetTop);
     days.style.setProperty("--day-inset", `${top}px`);
+    linkedStops.forEach(({ row }, i) => {
+      row.style.scrollMarginTop = `min(${offsets[i]}px, 100svh - 140px)`;
+    });
   }
   new ResizeObserver(alignDays).observe(schedule);
   function restoreDay(saved) {
+    linked = null;
     if (stops[saved]) {
       select(saved);
       const { radio } = stops[saved];
       if (radio) radio.checked = true;
       paint(null);
+      return;
+    }
+    linked = linkedStops.find(stop => stop.row.id === location.hash.slice(1));
+    if (linked) {
+      select(stops.indexOf(linked));
+      if (linked.radio) linked.radio.checked = true;
+      paint(linked);
+      alignDays();
       return;
     }
     const day = radios.find(radio => radio.getAttribute("aria-controls") === location.hash.slice(1));
@@ -802,8 +823,24 @@ function watchDividers() {
     followDay();
   }
   restoreDay(departure?.stop);
-  window.addEventListener("hashchange", () => {
-    if (!days.querySelector(":target")) return;
+  // Following the same fragment twice does not fire hashchange.
+  document.querySelector("#answers")?.addEventListener("click", event => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const link = event.target.closest('a[href^="#"]');
+    if (link?.hash === location.hash) restoreDay();
+  });
+  window.addEventListener("hashchange", event => {
+    // On a tall tablet, expanding the FAQ can change where its fragment lands.
+    const answer = history.state?.answer;
+    if (answer && answer.target === new URL(event.oldURL).hash) {
+      if (linked) followDay();
+      window.scrollTo({ top: answer.y, behavior: "instant" });
+      return;
+    }
+    if (!days.querySelector(":target")) {
+      if (linked) followDay();
+      return;
+    }
     const saved = history.state?.timetable;
     restoreDay(saved?.stop);
     if (saved) window.scrollTo({ top: saved.y, behavior: "instant" });
@@ -878,6 +915,7 @@ function watchDividers() {
   });
   graph.addEventListener("pointermove", event => {
     if (!drag && event.pointerType === "mouse" && window.innerWidth > 900) {
+      if (linked && !event.movementX && !event.movementY) return;
       // Crossing into the controls must not preview the event underneath a key.
       if (document.activeElement === input || gripOffset(event) !== null) return;
       if (event.clientY >= trace.getBoundingClientRect().top) scrub(event.clientX, true);
@@ -903,10 +941,11 @@ function watchDividers() {
   graph.addEventListener("lostpointercapture", () => { drag = null; });
   function previewRow(event) {
     const row = event.target.closest("li");
-    paint(stops.find(s => s.row === row));
+    paint(stops.find(s => s.row === row) ?? linked);
   }
+  // A fragment jump can move multiple rows under a stationary pointer.
   days.addEventListener("pointerover", event => {
-    if (event.pointerType !== "touch") previewRow(event);
+    if (!linked && event.pointerType !== "touch") previewRow(event);
   });
   // On a touch display the day strip can follow a finger. Taps, keys and
   // the time scale all use the same radios and stay independent of the swipe.
@@ -925,6 +964,7 @@ function watchDividers() {
       day: radios.findIndex(radio => radio.checked), width: days.clientWidth, start: event.timeStamp };
   });
   days.addEventListener("pointermove", event => {
+    if (linked && event.pointerType === "mouse" && (event.movementX || event.movementY)) previewRow(event);
     if (swipe?.id !== event.pointerId) return;
     const dx = event.clientX - swipe.x;
     if (!swipe.moving) {
@@ -971,12 +1011,14 @@ function watchDividers() {
   const key = document.querySelector(".faq-switch");
   const list = document.querySelector("#answers");
   const lights = key?.querySelectorAll(".faq-lights path");
+  const action = key?.querySelector(".faq-action");
   function syncKey() {
     const count = answers.filter(item => item.open).length;
     const allOpen = count === answers.length;
     lights.forEach((light, i) => light.toggleAttribute("data-on", answers[i]?.open));
     key.style.setProperty("--press", count ? .25 + .75 * count / answers.length : 0);
-    key.setAttribute("aria-label", allOpen ? "Hide all answers" : "Show all answers");
+    action.textContent = allOpen ? "Hide all" : "Show all";
+    key.setAttribute("aria-label", `${action.textContent} answers`);
     key.setAttribute("aria-expanded", String(allOpen));
   }
   if (key && answers.length) {
