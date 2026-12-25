@@ -360,6 +360,9 @@ svg {
     left: calc(var(--gutter) + 46px);
   }
 }
+@media (max-width: 479px) and (max-height: 600px) {
+  .hero { --title-height: min(var(--span) * .72, 30svh); row-gap: 11px; }
+}
 /* Wider portrait screens have room for a full key and a second column. */
 @media (min-width: 680px) and (min-aspect-ratio: 13/20) and (orientation: portrait) {
   .hero {
