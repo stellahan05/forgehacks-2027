@@ -91,10 +91,11 @@ html[data-xray] {
   inset: 10px;
   border: 1px solid #3ba9d27a;
   background: none;
+  mask: none;
   opacity: 1;
 }
-[data-xray] .brand-link::after { border-color: var(--xray-amber); }
-[data-xray] .brand-link:is(:hover, :focus-visible, :active)::before {
+[data-xray] .brand-link::after { filter: none; }
+[data-xray] .brand-link:is(:hover, :focus-visible, :active, [data-press])::before {
   border-color: var(--signal);
   background: radial-gradient(ellipse at var(--light, center), #0abaff2e, transparent 80%);
 }

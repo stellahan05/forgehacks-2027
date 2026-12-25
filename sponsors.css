@@ -78,6 +78,10 @@
 .inkind-tier .brand-link { padding-inline: max(14%, 50% - 100px); }
 
 .brand-link {
+  --corner: calc(100% - 12px) 12px;
+  --light: var(--corner);
+  --zoom: calc(1 + var(--lit, 0) * .12);
+  --lift-time: 360ms cubic-bezier(.2, .75, .2, 1);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -88,6 +92,7 @@
   overflow: hidden;
   border-right: var(--hairline) solid var(--seam);
   border-bottom: var(--hairline) solid var(--rule);
+  -webkit-tap-highlight-color: transparent;
 }
 /* Keep the registration mark on the corner while the logo scales. */
 .brand-link::before, .brand-link::after {
@@ -98,20 +103,24 @@
 }
 .brand-link::before {
   inset: 0;
-  background: radial-gradient(
-    ellipse 80% 155% at var(--light, 50% 50%),
-    color-mix(in srgb, var(--signal) 28%, transparent),
-    color-mix(in srgb, var(--signal) 11%, transparent) 56%,
-    transparent
-  );
+  border: 1px solid transparent;
+  border-image: radial-gradient(circle 126px at var(--light), #ff9472b8, #ff432c8e 24%, transparent) 1;
+  background:
+    radial-gradient(circle 105px at var(--light), #f6361a55, transparent),
+    radial-gradient(ellipse 80% 155% at var(--light), #dc222547, #dc22251c 56%, transparent);
+  /* A small patch of the dot pattern shows through under the light. */
+  mask:
+    radial-gradient(circle 105px at var(--light), transparent, black),
+    radial-gradient(circle, black .7px, #0009 1.2px) center / 6px 6px;
 }
 .brand-link::after {
   top: 0;
   right: 0;
-  width: 10px;
-  height: 10px;
-  border: solid var(--signal);
+  width: 11px;
+  height: 11px;
+  border: solid var(--xray-amber, #ff3d32);
   border-width: 2px 2px 0 0;
+  filter: drop-shadow(0 0 4px #ff362188);
 }
 .brand-link:focus-visible {
   outline: 2px solid var(--signal);
@@ -149,31 +158,35 @@
 @media (hover: hover) {
   .brand-link:hover { --lit: 1; --strength: 1; }
 }
-.brand-link:is(:focus-visible, :active) { --lit: 1; --strength: 1; }
+.brand-link:is(:focus-visible, :active, [data-press]) { --lit: 1; --strength: 1; }
+.brand-link:is(:active, [data-press]) {
+  --zoom: 1.06;
+  --lift-time: 88ms ease-out;
+}
 @media (prefers-reduced-motion: no-preference) {
   .sponsor-contact svg { transition: transform 220ms ease; }
   .sponsor-contact:is(:hover, :focus-visible) svg { transform: translate(3px, -3px); }
-  .brand-link:not(:focus-visible)::before { --light: var(--pointer); }
-  .brand-link::before { transition: opacity 260ms ease; }
-  .brand-link::after { transition: opacity 220ms ease; }
+  .brand-link:not(:focus-visible)::before { --light: var(--pointer, var(--corner)); }
+  .brand-link::before { transition: opacity 210ms ease; }
+  .brand-link::after { transition: opacity 130ms ease; }
+  .brand-link:is(:active, [data-press])::before { transition-duration: 70ms; }
+  .brand-link:is(:active, [data-press])::after { transition: none; }
   .sponsor-mark {
-    transition: transform 360ms cubic-bezier(.2, .75, .2, 1), opacity 230ms ease;
+    transition: transform var(--lift-time), opacity 210ms ease;
   }
   .sponsor-mark:not(.qnx-mark), .qnx-mark img {
-    transform: scale(calc(1 + var(--lit, 0) * .12));
+    transform: scale(var(--zoom));
   }
   .qnx-mark img { transition: inherit; }
   .dial-scale {
     transform-box: fill-box;
     transform-origin: center;
-    scale: calc(1 + var(--lit, 0) * .12);
+    scale: var(--zoom);
     transform: rotate(calc(30deg * var(--lit, 0)));
-    transition: transform 680ms cubic-bezier(.22, .75, .23, 1.09), scale 360ms cubic-bezier(.2, .75, .2, 1);
+    transition: transform 680ms cubic-bezier(.22, .75, .23, 1.09), scale var(--lift-time);
   }
 }
 @media (hover: none) and (prefers-reduced-motion: no-preference) {
-  /* A short tap should register before the link opens. */
-  .brand-link:active::after { transition: none; }
   @supports (animation-timeline: view()) {
     .title-tier { view-timeline-name: --dial-entry; }
     .dial-scale {

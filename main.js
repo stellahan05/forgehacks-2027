@@ -63,12 +63,48 @@ if (blueprintField) {
   positionGrid();
 }
 
-// Measure against the stationary link while the logo scales.
-for (const link of document.querySelectorAll(".brand-link")) {
-  link.addEventListener("pointermove", event => {
-    if (motion.matches || event.pointerType === "touch") return;
-    link.style.setProperty("--pointer", `${event.offsetX}px ${event.offsetY}px`);
-  });
+// Only the mark scales. Keep the light on the stationary link, including
+// when the wheel carries a different sponsor under the same pointer.
+const roster = document.querySelector(".sponsor-roster");
+if (roster) {
+  let pointer;
+  let hold;
+  function light(link, x, y) {
+    const box = link.getBoundingClientRect();
+    link.style.setProperty("--pointer", `${x - box.left}px ${y - box.top}px`);
+  }
+  function locate(event) {
+    const link = event.target.closest(".brand-link");
+    const touch = event.pointerType === "touch";
+    if (!link || !event.isPrimary || (touch && event.type !== "pointerdown")) return;
+    if (touch) {
+      // Quick taps use :active. Give a vertical swipe time to cancel before
+      // lighting the link for a longer press.
+      clearTimeout(hold);
+      hold = setTimeout(() => { link.dataset.press = ""; }, 90);
+    } else {
+      pointer = { x: event.clientX, y: event.clientY };
+    }
+    if (!motion.matches) light(link, event.clientX, event.clientY);
+  }
+  function release(event) {
+    if (event.pointerType !== "touch" || !event.isPrimary) return;
+    clearTimeout(hold);
+    event.target.closest(".brand-link")?.removeAttribute("data-press");
+  }
+  function follow() {
+    if (!pointer || motion.matches) return;
+    const { x, y } = pointer;
+    const link = document.elementFromPoint(x, y)?.closest(".brand-link");
+    if (link) light(link, x, y);
+  }
+  for (const type of ["pointerover", "pointermove", "pointerdown"])
+    roster.addEventListener(type, locate);
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
+    roster.addEventListener(type, release);
+  roster.addEventListener("pointerleave", () => { pointer = null; });
+  window.addEventListener("scroll", follow, { passive: true });
+  window.addEventListener("resize", follow);
 }
 
 // Each divider tracks its own edge, not the section or its content height.
@@ -79,7 +115,6 @@ function watchDividers() {
   const holdMs = 100;
   const fadeMs = 450;
   const duration = drawMs + liftMs + holdMs + fadeMs;
-  const roster = document.querySelector(".sponsor-roster");
   const lines = Array.from(
     document.querySelectorAll(
       ".resources div, .brand-link, .schedule-day li + li, .faq-list details + details",
