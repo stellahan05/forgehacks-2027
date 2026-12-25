@@ -43,15 +43,14 @@ body {
   /* Allow for the tilt across the opposite axis, then one half tile
      of travel and four pixels for rounding. */
   inset: calc(-24% - 6vw - 104px) calc(-17% - 7vh - 104px);
-  background-image:
-    linear-gradient(90deg, #e0e9e90e 1px, transparent 1px),
-    linear-gradient(#e0e9e90e 1px, transparent 1px),
-    linear-gradient(90deg, #e0e9e915 1px, transparent 1px),
-    linear-gradient(#e0e9e915 1px, transparent 1px);
-  background-size: 40px 40px, 40px 40px, 200px 200px, 200px 200px;
+  /* One reusable square keeps the moving plane to a single paint layer. */
+  background-size: 200px 200px;
   background-position: center;
   transform: rotateX(26deg) rotateZ(-5deg)
     translate(var(--grid-side, 0px), var(--grid-travel, 0px));
+}
+@media (forced-colors: none) {
+  .blueprint-field::before { background-image: url("grid.svg"); }
 }
 @media (prefers-reduced-motion: reduce) {
   .blueprint-field::before { --grid-travel: 0px; --grid-side: 0px; }

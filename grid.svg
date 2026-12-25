@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" stroke="#e0e9e9" fill="none">
+  <g stroke-opacity=".055">
+    <path d="M.5 0v200M40.5 0v200M80.5 0v200M120.5 0v200M160.5 0v200"/>
+    <path d="M0 .5h200M0 40.5h200M0 80.5h200M0 120.5h200M0 160.5h200"/>
+  </g>
+  <g stroke-opacity=".082">
+    <path d="M.5 0v200"/>
+    <path d="M0 .5h200"/>
+  </g>
+</svg>
