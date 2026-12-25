@@ -256,6 +256,8 @@
     window.removeEventListener("pagehide", finish);
     reduced.removeEventListener("change", finish);
     routeLinks();
+    // Test the new connections once, while the date becomes available.
+    if (reason === "printed") pulse(true);
   }
 
   function flare(x, y, power) {
