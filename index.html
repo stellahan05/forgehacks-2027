@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — UBC’s hardware hackathon</title>
 <meta name="description" content="Build a hardware prototype over 36 hours at UBC Vancouver, February 26–28, 2027.">
-<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-3"><link rel="stylesheet" href="style.css?v=forge-25"><link rel="stylesheet" href="sponsors.css?v=forge-11"><link rel="stylesheet" href="schedule.css?v=forge-9">
+<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-3"><link rel="stylesheet" href="style.css?v=forge-26"><link rel="stylesheet" href="sponsors.css?v=forge-11"><link rel="stylesheet" href="schedule.css?v=forge-9">
 <script>
   // Browsers block external SVG masks when the page opens directly from disk.
   if (location.protocol === "file:") document.documentElement.dataset.localFile = "";
@@ -27,8 +27,8 @@
   <a href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
 </header>
 <main>
-<link rel="stylesheet" href="laser.css?v=forge-2">
-<script defer src="laser.js?v=forge-2"></script>
+<link rel="stylesheet" href="laser.css?v=forge-3">
+<script defer src="laser.js?v=forge-3"></script>
 <script defer src="engraving.js?v=forge-15"></script>
 <section class="hero" aria-label="ForgeHacks 2027">
 <div class="drawing">
@@ -1069,13 +1069,16 @@
   <defs>
     <linearGradient id="laser-heat" gradientUnits="userSpaceOnUse">
       <stop stop-color="var(--signal)" stop-opacity="0" />
-      <stop offset=".65" stop-color="var(--signal)" stop-opacity=".85" />
-      <stop offset="1" stop-color="var(--signal)" />
+      <stop offset=".52" stop-color="var(--signal)" />
+      <stop offset=".72" stop-color="var(--xray-line, #ff341d)" />
+      <stop offset=".93" stop-color="var(--xray-amber, #ff8648)" />
+      <stop offset="1" stop-color="#fff8e2" />
     </linearGradient>
     <radialGradient id="cut-light">
-      <stop stop-color="#ffcdc4" />
-      <stop offset=".14" stop-color="#fa655e" />
-      <stop offset=".26" stop-color="var(--signal)" stop-opacity=".62" />
+      <stop offset=".085" stop-color="#fff8e2" />
+      <stop offset=".12" stop-color="var(--xray-amber, #ff9a55)" />
+      <stop offset=".2" stop-color="var(--xray-line, #ff341d)" stop-opacity=".85" />
+      <stop offset=".45" stop-color="var(--signal)" stop-opacity=".3" />
       <stop offset="1" stop-color="var(--signal)" stop-opacity="0" />
     </radialGradient>
   </defs>
@@ -1084,11 +1087,12 @@
     <use href="#laser-groove" stroke="#824a32" stroke-width="1.8" y=".65" />
     <use href="#laser-groove" stroke="#4f2b20" stroke-width="1.2" />
   </g>
-  <circle class="laser-origin" r="2.5" fill="currentColor" />
+  <circle class="laser-origin laser-pad" r="3.7" />
   <path class="laser-beam" stroke="url(#laser-heat)" />
   <g class="laser-tip">
-    <circle r="2.2" fill="currentColor" />
-    <circle class="laser-light" r="9" fill="url(#cut-light)" />
+    <circle class="laser-pad" r="3.7" />
+    <circle class="laser-dot" r="1.5" fill="currentColor" />
+    <circle class="laser-light" r="15" fill="url(#cut-light)" />
   </g>
 </svg>
 </main>

@@ -273,7 +273,7 @@ svg {
   content: "";
   position: absolute;
   left: calc(max(64px, var(--gutter)) + 72px);
-  right: var(--gutter);
+  right: max(var(--gutter), var(--trace-inset, 0px));
   bottom: calc(clamp(15px, 3vh, 42px) + 22px);
   height: 1px;
   background: var(--line);

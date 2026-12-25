@@ -4,6 +4,7 @@
   const main = layer.parentElement;
   const path = layer.querySelector("#laser-groove");
   const head = layer.querySelector(".laser-tip");
+  const spark = head.querySelector(".laser-light");
   const origin = layer.querySelector(".laser-origin");
   const light = layer.querySelector(".laser-beam");
   const gradient = layer.querySelector("#laser-heat");
@@ -17,8 +18,6 @@
     const rulerStyle = getComputedStyle(reminder);
     // The reminder can be narrower than the route on short screens.
     const gutter = parseFloat(getComputedStyle(sections[0]).paddingLeft);
-    // A percentage background position otherwise resolves against each tile.
-    reminder.style.setProperty("--tick-offset", gutter + "px");
     const edge = Math.max(13, gutter - Math.min(56, gutter * 0.6));
     const bend = Math.min(32, gutter * 0.5);
     const top = (el) => el.getBoundingClientRect().top - box.top;
@@ -102,6 +101,10 @@
     line(endX, last - 8);
     line(endX, endY);
     stop(bottom);
+    // The hero and the body have different maximum widths. Trim the
+    // hairline at the first bend, and align the ruler's tiles at the last.
+    hero.style.setProperty("--trace-inset", edge + bend + "px");
+    reminder.style.setProperty("--tick-offset", gutter + "px");
     const d = "M" + points.map(({ x, y }) => `${x} ${y}`).join(" L");
     const tailLength = Math.min(172, Math.max(84, box.width * 0.14));
     return { d, points, stops, lengths, length, startX, startY, tailLength };
@@ -114,6 +117,7 @@
   let previous = 0;
   let lastAdvance = 0;
   let tailStart = 0;
+  let heat = 0;
   // Remember the furthest leg and fraction of that leg, so even a reflow
   // (opening an FAQ or rotating a phone) keeps the completed cuts.
   function progressAt(steps, value) {
@@ -142,6 +146,8 @@
     const start = path.getPointAtLength(tailStart);
     path.style.strokeDashoffset = String(route.length - drawn);
     head.setAttribute("transform", `translate(${p.x} ${p.y})`);
+    head.classList.toggle("landed", drawn === route.length);
+    spark.style.opacity = String(heat);
     if (energy <= 0 || drawn - tailStart < 0.1) {
       light.removeAttribute("d");
       return;
@@ -163,13 +169,18 @@
     const dt = previous ? now - previous : 16;
     previous = now;
     const target = distance();
-    drawn += (target - drawn) * (1 - Math.exp(-dt / 46));
+    // Let the speed of the cut set the heat. A one-pixel nudge as a
+    // trackpad coasts to rest shouldn't fire the laser at full power.
+    const gap = target - drawn;
+    const power = Math.min(1, gap / 12);
+    heat += (power - heat) * (1 - Math.exp(-dt / (power > heat ? 34 : 114)));
+    drawn += gap * (1 - Math.exp(-dt / 46));
     // Complete the cut as soon as the tip covers the ruler mark.
     const tolerance = target === route.length ? 2 : 0.35;
     if (target - drawn < tolerance) drawn = target;
     const idle = Math.max(0, now - lastAdvance - 120);
     const energy = Math.max(0, 1 - idle / 580);
-    layer.classList.toggle("cutting", idle === 0);
+    if (energy === 0) heat = 0;
     paint(energy);
     if (energy > 0 || drawn < target) frame = requestAnimationFrame(tick);
     else frame = previous = 0;
@@ -183,8 +194,7 @@
   }
   function resetMotion() {
     cancelAnimationFrame(frame);
-    frame = previous = 0;
-    layer.classList.remove("cutting");
+    frame = previous = heat = 0;
   }
   function layout() {
     const previousRoute = route;
