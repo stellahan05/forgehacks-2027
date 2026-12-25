@@ -683,7 +683,8 @@
 @media (forced-colors: active) {
   .timetable::before, .timetable::after, .program-sheet::before, .program-sheet::after { display: none; }
   .schedule-day .milestone::after { background: CanvasText; forced-color-adjust: none; }
-  .schedule-day [data-probing] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .date-glyphs { stroke: CanvasText; }
+  .schedule-day [data-probing] { outline: 2px solid Highlight; outline-offset: 2px; }
   .clock-step span { background: ButtonText; forced-color-adjust: none; }
   .clock-step:disabled span { background: GrayText; }
   .clock-step { border: 1px solid ButtonText; }
