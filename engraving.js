@@ -18,9 +18,9 @@
     return;
   }
 
-  const field = board.querySelector("#pcb-field circle");
+  const sheen = board.querySelector("#chip-sheen");
   const pins = board.querySelector("#pcb-pin-window rect");
-  if (!field || !pins) return;
+  if (!sheen || !pins) return;
   const openingMs = 300;
   const end = 2030;
   const coolingMs = 194;
@@ -78,9 +78,14 @@
   board.append(pulses);
 
   const core = board.querySelector(".chip-face");
-  const surface = board.querySelector(".board-surface");
-  const datums = board.querySelector(".datums");
-  const die = board.querySelector(".die-mark");
+  // Show the letter whole. Only the contacts emerge from under the cap.
+  const layers = [
+    [board.querySelector(".pcb-pins"), 120, 210],
+    [board.querySelector(".die-mark"), 230, 140],
+    [board.querySelector(".pcb-details"), 960, 665],
+    [board.querySelector(".board-surface"), 1190, 725],
+    [board.querySelector(".datums"), 1630, 360, .54],
+  ];
   const signals = [];
   const tail = 12;
   const head = 3;
@@ -99,11 +104,6 @@
     const timing = { delay: fromTitle ? arrival : 0, duration: 450 };
     signals.push(core.animate([
       { opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0 },
-    ], timing));
-    signals.push(die.animate([
-      { filter: "none" },
-      { filter: "brightness(1.25) drop-shadow(0 0 4px #ff764f) drop-shadow(0 0 8px #ff2319ac)", offset: .25 },
-      { filter: "none" },
     ], timing));
     if (!fromTitle) signals.push(mark.animate([
       { filter: "none" },
@@ -242,9 +242,8 @@
     hero.dataset.etched = reason === "printed" ? "printed" : "";
     hero.removeAttribute("data-etching");
     pins.removeAttribute("transform");
-    field.setAttribute("r", "200");
-    surface.removeAttribute("opacity");
-    datums.style.opacity = "";
+    sheen.setAttribute("gradientTransform", "translate(-96)");
+    for (const [layer] of layers) layer.style.opacity = "";
     for (const { path } of cuts) {
       path.style.strokeDasharray = "";
       path.style.strokeDashoffset = "";
@@ -414,7 +413,9 @@
         if (age < duration + coolingMs) hot.push(stroke);
       }
       pen.save();
-      pen.clip();
+      // Paint the mask once so the hot strokes don't each clip against all 364 runs.
+      pen.fill();
+      pen.globalCompositeOperation = "source-in";
       pen.drawImage(ink, -dx / scale, -dy / scale, ink.width / scale, ink.height / scale);
       pen.globalCompositeOperation = "source-atop";
       pen.globalAlpha = clamp((end - time) / 115);
@@ -465,7 +466,7 @@
     pen.restore();
   }
 
-  function plotBoard(time, box) {
+  function plotBoard(time, previous, box) {
     // Read path geometry before changing SVG attributes. Interleaving the
     // two can force a fresh layout for every hot contact on the same frame.
     for (const cut of cuts) {
@@ -483,13 +484,19 @@
         tipPower * intensity,
       );
     }
-    // Seat the pins, then expose the etched runs from the socket out.
-    const reach = progress(time, 270, 265);
-    pins.setAttribute("transform", `scale(${reach})`);
-    field.setAttribute("r", String(200 * progress(time, 390, 1510)));
-    // The board darkens behind the copper while the rim is still being cut.
-    if (time > 1190) surface.setAttribute("opacity", progress(time, 1190, 725));
-    if (time > 1630) datums.style.opacity = .54 * progress(time, 1630, 360);
+    // A dropped frame must still paint the last position of each moving part.
+    if (previous < 380) {
+      const reach = 44 + 14 * progress(time, 255, 125);
+      pins.setAttribute("transform", `scale(${reach / 58})`);
+    }
+    if (time > 245 && previous < 735) {
+      const x = 192 * progress(time, 245, 490) - 96;
+      sheen.setAttribute("gradientTransform", `translate(${x}) skewX(-24)`);
+    }
+    for (const [layer, start, duration, alpha = 1] of layers) {
+      if (time > start && previous < start + duration)
+        layer.style.opacity = alpha * progress(time, start, duration);
+    }
     for (const cut of cuts) {
       if (cut.done || time <= cut.start) continue;
       const t = progress(time, cut.start, cut.duration);
@@ -535,10 +542,7 @@
     try {
       window.scrollTo({ top: 0, behavior: "instant" });
       watchInterruptions();
-      pins.setAttribute("transform", "scale(0)");
-      field.setAttribute("r", "0");
-      surface.setAttribute("opacity", "0");
-      datums.style.opacity = "0";
+      for (const [layer] of layers) layer.style.opacity = "0";
       for (const cut of cuts) {
         cut.done = false;
         cut.path.style.strokeDasharray = String(cut.length);
@@ -583,7 +587,7 @@
 
       // Start the pause on the first visible frame, including when the page
       // was opened in a background tab. Keep the print timeline unchanged.
-      let start;
+      let start, previous = 0;
       function draw(now) {
         if (id !== current) return;
         if (!hero.isConnected) return finish();
@@ -598,7 +602,8 @@
         if (time >= end) return finish("printed");
         pen.clearRect(left, top, width + 1, height + 1);
         letters(time);
-        plotBoard(time, pcb);
+        plotBoard(time, previous, pcb);
+        previous = time;
         frame = requestAnimationFrame(draw);
       }
       frame = requestAnimationFrame(draw);

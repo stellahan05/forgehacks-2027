@@ -98,7 +98,18 @@
         <feComposite in2="mark" operator="in"/>
       </filter>
       <clipPath id="pcb-pin-window"><rect x="-58" y="-58" width="116" height="116"/></clipPath>
-      <clipPath id="pcb-field"><circle r="200"/></clipPath>
+      <path id="contacts" d="M-36-48H36M-36 48H36M-48-36V36M48-36V36" stroke-width="8" stroke-dasharray="2 3"/>
+      <path id="processor-f" d="M-15-16L-10-21H20V-15L15-10H-3V-2H15V3L10 8H-3V20L-8 25H-15Z"/>
+      <filter id="backlight" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="4"/>
+      </filter>
+      <linearGradient id="chip-sheen" gradientUnits="userSpaceOnUse" x1="-35" x2="35" gradientTransform="translate(-96)">
+        <stop stop-color="#fff3d1" stop-opacity="0"/>
+        <stop offset=".42" stop-color="#fff3d1" stop-opacity=".13"/>
+        <stop offset=".58" stop-color="#fff7e7" stop-opacity=".26"/>
+        <stop offset=".76" stop-color="#fff6e4" stop-opacity=".06"/>
+        <stop offset="1" stop-color="#fff6e4" stop-opacity="0"/>
+      </linearGradient>
       <path id="outline" d="M-98-136H98Q102-136 106-133L141-107Q145-104 145-100V100
         Q145 104 141 107L106 133Q102 136 98 136H-98Q-102 136-106 133L-141 107
         Q-145 104-145 100V-100Q-145-104-141-107L-106-133Q-102-136-98-136Z"/>
@@ -133,11 +144,17 @@
       <!-- The metalwork is static. The mark, copper and lights stay live. -->
       <g class="pcb-pins" stroke="none">
         <use href="#processor-cap" fill="url(#ceramic)"/>
-        <path d="M-36-48H36M-36 48H36M-48-36V36M48-36V36" stroke="#8d8476" stroke-width="8" stroke-dasharray="2 3"/>
+        <use href="#contacts" stroke="#8d8476"/>
         <image href="controller/processor.webp" x="-58" y="-58" width="116" height="116"/>
-        <use class="chip-face" href="#processor-cap" opacity="0" fill="#ff4522" fill-opacity=".3" stroke="#ff9e77"/>
+        <use href="#processor-cap" fill="url(#chip-sheen)"/>
+        <use class="die-mark" href="#processor-f" fill="url(#chip-ink)"/>
+        <g class="chip-face" opacity="0" fill="#ff4522" fill-opacity=".04" stroke="#ff9e77">
+          <use href="#processor-cap"/>
+          <use href="#contacts" stroke="#ff4820" opacity=".36"/>
+          <use href="#processor-f" fill="#ff381c" fill-opacity=".5" stroke="#ff381c" stroke-width="1.6" filter="url(#backlight)"/>
+          <use href="#processor-f" fill="#fffdf3" fill-opacity="1" stroke="none"/>
+        </g>
         <circle cx="-32.4" cy="-32.4" r="1.9" fill="url(#lamp)"/>
-        <path class="die-mark" d="M-15-16L-10-21H20V-15L15-10H-3V-2H15V3L10 8H-3V20L-8 25H-15Z" fill="url(#chip-ink)"/>
       </g>
       <!-- The middle line of each incoming bundle also carries the hover pulse. -->
       <g class="pcb-traces" stroke-width=".79" stroke="url(#board-copper)">

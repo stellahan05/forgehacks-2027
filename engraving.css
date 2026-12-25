@@ -64,9 +64,6 @@
 .hero[data-etching] .pcb-pins {
   clip-path: url(#pcb-pin-window);
 }
-.hero[data-etching] .pcb-details {
-  clip-path: url(#pcb-field);
-}
 .pcb-core { color: var(--chip-color, inherit); }
 /* Align the SVG with the canvas when the last hot line cools. */
 @supports (width: round(100%, 1px)) {
