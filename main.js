@@ -908,70 +908,78 @@ function watchDividers() {
   }
 }
 
-// Seat the last letter once on entry. Only a deliberate press lifts it again.
+// The S and the jaws move on one carriage. The first pass starts loaded.
 {
   const signature = document.querySelector(".signature");
   const replay = signature?.querySelector(".replay-gripper");
   if (replay) {
+    const state = signature.dataset;
     let fixture;
     let queued = false;
     let sweep;
 
-    // Start at the gripper when the S touches down, including on replay.
-    signature.addEventListener("animationstart", event => {
-      if (event.target !== signature.querySelector(".tool-slide") || motion.matches) return;
-      const delay = event.animationName === "lift-letter" ? 1205 : 650;
+    function scan() {
       sweep?.cancel();
+      // Leave the light beyond the first F, even if replay began under a pointer.
+      signature.style.removeProperty("--scan");
       sweep = signature.animate([
-        { "--scan-x": signature.clientWidth + "px" },
-        { "--scan-x": "-240px" },
-      ], { duration: 1350, delay, easing: "cubic-bezier(.3,0,.25,1)" });
-    });
-
+        { "--scan": .955, "--heat": 1 },
+        { "--scan": -.17, "--heat": 1 },
+      ], { duration: 1080, easing: "cubic-bezier(.35,.03,.26,1)" });
+    }
     signature.addEventListener("pointermove", event => {
-      if (motion.matches || event.pointerType === "touch") return;
-      const x = event.clientX - signature.getBoundingClientRect().left;
-      signature.style.setProperty("--scan-x", x + "px");
+      if (motion.matches || event.pointerType === "touch" || state.cycle) return;
+      const box = signature.getBoundingClientRect();
+      if (event.clientY < box.top) return cool();
+      sweep?.cancel();
+      signature.style.setProperty("--scan", (event.clientX - box.left) / box.width);
+      signature.style.setProperty("--heat", ".84");
     });
-    signature.addEventListener("pointerleave", () => signature.style.removeProperty("--scan-x"));
+    function cool() { signature.style.removeProperty("--heat"); }
+    signature.addEventListener("pointerleave", cool);
+    signature.addEventListener("pointercancel", cool);
+
     function place() {
-      if (!signature.hasAttribute("data-ready") || motion.matches) return;
-      fixture.disconnect();
-      delete signature.dataset.ready;
-      signature.dataset.placed = "";
+      fixture?.disconnect();
+      state.cycle = "lower";
     }
     replay.hidden = motion.matches;
     if (!motion.matches && "IntersectionObserver" in window) {
-      // Wait for the baseline to enter view before lowering the S.
+      // Wait until the baseline is in view.
       const threshold = .98;
       fixture = new IntersectionObserver(([entry]) => {
-        if (entry.intersectionRatio >= threshold) place();
+        if (entry.intersectionRatio >= threshold && state.cycle === "ready") place();
       }, { threshold });
-      signature.dataset.ready = "";
+      state.cycle = "ready";
       fixture.observe(signature);
     }
     replay.addEventListener("click", () => {
       if (motion.matches) return;
-      if (signature.hasAttribute("data-ready")) place();
-      else if (signature.hasAttribute("data-placed")) queued = true;
-      else signature.dataset.replay = "";
+      cool();
+      if (state.cycle === "ready") place();
+      else if (!state.cycle) state.cycle = "lift";
+      else if (state.cycle !== "lift") queued = true;
     });
+    // Use the end of each physical stroke to start the next.
     signature.addEventListener("animationend", event => {
+      if (motion.matches) return;
+      if (event.animationName === "lift-letter") place();
+      if (event.animationName === "set-letter") {
+        state.cycle = "release";
+        scan();
+      }
       if (event.animationName === "withdraw") {
-        delete signature.dataset.placed;
-        if (queued) signature.dataset.replay = "";
+        if (queued) state.cycle = "lift";
+        else delete state.cycle;
         queued = false;
       }
-      if (event.animationName === "lift-letter") delete signature.dataset.replay;
     });
     motion.addEventListener("change", () => {
       sweep?.cancel();
-      signature.style.removeProperty("--scan-x");
+      cool();
       fixture?.disconnect();
       queued = false;
-      delete signature.dataset.replay;
-      delete signature.dataset.ready;
-      delete signature.dataset.placed;
+      delete state.cycle;
       replay.hidden = motion.matches;
     });
   }

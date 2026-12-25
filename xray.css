@@ -79,7 +79,11 @@ html[data-xray] {
 }
 [data-xray] :is(.faq-key, .gripper) [fill]:not([fill="none"]) { fill: #07577d; fill-opacity: .42; }
 [data-xray] :is(.faq-key, .gripper) :where([stroke]:not([stroke="none"])) { stroke: #71cdf2; }
-[data-xray] .gripper :is(.jaw-pad, .tool-light) { stroke: var(--xray-amber); }
+[data-xray] .gripper .jaw-pad { stroke: var(--xray-amber); }
+[data-xray] .gripper .tool-light { stroke: var(--pilot, var(--xray-amber)); }
+[data-xray]:not([data-local-file]) .signature .word::after {
+  background-image: linear-gradient(90deg, transparent, #42ceff 21%, #ffdbac 31%, #c4faff 42%, #39baff88 61%, transparent);
+}
 [data-xray] .faq-key :is(.faq-coil, .faq-stem, .faq-stem g) { stroke: var(--xray-amber); }
 [data-xray] .faq-key .faq-coil { stroke-width: 2.4; }
 [data-xray] .faq-key .faq-lights { stroke: #206490; }

@@ -1270,10 +1270,10 @@ footer svg {
 .last-cut { inset: 0; }
 .last-cut img { bottom: 0; right: 0; width: 515.15152%; }
 /* All three crops share one laser position measured from the first F. */
-@property --scan-x {
-  syntax: "<length>";
+@property --scan {
+  syntax: "<number>";
   inherits: true;
-  initial-value: -240px;
+  initial-value: -.17;
 }
 @media (prefers-reduced-motion: no-preference) {
   .signature {
@@ -1287,10 +1287,13 @@ footer svg {
     inset: 0;
     pointer-events: none;
     mask: var(--wordmark) var(--crop, left top) / var(--ink-width, 100%) 207.91667% no-repeat;
-    background: linear-gradient(90deg, transparent, #ff2316 39%, #fff4d6 50%, #ff3219 58%, transparent);
-    background-size: min(24cqw, 320px) 100%;
+    --beam: min(22cqw, 308px);
+    background: linear-gradient(90deg, transparent, #ff381a 20%, #ff8360 27%, #fff8d5 31%, #ff7a44 37%, #fe341b 46%, #ff3026b0 59%, transparent);
+    background-size: var(--beam) 100%;
     background-repeat: no-repeat;
-    background-position: calc(var(--scan-x) - var(--offset, 0px) - min(12cqw, 160px)) 0;
+    background-position: calc(var(--scan) * 100cqw - var(--offset, 0px) - var(--beam) * .31) 0;
+    opacity: var(--heat, 0);
+    transition: opacity 100ms ease-out;
   }
   .hack-print {
     --offset: 50.50946cqw;
@@ -1339,31 +1342,54 @@ footer svg {
     outline-width: 2px;
     outline-offset: 0;
   }
-  .signature[data-ready] .tool-slide { transform: translateY(var(--lift)); }
-  .signature[data-ready] .gripper { transform: none; }
-  .signature[data-ready] .finger { transform: var(--closed-jaw); }
-  .signature[data-placed] .tool-slide { animation: set-letter 650ms cubic-bezier(.34,0,.24,1); }
-  .signature[data-placed] .finger { animation: release 200ms 620ms ease-in-out backwards; }
-  .signature[data-placed] .gripper { animation: withdraw 440ms 810ms cubic-bezier(.4,0,.18,1) backwards; }
-  /* A replay must first pick up the seated letter. */
-  .signature[data-replay] .gripper { animation: pickup 1.65s ease-in-out; }
-  .signature[data-replay] .finger { animation: grip 1.65s ease-in-out; }
-  .signature[data-replay] .tool-slide { animation: lift-letter 1.65s ease-in-out; }
-  @keyframes pickup { 18%, 82% { transform: translateY(0); } }
-  @keyframes grip { 18%, 82% { transform: var(--open-jaw); } 27%, 73% { transform: var(--closed-jaw); } }
-  @keyframes lift-letter { 27%, 73% { transform: none; } 45%, 55% { transform: translateY(var(--lift)); } }
+  .tool-light {
+    stroke: var(--pilot, var(--xray-amber, #ff4d38));
+    filter: var(--pilot-glow, none);
+    transition: stroke 90ms, filter 110ms;
+  }
+  .signature:is([data-cycle="ready"], [data-cycle="lower"], [data-cycle="lift"]),
+  .signature:not([data-cycle]) .replay-gripper:focus-visible + .tool-slide {
+    --pilot: #ffd4a1;
+    --pilot-glow: drop-shadow(0 0 3px #ff391e);
+  }
+  .signature[data-cycle="lift"] .tool-light { transition-delay: 240ms; }
+  @media (hover: hover) {
+    .signature:not([data-cycle]) .replay-gripper:hover + .tool-slide {
+      --pilot: #ff8261;
+      --pilot-glow: drop-shadow(0 0 3px #ff391e);
+    }
+  }
+  /* Pick up the S on replay, then use the same descent and release both times. */
+  .signature[data-cycle="lift"] .gripper { animation: pickup 700ms ease-in-out both; }
+  .signature[data-cycle="lift"] .finger { animation: grip 700ms ease-in-out both; }
+  .signature[data-cycle="lift"] .tool-slide { animation: lift-letter 700ms cubic-bezier(.4,0,.25,1) both; }
+  @keyframes pickup { 30%, 100% { transform: none; } }
+  @keyframes grip {
+    30% { transform: var(--open-jaw); }
+    47%, 100% { transform: var(--closed-jaw); }
+  }
+  @keyframes lift-letter {
+    48% { transform: none; }
+    92%, 100% { transform: translateY(var(--lift)); }
+  }
+  .signature[data-cycle="ready"] .tool-slide { transform: translateY(var(--lift)); }
+  .signature:is([data-cycle="ready"], [data-cycle="lower"]) .gripper { transform: none; }
+  .signature:is([data-cycle="ready"], [data-cycle="lower"]) .finger { transform: var(--closed-jaw); }
+  .signature[data-cycle="lower"] .tool-slide { animation: set-letter 520ms cubic-bezier(.39,.02,.36,1) both; }
   @keyframes set-letter { from { transform: translateY(var(--lift)); } }
+  .signature[data-cycle="release"] .finger { animation: release 145ms 20ms ease-in-out backwards; }
+  .signature[data-cycle="release"] .gripper { animation: withdraw 360ms 170ms cubic-bezier(.4,0,.18,1) backwards; }
   @keyframes release { from { transform: var(--closed-jaw); } }
-  @keyframes withdraw { from { transform: translateY(0); } }
+  @keyframes withdraw { from { transform: none; } }
 }
 @media (max-width: 700px) {
   .signature { margin-top: 8vw; }
   /* Widen the housing while keeping the pads on the top stripe. */
   .gripper {
-    stroke-width: 2.25;
+    stroke-width: 2;
     width: 145%;
     left: -20.26%;
-    bottom: 87.3%;
+    bottom: 88.5%;
   }
   .finger {
     --open-jaw: translateX(8px);

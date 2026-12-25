@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — UBC’s hardware hackathon</title>
 <meta name="description" content="Build a hardware prototype over 36 hours at UBC Vancouver, February 26–28, 2027.">
-<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-3"><link rel="stylesheet" href="style.css?v=forge-22"><link rel="stylesheet" href="sponsors.css?v=forge-11"><link rel="stylesheet" href="schedule.css?v=forge-8">
+<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-3"><link rel="stylesheet" href="style.css?v=forge-23"><link rel="stylesheet" href="sponsors.css?v=forge-11"><link rel="stylesheet" href="schedule.css?v=forge-8">
 <script>
   // Browsers block external SVG masks when the page opens directly from disk.
   if (location.protocol === "file:") document.documentElement.dataset.localFile = "";
@@ -22,7 +22,7 @@
 <body id="top">
 <div class="blueprint-field" aria-hidden="true"></div>
 <link rel="stylesheet" href="engraving.css?v=forge-16">
-<link rel="stylesheet" href="xray.css?v=12">
+<link rel="stylesheet" href="xray.css?v=13">
 <header class="mlh-corner">
   <a href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
 </header>
@@ -1020,39 +1020,45 @@
       <svg class="gripper" viewBox="0 0 132 140" stroke="#d5d4ce" stroke-width="1.35" fill="#111212" stroke-linejoin="round" focusable="false">
         <defs>
           <linearGradient id="shaft">
-            <stop stop-color="#171819"/><stop offset=".17" stop-color="#737370"/>
-            <stop offset=".3" stop-color="#393938"/><stop offset=".76" stop-color="#151516"/>
-            <stop offset="1" stop-color="#3c3b39"/>
+            <stop stop-color="#141414"/><stop offset=".14" stop-color="#6a635d"/><stop offset=".25" stop-color="#d7d1c4"/>
+            <stop offset=".32" stop-color="#837e75"/><stop offset=".56" stop-color="#292723"/>
+            <stop offset=".79" stop-color="#111"/><stop offset=".93" stop-color="#242321"/><stop offset="1" stop-color="#827569"/>
           </linearGradient>
           <g id="jaw">
-            <path d="M29 83H17L8 93v21l9 16h9v-16l-4-3V99l7-5Z"/>
-            <path d="M14 97v16l7 11M8 110h5m5 5v-13" fill="none" stroke="#999994"/>
-            <path class="jaw-pad" d="M27 117v12" stroke="#ff4435" stroke-width="4"/>
-            <path d="M21 117v11" stroke-dasharray="1 2"/>
-            <circle cx="21" cy="91" r="5" fill="url(#shaft)"/><circle cx="21" cy="91" r="2"/>
+            <path d="M29 83H17L8 93v21l9 16h9v-16l-4-3V99l7-5Z" fill="url(#ceramic)" stroke="#ede2d2"/>
+            <path d="M11 96v17l8 13M9 109h4m4 6v-14l5-3" fill="none" stroke="#cdbea8"/>
+            <path d="M27 116v13" class="jaw-pad" stroke="#fc4c3b" stroke-width="4"/>
+            <path d="M21 115v12" stroke="#f8cdad" stroke-dasharray="1 2"/>
+            <circle cx="21" cy="91" r="5" fill="url(#shaft)"/>
+            <circle cx="21" cy="91" r="2"/>
           </g>
           <g id="chuck-pin">
-            <circle r="5"/><path d="m-2 2 4-4"/>
+            <circle r="6.5" stroke="#57534e" stroke-width="1" fill="url(#glass)"/>
+            <circle r="4.75" fill="url(#key-wall)" stroke="url(#lip)" stroke-width="1.5"/>
+            <path d="m-2 2 4-4" stroke="#dfd9cd"/>
           </g>
         </defs>
         <!-- Keep the shaft behind the ruler. -->
-        <path d="M66-1320V110" stroke="#656564" stroke-dasharray="8 4 1 4" fill="none"/>
         <path d="M54-1300V34H78V-1300" stroke="#9b9996" fill="url(#shaft)"/>
-        <path d="M62-1300V18M75-1300V18" stroke="#898884" stroke-width=".75"/>
+        <path d="M61-1300V18M75-1300V18" stroke="#fff3e3" opacity=".45" stroke-width=".75"/>
         <path d="M43 57V-1300M89 57V-1300" stroke="#a8a6a2" stroke-width="2"/>
         <path d="M40-1300V53M92-1300V53" stroke="#7a7b77" stroke-width=".7"/>
         <rect x="47" y="11" width="38" height="37" rx="3" fill="url(#shaft)"/>
-        <path d="M47 18h38m-38 18h38M47 14h38" stroke="#989997"/>
-        <path d="M48 26h36" stroke="#a7a6a2" stroke-dasharray=".75 2.25" stroke-width="10"/>
+        <path d="M47 18h38m-38 18h38M47 14h38" stroke="#c7beb2"/>
+        <path d="M48 26h36" stroke="#65412e" stroke-width="15"/>
+        <path d="M48 26h36" stroke="#daae87" stroke-dasharray=".75 2.25" stroke-width="10"/>
         <path d="M38 26v15L28 51v20h11V55l9-9V26Zm56 0v15l10 10v20H93V55l-9-9V26Z"/>
-        <path d="M29 46h74v29H29Z" fill="url(#shaft)"/>
+        <path d="M29 46h74v29H29Z" fill="url(#key-wall)"/>
         <path d="M29 53h74M30 70h72M42 56v12m48-12v12" stroke="#b6b6b3"/>
-        <path d="M18 57h96l6 6v22H12V63Z"/>
+        <path d="M18 57h96l6 6v22H12V63Z" fill="url(#ceramic)" stroke="#e8e3d6" stroke-width="1.55"/>
+        <path d="M14 72v-8l5-5h94l5 5v8" fill="none" stroke="#fff9ea" opacity=".46" stroke-width=".9"/>
         <path d="M12 78h108M18 82h95M42 58v19m48-19v19" stroke="#94938e"/>
         <path d="M29 85h74v11H29Z" fill="url(#shaft)"/>
-        <path d="M33 90h66" stroke="#c1c0ba" stroke-dasharray="1 2" stroke-width="5"/>
-        <path class="tool-light" d="M53 67H79" stroke="#e73429" stroke-width="4"/>
-        <use href="#chuck-pin" x="26" y="67"/><use href="#chuck-pin" x="106" y="67"/>
+        <path d="M33 90h66" stroke="#bcb4a5" stroke-dasharray=".85 2.25" stroke-width="5"/>
+        <rect x="47" y="61" rx="2" width="38" height="12" fill="url(#glass)" stroke="#81786e"/>
+        <path class="tool-light" d="M53 67h26" stroke="#ff4d38" stroke-width="4"/>
+        <path d="M51 63h30" stroke="#53504b" stroke-width=".75"/>
+        <use href="#chuck-pin" x="26" y="67"/><use href="#chuck-pin" x="106" y="67" transform="rotate(70 106 67)"/>
         <g class="finger"><use href="#jaw"/></g>
         <g transform="translate(132 0) scale(-1 1)"><g class="finger"><use href="#jaw"/></g></g>
       </svg>
@@ -1096,5 +1102,5 @@
     </svg>
   </a>
 </footer>
-<script src="main.js?v=forge-19"></script>
+<script src="main.js?v=forge-20"></script>
 <script src="xray.js?v=6"></script></body></html>
