@@ -924,15 +924,25 @@ main {
   pointer-events: none;
   user-select: none;
 }
-.faq-lights { stroke: #514e49; }
+/* Three windows on a single texture, with outlines underneath while it loads. */
+.faq-key foreignObject div {
+  height: 100%;
+  background: url("faq-switch.webp") 0 0 / 200px 394px no-repeat;
+}
+.faq-key > foreignObject div { background-position-y: -228px; }
+.faq-stem foreignObject div { background-position-y: -148px; }
+.faq-lights { stroke: #6e675f; }
 .faq-lights :is([data-preview], [data-focus]) { stroke: var(--paper); }
 .faq-lights [data-on] {
-  stroke: #ff6e50;
+  stroke: #ff7155;
   filter: drop-shadow(0 0 2px #ee3219);
 }
-.key-reflection { opacity: .22; }
-.faq-switch[aria-expanded="true"] .faq-legend { stroke: #ff655c; }
-.faq-switch[aria-expanded="true"] .key-reflection { opacity: 1; }
+.faq-legend {
+  stroke: #fff2df;
+  filter: drop-shadow(0 .4px 1.5px #ffbe7f65);
+}
+.key-reflection { opacity: var(--depth, var(--press, 0)); }
+.faq-switch[aria-expanded="true"] .faq-legend { stroke: #ff7552; }
 .faq-list {
   --rule: rgb(233 228 218 / 20%);
   --active: #ff705e;
@@ -970,9 +980,9 @@ main {
   translate: 0 -50%;
 }
 #faq summary::before {
-  background: linear-gradient(156deg, #252422, #121211 80%);
-  border-radius: 4px;
-  box-shadow: inset 0 1px #d0c9bb60, inset 0 0 0 1px #b9b1a431, 0 2px #433f39;
+  border-radius: 17%;
+  background: radial-gradient(121% 115% at 50% 88%, #1b1a18 30%, #393633 80%);
+  box-shadow: inset 0 1px #a19a8f, inset 0 0 0 1px #897b687d, 0 3px #504a43;
 }
 #faq summary::after {
   background:
@@ -982,8 +992,8 @@ main {
 #faq :is([open] summary, summary:active)::before,
 #faq :is([open] summary, summary:active)::after { translate: 0 calc(-50% + 2px); }
 #faq :is([open] summary, summary:active)::before {
-  background: #161514;
-  box-shadow: inset 0 1px #000, inset 0 0 0 1px #ddd6c630, 0 1px #d4c6b53d;
+  background: radial-gradient(93% 68% at 50% 119%, #692819, transparent) #201d1b;
+  box-shadow: inset 0 1px #655c54, inset 0 0 0 1px #9c8e7d61, 0 1px #ec472c;
 }
 #faq [open] summary::after { background-size: 48% 2px, 2px 0; }
 #faq :is([open] summary, summary:focus-visible)::after { color: var(--active); }
@@ -1014,37 +1024,41 @@ main {
   text-decoration: none;
 }
 @media (hover: hover) {
-  .faq-switch:hover { --preload: .15; }
-  .faq-switch[aria-expanded="false"]:hover .key-reflection { opacity: .75; }
+  .faq-switch:hover { --preload: 5px; }
   #faq summary:hover::after, .faq-list a:hover { color: var(--active); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .faq-switch:focus-visible { --preload: .15; }
-  .key-reflection { transition: opacity 190ms ease-out; }
+  .faq-switch:focus-visible { --preload: 5px; }
   #faq summary::before, #faq summary::after {
-    transition: translate 110ms ease-out, color 145ms ease-out, background-size 170ms ease-out;
+    transition: translate 105ms ease-out, box-shadow 105ms ease-out,
+      color 145ms ease-out, background-size 170ms ease-out;
   }
   .faq-legend, .faq-lights path { transition: stroke 130ms ease-out; }
-  .faq-key { --depth: calc(var(--press, 0) + var(--preload, 0)); }
+  .faq-key {
+    --depth: var(--press, 0);
+    --spring: 230ms cubic-bezier(.24,.14,.26,1.28);
+  }
+  .key-reflection { transition: opacity var(--spring); }
   .faq-keycap,
   .faq-stem,
   .faq-coil {
-    transition: transform var(--spring, 245ms cubic-bezier(.22,.8,.29,1.085));
+    transition: transform var(--spring);
   }
-  .faq-keycap { transform: translateY(calc(24px * var(--depth))); }
-  .faq-stem { transform: translateY(calc(17px * var(--depth))); }
+  /* Hover takes up the free travel. Only a press engages the spring. */
+  .faq-keycap { transform: translateY(calc(56px * var(--depth) + var(--preload, 0px))); }
+  .faq-stem { transform: translateY(calc(21px * var(--depth))); }
   .faq-coil {
     transform-box: fill-box;
     transform-origin: center bottom;
-    transform: scaleY(calc(1 - .4 * var(--depth)));
+    transform: scaleY(calc(1 - .365 * var(--depth)));
   }
-
   .faq-switch:active .faq-key,
   #faq:has(summary:active) .faq-key {
     --spring: 65ms ease-out;
+    --preload: 0px;
   }
-  .faq-switch:active .faq-key { --depth: 1.28; }
-  #faq:has(summary:active) .faq-key { --depth: min(1.28, var(--press, 0) + .46); }
+  .faq-switch:active .faq-key { --depth: 1.23; }
+  #faq:has(summary:active) .faq-key { --depth: min(1.23, var(--press, 0) + .23); }
 }
 @media (max-width: 760px) {
   #faq {
