@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — UBC’s hardware hackathon</title>
 <meta name="description" content="Build a hardware prototype over 36 hours at UBC Vancouver, February 26–28, 2027.">
-<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-3"><link rel="stylesheet" href="style.css?v=forge-21"><link rel="stylesheet" href="sponsors.css?v=forge-11"><link rel="stylesheet" href="schedule.css?v=forge-8">
+<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-3"><link rel="stylesheet" href="style.css?v=forge-22"><link rel="stylesheet" href="sponsors.css?v=forge-11"><link rel="stylesheet" href="schedule.css?v=forge-8">
 <script>
   // Browsers block external SVG masks when the page opens directly from disk.
   if (location.protocol === "file:") document.documentElement.dataset.localFile = "";
@@ -22,7 +22,7 @@
 <body id="top">
 <div class="blueprint-field" aria-hidden="true"></div>
 <link rel="stylesheet" href="engraving.css?v=forge-16">
-<link rel="stylesheet" href="xray.css?v=10">
+<link rel="stylesheet" href="xray.css?v=11">
 <header class="mlh-corner">
   <a href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
 </header>
@@ -891,62 +891,84 @@
     <a class="faq-contact" href="mailto:danielz@ubcbiztech.com">Ask the team<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 14 14 2M3 2h11v11"></path></svg></a>
     <button type="button" class="faq-switch" aria-label="Show all answers" aria-controls="answers" disabled>
     <svg class="faq-key" viewBox="0 -16 260 352" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <defs>
+        <path id="key-skirt" d="M52 58q-5 20-15 35-3 7 4 10l94 40q7 3 14-1l72-50q6-4 3-10-12-19-16-34Z"/>
+        <linearGradient id="key-wall" x1=".18" x2=".72" y1=".63" y2=".94">
+          <stop stop-color="#373630"/><stop offset=".4" stop-color="#161615"/>
+          <stop offset=".78" stop-color="#22211e"/><stop offset="1" stop-color="#141211"/>
+        </linearGradient>
+        <linearGradient id="key-stem" x2=".8" y2=".96">
+          <stop stop-color="#fc6b55"/><stop offset=".33" stop-color="#ee4333"/><stop offset="1" stop-color="#a1120d"/>
+        </linearGradient>
+        <radialGradient id="key-spill" cx=".44" cy="1" r=".65">
+          <stop stop-color="#ff5d36" stop-opacity=".65"/><stop offset=".53" stop-color="#fb411d" stop-opacity=".18"/>
+          <stop offset="1" stop-color="#dd2322" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
       <!-- Datum lines and the lower housing. -->
       <g stroke="#656562" stroke-width=".9">
         <path stroke-dasharray="4 5" d="M34 89v175M226 79v170M142 100v184M130 4v324"/>
         <path d="M17 45h14m-7-7v14M218 277h14m-7-7v14M24 138l-10 7m222-21 10-7M17 270l34 14m160-91 39 17"/>
       </g>
-      <g fill="#121212">
-        <path d="M87 269v34l7 3 5-4v-33m-5 37v-30M168 268v35l8 3 5-4v-34m-5 38v-30"/>
-        <path d="M115 273v47q16 10 32 0v-47m-32 41q16 10 32 0"/>
-        <path d="M43 252v12l98 42 76-53v-12M141 305v-19" fill="#191918"/>
+      <g fill="#121212" stroke="#ded9cc">
+        <path d="M87 269v34l7 3 5-4v-33m-5 37v-30M168 268v35l8 3 5-4v-34m-5 38v-30" fill="url(#board-bevel)" stroke="#ebbb8f"/>
+        <path d="M115 273v47q16 10 32 0v-47m-32 41q16 10 32 0" fill="url(#key-wall)"/>
+        <path d="M43 252v12l98 42 76-53v-12M141 305v-19" fill="url(#glass)"/>
         <path d="M34 246v11l108 46 84-58v-11M142 303v-11"/>
         <g transform="matrix(1 .43 -.777 .54 130 240)">
-          <rect x="-54" y="-54" width="108" height="108" rx="2" fill="#242422"/>
+          <rect x="-54" y="-54" width="108" height="108" rx="2" fill="url(#ceramic)"/>
           <rect x="-50" y="-50" width="100" height="100" rx="2" stroke="#888884"/>
           <path d="M-44-44h88v88h-88Z" fill="#0a0a0a"/>
           <circle r="34" stroke="#737371"/>
           <circle r="25" stroke="#737371"/>
           <path d="M-44 13h-7m7-26h-7M44 13h7m-7-26h7M-13 44v7m26-7v7"/>
         </g>
-        <path d="M51 226v17l90 39 68-48v-19l-90-38Z" fill="#121212"/>
-        <path d="M141 282v-18l68-49M51 226l90 38M57 231v10l78 34v-10m13-3v10l55-39v-10" stroke="#757574"/>
+        <path d="M51 226v17l90 39 68-48v-19l-90-38Z" fill="url(#ceramic)"/>
+        <path d="M141 282v-18l68-49M51 226l90 38M148 262v10l55-39v-10" stroke="#8b837a"/>
         <g transform="matrix(1 .43 -.777 .54 130 221)">
-          <rect x="-44" y="-44" width="88" height="88" rx="2" fill="#20201f"/>
+          <rect x="-44" y="-44" width="88" height="88" rx="2" fill="url(#key-wall)"/>
           <rect x="-36" y="-36" width="72" height="72" rx="4" fill="#0a0a0a"/>
           <path d="M-36 36v-19h72v19M-36 17v-53" stroke="#757574"/>
           <circle r="26" fill="#161615"/>
           <circle r="21" fill="#080808" stroke="#929290"/>
           <path d="M-42 9h5v-18h-5ZM42 9h-5v-18h5Z"/>
-          <path d="M-28 38v4h12v-4Zm44 0v4h12v-4Z" stroke="#ff4242" fill="#be2225"/>
+          <path d="M-28 38v4h12v-4Zm44 0v4h12v-4Z" stroke="#cda785" fill="#78462c"/>
         </g>
-        <path d="M78 238v14l15 6v-14m72 6v14l12-8v-14" fill="#1d1d1d"/>
-        <path d="m81 244 9 4m78 5 6-4" stroke="#a19f98"/>
+        <path d="M165 250v14l12-8v-14" fill="#1d1d1d"/>
+        <path d="M168 253l6-4" stroke="#a19f98"/>
+        <g transform="matrix(1 .43 0 1 59 233)">
+          <rect width="74" height="10" rx="2" fill="#0b0b0a" stroke="#706c62"/>
+          <g class="faq-lights" stroke-width="5.5">
+            <path d="M4 5h10"/><path d="M18 5h10"/><path d="M32 5h10"/><path d="M46 5h10"/><path d="M60 5h10"/>
+          </g>
+        </g>
       </g>
       <!-- Spring, slider and cross stem. -->
-      <g class="faq-coil" stroke-width="2.5">
+      <g class="faq-coil" stroke="url(#lip)" stroke-width="3.2">
         <path d="M110 215c0 12 40 7 40-3 0-9-40-9-40-1s40 4 40-6-40-9-40-1 40 4 40-6-40-9-40-1 40 4 40-6-40-9-40-1 40 4 40-6-40-9-40-1"/>
       </g>
-      <g class="faq-stem" stroke="#ff5252" fill="#451311">
+      <g class="faq-stem" stroke="#ff6658" fill="#541714">
         <path d="M91 167v10l44 19 34-24v-10l-44-19Z"/>
         <path d="M91 167l44 19 34-24m-34 24v10"/>
         <path d="M103 157v11l30 13 24-17v-11l-30-13Z" fill="#641716"/>
         <path d="M103 157l30 13 24-17m-24 17v11"/>
         <path d="M110 145v13l13 5 7-5 10 5 10-7v-13Z" fill="#911b1b"/>
-        <g transform="matrix(1 .43 -.777 .54 130 141)" fill="#df2225" stroke="#ff7771">
+        <g transform="matrix(1 .43 -.777 .54 130 141)" fill="url(#key-stem)" stroke="#ff8775">
           <path d="M-6-17h12v11h11v12H6v11H-6V6H-17V-6H-6Z"/>
         </g>
       </g>
       <!-- Keycap and etched legend. -->
       <g class="faq-keycap">
         <g transform="translate(0 -22)">
-          <path d="M52 58q-5 20-15 35-3 7 4 10l94 40q7 3 14-1l72-50q6-4 3-10-12-19-16-34Z" fill="#171716"/>
-          <path d="M143 144q3 0 6-2l72-50q6-4 3-10-12-19-16-34l-69 48Z" fill="#0d0d0d"/>
+          <use href="#key-skirt" fill="url(#key-wall)" stroke="#c8bdac"/>
+          <path d="M143 144q3 0 6-2l72-50q6-4 3-10-12-19-16-34l-69 48Z" fill="url(#glass)" stroke="#b4a998"/>
+          <use class="key-reflection" href="#key-skirt" fill="url(#key-spill)" stroke="none"/>
           <path d="M37 94q0 2 5 4l93 40q7 3 13-1l72-50q3-2 4-5M138 99l2 39M57 63q-6 21-15 31m162-38q6 18 15 27" stroke="#8e8e89" stroke-width=".9"/>
           <g transform="matrix(1 .43 -.777 .54 130 55)">
-            <rect x="-45" y="-45" width="90" height="90" rx="6" fill="#232321" stroke-width="2"/>
-            <rect x="-41" y="-41" width="82" height="82" rx="5" fill="#121211" stroke="#96968f" stroke-width="1"/>
-            <path d="M-37-19v-13q0-5 5-5h14m36 74h14q5 0 5-5V19" stroke="#464643"/>
+            <rect x="-45" y="-45" width="90" height="90" rx="6" fill="url(#board-bevel)" stroke="#e0dace" stroke-width="2"/>
+            <rect x="-41" y="-41" width="82" height="82" rx="5" fill="url(#ceramic)" stroke="#151412" stroke-width="1"/>
+            <rect x="-41" y="-41" width="82" height="82" rx="5" fill="url(#reflection)" opacity=".68" stroke="none"/>
+            <path d="M-37-19v-13q0-5 5-5h14m36 74h14q5 0 5-5V19" stroke="#77726b"/>
             <path class="faq-legend" stroke-linecap="round" stroke-width="3.35" d="M-9-24H8M-14-20h27m-30 4h34m-35 4h9m18 0h9m-36 4h9m18 0h9M8-4h9M4 0h11M-1 4h12M-4 8h9M-4 12h8m-8 8h8m-8 4h8"/>
           </g>
         </g>
@@ -1074,5 +1096,5 @@
     </svg>
   </a>
 </footer>
-<script src="main.js?v=forge-18"></script>
+<script src="main.js?v=forge-19"></script>
 <script src="xray.js?v=5"></script></body></html>

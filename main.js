@@ -36,11 +36,15 @@ if (departure) {
   restorePosition();
   list.removeAttribute("data-restoring");
   if (departure.keyboard) link?.focus({ preventScroll: true });
-  // The footer can move as fonts load. Keep any scroll the reader made.
-  const initialY = window.scrollY;
-  document.addEventListener("DOMContentLoaded", () => {
-    if (window.scrollY === initialY && initialY !== departure.y) restorePosition();
-  }, { once: true });
+  // The fallback font can make the page too short to reach the footer.
+  // Settle once the text fits, unless the reader has already taken over.
+  const waiting = new AbortController();
+  for (const type of ["pointerdown", "wheel", "keydown"])
+    window.addEventListener(type, () => waiting.abort(), { passive: true, signal: waiting.signal });
+  document.fonts.ready.then(() => {
+    if (!waiting.signal.aborted) restorePosition();
+    waiting.abort();
+  });
 } else if (location.hash && !window.scrollY) {
   const target = document.getElementById(location.hash.slice(1));
   if (target?.matches("main section, #event-dates"))
@@ -837,8 +841,12 @@ function watchDividers() {
 {
   const key = document.querySelector(".faq-switch");
   const list = document.querySelector("#answers");
+  const lights = key?.querySelectorAll(".faq-lights path");
   function syncKey() {
-    const allOpen = answers.every(item => item.open);
+    const count = answers.filter(item => item.open).length;
+    const allOpen = count === answers.length;
+    lights.forEach((light, i) => light.toggleAttribute("data-on", answers[i]?.open));
+    key.style.setProperty("--press", count ? .25 + .75 * count / answers.length : 0);
     key.setAttribute("aria-label", allOpen ? "Hide all answers" : "Show all answers");
     key.setAttribute("aria-expanded", String(allOpen));
   }
@@ -851,9 +859,17 @@ function watchDividers() {
       if (style.position !== "sticky") return;
       const contact = key.parentElement.querySelector(".faq-contact");
       const top = contact.getBoundingClientRect().bottom + parseFloat(style.marginTop);
-      const extra = answers.reduce((height, item) => height +
-        item.getBoundingClientRect().bottom - item.querySelector("summary").getBoundingClientRect().bottom, 0);
-      const space = document.documentElement.scrollHeight - scrollY - top - extra;
+      const extra = answers.reduce((height, item) => {
+        const summary = item.querySelector("summary");
+        const padding = getComputedStyle(summary);
+        // A closed question has equal padding above and below its label.
+        const gap = parseFloat(padding.paddingTop) - parseFloat(padding.paddingBottom);
+        return height + item.getBoundingClientRect().bottom - summary.getBoundingClientRect().bottom - gap;
+      }, 0);
+      // On some widths the switch is taller than the five closed questions.
+      const keyEnd = top + key.getBoundingClientRect().height;
+      const travel = key.parentElement.getBoundingClientRect().bottom - keyEnd;
+      const space = document.documentElement.scrollHeight - scrollY - top - Math.min(extra, travel);
       key.style.setProperty("--closed-space", space + "px");
     }
     window.addEventListener("resize", measureKey);
@@ -868,9 +884,17 @@ function watchDividers() {
       for (const item of answers) item.open = open;
       syncKey();
     });
-    for (const item of answers) {
+    for (const [i, item] of answers.entries()) {
       item.addEventListener("toggle", syncKey);
-      item.querySelector("summary").addEventListener("click", () => {
+      const summary = item.querySelector("summary");
+      // White locates a question. Red remembers which answers are open.
+      const light = lights[i];
+      summary.addEventListener("pointerenter", event =>
+        light?.toggleAttribute("data-preview", event.pointerType !== "touch"));
+      summary.addEventListener("pointerleave", () => light?.removeAttribute("data-preview"));
+      summary.addEventListener("focus", () => light?.toggleAttribute("data-focus", summary.matches(":focus-visible")));
+      summary.addEventListener("blur", () => light?.removeAttribute("data-focus"));
+      summary.addEventListener("click", () => {
         requestAnimationFrame(() => {
           if (!item.open) return;
           // Reveal only the part below the fold and keep the question in view.

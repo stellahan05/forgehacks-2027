@@ -44,13 +44,13 @@ html[data-xray] {
 [data-xray] .signature img { filter: url(#xray-outline) drop-shadow(0 0 4px #2ac6ff66); }
 [data-xray] .drawing::before, [data-xray] .drawing::after { filter: hue-rotate(173deg); }
 [data-xray] .credits img { filter: url(#xray-outline); }
-[data-xray] :is(.faq-key, .gripper, .resources svg) {
+[data-xray] :is(.gripper, .resources svg) {
   color: #9feeff;
   filter: url(#xray-radiograph) drop-shadow(0 0 5px #3bcfff4d);
 }
 /* Colour the shared paths directly. Filtering both SVG viewports forces a
    second, offscreen render of the whole assembly on every engraving frame. */
-[data-xray] :is(.etch-board, .bizbot) { color: #a0e7ff; }
+[data-xray] :is(.etch-board, .bizbot, .faq-key) { color: #a0e7ff; }
 [data-xray] :is(.etch-board, .bizbot) [stroke]:not([stroke="none"]) { stroke: #71cdf2; }
 [data-xray] .etch-board [fill]:not([fill="none"]) { fill: #0f436b; fill-opacity: .64; }
 [data-xray] .etch-board :is(.pcb-core, .pcb-rim, .die-mark, .pcb-pulses path:nth-child(even)) { stroke: #c5f6ff; }
@@ -59,7 +59,7 @@ html[data-xray] {
 }
 [data-xray] .etch-board .chip-face { fill: #1fd9ff; stroke: #fbfcff; }
 [data-xray] .etch-board .pcb-pins > circle { fill: var(--xray-amber); }
-[data-xray] :is(.board-light, .pcb-pins > circle, .bizbot .pilot) { filter: drop-shadow(0 0 3px #ff8a3baa); }
+[data-xray] :is(.board-light, .pcb-pins > circle, .bizbot .pilot, .faq-lights [data-on]) { filter: drop-shadow(0 0 3px #ff8a3baa); }
 [data-xray] .etch-board .board-focus { stroke: var(--xray-amber); }
 [data-xray] .bizbot .lens { visibility: hidden; }
 [data-xray] .bizbot .display-eyes { fill: var(--paper); }
@@ -69,11 +69,18 @@ html[data-xray] {
 [data-xray] .bizbot .guides { opacity: .62; }
 [data-xray] .board-surface .substrate { opacity: .16; }
 [data-xray] .board-surface use:not(.substrate) { visibility: hidden; }
-[data-xray] .bizbot :is(path, rect, use, circle)[fill]:not([fill="none"]),
-[data-xray] .faq-key :is(g, path, rect, circle)[fill]:not([fill="none"]) {
+[data-xray] .bizbot :is(path, rect, use, circle)[fill]:not([fill="none"]) {
   fill: #07577d;
   fill-opacity: .22;
 }
+[data-xray] .faq-key [fill]:not([fill="none"]) { fill: #07577d; fill-opacity: .42; }
+[data-xray] .faq-key :where([stroke]:not([stroke="none"])) { stroke: #71cdf2; }
+[data-xray] .faq-key :is(.faq-coil, .faq-stem, .faq-stem g) { stroke: var(--xray-amber); }
+[data-xray] .faq-key .faq-coil { stroke-width: 2.4; }
+[data-xray] .faq-key .faq-lights { stroke: #206490; }
+[data-xray] .faq-key .faq-legend { stroke: var(--paper); }
+[data-xray] .faq-switch[aria-expanded="true"] .faq-legend { stroke: var(--xray-amber); }
+[data-xray] .faq-key .key-reflection { display: none; }
 
 [data-xray] .sponsor-roster {
   --rule: #2382a4;
@@ -111,7 +118,8 @@ html[data-xray] {
   --selection: #1b94d735;
 }
 [data-xray] .clock-step::before { background-image: none; }
-[data-xray] .clock-step::after {
+[data-xray] .clock-step::after,
+[data-xray] #faq summary::before, [data-xray] #faq [open] summary::before {
   background: #0b2942;
   box-shadow: inset 0 0 0 1px var(--xray-line);
 }
@@ -181,7 +189,6 @@ html[data-xray] {
 /* Keep the 44px touch target clear of the marks on narrow drawings. */
 @media (max-width: 760px) {
   html[data-xray] { scroll-padding-top: 52px; }
-  [data-xray] .mlh-corner { position: absolute; }
   [data-xray] .xray-readout:not([hidden]) {
     top: env(safe-area-inset-top, 0);
     right: 6vw;
