@@ -43,8 +43,8 @@
   document.body.append(filters);
 
   const sections = [...main.querySelectorAll(':scope > section')];
-  const mark = main.querySelector('.drawing img');
-  const print = mark.getAttribute('src');
+  const prints = main.querySelectorAll('.drawing img, .signature img');
+  const print = prints[0].getAttribute('src');
   const footer = document.querySelector('footer');
   let active = false;
   let frame = 0;
@@ -105,12 +105,17 @@
       }
       pad(leftNode, seam); pad(rightNode, seam);
       junction(rail, seam + 14); junction(lastX, seam + 14);
-      const labelY = index === 0 ? seam - 8 : seam + 18;
+      const headingTop = headingBox ? round(headingBox.top + scroll) : bottom;
+      // In short landscape views, set the label into the rule itself.
+      const labelY = index === 0 ? seam - 8 : seam + (headingTop < seam + 32 ? 3 : 18);
       const labelX = index === 0 ? section.querySelector('.scroll').getBoundingClientRect().right + 12 : leftNode + 8;
       text(labelX, labelY, `0${index + 1} / ${names[index]}`, { class: 'signal-label' });
-      if (!mobile) text(rightNode - 8, labelY, `${round(box.width)} × ${round(box.height)} PX`, { 'text-anchor': 'end' });
+      if (!mobile) {
+        const tool = section.querySelector('.tool-slide');
+        const end = tool ? tool.getBoundingClientRect().left : rightNode;
+        text(end - 8, labelY, `${round(box.width)} × ${round(box.height)} PX`, { 'text-anchor': 'end' });
+      }
       if (!headingBox) return;
-      const headingTop = round(headingBox.top + scroll);
       const left = Math.max(inner, headingBox.left);
       const right = Math.min(width - inner, headingBox.right);
       if (right - left < 70 || headingTop < y + 52) return;
@@ -157,8 +162,8 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   function paint() {
-    // One vector path supplies both the final image and the laser's ink.
-    mark.src = active ? print + '#inspection' : print;
+    // Both wordmarks use the same vector drawing, including the lifted S.
+    for (const image of prints) image.src = active ? print + '#inspection' : print;
     if (active) {
       root.setAttribute('data-xray', '');
       readout.textContent = active === 'held' ? 'Release Space to exit' : 'Exit X-ray';

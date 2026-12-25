@@ -41,10 +41,9 @@ html[data-xray] {
 [data-xray] .cta::before { background: #328cae; }
 [data-xray] .cta:is(:hover, :focus-visible, :active) svg { color: #004872; }
 [data-xray] .laser-trail { opacity: .33; }
-[data-xray] .signature img { filter: url(#xray-outline) drop-shadow(0 0 4px #2ac6ff66); }
 [data-xray] .drawing::before, [data-xray] .drawing::after { filter: hue-rotate(173deg); }
 [data-xray] .credits img { filter: url(#xray-outline); }
-[data-xray] :is(.gripper, .resources svg) {
+[data-xray] .resources svg {
   color: #9feeff;
   filter: url(#xray-radiograph) drop-shadow(0 0 5px #3bcfff4d);
 }
@@ -73,8 +72,14 @@ html[data-xray] {
   fill: #07577d;
   fill-opacity: .22;
 }
-[data-xray] .faq-key [fill]:not([fill="none"]) { fill: #07577d; fill-opacity: .42; }
-[data-xray] .faq-key :where([stroke]:not([stroke="none"])) { stroke: #71cdf2; }
+[data-xray] .gripper {
+  stroke: #a0e7ff;
+  fill: #07577d;
+  fill-opacity: .42;
+}
+[data-xray] :is(.faq-key, .gripper) [fill]:not([fill="none"]) { fill: #07577d; fill-opacity: .42; }
+[data-xray] :is(.faq-key, .gripper) :where([stroke]:not([stroke="none"])) { stroke: #71cdf2; }
+[data-xray] .gripper :is(.jaw-pad, .tool-light) { stroke: var(--xray-amber); }
 [data-xray] .faq-key :is(.faq-coil, .faq-stem, .faq-stem g) { stroke: var(--xray-amber); }
 [data-xray] .faq-key .faq-coil { stroke-width: 2.4; }
 [data-xray] .faq-key .faq-lights { stroke: #206490; }
@@ -83,6 +88,8 @@ html[data-xray] {
 [data-xray] .faq-key .key-reflection { display: none; }
 
 [data-xray] .sponsor-roster {
+  /* Cache the outlined logos together while the page moves underneath. */
+  transform: translateZ(0);
   --rule: #2382a4;
   --seam: #1f6d9c;
   background: #051b31;
