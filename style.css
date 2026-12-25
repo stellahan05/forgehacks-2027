@@ -842,14 +842,18 @@ main {
   .assembly { width: min(100%, 500px, 96svh); margin-block: 0; }
 }
 @media (min-width: 480px) and (max-height: 720px) and (orientation: landscape) {
-  #about { padding-top: 7svh; }
+  #about {
+    --clearance: max(7svh, var(--nav-height) - 14px);
+    padding-top: var(--clearance);
+  }
   /* 75% drawing, 2% overlap and a 44px action with 16px clearance. */
-  .assembly { width: min(100%, (93svh - 60px) / .73); }
+  .assembly { width: min(100%, (100svh - var(--clearance) - 60px) / .73); }
 }
 @media (min-width: 901px) and (max-height: 720px) {
+  #about { --clearance: max(7svh, var(--nav-height) + 6px); }
   .assembly {
     position: sticky;
-    top: 7svh;
+    top: var(--clearance);
     align-self: start;
   }
 }
@@ -1637,8 +1641,15 @@ footer a:is(:hover, :focus-visible) svg {
   background-color: #ff5234;
   transform: scale(0);
 }
-.nav-links a:is(:hover, :active, :focus-visible, [aria-current])::after { transform: scale(1); }
-.nav-links a:is(:hover, :active, :focus-visible, [aria-current]) { color: white; }
+/* A tap can leave :hover on a phone. Reserve the square for the current section. */
+.nav-links a[aria-current]::after,
+.nav-links:not(:has([aria-current])) a:is(:active, :focus-visible)::after { transform: scale(1); }
+.nav-links a:is(:active, :focus-visible, [aria-current]) { color: white; }
+@media (hover: hover) {
+  .nav-links a:hover { color: white; }
+  .nav-links:not(:has([aria-current])) a:hover::after { transform: scale(1); }
+  .nav-links:has([aria-current]) a:not([aria-current]):hover { color: #ff8464; }
+}
 .site-nav[data-docked] .nav-bar {
   background: #0b0b0a;
   box-shadow: 0 1px rgb(226 215 201 / 20%);
@@ -1712,5 +1723,8 @@ footer a:is(:hover, :focus-visible) svg {
 #faq, #sponsors { scroll-margin-top: -28px; }
 #schedule { scroll-margin-top: -12px; }
 @media (min-width: 901px) {
-  #about, #faq, #sponsors { scroll-margin-top: calc(-1 * var(--nav-height)); }
+  #about, #faq { scroll-margin-top: calc(-1 * var(--nav-height)); }
+}
+@media (min-width: 961px) {
+  #sponsors { scroll-margin-top: calc(-1 * var(--nav-height)); }
 }

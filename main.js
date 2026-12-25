@@ -13,9 +13,24 @@ function updateNav() {
   navFrame = 0;
   const docked = bar.getBoundingClientRect().top <= .5;
   const guide = Math.min(innerHeight * .33, 206);
-  let current = -1;
-  for (let i = 0; i < destinations.length; i++) {
-    if (destinations[i].getBoundingClientRect().top <= guide) current = i;
+  const boxes = destinations.map(section => section.getBoundingClientRect());
+  const last = boxes.length - 1;
+  let current = boxes.findLastIndex(box => box.top <= guide);
+
+  // On tall screens two links can land at the same bottom scroll position.
+  // Honour the requested section if it is entirely visible there.
+  if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1) {
+    const target = document.querySelector(":target");
+    const requested = destinations.findIndex((section, i) =>
+      boxes[i].top >= 0 && section.contains(target));
+    current = requested < 0 ? last : requested;
+  } else if (boxes[last].top > guide) {
+    // Opening an answer can move the page end without moving the FAQ.
+    const faq = boxes[last];
+    const reading = boxes[last - 1].top < 0 && faq.top <= innerHeight / 2 && faq.bottom <= innerHeight;
+    const expanded = location.hash === jumps[last].hash && faq.top <= innerHeight * 2 / 3 &&
+      answers.some(item => item.open);
+    if (reading || expanded) current = last;
   }
   navigation.toggleAttribute("data-docked", docked);
   if (marked === current) return;
@@ -28,6 +43,7 @@ function scheduleNav() {
 }
 window.addEventListener("scroll", scheduleNav, { passive: true });
 window.addEventListener("resize", scheduleNav);
+window.addEventListener("hashchange", scheduleNav);
 if (window.ResizeObserver) new ResizeObserver(scheduleNav).observe(document.body);
 updateNav();
 
