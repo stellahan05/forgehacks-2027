@@ -638,9 +638,8 @@ main {
   @keyframes pull-in { from { translate: 15% 0; } }
 }
 .assembly {
-  /* Measure both lights here, before the rear cover switches to --dock. */
+  /* The lamp follows the face as the contacts meet. */
   --contact: clamp(0, (var(--seat, 1) - .46) * 6, 1);
-  --ignite: clamp(0, (var(--seat, 1) - .72) / .16, 1);
   /* Occlude the scroll laser at the fold with the board substrate. */
   position: relative;
   z-index: 5;
@@ -656,7 +655,7 @@ main {
 .assembly:is(:disabled, [data-travelling]) { pointer-events: none; }
 .assembly[data-drag] { cursor: grabbing; }
 .assembly:is(:hover, :focus-visible) .grip-strip { stroke: #eddbc3; }
-.assembly[data-held] .grip-strip { stroke: #ff5747; }
+.assembly[data-held] .grip-strip { stroke: #ffcf8e; }
 .bizbot {
   color: #e1ddd3;
   overflow: visible;
@@ -666,7 +665,7 @@ main {
   .assembly:focus-visible { outline: none; }
   .assembly:focus-visible .case-focus {
     visibility: visible;
-    stroke: var(--signal);
+    stroke: var(--paper);
     stroke-width: 2.5;
     scale: calc(1 - .36 * var(--seat)) calc(1 - .14 * var(--seat));
     transform-origin: 47.5% 48%;
@@ -684,6 +683,8 @@ main {
   --closed: -180.48px;
 }
 .bizbot .board {
+  --trace-ink: #dbbb92;
+  --pin-shadow: none;
   --seat: var(--dock, 0);
   --open: 0px;
   --closed: -66px;
@@ -750,17 +751,7 @@ main {
   }
 }
 .board-light { opacity: calc(1 - .92 * var(--contact, 0)); }
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  /* Keep the rim bright until only a thin strip remains. */
-  .bizbot .gasket {
-    opacity: calc(var(--ignite) * (1 - var(--power, 1) * var(--power, 1)));
-  }
-}
 .bizbot .pilot-core { opacity: var(--contact); }
-.bizbot .pilot {
-  opacity: calc(.08 + .92 * var(--contact));
-  stroke-width: calc(5px + 2px * (var(--contact) - var(--power, 1)));
-}
 /* Scan the glass once, then split a single line into two eyes. */
 .bizbot .raster {
   --row: clamp(0, (var(--seat, 0) - .707) * 3.65, 1);

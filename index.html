@@ -20,7 +20,7 @@
   @font-face { font-family: "Geist Sans"; src: url("type/GeistSans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
   @font-face { font-family: "Funnel Display"; src: url("funnel-display-latin.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
 </style>
-<link rel="stylesheet" media="not print" href="style.css?v=forge-37">
+<link rel="stylesheet" media="not print" href="style.css?v=forge-38">
 <link rel="stylesheet" media="not print" href="sponsors.css?v=forge-17">
 <link rel="stylesheet" media="not print" href="schedule.css?v=forge-15">
 <link rel="stylesheet" media="print" href="print.css?v=forge-3">
@@ -48,7 +48,7 @@
 </head>
 <body id="top">
 <div class="blueprint-field" aria-hidden="true"></div>
-<link rel="stylesheet" media="not print" href="engraving.css?v=forge-21">
+<link rel="stylesheet" media="not print" href="engraving.css?v=forge-22">
 <header class="mlh-corner">
   <a href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
 </header>
@@ -285,10 +285,10 @@
         <path d="M42 102V112M47 102V112M52 102V112" stroke="#b09778" stroke-width=".68"/>
         <path d="M-125-55V-60H-119M-125 48V54H-119M-75 107V102H-69M-39 102H-33V107M60-116V-121H66M89-121H95V-116" opacity=".85" stroke="#b5ab9b" stroke-width=".55"/>
         <image href="controller/components.webp" x="-150" y="-141" width="300" height="282"/>
-        <path stroke="#f44636" stroke-width="1.6" d="M114.5-90h9M114.5 90h9M119 85.5v9"/>
+        <path stroke="var(--trace-ink, #f44636)" stroke-width="1.6" d="M114.5-90h9M114.5 90h9M119 85.5v9"/>
         <path d="M-15-137H15V-133H-15Z" fill="#161415" stroke="#8a7964" stroke-width=".72"/>
         <rect x="-13.5" y="-137" width="27" height="4.2" rx=".46" stroke="#0d0c0b" fill="#310e0a" stroke-width="1"/>
-        <path class="board-light" d="M-11-135H11" stroke="#ff3d2b" stroke-width="3"/>
+        <path class="board-light" d="M-11-135H11" stroke="var(--trace-ink, #ff3d2b)" stroke-width="3"/>
         <path d="M-10.6-136H10.6" stroke="#ffceae" stroke-width=".68"/>
       </g>
     </g>
@@ -367,18 +367,18 @@
         <linearGradient id="tilt-light" href="#chip-sheen" gradientTransform="translate(-120)"/>
         <clipPath id="die-clip"><use href="#processor-cap"/></clipPath>
         <linearGradient id="flight-edge" gradientUnits="userSpaceOnUse" x2="0" y1="-124" y2="124">
-          <stop stop-color="#5b2e23"/><stop offset=".26" stop-color="#f33410"/>
-          <stop offset=".42" stop-color="#ff8f34"/><stop offset=".50" stop-color="#fff6be"/>
-          <stop offset=".57" stop-color="#ffac5b"/><stop offset=".74" stop-color="#ff3914"/>
-          <stop offset="1" stop-color="#522214"/>
+          <stop stop-color="#423931"/><stop offset=".26" stop-color="#aa885c"/>
+          <stop offset=".42" stop-color="#edcb8c"/><stop offset=".50" stop-color="#fff6be"/>
+          <stop offset=".57" stop-color="#e0b980"/><stop offset=".74" stop-color="#b98756"/>
+          <stop offset="1" stop-color="#433325"/>
         </linearGradient>
         <radialGradient id="flight-glow">
-          <stop stop-color="#ffae57"/><stop offset=".24" stop-color="#ff4709" stop-opacity=".78"/>
-          <stop offset=".59" stop-color="#fb1d05" stop-opacity=".26"/><stop offset="1" stop-color="#de2106" stop-opacity="0"/>
+          <stop stop-color="#ffc47e"/><stop offset=".24" stop-color="#de994c" stop-opacity=".78"/>
+          <stop offset=".59" stop-color="#885b2a" stop-opacity=".26"/><stop offset="1" stop-color="#754a23" stop-opacity="0"/>
         </radialGradient>
         <linearGradient id="flight-falloff" x1=".08" y1=".3" x2="1" y2=".52">
           <stop stop-color="#000" stop-opacity=".56"/><stop offset=".69" stop-color="#070300" stop-opacity=".14"/>
-          <stop offset=".90" stop-color="#ff6515" stop-opacity=".11"/><stop offset="1" stop-color="#ff4e0b" stop-opacity=".34"/>
+          <stop offset=".90" stop-color="#dba164" stop-opacity=".11"/><stop offset="1" stop-color="#c5834f" stop-opacity=".34"/>
         </linearGradient>
         <radialGradient id="flight-shadow">
           <stop offset=".54" stop-color="#000" stop-opacity=".93"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
@@ -428,7 +428,7 @@
           <stop stop-color="#edd9b9"/><stop offset="1" stop-color="#edd9b9" stop-opacity="0"/>
         </radialGradient>
         <radialGradient id="bench-heat">
-          <stop stop-color="#ff663b"/><stop offset="1" stop-color="#f5482d" stop-opacity="0"/>
+          <stop stop-color="#e8bf8c"/><stop offset="1" stop-color="#aa7957" stop-opacity="0"/>
         </radialGradient>
         <!-- The grid catches two faint reflections along the lower rim. -->
         <g id="bench" stroke="none">
@@ -438,17 +438,13 @@
           <ellipse cx="354" cy="464" rx="91" ry="38" transform="rotate(17 354 464)" fill="url(#bench-light)" opacity=".085"/>
           <ellipse cx="455" cy="468" rx="80" ry="19" transform="rotate(-23 455 468)" fill="url(#bench-heat)" opacity=".125"/>
         </g>
-        <radialGradient id="gasket-light" r=".56">
-          <stop offset=".64" stop-color="#380d08"/><stop offset=".82" stop-color="#e32e0b"/>
-          <stop offset=".9" stop-color="#ff5e28"/><stop offset="1" stop-color="#9d1d10"/>
-        </radialGradient>
         <filter id="display-glow" filterUnits="userSpaceOnUse" x="-116" y="-47" width="232" height="123" color-interpolation-filters="sRGB">
           <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#ffedc6" flood-opacity=".58"/>
         </filter>
         <radialGradient id="pilot-glow">
-          <stop stop-color="#ff5b36" stop-opacity=".71"/>
-          <stop offset=".4" stop-color="#ff391d" stop-opacity=".19"/>
-          <stop offset="1" stop-color="#ff391d" stop-opacity="0"/>
+          <stop stop-color="#ffbd61" stop-opacity=".71"/>
+          <stop offset=".4" stop-color="#e89342" stop-opacity=".19"/>
+          <stop offset="1" stop-color="#e89342" stop-opacity="0"/>
         </radialGradient>
         <radialGradient id="visor" cx=".54" cy=".51" r=".64">
           <stop stop-color="#0b0c0d"/><stop offset=".67" stop-color="#070809"/>
@@ -494,7 +490,7 @@
           <circle r="8.6" stroke-width=".8" fill="url(#gunmetal)" opacity=".8"/>
           <g class="drive">
             <path d="M0-7 6-3.5V3.5L0 7-6 3.5V-3.5Z" fill="#090908" stroke-width="1.2" stroke="url(#lip)"/>
-            <path d="M0-9V-12" stroke="#ff5543" stroke-width="3"/>
+            <path d="M0-9V-12" stroke="#ded5c0" stroke-width="3"/>
           </g>
         </g>
         <g id="socket-pair">
@@ -516,8 +512,6 @@
           <rect x="-10" y="-159" width="20" height="103" rx="10" fill="url(#gunmetal)"/>
           <path d="M-6-146H6" stroke="#e7d6bf" stroke-width="15" stroke-dasharray="1 2" opacity=".52"/>
           <path d="M-9-132H9L19-139M-9-125H9L19-132" stroke="#858a8a" stroke-width="1.3"/>
-          <path d="M-9-91H9L19-98" stroke="#410e0a" stroke-width="6"/>
-          <path class="pilot-core" d="M-9-91H9L19-98" stroke="#ff4328" stroke-width="3.5"/>
         </g>
       </defs>
       <use class="bench" href="#bench" pointer-events="none"/>
@@ -543,14 +537,6 @@
             <rect x="-10" y="-24" width="20" height="48" rx="9" fill="#080909"/>
             <path d="M0-13V13" stroke="#cec5b6" stroke-width="3.5" stroke-linecap="round"/>
           </g>
-          <!-- The front bevel covers the three light strips as the case closes. -->
-          <g class="gasket" pointer-events="none" opacity="0">
-            <use href="#shell" fill="url(#gasket-light)" stroke="#ff3520" stroke-width="2"/>
-            <use href="#shell" transform="scale(.952)" stroke="#ff7040" stroke-width="7" filter="url(#pulse-light)"/>
-            <use href="#shell" transform="scale(.982)" stroke="#ffb36c" stroke-width="1.5"/>
-            <use href="#shell" transform="scale(.952)" stroke="#ffedb7" stroke-width="1.5"/>
-            <use href="#shell" transform="scale(.922)" stroke="#ff8c4f" stroke-width="1.5"/>
-          </g>
           <use href="#stud" x="-136" y="-97.8"/><use href="#stud" x="84" y="-97.8"/>
           <use href="#stud" x="-136" y="134.2"/><use href="#stud" x="84" y="134.2"/>
         </g>
@@ -560,8 +546,8 @@
           <g class="board-reflection board-lighting" stroke="none">
             <ellipse cy="12" rx="192" ry="174" fill="url(#flight-shadow)"/>
             <ellipse class="edge-glow" cx="145" rx="156" ry="130" fill="url(#flight-glow)"/>
-            <use class="cut-edge" href="#outline" fill="url(#flight-edge)" stroke="#ff8e5f" stroke-width=".6"/>
-            <use class="laminate" href="#outline" fill="#24110e" stroke="#ffa484" stroke-width=".66"/>
+            <use class="cut-edge" href="#outline" fill="url(#flight-edge)" stroke="#dcc498" stroke-width=".6"/>
+            <use class="laminate" href="#outline" fill="#261f17" stroke="#d0b485" stroke-width=".66"/>
           </g>
           <use href="#controller" color="#dbd5ca"/>
           <g class="board-reflection board-relief" stroke="none">
@@ -576,7 +562,7 @@
               <use href="#processor-cap" fill="url(#tilt-light)" stroke="url(#lip)"/>
             </g>
           </g>
-          <g class="board-current" stroke="#ff4b32" stroke-width="2.65" stroke-linecap="round" stroke-dasharray="24 210">
+          <g class="board-current" stroke="#e9b663" stroke-width="2.65" stroke-linecap="round" stroke-dasharray="24 210">
             <g id="current-paths">
               <use href="#trace-left"/><use href="#trace-top"/><use href="#trace-right"/>
             </g>
@@ -609,12 +595,12 @@
             </g>
             <g stroke-width="6.35">
               <use href="#lead-signal" stroke="#bdb09a"/>
-              <use href="#lead-power" stroke="#bc3821"/>
+              <use href="#lead-power" stroke="#907552"/>
               <use href="#lead-ground" stroke="#383530"/>
             </g>
             <g transform="translate(-1.1 -1)" stroke-width="1.43">
               <use href="#lead-signal" stroke="#faf0df"/>
-              <use href="#lead-power" stroke="#f5774c"/>
+              <use href="#lead-power" stroke="#d4b587"/>
               <use href="#lead-ground" stroke="#8e8278"/>
             </g>
             <g transform="translate(451 438) rotate(7)" stroke-width="1.1">
@@ -639,9 +625,6 @@
           <path d="M-170-67V67" stroke="#8e887e" stroke-width="1.1"/>
           <!-- Machined case and front bevel -->
           <path fill="url(#sleeve)" transform="translate(32 -22.4)" d="M-172-91.6-100-142Q-80-156-48-156H48Q80-156 100-142L140-114Q164-97 164-62V62Q164 97 140 114L68 164.4Z"/>
-          <g class="gasket" pointer-events="none" opacity="0">
-            <use href="#seam" transform="translate(31 -21.7)" stroke="#ff965b" stroke-width="1.5" filter="url(#pulse-light)"/>
-          </g>
           <use href="#seam" transform="translate(9 -6.3)" stroke="#929797" stroke-width="1.1"/>
           <path d="M-48-156l32-22.4M48-156l32-22.4M140-114l32-22.4M140 114l32-22.4" stroke="#90877b" stroke-width="1.3"/>
           <path d="M-14-166h48m-42-5h48" stroke="#aba59a" stroke-width="1.2"/>
@@ -666,11 +649,12 @@
             <path class="glint" d="M-178 9Q-50-47 178-67V-136H-178Z" fill="url(#canopy)"/>
           </g>
           <use href="#screen" transform="scale(.97 .965)" stroke="#bcae99" stroke-opacity=".44" stroke-width=".96"/>
-          <rect x="-20" y="-136" width="40" height="14" rx="3.5" fill="#101010" stroke-width="1.25"/>
-          <rect x="-16" y="-133" width="32" height="8" rx="1.5" stroke="#47352a" stroke-width="1" fill="#200e0c"/>
-          <ellipse class="pilot-core" cy="-129" rx="29" ry="13" fill="url(#pilot-glow)" stroke="none"/>
-          <path class="pilot" d="M-13-129H13" stroke="#ff3e25" stroke-width="5"/>
-          <path class="pilot-core" d="M-12-130.5H12" stroke="#ffdeb6" stroke-width="1"/>
+          <circle cy="-129" r="7.2" fill="#090909" stroke="url(#lip)" stroke-width="1.15"/>
+          <g class="pilot-core" stroke="none">
+            <circle cy="-129" r="14" fill="url(#pilot-glow)"/>
+            <circle cy="-129" r="4" fill="#ffcb81"/>
+            <circle cy="-130" r="2.5" fill="#ffedca"/>
+          </g>
           <rect x="-28" y="124" width="56" height="12" rx="6" fill="#080807" stroke="url(#board-bevel)" stroke-width="1.1"/>
           <path d="M-21 130H21" stroke="url(#board-copper)" stroke-width="5" stroke-dasharray="2 3"/>
           <use href="#socket-pair"/>
