@@ -553,14 +553,17 @@ function watchDividers() {
   if (!days || !stampLabel || !eventLabel) return;
 
   const origin = Date.parse(graph.dataset.origin);
+  const campus = days.querySelector(".campus");
   const radios = [...schedule.querySelectorAll(".day-option input")];
   const stops = [...days.querySelectorAll("time.event-time")].map(time => {
     const row = time.closest("li");
     const day = row.closest("ol").getAttribute("aria-label");
     const stamp = time.textContent.trim();
     const title = row.querySelector(".event-title").textContent.trim();
+    // The clock tower reads the printed Vancouver time, wherever the visitor is.
+    const [hour, minute] = time.dateTime.slice(11, 16).split(":").map(Number);
     return {
-      row, title,
+      row, title, minutes: hour * 60 + minute,
       radio: radios.find(el => el.value === time.dateTime.slice(0, 10)),
       fraction: (Date.parse(time.dateTime) - origin) / (48 * 3600000),
       short: day.slice(0, 3) + " " + stamp,
@@ -615,6 +618,18 @@ function watchDividers() {
     input.value = String(index);
     input.setAttribute("aria-valuetext", stop.full);
   }
+  let hourTurns = 0;
+  function setTower(minutes) {
+    // Take the short way across 12, even when the next event is on another day.
+    const turns = minutes / 720;
+    hourTurns = turns + Math.round(hourTurns - turns);
+    campus.querySelector(".hour-hand").style.transform = `rotate(${hourTurns}turn)`;
+    campus.querySelector(".minute-hand").style.transform = `rotate(${minutes % 60 / 60}turn)`;
+    const hours = minutes / 60;
+    campus.toggleAttribute("data-night", hours >= 18 || hours < 7);
+    const offset = hours - 12;
+    campus.querySelector(".sun").style.transform = `translate(${4 * offset}px, ${2 * Math.abs(offset) - 10}px)`;
+  }
   function paint(stop) {
     clearTimeout(timer);
     if (stop && active === stop) return;
@@ -625,6 +640,7 @@ function watchDividers() {
     graph.toggleAttribute("data-instant", !!stop);
     if (stop) stop.row.setAttribute("data-probing", "");
     const cursor = stop ?? stops[input.valueAsNumber];
+    if (campus) setTower(cursor.minutes);
     graph.style.setProperty("--instant", cursor.fraction * 100 + "%");
     // The two shoulders of the trace sit at hours 6 and 42.
     const high = cursor.fraction >= 6 / 48 && cursor.fraction <= 42 / 48;
