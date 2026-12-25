@@ -43,6 +43,8 @@
   document.body.append(filters);
 
   const sections = [...main.querySelectorAll(':scope > section')];
+  const mark = main.querySelector('.drawing img');
+  const print = mark.getAttribute('src');
   const footer = document.querySelector('footer');
   let active = false;
   let frame = 0;
@@ -155,6 +157,8 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   function paint() {
+    // One vector path supplies both the final image and the laser's ink.
+    mark.src = active ? print + '#inspection' : print;
     if (active) {
       root.setAttribute('data-xray', '');
       readout.textContent = active === 'held' ? 'Release Space to exit' : 'Exit X-ray';

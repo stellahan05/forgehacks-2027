@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — UBC’s hardware hackathon</title>
 <meta name="description" content="Build a hardware prototype over 36 hours at UBC Vancouver, February 26–28, 2027.">
-<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-2"><link rel="stylesheet" href="style.css?v=forge-15"><link rel="stylesheet" href="sponsors.css?v=forge-8"><link rel="stylesheet" href="schedule.css?v=forge-5">
+<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-3"><link rel="stylesheet" href="style.css?v=forge-16"><link rel="stylesheet" href="sponsors.css?v=forge-8"><link rel="stylesheet" href="schedule.css?v=forge-5">
 <script>
+  // Browsers block external SVG masks when the page opens directly from disk.
+  if (location.protocol === "file:") document.documentElement.dataset.localFile = "";
   const returning = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
   if (!returning && !matchMedia("(prefers-reduced-motion: reduce)").matches &&
       (!location.hash || location.hash === "#top")) {
@@ -19,18 +21,18 @@
 </head>
 <body id="top">
 <div class="blueprint-field" aria-hidden="true"></div>
-<link rel="stylesheet" href="engraving.css?v=forge-14">
-<link rel="stylesheet" href="xray.css?v=4">
+<link rel="stylesheet" href="engraving.css?v=forge-15">
+<link rel="stylesheet" href="xray.css?v=5">
 <header class="mlh-corner">
   <a href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
 </header>
 <main>
 <link rel="stylesheet" href="laser.css?v=forge-2">
 <script defer src="laser.js?v=forge-2"></script>
-<script defer src="engraving.js?v=forge-13"></script>
+<script defer src="engraving.js?v=forge-14"></script>
 <section class="hero" aria-label="ForgeHacks 2027">
 <div class="drawing">
-  <h1><img src="type/stacked.svg?v=forge-2" alt="ForgeHacks" width="680" height="499" fetchpriority="high"></h1>
+  <h1><img src="type/stacked.svg?v=forge-3" alt="ForgeHacks" width="680" height="499" fetchpriority="high"></h1>
 </div>
 <div class="intro">
 <p class="lead">UBC’s 36-hour hardware hackathon</p>
@@ -48,17 +50,25 @@
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="-168 -158 336 316" class="etch-board" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">
     <defs>
       <linearGradient id="board-mask" x2=".55" y2="1">
-        <stop stop-color="#262627"/><stop offset=".42" stop-color="#151617"/><stop offset="1" stop-color="#0b0c0c"/>
+        <stop stop-color="#212222"/><stop offset=".42" stop-color="#121313"/><stop offset="1" stop-color="#0b0c0d"/>
       </linearGradient>
       <linearGradient id="board-bevel" x2=".58" y2="1">
-        <stop stop-color="#978e7d"/><stop offset=".48" stop-color="#3e3b36"/><stop offset="1" stop-color="#181917"/>
+        <stop stop-color="#f7e2c6"/><stop offset=".48" stop-color="#706252"/><stop offset="1" stop-color="#332c23"/>
+      </linearGradient>
+      <linearGradient id="board-copper" gradientUnits="userSpaceOnUse" x1="-140" y1="-128" x2="134" y2="123">
+        <stop stop-color="#c49979"/><stop offset=".38" stop-color="#efe6d9"/>
+        <stop offset=".7" stop-color="#c79d7b"/><stop offset="1" stop-color="#d9c6a9"/>
       </linearGradient>
       <linearGradient id="ceramic" x2=".85" y2="1">
-        <stop stop-color="#47443d"/><stop offset=".52" stop-color="#22221e"/><stop offset="1" stop-color="#0d0e0e"/>
+        <stop stop-color="#4d4b46"/><stop offset=".52" stop-color="#1e1e1d"/><stop offset="1" stop-color="#090a0a"/>
       </linearGradient>
       <pattern id="brushed" patternUnits="userSpaceOnUse" width="3" height="3">
-        <path d="M0 0H3" stroke="#f4f2ec" stroke-width=".18" opacity=".55"/>
+        <path d="M0 0H3" stroke="#f4f2ec" stroke-width=".18" opacity=".41"/>
       </pattern>
+      <filter id="pulse-light" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation="1.7" result="heat"/>
+        <feMerge><feMergeNode in="heat"/><feMergeNode in="heat"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
       <clipPath id="pcb-pin-window"><rect x="-46" y="-46" width="92" height="92"/></clipPath>
       <clipPath id="pcb-field"><circle r="200"/></clipPath>
       <path id="outline" d="M-101-136H101L145-105V105L101 136H-101L-145 105V-105Z"/>
@@ -68,9 +78,9 @@
       </g>
       <g id="boss">
         <circle r="9" fill="url(#board-bevel)"/>
-        <circle r="7.1" stroke-width="1.7" stroke-dasharray=".36 .72" opacity=".5"/>
+        <circle r="7.1" stroke-width="2.3" stroke-dasharray=".36 .72" opacity=".75"/>
         <circle r="5.5" fill="#080808"/>
-        <path d="M-12 0H12M0-12V12" stroke-width=".4" opacity=".65"/>
+        <path d="M-12 0H12M0-12V12" stroke-width=".4" opacity=".4"/>
       </g>
       <g id="chip-pins">
         <path d="M-30-39H30" stroke-width="8" stroke-dasharray="1.8 2.2"/>
@@ -78,20 +88,21 @@
       </g>
       <g id="socket-strip">
         <path d="M-39-5H39V5H-39Z" fill="#080808"/>
-        <path d="M-36 0H36" stroke-width="3" stroke-dasharray="3 3"/>
-        <path d="M-36 0H36" stroke-width="1.6" stroke="#080808" stroke-dasharray="1.6 4.4" stroke-dashoffset="-.7"/>
+        <path d="M-36 0H36" stroke="#bb9a79" stroke-width="3" stroke-dasharray="3 3"/>
+        <path d="M-36 0H36" stroke-width="1.2" stroke="#080808" stroke-dasharray="1.6 4.4" stroke-dashoffset="-.7"/>
       </g>
+      <path id="edge-contacts" d="M0-6h5M0 0h5M0 6h5" stroke="#af8862" stroke-width="2.4"/>
       <g id="memory">
         <path d="M-20-10H20M-20 10H20" stroke-width="6" stroke-dasharray="2 2"/>
-        <rect x="-22" y="-9" width="44" height="18" rx="2" fill="#0b0b0b"/>
-        <circle cx="-17" cy="-4" r="1.3"/>
+        <rect x="-22" y="-9" width="44" height="18" rx="2" fill="url(#ceramic)"/>
+        <circle cx="-17" cy="-4" r="1.3" fill="#bc9878" stroke="none"/>
         <path d="M-12 4H11M-12 1H5" opacity=".6"/>
       </g>
       <g id="passives">
         <path d="M0 0H18M0 7H18" stroke-width="5" stroke-dasharray="2 3"/>
-        <path d="M-1-3H18V10H-1Z" stroke-width=".38"/>
+        <path d="M-1-3H18V10H-1Z" stroke-width=".38" opacity=".56"/>
       </g>
-      <g id="vias">
+      <g id="vias" fill="#070707" stroke="#aa855f" stroke-width="1">
         <circle r="1.75"/><circle cx="6" r="1.75"/><circle cx="12" r="1.75"/><circle cx="18" r="1.75"/>
       </g>
       <g id="connector">
@@ -103,7 +114,11 @@
     <!-- The same copper, holes and bevels are projected into the assembly below. -->
     <g class="board-print">
     <g id="controller" stroke-width=".76" stroke="currentColor" fill="none" stroke-linejoin="round">
-      <use class="substrate" href="#outline" fill="url(#board-mask)" stroke="none"/>
+      <g class="board-surface">
+        <use href="#outline" y="3.3" fill="#111" stroke="#706455" stroke-width=".72"/>
+        <use href="#outline" y="1.65" fill="#181615" stroke="#aa855f" stroke-width=".55"/>
+        <use class="substrate" href="#outline" fill="url(#board-mask)" stroke="none"/>
+      </g>
       <g class="pcb-core" stroke-width="1.12">
         <path data-tip="" d="M-35-35H35V35H-35Z"/>
         <path d="M31 31H-31V-26L-26-31H31Z" stroke-width=".48"/>
@@ -112,14 +127,14 @@
         <rect x="-32.8" y="-32.8" width="65.6" height="65.6" stroke="url(#board-bevel)" stroke-width="3"/>
         <rect x="-30.5" y="-30.5" width="61" height="61" fill="url(#ceramic)" stroke="none"/>
         <rect x="-30.5" y="-30.5" width="61" height="61" fill="url(#brushed)" stroke="none"/>
+        <rect class="chip-face" x="-30.5" y="-30.5" width="61" height="61" opacity="0" fill="#ff4522" fill-opacity=".3" stroke="#ff9e77"/>
         <use href="#chip-pins"/><use href="#chip-pins" transform="rotate(90)"/>
         <use href="#chip-pins" transform="rotate(180)"/><use href="#chip-pins" transform="rotate(270)"/>
-        <circle cx="-24" cy="-24" r="2" fill="#ed4434" stroke="none"/>
-        <!-- The three short runs on the die repeat the wordmark's horizontal cuts. -->
-        <path d="M-11-9H11M-11-4H11M-11 1H3" stroke-width="2.4"/>
-        <path d="M-11 6H-6M-11 11H-6" stroke-width="2.4"/>
+        <circle cx="-24" cy="-24" r="1.8" fill="#ed4434" stroke="none"/>
+        <path class="die-mark" d="M-12-12H12M-12-8H12.4M-12-4H-8M-12 0H7M-12 4H6.6M-12 8H-8M-12 12H-8"
+          stroke="#f3ebdd" stroke-width="2.6" stroke-linecap="round"/>
       </g>
-      <g class="pcb-traces" stroke-width=".66" stroke="#d9c7b0">
+      <g class="pcb-traces" stroke-width=".75" stroke="url(#board-copper)">
         <g data-start="370">
           <path d="M-43-17H-64L-86-39H-121"/>
           <path d="M-43-13H-66L-88-35H-121"/>
@@ -128,6 +143,7 @@
           <path d="M-43-1H-76L-98-23H-121"/>
         </g>
         <g data-start="510">
+          <path d="M-43 3H-80L-107 30H-121"/>
           <path d="M-43 7H-78L-112 41V66"/>
           <path id="trace-left" data-tip="" d="M-43 11H-76L-108 43V66"/>
           <path d="M-43 15H-74L-104 45V66"/>
@@ -195,6 +211,12 @@
         <path d="M-99-131H99L140-102V102L99 131H-99L-140 102V-102Z" opacity=".65" stroke-width=".52"/>
         <use href="#boss" x="-110" y="-116"/><use href="#boss" x="110" y="-116"/>
         <use href="#boss" x="-110" y="116"/><use href="#boss" x="110" y="116"/>
+        <use href="#edge-contacts" x="-145" y="-96"/>
+        <use href="#edge-contacts" x="-145" y="-30"/>
+        <use href="#edge-contacts" x="-145"/>
+        <use href="#edge-contacts" x="-145" y="30"/>
+        <use href="#edge-contacts" x="-145" y="66"/>
+        <use href="#edge-contacts" transform="translate(48 -136) rotate(90)"/>
         <use href="#socket-strip" transform="translate(-126 0) rotate(90)"/>
         <use href="#socket-strip" transform="translate(125 -7) rotate(90)"/>
         <use href="#socket-strip" x="47" y="-120"/>
@@ -225,7 +247,9 @@
         </g>
         <path d="M-101-133H101M-142-103V103" stroke="#eee7db" opacity=".25" stroke-width="1.6"/>
         <path d="M-101 133H101M142-103V103" stroke="#eee7db" opacity=".18" stroke-width="1.3"/>
+        <path d="M-15-135H15" stroke="#080808" stroke-width="6"/>
         <path class="board-light" d="M-13-135H13" stroke="#ef392e" stroke-width="4"/>
+        <path d="M-13-136H13" stroke="#ffb9a8" opacity=".76" stroke-width=".6"/>
         <path d="M114-91H126M114 94H126M120 88V100" stroke="#ef4638" stroke-width="2"/>
       </g>
     </g>
@@ -241,6 +265,7 @@
       <path d="M-159-116H159M-159 116H159M-110-154V154M110-154V154" stroke-dasharray="7 3 1 3" opacity=".42"/>
       <path d="M-162 0H-150M150 0H162M0-156V-143M0 143V156"/>
     </g>
+    <use class="board-focus" href="#outline" transform="scale(1.05)" visibility="hidden"/>
   </svg>
 </label>
 <button type="button" id="replay" class="replay" aria-label="Replay laser engraving" disabled></button>
@@ -805,11 +830,11 @@
   </p>
   <!-- The two crops share the exact ink and spacing of the opening print. -->
   <div class="signature">
-    <div class="word forge-print"><img src="type/stacked.svg?v=forge-2" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
-    <div class="word hack-print"><img src="type/stacked.svg?v=forge-2" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
+    <div class="word forge-print"><img src="type/stacked.svg?v=forge-3" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
+    <div class="word hack-print"><img src="type/stacked.svg?v=forge-3" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
     <button type="button" class="replay-gripper" aria-label="Replay the gripper placing the last S" hidden></button>
     <div class="tool-slide" aria-hidden="true">
-      <div class="word last-cut"><img src="type/stacked.svg?v=forge-2" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
+      <div class="word last-cut"><img src="type/stacked.svg?v=forge-3" width="680" height="499" alt="" loading="lazy" decoding="async"></div>
       <svg class="gripper" viewBox="0 0 132 140" stroke="#d5d4ce" stroke-width="1.35" fill="#111212" stroke-linejoin="round" focusable="false">
         <defs>
           <linearGradient id="shaft">
@@ -890,4 +915,4 @@
   </a>
 </footer>
 <script src="main.js?v=forge-10"></script>
-<script src="xray.js?v=4"></script></body></html>
+<script src="xray.js?v=5"></script></body></html>

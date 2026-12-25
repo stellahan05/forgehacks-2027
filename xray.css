@@ -42,20 +42,36 @@ html[data-xray] {
 [data-xray] .cta:is(:hover, :focus-visible, :active)::before { background: var(--xray-amber); }
 [data-xray] .cta:is(:hover, :focus-visible, :active) svg { color: #004872; }
 [data-xray] .laser-trail { opacity: .33; }
-[data-xray] :is(.drawing, .signature) img {
-  filter: url(#xray-outline) drop-shadow(0 0 4px #2ac6ff66) !important;
-}
+[data-xray] .signature img { filter: url(#xray-outline) drop-shadow(0 0 4px #2ac6ff66); }
+[data-xray] .drawing::before, [data-xray] .drawing::after { filter: hue-rotate(173deg); }
 [data-xray] .credits img { filter: url(#xray-outline); }
-[data-xray] :is(.etch-board, .bizbot, .faq-key, .gripper, .resources svg) {
+[data-xray] :is(.faq-key, .gripper, .resources svg) {
   color: #9feeff;
   filter: url(#xray-radiograph) drop-shadow(0 0 5px #3bcfff4d);
 }
+/* Colour the shared paths directly. Filtering both SVG viewports forces a
+   second, offscreen render of the whole assembly on every engraving frame. */
+[data-xray] :is(.etch-board, .bizbot) { color: #a0e7ff; }
+[data-xray] :is(.etch-board, .bizbot) [stroke]:not([stroke="none"]) { stroke: #71cdf2; }
+[data-xray] .etch-board [fill]:not([fill="none"]) { fill: #0f436b; fill-opacity: .64; }
+[data-xray] .etch-board :is(.pcb-core, .pcb-rim, .die-mark, .pcb-pulses path:nth-child(even)) { stroke: #c5f6ff; }
+[data-xray] :is(.etch-board, .bizbot) :is(.board-light, .pcb-pulses, .pcb-links [stroke], .pcb-traces [data-tip], .board-current, .pilot) {
+  stroke: var(--xray-amber);
+}
+[data-xray] .etch-board .chip-face { fill: #1fd9ff; stroke: #fbfcff; }
+[data-xray] .etch-board .pcb-pins > circle { fill: var(--xray-amber); }
+[data-xray] :is(.board-light, .pcb-pins > circle, .bizbot .pilot) { filter: drop-shadow(0 0 3px #ff8a3baa); }
+[data-xray] .etch-board .board-focus { stroke: var(--xray-amber); }
+[data-xray] .bizbot .display-eyes { fill: var(--paper); }
+[data-xray] .bizbot .display-smile { stroke: var(--paper); }
 /* The assembled board shows through the enclosure, as do the switch contacts. */
 [data-xray] .bizbot .housing { opacity: .6; }
 [data-xray] .bizbot .guides { opacity: .62; }
-[data-xray] .board-print .substrate { opacity: .16; }
-[data-xray] .bizbot :is(.face, .housing) :is(path, rect, use, circle)[fill]:not([fill="none"]),
+[data-xray] .board-surface .substrate { opacity: .16; }
+[data-xray] .board-surface use:not(.substrate) { visibility: hidden; }
+[data-xray] .bizbot :is(path, rect, use, circle)[fill]:not([fill="none"]),
 [data-xray] .faq-key :is(g, path, rect, circle)[fill]:not([fill="none"]) {
+  fill: #07577d;
   fill-opacity: .22;
 }
 

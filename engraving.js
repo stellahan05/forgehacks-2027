@@ -75,62 +75,83 @@
   pulses.classList.add("pcb-pulses");
   board.append(pulses);
 
-  const core = board.querySelector(".pcb-pins rect:last-of-type");
-  const travelMs = 1500;
-  const dashLength = 16;
-  pulses.style.strokeDasharray = dashLength + " 110";
-  let arrivalGlow;
+  const core = board.querySelector(".chip-face");
+  const surface = board.querySelector(".board-surface");
+  const datums = board.querySelector(".datums");
+  const die = board.querySelector(".die-mark");
+  const signals = [];
+  const tail = 12;
+  const head = 3;
+
+  function clearSignals() {
+    for (const light of signals) light.cancel();
+    signals.length = 0;
+  }
 
   function pulse(fromTitle) {
-    if (reduced.matches || hero.hasAttribute("data-etching") || hero.dataset.fuse) return;
-    arrivalGlow?.cancel();
-    // The leading edge reaches the destination while the tail is still on the trace.
-    const timing = { delay: travelMs * 100 / (100 + dashLength), duration: 1100 };
-    if (fromTitle) {
-      arrivalGlow = core.animate([
-        { fill: "transparent", stroke: "currentColor", filter: "none" },
-        { fill: "#ff231c88", stroke: "#ffb399",
-          filter: "drop-shadow(0 0 5px #ff2010) drop-shadow(0 0 16px #ff1818)", offset: .14 },
-        { fill: "#ff201044", stroke: "#ff4635",
-          filter: "drop-shadow(0 0 10px #ff2010)", offset: .47 },
-        { fill: "transparent", stroke: "currentColor", filter: "none" },
-      ], timing);
-    } else {
-      arrivalGlow = mark.animate([
-        { filter: "none" },
-        { filter: "brightness(1.5) drop-shadow(0 0 3px #ff3828) drop-shadow(0 0 14px #ff2010)", offset: .14 },
-        { filter: "brightness(1.2) drop-shadow(0 0 2px #ff492caa) drop-shadow(0 0 10px #ff181880)", offset: .47 },
-        { filter: "none" },
-      ], timing);
-    }
+    if (reduced.matches || hero.hasAttribute("data-etching") || board.closest("[inert]") || hero.dataset.fuse)
+      return;
+    clearSignals();
+    const travel = portrait.matches ? 620 : 530;
+    const arrival = travel * 100 / (100 + tail);
+    const timing = { delay: fromTitle ? arrival : 0, duration: 450 };
+    signals.push(core.animate([
+      { opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0 },
+    ], timing));
+    signals.push(die.animate([
+      { filter: "none" },
+      { filter: "brightness(1.25) drop-shadow(0 0 4px #ff764f) drop-shadow(0 0 8px #ff2319ac)", offset: .25 },
+      { filter: "none" },
+    ], timing));
+    if (!fromTitle) signals.push(mark.animate([
+      { filter: "none" },
+      { filter: "brightness(1.08) drop-shadow(0 0 3px #ff692044)", offset: .24 },
+      { filter: "none" },
+    ], { delay: arrival, duration: 455 }));
+
+    // Both layers share a normalized path. Keep the white tip at the front
+    // of the copper tail, including when current runs toward the processor.
     for (const [index, path] of Array.from(pulses.children).entries()) {
-      for (const animation of path.getAnimations()) animation.cancel();
-      // The visible dash travels from the processor outward, or in reverse.
-      path.animate([
-        { strokeDashoffset: String(dashLength), opacity: 0 },
-        { opacity: 1, offset: .1 },
-        { opacity: 1, offset: .9 },
-        { strokeDashoffset: "-100", opacity: 0 },
+      const shift = !fromTitle && index % 2 ? head - tail : 0;
+      signals.push(path.animate([
+        { strokeDashoffset: String(tail + shift), opacity: 0 },
+        { opacity: 1, offset: .11 },
+        { opacity: 1, offset: .89 },
+        { strokeDashoffset: String(-100 + shift), opacity: 0 },
       ], {
-        duration: travelMs,
-        delay: index * 65,
+        duration: travel,
+        delay: Math.floor(index / 2) * 32,
         direction: fromTitle ? "reverse" : "normal",
-        easing: "linear",
-      });
+      }));
     }
   }
-  mark.addEventListener("pointerenter", () => pulse(true));
-  trigger.addEventListener("pointerenter", () => pulse(false));
-  board.addEventListener("pointerenter", () => pulse(false));
 
+  function contact(event) {
+    if (reduced.matches || event.pointerType === "touch" || hero.hasAttribute("data-etching")) return;
+    mark.parentElement.style.setProperty("--probe-at", `${event.offsetX}px ${event.offsetY}px`);
+  }
+  mark.addEventListener("pointermove", contact);
+  mark.addEventListener("pointerenter", event => {
+    contact(event);
+    if (event.pointerType !== "touch") pulse(true);
+  });
+  mark.addEventListener("pointerup", event => {
+    if (event.pointerType === "touch") pulse(true);
+  });
+  trigger.addEventListener("pointerenter", event => {
+    if (event.pointerType !== "touch") pulse(false);
+  });
+  trigger.addEventListener("focus", () => {
+    if (trigger.matches(":focus-visible")) pulse(false);
+  });
 
   // Match the scan lines of stacked.svg to contacts on the shared BizBot controller.
   const bundles = [
-    { pin: -124, row: -96, feed: "L-25-25H-61L-97-61H-124", ends: [[671, 5], [671, 15], [671, 25]] },
-    { pin: -126, row: -30, feed: "L-13-13H-66L-88-35H-121", ends: [[654, 105], [654, 115], [654, 125]] },
-    { pin: -126, row: 0, feed: "H-76L-98-23H-126", ends: [[673, 215], [671, 225], [676, 235]], signal: true },
-    { pin: -126, row: 30, feed: "L-11 11H-76L-95 30", ends: [[643, 264], [658, 274], [667, 284]] },
-    { pin: -108, row: 66, feed: "L-11 11H-76L-108 43", ends: [[673, 434], [675, 444], [672, 454]] },
+    { pin: -124, row: -96, start: 1160, feed: "M-35-25H-61L-97-61H-124", ends: [[671, 5], [671, 15], [671, 25]] },
+    { pin: -126, row: -30, start: 790, feed: "M-35-13H-66L-88-35H-121", ends: [[654, 105], [654, 115], [654, 125]] },
+    { pin: -126, row: 0, start: 925, feed: "M-35-1H-76L-98-23H-121L-126-18", ends: [[673, 215], [671, 225], [676, 235]], signal: true },
+    { pin: -126, row: 30, start: 1015, feed: "M-35 3H-80L-107 30", ends: [[643, 264], [658, 274], [667, 284]] },
+    { pin: -108, row: 66, start: 1110, feed: "M-35 11H-76L-108 43", ends: [[673, 434], [675, 444], [672, 454]] },
   ];
   const portrait = matchMedia("(max-width: 479px), (max-width: 1100px) and (orientation: portrait)");
 
@@ -140,45 +161,52 @@
     if (!pcb.width || !title.width) return;
     const scale = boardW / pcb.width;
     const right = (title.right - pcb.left) * scale - boardW / 2;
-    arrivalGlow?.cancel();
+    clearSignals();
     links.replaceChildren();
     pulses.replaceChildren();
     cuts = [...fixedCuts];
-    for (const { pin, row, ends, feed, signal } of bundles) {
+    for (const { pin, row, start, ends, feed, signal } of bundles) {
       if (portrait.matches && row !== 66) continue;
       ends.forEach(([x, y], lane) => {
         const tx = right - title.width * (680 - x) / 680 * scale;
         const ty = (title.top + title.height * y / 499 - pcb.top) * scale - boardH / 2;
         const py = row + (lane - 1) * 6;
         const path = document.createElementNS(board.namespaceURI, "path");
-        let tail;
+        // Carry each hot stripe directly into its own edge contact.
+        let points;
         if (portrait.matches) {
-          // Pass outside the date and replay controls before entering the top socket.
           const edge = right + (hero.clientWidth - title.right) * scale * (.8 - lane * .22);
           const port = 54 - lane * 6;
           const bend = -150 - lane * 6;
-          tail = `L${port} -120V${bend + 8}l8 -8H${edge - 8}l8 -8V${ty + 5}l-5 -5H${tx}`;
+          points = [[tx, ty], [edge - 5, ty], [edge, ty + 5], [edge, bend - 8],
+            [edge - 8, bend], [port + 8, bend], [port, bend + 8], [port, -120]];
         } else {
-          const rise = Math.sign(ty - py);
-          const run = Math.min(Math.abs(ty - py), (pin - tx) * .65);
-          const elbow = (pin + tx + run) / 2 + rise * (lane - 1) * 3;
-          tail = `L${pin} ${py}H${elbow}l${-run} ${rise * run}V${ty}H${tx}`;
+          const edge = -145;
+          const run = Math.min(Math.abs(ty - py), edge - tx - 6);
+          const offset = Math.sign(py - ty) * (lane - 1) * 2.4;
+          const elbow = Math.max(tx + 3, Math.min(edge - run - 3, (tx + edge - run) / 2 - offset));
+          points = [[tx, ty], [elbow, ty], [elbow + run, py], [pin, py]];
         }
-        const route = "M" + tail.slice(1);
+        const route = "M" + points.join("L");
         if (lane === 1) {
           const pulsePath = document.createElementNS(board.namespaceURI, "path");
-          const inner = portrait.matches ? "L-5-5V-72L5-82V-100L16-111H48" : feed;
-          pulsePath.setAttribute("d", "M0 0" + inner + tail);
+          const inner = portrait.matches ? "M-5-35V-72L5-82V-100L16-111H48" : feed;
+          pulsePath.setAttribute("d", inner + "L" + points.reverse().join("L"));
           pulsePath.setAttribute("pathLength", "100");
-          pulses.append(pulsePath);
+          pulsePath.setAttribute("stroke-dasharray", tail + " 110");
+          const tip = pulsePath.cloneNode();
+          tip.setAttribute("stroke-dasharray", head + " 110");
+          pulses.append(pulsePath, tip);
         }
         path.setAttribute("d", route);
         if (signal || portrait.matches) path.setAttribute("stroke", "#db3832");
         links.append(path);
+        const length = path.getTotalLength();
         cuts.push({
-          path, route: new Path2D(route), length: path.getTotalLength(),
-          width: .72, heat: .65, start: 940 + lane * 40 + row,
-          duration: 580, tip: lane === 1, tipPower: .45,
+          path, route: new Path2D(route), length, origin: { x, y },
+          width: .72, heat: .65, start: start + lane * 38,
+          duration: portrait.matches ? 665 : Math.min(560, 330 + length * 1.45),
+          tip: lane === 1, tipPower: .5,
         });
       });
     }
@@ -205,6 +233,8 @@
     hero.removeAttribute("data-etching");
     pins.removeAttribute("transform");
     field.setAttribute("r", "200");
+    surface.removeAttribute("opacity");
+    datums.style.opacity = "";
     for (const { path } of cuts) {
       path.style.strokeDasharray = "";
       path.style.strokeDashoffset = "";
@@ -273,7 +303,8 @@
     ctx.drawImage(mark, 0, 0, probe.width, probe.height);
     let alpha;
     try {
-      alpha = ctx.getImageData(0, 0, probe.width, probe.height).data;
+      if (location.protocol !== "file:")
+        alpha = ctx.getImageData(0, 0, probe.width, probe.height).data;
     } catch (error) {
       if (error.name !== "SecurityError") throw error;
     }
@@ -328,6 +359,7 @@
       return seed / 4294967296;
     }
     const pulses = [30, 200, 272, 452, 579, 690, 787, 982, 1064, 1240, 1330, 1505];
+    const outlets = new Map(cuts.filter(cut => cut.origin).map(cut => [cut.origin.y, cut]));
     const strokes = dashes.map(({ x, y, width }) => {
       // Cut every third line early so the name reads before the fill pass.
       // Offset that first set by one row per letter to avoid a uniform wipe.
@@ -336,8 +368,12 @@
       const early = (row + column) % 3 === 0;
       const pass = early ? random() * 4 : 1 + random() * (pulses.length - 1);
       const burst = pulses[Math.floor(pass)];
-      const start = burst + random() * 135;
+      let start = burst + random() * 135;
       const duration = 100 + width * 1.14 + random() * 56;
+      // Connect the last cut on this row to the wire without a gap in time.
+      const outlet = outlets.get(y + 5);
+      if (outlet && x <= outlet.origin.x && x + width >= outlet.origin.x - 2)
+        start = outlet.start - duration * .96;
       return { x: x * sx, y: y * sy, width: width * sx, start, duration };
     }).sort((a, b) => a.start - b.start);
     // Only the long strokes should draw the eye away from the chip.
@@ -439,6 +475,9 @@
     const reach = progress(time, 270, 265);
     pins.setAttribute("transform", `scale(${reach})`);
     field.setAttribute("r", String(200 * progress(time, 390, 1510)));
+    // The board darkens behind the copper while the rim is still being cut.
+    if (time > 1190) surface.setAttribute("opacity", progress(time, 1190, 725));
+    if (time > 1630) datums.style.opacity = .54 * progress(time, 1630, 360);
     for (const cut of cuts) {
       if (cut.done || time <= cut.start) continue;
       const t = progress(time, cut.start, cut.duration);
@@ -455,7 +494,7 @@
 
   // Restore the normal focus order before the browser chooses a target.
   function skipPrint(event) {
-    if (event.key === "Tab" || event.key === "Escape") finish();
+    if (event.key === "Tab" || event.key === "Escape" || event.code === "Space") finish();
   }
 
   function watchInterruptions() {
@@ -486,6 +525,8 @@
       watchInterruptions();
       pins.setAttribute("transform", "scale(0)");
       field.setAttribute("r", "0");
+      surface.setAttribute("opacity", "0");
+      datums.style.opacity = "0";
       for (const cut of cuts) {
         cut.done = false;
         cut.path.style.strokeDasharray = String(cut.length);
@@ -554,6 +595,7 @@
     }
   }
   function syncReplay() {
+    if (reduced.matches) clearSignals();
     if (reduced.matches && document.activeElement === trigger) {
       finish();
       hero.querySelector(".calendar").focus({ preventScroll: true });

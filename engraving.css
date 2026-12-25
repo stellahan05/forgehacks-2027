@@ -19,18 +19,23 @@
 }
 .hero-pcb:has(+ .replay:enabled) { cursor: pointer; }
 .replay:disabled { display: none; }
+@supports selector(:has(*)) {
+  @media (forced-colors: none) {
+    .hero-pcb + .replay:focus-visible { outline: none; }
+    .hero:not([data-etching]) .hero-pcb:has(+ .replay:focus-visible) .board-focus {
+      visibility: visible;
+      stroke: var(--signal);
+      stroke-width: 2.5;
+      vector-effect: non-scaling-stroke;
+    }
+  }
+}
 .hero:not([data-etching]) .hero-pcb:has(+ .replay:is(:hover, :focus-visible)) {
-  --chip-color: #ff7855;
-  filter: drop-shadow(0 0 4px #ff492c99);
-  color: #fff0dc;
+  --chip-color: #f18764;
+  color: #f0e5d8;
 }
 
-/* Keep the solder pads and traces on the vector plane. Only the status
-   lights and the solid edge underneath the board need a shadow. */
-.substrate {
-  filter: drop-shadow(0 3px 0 #3c3935);
-}
-.pcb-pins > path { stroke: #ffe1cc; }
+.chip-face { filter: url(#pulse-light); }
 .pcb-pins > circle, .board-light { filter: drop-shadow(0 0 3px #ff311ba6); }
 .pcb-traces :is(g:nth-child(2), g:nth-child(4), g:nth-child(6)) [data-tip] {
   stroke: #d76448;
@@ -56,10 +61,6 @@
 .hero-pcb[inert] .board-print {
   opacity: 0;
 }
-.hero[data-etching] .datums,
-.hero[data-etching] .substrate {
-  visibility: hidden;
-}
 .hero[data-etching] .pcb-pins {
   clip-path: url(#pcb-pin-window);
 }
@@ -75,7 +76,7 @@
     padding-inline: round(var(--gutter), var(--print-step));
     padding-top: round(var(--headroom), var(--print-step));
   }
-  .drawing img {
+  .drawing img, .drawing::after {
     width: round(100%, var(--print-step));
   }
 }
@@ -144,9 +145,29 @@ body:has(.hero[data-etching]) {
 }
 
 .hero-pcb[inert] + .replay:not(:focus-visible) { display: none; }
-@media (hover: hover) {
-  .hero:not([data-etching]) .drawing:hover img {
-    filter: brightness(1.22) drop-shadow(0 0 7px #ff492c99) drop-shadow(0 0 16px #dc222555);
+/* The heat catches only the metal under the pointer. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .drawing { position: relative; }
+  .drawing::before, :root:not([data-local-file]) .drawing::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 220ms ease-out;
+  }
+  .drawing::before {
+    background: radial-gradient(ellipse 15% 14% at var(--probe-at), #ff611027, transparent 80%);
+  }
+  .drawing::after {
+    mask: var(--wordmark) left top / 100% 100% no-repeat;
+    background: radial-gradient(ellipse 22% 14% at var(--probe-at), white 0 6%,
+      #ffb8888c 19%, #ff652c27 48%, transparent);
+  }
+  .hero:not([data-etching], [data-fuse]) .drawing:hover::before,
+  .hero:not([data-etching], [data-fuse]) .drawing:hover::after {
+    opacity: 1;
+    transition-duration: 90ms;
   }
 }
 
@@ -157,29 +178,27 @@ body:has(.hero[data-etching]) {
 }
 .pcb-pulses {
   pointer-events: none;
-  stroke: #ff3828;
-  stroke-width: 4.5;
+  stroke: #ff4826;
+  stroke-width: 1.7;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 2px #ff1600) drop-shadow(0 0 5px #ff1600)
-    drop-shadow(0 0 12px #ff1010);
+  filter: url(#pulse-light);
 }
-.pcb-pulses path {
-  opacity: 0;
-  vector-effect: non-scaling-stroke;
-}
-
+.pcb-pulses path { opacity: 0; }
+.pcb-pulses path:nth-child(even) { stroke: #ffeabe; stroke-width: 1.45; }
 .hero-pcb[inert] .pcb-pulses { display: none; }
 
 /* Charge the chip in place, then cut power behind the sparks. */
 .hero-pcb, .replay { touch-action: manipulation; }
-.hero[data-fuse] .pcb-pins rect:last-of-type {
+.hero[data-fuse] .chip-face {
+  opacity: 1;
+  fill-opacity: 1;
   fill: #471915;
   stroke: #fa593e;
   filter: drop-shadow(0 0 5px #ff2d1c80);
   transition: fill 120ms;
 }
-.hero[data-fuse="hot"] .pcb-pins rect:last-of-type,
-.hero[data-fuse="tripped"] .pcb-pins rect:last-of-type {
+.hero[data-fuse="hot"] .chip-face,
+.hero[data-fuse="tripped"] .chip-face {
   fill: #69241a;
   stroke: #ffab81;
   filter: drop-shadow(0 0 8px #ff3e24);

@@ -22,6 +22,7 @@
   --ink: #080808;
   --paper: #f6f6f3;
   --signal: #dc2225;
+  --wordmark: url("type/stacked.svg?v=forge-3");
   /* Plex covers symbols outside the Latin subset, including the FAQ arrow. */
   --sans: "Geist Sans", "IBM Plex Mono", system-ui, sans-serif;
   --mono:
@@ -1183,12 +1184,12 @@ footer svg {
     container-type: inline-size;
   }
   .signature .gripper { pointer-events: none; }
-  .signature .word::after {
+  :root:not([data-local-file]) .signature .word::after {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
-    mask: url("type/stacked.svg?v=forge-2") var(--crop, left top) / var(--ink-width, 100%) 207.91667% no-repeat;
+    mask: var(--wordmark) var(--crop, left top) / var(--ink-width, 100%) 207.91667% no-repeat;
     background: linear-gradient(90deg, transparent, #ff2316 39%, #fff4d6 50%, #ff3219 58%, transparent);
     background-size: min(24cqw, 320px) 100%;
     background-repeat: no-repeat;
