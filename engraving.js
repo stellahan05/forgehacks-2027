@@ -70,7 +70,9 @@
   let cuts = fixedCuts;
   const links = document.createElementNS(board.namespaceURI, "g");
   links.classList.add("pcb-links");
-  board.querySelector(".board-print").append(links);
+  const release = document.createElementNS(board.namespaceURI, "g");
+  release.classList.add("pcb-release");
+  board.querySelector(".board-print").after(links, release);
   const pulses = document.createElementNS(board.namespaceURI, "g");
   pulses.classList.add("pcb-pulses");
   board.append(pulses);
@@ -163,6 +165,7 @@
     const right = (title.right - pcb.left) * scale - boardW / 2;
     clearSignals();
     links.replaceChildren();
+    release.replaceChildren();
     pulses.replaceChildren();
     cuts = [...fixedCuts];
     for (const { pin, row, start, ends, feed, signal } of bundles) {
@@ -179,18 +182,18 @@
           const port = 54 - lane * 6;
           const bend = -150 - lane * 6;
           points = [[tx, ty], [edge - 5, ty], [edge, ty + 5], [edge, bend - 8],
-            [edge - 8, bend], [port + 8, bend], [port, bend + 8], [port, -120]];
+            [edge - 8, bend], [port + 8, bend], [port, bend + 8], [port, -136]];
         } else {
           const edge = -145;
           const run = Math.min(Math.abs(ty - py), edge - tx - 6);
           const offset = Math.sign(py - ty) * (lane - 1) * 2.4;
           const elbow = Math.max(tx + 3, Math.min(edge - run - 3, (tx + edge - run) / 2 - offset));
-          points = [[tx, ty], [elbow, ty], [elbow + run, py], [pin, py]];
+          points = [[tx, ty], [elbow, ty], [elbow + run, py], [edge, py]];
         }
         const route = "M" + points.join("L");
         if (lane === 1) {
           const pulsePath = document.createElementNS(board.namespaceURI, "path");
-          const inner = portrait.matches ? "M-5-35V-72L5-82V-100L16-111H48" : feed;
+          const inner = portrait.matches ? "M-5-35V-72L5-82V-100L16-111H48" : feed + "L" + pin + " " + row;
           pulsePath.setAttribute("d", inner + "L" + points.reverse().join("L"));
           pulsePath.setAttribute("pathLength", "100");
           pulsePath.setAttribute("stroke-dasharray", tail + " 110");
@@ -202,6 +205,12 @@
         if (signal || portrait.matches) path.setAttribute("stroke", "#db3832");
         links.append(path);
         const length = path.getTotalLength();
+        // The solder line retracts into the lettering as the PCB lifts.
+        path.style.setProperty("--wire", length);
+        const hot = path.cloneNode();
+        hot.removeAttribute("stroke");
+        hot.setAttribute("pathLength", "100");
+        release.append(hot);
         cuts.push({
           path, route: new Path2D(route), length, origin: { x, y },
           width: .72, heat: .65, start: start + lane * 38,

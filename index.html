@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForgeHacks 2027 — UBC’s hardware hackathon</title>
 <meta name="description" content="Build a hardware prototype over 36 hours at UBC Vancouver, February 26–28, 2027.">
-<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-3"><link rel="stylesheet" href="style.css?v=forge-16"><link rel="stylesheet" href="sponsors.css?v=forge-8"><link rel="stylesheet" href="schedule.css?v=forge-5">
+<link rel="icon" href="favicon.svg"><link rel="preload" as="image" href="type/stacked.svg?v=forge-3"><link rel="stylesheet" href="style.css?v=forge-17"><link rel="stylesheet" href="sponsors.css?v=forge-8"><link rel="stylesheet" href="schedule.css?v=forge-5">
 <script>
   // Browsers block external SVG masks when the page opens directly from disk.
   if (location.protocol === "file:") document.documentElement.dataset.localFile = "";
@@ -21,7 +21,7 @@
 </head>
 <body id="top">
 <div class="blueprint-field" aria-hidden="true"></div>
-<link rel="stylesheet" href="engraving.css?v=forge-15">
+<link rel="stylesheet" href="engraving.css?v=forge-16">
 <link rel="stylesheet" href="xray.css?v=5">
 <header class="mlh-corner">
   <a href="https://mlh.com/na"><img src="mlh-trust-badge-2027.svg" alt="Major League Hacking 2027 season"></a>
@@ -29,7 +29,7 @@
 <main>
 <link rel="stylesheet" href="laser.css?v=forge-2">
 <script defer src="laser.js?v=forge-2"></script>
-<script defer src="engraving.js?v=forge-14"></script>
+<script defer src="engraving.js?v=forge-15"></script>
 <section class="hero" aria-label="ForgeHacks 2027">
 <div class="drawing">
   <h1><img src="type/stacked.svg?v=forge-3" alt="ForgeHacks" width="680" height="499" fetchpriority="high"></h1>
@@ -217,6 +217,11 @@
         <use href="#edge-contacts" x="-145" y="30"/>
         <use href="#edge-contacts" x="-145" y="66"/>
         <use href="#edge-contacts" transform="translate(48 -136) rotate(90)"/>
+        <!-- The connector pads travel with the board when it lifts. -->
+        <path stroke="url(#board-copper)" d="M-140-102H-120v6M-140-96H-124M-140-90H-128
+          M-140-36h9M-140-30h9M-140-24h9M-140 24h9M-140 30h9M-140 36h9
+          M-140 60h28M-140 66h32M-140 72h19M42-131v6M48-131v6M54-131v6"/>
+        <path stroke="#db3832" d="M-140-6h9M-140 0h9M-140 6h9"/>
         <use href="#socket-strip" transform="translate(-126 0) rotate(90)"/>
         <use href="#socket-strip" transform="translate(125 -7) rotate(90)"/>
         <use href="#socket-strip" x="47" y="-120"/>
@@ -914,5 +919,5 @@
     </svg>
   </a>
 </footer>
-<script src="main.js?v=forge-10"></script>
+<script src="main.js?v=forge-11"></script>
 <script src="xray.js?v=5"></script></body></html>

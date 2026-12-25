@@ -176,6 +176,25 @@ body:has(.hero[data-etching]) {
   stroke-linecap: round;
   stroke-width: .72;
 }
+.pcb-release { display: none; }
+.hero-pcb[inert] .footprint { opacity: min(.34, var(--unplug)); }
+.hero-pcb[inert] .pcb-links {
+  opacity: calc(1 - var(--unplug));
+}
+.hero-pcb[inert] .pcb-links path {
+  stroke-dasharray: var(--wire);
+  stroke-dashoffset: calc(var(--unplug) * var(--wire));
+}
+.hero-pcb[inert] .pcb-release {
+  display: inline;
+  opacity: calc(3 * var(--unplug) * (1 - var(--unplug)));
+  stroke: #ff6338;
+  stroke-width: 1.35;
+  stroke-dasharray: 13 110;
+  stroke-dashoffset: calc((var(--unplug) - 1) * 100);
+  filter: url(#pulse-light);
+}
+.pcb-release path:nth-child(3n + 2) { stroke: #ffcf8c; }
 .pcb-pulses {
   pointer-events: none;
   stroke: #ff4826;

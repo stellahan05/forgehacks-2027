@@ -243,6 +243,11 @@ function watchDividers() {
     }
 
     const vh = window.innerHeight;
+    if (travelling) {
+      const unplug = ease((y - 8) / (.14 * vh)).toFixed(4);
+      if (anchor.style.getPropertyValue("--unplug") !== unplug)
+        anchor.style.setProperty("--unplug", unplug);
+    }
     const unit = bounds.width / bot.viewBox.baseVal.width;
     // Undo the previous lift to measure the open position in the 760 × 570 drawing.
     const origin = bounds.top + lift;

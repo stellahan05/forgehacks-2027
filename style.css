@@ -122,7 +122,7 @@ svg {
   isolation: isolate;
   overflow: hidden;
   display: grid;
-  grid-template-areas: "name board" "info inspect";
+  grid-template-areas: "name board" "info .";
   grid-template-columns: 54.5% minmax(0, 1fr);
   grid-template-rows: var(--print-height) auto;
   align-content: start;
@@ -216,8 +216,10 @@ svg {
   font-size: clamp(16px, var(--span) * .0156, 23px);
 }
 .inspect:not([hidden]) {
-  grid-area: inspect;
-  place-self: center end;
+  /* Keep the tool above the path the board follows into the assembly. */
+  position: absolute;
+  top: 5%;
+  right: max(114px, var(--gutter));
   min-height: 44px;
   display: flex;
   align-items: center;
@@ -274,17 +276,6 @@ svg {
   background: var(--line);
   pointer-events: none;
 }
-/* A shared information row leaves room for both drawings in landscape. */
-@media (min-width: 480px) and (orientation: landscape) and (max-width: 939px),
-       (min-width: 480px) and (orientation: landscape) and (max-height: 629px) {
-  .hero { grid-template-areas: "name board" "info info"; }
-  .intro {
-    grid-template-columns: auto auto;
-    justify-content: start;
-    column-gap: clamp(18px, 4vw, 48px);
-  }
-  .inspect:not([hidden]) { grid-area: info; }
-}
 @media (min-width: 480px) and (orientation: landscape) and (max-height: 629px) {
   .hero {
     --span: min(90vw, 166svh);
@@ -304,13 +295,42 @@ svg {
   .intro .cta { min-height: 44px; }
   .scroll { left: var(--gutter); bottom: 5px; }
   .hero::after { left: calc(var(--gutter) + 72px); bottom: 27px; }
-}
-@media (min-width: 480px) and (max-width: 599px) and (orientation: landscape) {
   .inspect:not([hidden]) {
-    grid-area: auto;
-    position: absolute;
-    top: 5px;
-    right: 70px;
+    top: 4px;
+    right: max(64px, var(--gutter));
+  }
+}
+/* Keep the calendar on the same side as the date when the assembly
+   needs a clear path through the right half of a short screen. */
+@media (min-width: 480px) and (max-width: 939px) and (orientation: landscape),
+       (min-width: 480px) and (max-height: 535px) and (orientation: landscape) {
+  .hero {
+    --span: min(90vw, 164svh);
+    --title-height: min(var(--span) * .374, max(136px, 100svh - 195px), 50svh);
+    --headroom: max(62px, 41svh - var(--title-height) * .5);
+    --key-size: clamp(44px, 7svh, 54px);
+    padding-bottom: 4svh;
+    row-gap: clamp(13px, 3.85svh, 32px);
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(5px, .96svh, 8px);
+  }
+  .lead { align-self: stretch; font-size: clamp(14px, var(--span) * .0316, 20px); }
+  .meta { align-self: stretch; font-size: clamp(11px, var(--span) * .024, 14px); gap: .65em; }
+  .intro .cta {
+    align-self: flex-start;
+    width: calc(100% - 68px);
+    justify-content: space-between;
+    min-height: var(--key-size);
+    margin-top: clamp(6px, 1.5svh, 12px);
+  }
+  .scroll { grid-area: info; bottom: 0; left: auto; right: 0; height: var(--key-size); }
+  .hero::after {
+    grid-row: info;
+    left: calc(var(--gutter) + var(--span) * .545 + 16px);
+    bottom: calc(var(--key-size) / 2);
   }
 }
 @media (max-width: 479px), (max-width: 1100px) and (orientation: portrait) {
@@ -354,7 +374,8 @@ svg {
   .inspect:not([hidden]) {
     grid-area: board;
     position: relative;
-    justify-self: start;
+    inset: auto;
+    place-self: center start;
   }
   .scroll {
     left: calc(var(--gutter) - 12px);
