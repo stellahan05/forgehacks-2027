@@ -115,6 +115,14 @@
         <stop offset=".76" stop-color="#fff6e4" stop-opacity=".06"/>
         <stop offset="1" stop-color="#fff6e4" stop-opacity="0"/>
       </linearGradient>
+      <linearGradient id="cap-reflection" href="#chip-sheen"/>
+      <radialGradient id="copper-heat" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="112" gradientTransform="translate(-320)">
+        <stop stop-color="#fff5ce"/>
+        <stop offset=".18" stop-color="#ff9745"/>
+        <stop offset=".44" stop-color="#ff3f13" stop-opacity=".88"/>
+        <stop offset=".78" stop-color="#fc250f" stop-opacity=".15"/>
+        <stop offset="1" stop-color="#fc250f" stop-opacity="0"/>
+      </radialGradient>
       <path id="outline" d="M-98-136H98Q102-136 106-133L141-107Q145-104 145-100V100
         Q145 104 141 107L106 133Q102 136 98 136H-98Q-102 136-106 133L-141 107
         Q-145 104-145 100V-100Q-145-104-141-107L-106-133Q-102-136-98-136Z"/>
@@ -163,83 +171,85 @@
       </g>
       <!-- The middle line of each incoming bundle also carries the hover pulse. -->
       <g class="pcb-traces" stroke-width=".79" stroke="url(#board-copper)">
-        <g data-start="548">
-          <path d="M-52-35H-59L-121-97H-142"/>
-          <path id="trace-high" data-tip="" d="M-52-30H-61L-123-92H-142"/>
-          <path d="M-52-25H-63L-125-87H-142"/>
-        </g>
-        <g data-start="370">
-          <path d="M-52-20H-81L-96-35H-142"/>
-          <path id="trace-upper" data-tip="" d="M-52-15H-83L-98-30H-142"/>
-          <path d="M-52-10H-85L-100-25H-142"/>
-        </g>
-        <g data-start="415">
-          <path d="M-52-5H-142"/>
-          <path id="trace-left" class="signal-line" data-tip="" d="M-52 0H-142"/>
-          <path d="M-52 5H-142"/>
-        </g>
-        <g data-start="472">
-          <path d="M-52 10H-86L-101 25H-142"/>
-          <path id="trace-lower" data-tip="" d="M-52 15H-84L-99 30H-142"/>
-          <path d="M-52 20H-82L-97 35H-142"/>
-        </g>
-        <g data-start="533">
-          <path d="M-52 25H-69L-105 61H-142"/>
-          <path id="trace-low" data-tip="" d="M-52 30H-67L-103 66H-142"/>
-          <path d="M-52 35H-65L-101 71H-142"/>
-        </g>
-        <g data-start="567">
-          <path d="M20-52V-87L43-110V-133"/>
-          <path id="trace-top" data-tip="" d="M25-52V-85L48-108V-133"/>
-          <path d="M30-52V-83L53-106V-133"/>
-        </g>
-        <g data-start="515">
-          <path d="M-35-52V-59L-62.5-86.5V-99"/>
-          <path d="M-30-52V-61L-57.5-88.5V-99"/>
-          <path data-tip="" d="M-25-52V-63L-52.5-90.5V-99"/>
-          <path d="M-20-52V-65L-47.5-92.5V-99"/>
-          <path d="M-15-52V-67L-42.5-94.5V-99"/>
-        </g>
-        <g data-start="447">
-          <path d="M52-5H119"/>
-          <path id="trace-right" class="signal-line" data-tip="" d="M52 0H119"/>
-          <path d="M52 5H119"/>
-        </g>
-        <g data-start="478">
-          <path d="M-5 52V123"/>
-          <path data-tip="" d="M0 52V123"/>
-          <path d="M5 52V123"/>
-        </g>
-        <g data-start="398">
-          <path d="M-5-52V-68L-15-78V-102"/>
-          <path d="M0-52V-70L-10-80V-102"/>
-          <path data-tip="" d="M5-52V-72L-5-82V-102"/>
-          <path d="M10-52V-74L0-84V-102"/>
-        </g>
-        <g data-start="580">
-          <path d="M52-35H59L83.5-59.5H106"/>
-          <path d="M52-30H61L85.5-54.5H106"/>
-          <path data-tip="" d="M52-25H63L87.5-49.5H106"/>
-          <path d="M52-20H65L89.5-44.5H106"/>
-        </g>
-        <g data-start="390">
-          <path d="M52 15H68L96 43H115"/>
-          <path d="M52 20H66L95 49H115"/>
-          <path data-tip="" d="M52 25H64L94 55H115"/>
-          <path d="M52 30H62L93 61H115"/>
-          <path d="M52 35H60L92 67H115"/>
-        </g>
-        <g data-start="540">
-          <path d="M-35 52V60L-66 91V111"/>
-          <path d="M-30 52V62L-60 92V111"/>
-          <path data-tip="" d="M-25 52V64L-54 93V111"/>
-          <path d="M-20 52V66L-48 94V111"/>
-          <path d="M-15 52V68L-42 95V111"/>
-        </g>
-        <g data-start="441">
-          <path d="M20 52V67L42 89V98"/>
-          <path data-tip="" d="M25 52V65L47 87V98"/>
-          <path d="M30 52V63L52 85V98"/>
+        <g id="copper-runs">
+          <g data-start="548">
+            <path d="M-52-35H-59L-121-97H-142"/>
+            <path id="trace-high" data-tip="" d="M-52-30H-61L-123-92H-142"/>
+            <path d="M-52-25H-63L-125-87H-142"/>
+          </g>
+          <g data-start="370">
+            <path d="M-52-20H-81L-96-35H-142"/>
+            <path id="trace-upper" data-tip="" d="M-52-15H-83L-98-30H-142"/>
+            <path d="M-52-10H-85L-100-25H-142"/>
+          </g>
+          <g data-start="415">
+            <path d="M-52-5H-142"/>
+            <path id="trace-left" class="signal-line" data-tip="" d="M-52 0H-142"/>
+            <path d="M-52 5H-142"/>
+          </g>
+          <g data-start="472">
+            <path d="M-52 10H-86L-101 25H-142"/>
+            <path id="trace-lower" data-tip="" d="M-52 15H-84L-99 30H-142"/>
+            <path d="M-52 20H-82L-97 35H-142"/>
+          </g>
+          <g data-start="533">
+            <path d="M-52 25H-69L-105 61H-142"/>
+            <path id="trace-low" data-tip="" d="M-52 30H-67L-103 66H-142"/>
+            <path d="M-52 35H-65L-101 71H-142"/>
+          </g>
+          <g data-start="567">
+            <path d="M20-52V-87L43-110V-133"/>
+            <path id="trace-top" data-tip="" d="M25-52V-85L48-108V-133"/>
+            <path d="M30-52V-83L53-106V-133"/>
+          </g>
+          <g data-start="515">
+            <path d="M-35-52V-59L-62.5-86.5V-99"/>
+            <path d="M-30-52V-61L-57.5-88.5V-99"/>
+            <path data-tip="" d="M-25-52V-63L-52.5-90.5V-99"/>
+            <path d="M-20-52V-65L-47.5-92.5V-99"/>
+            <path d="M-15-52V-67L-42.5-94.5V-99"/>
+          </g>
+          <g data-start="447">
+            <path d="M52-5H119"/>
+            <path id="trace-right" class="signal-line" data-tip="" d="M52 0H119"/>
+            <path d="M52 5H119"/>
+          </g>
+          <g data-start="478">
+            <path d="M-5 52V123"/>
+            <path data-tip="" d="M0 52V123"/>
+            <path d="M5 52V123"/>
+          </g>
+          <g data-start="398">
+            <path d="M-5-52V-68L-15-78V-102"/>
+            <path d="M0-52V-70L-10-80V-102"/>
+            <path data-tip="" d="M5-52V-72L-5-82V-102"/>
+            <path d="M10-52V-74L0-84V-102"/>
+          </g>
+          <g data-start="580">
+            <path d="M52-35H59L83.5-59.5H106"/>
+            <path d="M52-30H61L85.5-54.5H106"/>
+            <path data-tip="" d="M52-25H63L87.5-49.5H106"/>
+            <path d="M52-20H65L89.5-44.5H106"/>
+          </g>
+          <g data-start="390">
+            <path d="M52 15H68L96 43H115"/>
+            <path d="M52 20H66L95 49H115"/>
+            <path data-tip="" d="M52 25H64L94 55H115"/>
+            <path d="M52 30H62L93 61H115"/>
+            <path d="M52 35H60L92 67H115"/>
+          </g>
+          <g data-start="540">
+            <path d="M-35 52V60L-66 91V111"/>
+            <path d="M-30 52V62L-60 92V111"/>
+            <path data-tip="" d="M-25 52V64L-54 93V111"/>
+            <path d="M-20 52V66L-48 94V111"/>
+            <path d="M-15 52V68L-42 95V111"/>
+          </g>
+          <g data-start="441">
+            <path d="M20 52V67L42 89V98"/>
+            <path data-tip="" d="M25 52V65L47 87V98"/>
+            <path d="M30 52V63L52 85V98"/>
+          </g>
         </g>
         <g data-start="603" stroke="#b48f6e" opacity=".52" stroke-width=".64">
           <path d="M35-52V-58L45-68H84L106-90"/>
@@ -268,6 +278,13 @@
         <path d="M-10.6-136H10.6" stroke="#ffceae" stroke-width=".68"/>
       </g>
     </g>
+    </g>
+    <g class="board-glint" stroke="url(#copper-heat)" stroke-width="1.1" opacity="0">
+      <use href="#outline" fill="url(#copper-heat)" fill-opacity=".09"/>
+      <use href="#copper-runs"/>
+      <use href="#contacts"/>
+      <use href="#processor-edge"/>
+      <use href="#processor-cap" fill="url(#cap-reflection)" stroke="none"/>
     </g>
     <!-- Leave the mounting template in the drawing when the board lifts out. -->
     <g class="footprint" stroke="#ddd8cd" opacity=".32">

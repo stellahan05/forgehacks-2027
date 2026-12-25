@@ -319,6 +319,18 @@
   trigger.addEventListener("focus", () => {
     if (trigger.matches(":focus-visible")) pulse(false);
   });
+  // The pins pick up the point light. Its reflection travels more slowly
+  // across the brushed cap and stays on the same axis as the opening sweep.
+  const copperLight = board.querySelector("#copper-heat");
+  const capLight = board.querySelector("#cap-reflection");
+  trigger.addEventListener("pointermove", event => {
+    if (event.pointerType === "touch" || !canLightType() || socket.inert) return;
+    const box = trigger.getBoundingClientRect();
+    const x = ((event.clientX - box.left) / box.width - .5) * boardW;
+    const y = ((event.clientY - box.top) / box.height - .5) * boardH;
+    copperLight.setAttribute("gradientTransform", `translate(${x} ${y})`);
+    capLight.setAttribute("gradientTransform", `translate(${.72 * (x + y * .45)}) skewX(-24)`);
+  });
 
   // Match the scan lines of stacked.svg to contacts on the shared BizBot controller.
   const bundles = [

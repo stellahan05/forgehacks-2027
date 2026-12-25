@@ -36,6 +36,14 @@
 }
 
 .chip-face { filter: url(#pulse-light); }
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .hero:not([data-etching], [data-fuse]) .hero-pcb:not([inert]) .board-glint {
+    transition: opacity 170ms ease-out;
+  }
+  .hero:not([data-etching], [data-fuse]) .hero-pcb:not([inert]):has(+ .replay:hover) .board-glint {
+    opacity: 1;
+  }
+}
 .pcb-pins > circle, .board-light { filter: drop-shadow(0 0 3px #ff311ba6); }
 :is(.pcb-links, .pcb-traces) .signal-line {
   stroke: #ed3b2d;
