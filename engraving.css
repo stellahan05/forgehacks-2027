@@ -141,11 +141,14 @@ body:has(.hero[data-etching]) {
 }
 @media (max-width: 479px), (max-width: 1100px) and (orientation: portrait) {
   .hero-pcb, .replay {
-    --board-size: min(max(110px, 109cqh), (100cqw - 90px) * 1.15, 488px);
+    /* Leave space for the arrow as the board lifts past it. */
+    --board-size: min(107cqh, (100cqw - 72px) * 1.15, 98cqw);
+    top: 52%;
+    left: 50%;
   }
   .pcb-traces :where(#trace-top) { stroke: #ed3b2d; }
   .pcb-rim { stroke-width: 1.55; }
-  .pcb-traces { stroke-width: .92; }
+  .pcb-traces, .hero-pcb .pcb-links { stroke-width: .92; }
 }
 
 .hero-pcb[inert] + .replay:not(:focus-visible) { display: none; }

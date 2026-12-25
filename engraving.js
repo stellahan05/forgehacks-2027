@@ -163,6 +163,7 @@
     if (!pcb.width || !title.width) return;
     const scale = boardW / pcb.width;
     const right = (title.right - pcb.left) * scale - boardW / 2;
+    const margin = Math.min(32, hero.clientWidth - title.right - 6);
     clearSignals();
     links.replaceChildren();
     release.replaceChildren();
@@ -178,11 +179,15 @@
         // Carry each hot stripe directly into its own edge contact.
         let points;
         if (portrait.matches) {
-          const edge = right + (hero.clientWidth - title.right) * scale * (.8 - lane * .22);
+          // Keep the contact pitch unless the focus ring needs the space.
+          const step = Math.min(5, (margin - 10) * scale / 2);
+          const edge = right + margin * scale - lane * step;
           const port = 53 - lane * 5;
-          const bend = -150 - lane * 6;
-          points = [[tx, ty], [edge - 5, ty], [edge, ty + 5], [edge, bend - 8],
-            [edge - 8, bend], [port + 8, bend], [port, bend + 8], [port, -136]];
+          const bend = -156 - lane * 5;
+          const outer = 13 - lane * 3;
+          const inner = 7 + lane * 3;
+          points = [[tx, ty], [edge - outer, ty], [edge, ty + outer], [edge, bend - outer],
+            [edge - outer, bend], [port + inner, bend], [port, bend + inner], [port, -136]];
         } else {
           const edge = -145;
           const run = Math.min(Math.abs(ty - py), edge - tx - 6);
@@ -627,6 +632,8 @@
   layout.observe(hero);
   layout.observe(mark);
   layout.observe(board);
+  // The stage can move a width-limited board when the text above it reflows.
+  layout.observe(trigger.parentElement);
   // Keep the chip hit area stable even while its pins are being engraved.
   function onProcessor(event) {
     const box = board.getBoundingClientRect();

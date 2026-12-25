@@ -324,9 +324,9 @@ function watchDividers() {
       const top = (from.top + from.height / 2 - origin + lift) / unit;
       // Ease scale and rotation, but track scroll directly on the vertical
       // axis. Easing the entire translation would make the part bob twice.
-      // Clear the S before crossing from the right column to a centred bot.
+      // Let the calendar clear the board before crossing to a centred bot.
       const across = from.left + from.width / 2 > bounds.left + bounds.width * .72;
-      const lateral = across ? ease((t - .13) / .87) : turn;
+      const lateral = across ? ease(t * t) : turn;
       const tx = x + (424 - x) * lateral;
       const ty = top + (266.4 - top) * t;
       const a = scale * (1 - .14 * turn);
