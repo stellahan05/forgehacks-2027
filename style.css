@@ -637,6 +637,8 @@ main {
   --open: 0px;
   --closed: -66px;
 }
+/* Stop painting the copper behind the closed faceplate. */
+.assembly[data-powered] .board { visibility: hidden; }
 .bizbot .face {
   --open: -14px;
   --closed: 146px;

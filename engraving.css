@@ -37,8 +37,8 @@
 
 .chip-face { filter: url(#pulse-light); }
 .pcb-pins > circle, .board-light { filter: drop-shadow(0 0 3px #ff311ba6); }
-.pcb-traces :is(g:nth-child(2), g:nth-child(4), g:nth-child(6)) [data-tip] {
-  stroke: #d76448;
+:is(.pcb-links, .pcb-traces) .signal-line {
+  stroke: #ed3b2d;
 }
 .etch-board {
   width: 100%;
@@ -64,7 +64,7 @@
 .hero[data-etching] .pcb-pins {
   clip-path: url(#pcb-pin-window);
 }
-.hero[data-etching] :is(.pcb-details, .pcb-chips) {
+.hero[data-etching] .pcb-details {
   clip-path: url(#pcb-field);
 }
 .pcb-core { color: var(--chip-color, inherit); }
@@ -138,7 +138,7 @@ body:has(.hero[data-etching]) {
   .hero-pcb, .replay {
     --board-size: min(max(110px, 109cqh), (100cqw - 90px) * 1.15, 488px);
   }
-  #controller { stroke-width: 1.05; }
+  .pcb-traces :where(#trace-top) { stroke: #ed3b2d; }
   .pcb-rim { stroke-width: 1.55; }
   .pcb-traces { stroke-width: .92; }
 }
@@ -221,7 +221,7 @@ body:has(.hero[data-etching]) {
   stroke: #ffab81;
   filter: drop-shadow(0 0 8px #ff3e24);
 }
-.hero[data-fuse] :is(.pcb-links, .pcb-traces, .pcb-traces [data-tip]) {
+.hero[data-fuse] :is(.pcb-links, .pcb-traces, .signal-line) {
   stroke: #d54e38;
   stroke-width: .9;
 }

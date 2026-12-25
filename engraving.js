@@ -149,11 +149,11 @@
 
   // Match the scan lines of stacked.svg to contacts on the shared BizBot controller.
   const bundles = [
-    { pin: -124, row: -96, start: 1160, feed: "M-35-25H-61L-97-61H-124", ends: [[671, 5], [671, 15], [671, 25]] },
-    { pin: -126, row: -30, start: 790, feed: "M-35-13H-66L-88-35H-121", ends: [[654, 105], [654, 115], [654, 125]] },
-    { pin: -126, row: 0, start: 925, feed: "M-35-1H-76L-98-23H-121L-126-18", ends: [[673, 215], [671, 225], [676, 235]], signal: true },
-    { pin: -126, row: 30, start: 1015, feed: "M-35 3H-80L-107 30", ends: [[643, 264], [658, 274], [667, 284]] },
-    { pin: -108, row: 66, start: 1110, feed: "M-35 11H-76L-108 43", ends: [[673, 434], [675, 444], [672, 454]] },
+    { row: -92, start: 1160, feed: "trace-high", ends: [[671, 5], [671, 15], [671, 25]] },
+    { row: -30, start: 790, feed: "trace-upper", ends: [[654, 105], [654, 115], [654, 125]] },
+    { row: 0, start: 925, feed: "trace-left", ends: [[673, 215], [671, 225], [676, 235]], signal: true },
+    { row: 30, start: 1015, feed: "trace-lower", ends: [[643, 264], [658, 274], [667, 284]] },
+    { row: 66, start: 1110, feed: "trace-low", ends: [[673, 434], [675, 444], [672, 454]] },
   ];
   const portrait = matchMedia("(max-width: 479px), (max-width: 1100px) and (orientation: portrait)");
 
@@ -168,18 +168,18 @@
     release.replaceChildren();
     pulses.replaceChildren();
     cuts = [...fixedCuts];
-    for (const { pin, row, start, ends, feed, signal } of bundles) {
-      if (portrait.matches && row !== 66) continue;
+    for (const { row, start, ends, feed, signal } of bundles) {
+      if (portrait.matches && feed !== "trace-low") continue;
       ends.forEach(([x, y], lane) => {
         const tx = right - title.width * (680 - x) / 680 * scale;
         const ty = (title.top + title.height * y / 499 - pcb.top) * scale - boardH / 2;
-        const py = row + (lane - 1) * 6;
+        const py = row + (lane - 1) * 5;
         const path = document.createElementNS(board.namespaceURI, "path");
         // Carry each hot stripe directly into its own edge contact.
         let points;
         if (portrait.matches) {
           const edge = right + (hero.clientWidth - title.right) * scale * (.8 - lane * .22);
-          const port = 54 - lane * 6;
+          const port = 53 - lane * 5;
           const bend = -150 - lane * 6;
           points = [[tx, ty], [edge - 5, ty], [edge, ty + 5], [edge, bend - 8],
             [edge - 8, bend], [port + 8, bend], [port, bend + 8], [port, -136]];
@@ -193,7 +193,8 @@
         const route = "M" + points.join("L");
         if (lane === 1) {
           const pulsePath = document.createElementNS(board.namespaceURI, "path");
-          const inner = portrait.matches ? "M-5-35V-72L5-82V-100L16-111H48" : feed + "L" + pin + " " + row;
+          // Use the same route for the engraving and the returning current.
+          const inner = document.getElementById(portrait.matches ? "trace-top" : feed).getAttribute("d");
           pulsePath.setAttribute("d", inner + "L" + points.reverse().join("L"));
           pulsePath.setAttribute("pathLength", "100");
           pulsePath.setAttribute("stroke-dasharray", tail + " 110");
@@ -202,13 +203,13 @@
           pulses.append(pulsePath, tip);
         }
         path.setAttribute("d", route);
-        if (signal || portrait.matches) path.setAttribute("stroke", "#db3832");
+        if ((signal || portrait.matches) && lane === 1) path.classList.add("signal-line");
         links.append(path);
         const length = path.getTotalLength();
         // The solder line retracts into the lettering as the PCB lifts.
         path.style.setProperty("--wire", length);
         const hot = path.cloneNode();
-        hot.removeAttribute("stroke");
+        hot.removeAttribute("class");
         hot.setAttribute("pathLength", "100");
         release.append(hot);
         cuts.push({
@@ -622,7 +623,7 @@
   // Keep the chip hit area stable even while its pins are being engraved.
   function onProcessor(event) {
     const box = board.getBoundingClientRect();
-    const radius = Math.max(22, box.width * 35 / boardW);
+    const radius = Math.max(22, box.width * 44 / boardW);
     return Math.abs(event.clientX - box.left - box.width / 2) <= radius &&
       Math.abs(event.clientY - box.top - box.height / 2) <= radius;
   }

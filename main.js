@@ -284,9 +284,9 @@ function watchDividers() {
     // A jump to #about must also reach the smile on a short display.
     const landing = about.getBoundingClientRect().top + y;
     const finish = Math.min(landing - 12, center - .515 * vh);
-    // At its final tilt the lower corner is 136 + .3 × 101 units below
-    // the centre. Let it clear the fold before the shell starts to close.
-    const visible = center + 167 * unit - .96 * vh;
+    // At its final tilt allow for the edge, rounded corner and lower bevel
+    // before the shell starts to close around the board.
+    const visible = center + 169 * unit - .96 * vh;
     const arrival = Math.max(origin + y - .56 * vh, visible);
     const approach = Math.max(9, Math.min(arrival, center - .71 * vh, finish - .175 * vh));
     // Keep the exposed board near the middle while the housing comes up
