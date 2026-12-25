@@ -1,11 +1,13 @@
-// The projection is normal to the page. Only the contact points and their cooling
-// trails are visible. Keep the SVGs as the resting state, including without JS.
+// Keep the board and lettering in SVG at rest. The laser, heat and motion
+// share those shapes and use a temporary canvas only while they're active.
 (() => {
   const hero = document.querySelector(".hero");
   const trigger = hero?.querySelector(".replay");
   const mark = hero?.querySelector(".drawing img");
   const board = hero?.querySelector(".etch-board");
   if (!trigger || !mark || !board || trigger.dataset.bound) return;
+  const socket = board.closest(".hero-pcb");
+  const moving = board.querySelector(".board-print");
   trigger.dataset.bound = "true";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const { width: boardW, height: boardH } = board.viewBox.baseVal;
@@ -87,10 +89,13 @@
     [board.querySelector(".datums"), 1630, 360, .54],
   ];
   const signals = [];
+  let returnTimer;
   const tail = 12;
   const head = 3;
+  const laneDelay = 32;
 
   function clearSignals() {
+    clearTimeout(returnTimer);
     for (const light of signals) light.cancel();
     signals.length = 0;
   }
@@ -105,11 +110,7 @@
     signals.push(core.animate([
       { opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0 },
     ], timing));
-    if (!fromTitle) signals.push(mark.animate([
-      { filter: "none" },
-      { filter: "brightness(1.08) drop-shadow(0 0 3px #ff692044)", offset: .24 },
-      { filter: "none" },
-    ], { delay: arrival, duration: 455 }));
+    if (!fromTitle) returnTimer = setTimeout(sendCurrent, arrival);
 
     // Both layers share a normalized path. Keep the white tip at the front
     // of the copper tail, including when current runs toward the processor.
@@ -122,24 +123,196 @@
         { strokeDashoffset: String(-100 + shift), opacity: 0 },
       ], {
         duration: travel,
-        delay: Math.floor(index / 2) * 32,
+        delay: Math.floor(index / 2) * laneDelay,
         direction: fromTitle ? "reverse" : "normal",
       }));
     }
   }
 
-  function contact(event) {
-    if (reduced.matches || event.pointerType === "touch" || hero.hasAttribute("data-etching")) return;
-    mark.parentElement.style.setProperty("--probe-at", `${event.offsetX}px ${event.offsetY}px`);
+  // Each printed line acts like a short spring. Stretch it between the
+  // letters, keeping the outer edges fixed where the copper is soldered.
+  const contrast = matchMedia("(forced-colors: active)");
+  const stripeY = Array.from({ length: 48 }, (_, i) => i * 10 + (i >= 24 ? 19 : 0));
+  let touchTimer, ripple, typeFrame, cursorX, cursorY;
+  function canLightType() {
+    return mark.naturalWidth && !reduced.matches && !contrast.matches &&
+      !hero.hasAttribute("data-etching") && !hero.dataset.fuse;
   }
-  mark.addEventListener("pointermove", contact);
+  function restType() {
+    clearTimeout(returnTimer);
+    if (!ripple) return;
+    cancelAnimationFrame(typeFrame);
+    clearTimeout(touchTimer);
+    typeFrame = 0;
+    ripple.image.remove();
+    ripple = null;
+  }
+  function typeSurface(box) {
+    const scale = Math.min(devicePixelRatio, 3, 2580 / box.width);
+    const image = document.createElement("canvas");
+    image.setAttribute("aria-hidden", "true");
+    image.width = Math.round(box.width * scale);
+    image.height = Math.round(box.height * scale);
+    const ink = image.cloneNode();
+    const ctx = image.getContext("2d");
+    const base = ink.getContext("2d");
+    if (!ctx || !base) return;
+    base.drawImage(mark, 0, 0, image.width, image.height);
+    return { ink, image, ctx };
+  }
+  function drawRows({ ctx, ink, image, wave }, x, y = 0, level = 0, drag = 0) {
+    const { width, height } = image;
+    ctx.clearRect(0, 0, width, height);
+    for (const [row, start] of stripeY.entries()) {
+      const upper = Math.round(start * height / 499);
+      const size = Math.round((start + 10) * height / 499) - upper;
+      const distance = start + 5 - y;
+      const reach = level && level * Math.exp(-((distance / 98) ** 2));
+      const center = wave ? x + wave[row] : x;
+      let left = 0;
+      let source = 0;
+      for (let col = 1; col <= 5; col++) {
+        const edge = Math.round(col * width / 5);
+        const dx = col * 136 - center;
+        const offset = wave ? -14 : (dx * .48 + drag) * reach;
+        const bend = offset * Math.exp(-((dx / 128) ** 2));
+        const right = col === 5 ? width : edge + bend * width / 680;
+        ctx.drawImage(ink, source, upper, edge - source, size, left, upper, right - left, size);
+        left = right;
+        source = edge;
+      }
+    }
+  }
+
+  // The current arrives at each bundle 32ms apart, then spreads along
+  // the rows of that letter. Use the closest live trace for each row.
+  function sendCurrent() {
+    if (!canLightType() || ripple?.active || socket.inert) return;
+    restType();
+    const s = typeSurface(mark.getBoundingClientRect());
+    if (!s) return;
+    ripple = s;
+    const { image, ctx } = s;
+    const { width, height } = image;
+    const feeds = portrait.matches ? bundles.slice(-1) : bundles;
+    const speed = 1.82;
+    s.wave = stripeY.map(y => Math.min(...feeds.map(({ ends }, i) =>
+      Math.abs(ends[1][1] - y - 5) * .81 + i * laneDelay * speed
+    )));
+    const stop = -218 - Math.max(...s.wave);
+    const heat = ctx.createLinearGradient(0, 0, 1, 0);
+    heat.addColorStop(0, "#fffbe500");
+    heat.addColorStop(.12, "#fff8c9");
+    heat.addColorStop(.3, "#ff6226");
+    heat.addColorStop(.53, "#ff3615cf");
+    heat.addColorStop(1, "#fa391200");
+    const start = performance.now();
+    function flash(now) {
+      const x = 697 - (now - start) * speed;
+      if (x < stop) return restType();
+      drawRows(s, x);
+      ctx.save();
+      ctx.globalCompositeOperation = "source-atop";
+      ctx.scale(width / 680, height / 499);
+      ctx.fillStyle = heat;
+      s.wave.forEach((delay, row) => {
+        ctx.save();
+        ctx.translate(x + delay - 18, stripeY[row]);
+        ctx.scale(164, 1);
+        ctx.fillRect(0, 0, 1, 10);
+        ctx.restore();
+      });
+      ctx.restore();
+      if (!image.isConnected) mark.after(image);
+      typeFrame = requestAnimationFrame(flash);
+    }
+    typeFrame = requestAnimationFrame(flash);
+  }
+
+  function moveType(now) {
+    typeFrame = 0;
+    const s = ripple;
+    const dt = Math.min(50, Math.max(1, now - s.last));
+    s.last = now;
+    const follow = 1 - Math.exp(-dt / 62);
+    s.x += (s.targetX - s.x) * follow;
+    s.y += (s.targetY - s.y) * follow;
+    s.level += (s.active - s.level) * (1 - Math.exp(-dt / (s.active ? 70 : 114)));
+    if (!s.active && s.level < .009) return restType();
+
+    const { image, ctx, x, y, level } = s;
+    const { width, height } = image;
+    const drag = 30 * Math.tanh((s.targetX - x) / 61);
+    drawRows(s, x, y, level, drag);
+    ctx.save();
+    ctx.scale(width / 680, height / 499);
+    ctx.translate(x, y);
+    ctx.globalAlpha = level;
+    ctx.globalCompositeOperation = "source-atop";
+    const lit = ctx.createRadialGradient(0, 0, 0, 0, 0, 124);
+    lit.addColorStop(0, "#ffffe7");
+    lit.addColorStop(.11, "#ffae60");
+    lit.addColorStop(.31, "#ff4820");
+    lit.addColorStop(.55, "#fb330d8f");
+    lit.addColorStop(1, "#fd441400");
+    ctx.fillStyle = lit;
+    ctx.fillRect(-124, -124, 248, 248);
+    // Cool the spill near the boundary without dimming the ink itself.
+    ctx.globalAlpha = level * clamp(Math.min(x, 680 - x, y, 499 - y) / 88);
+    ctx.globalCompositeOperation = "destination-over";
+    ctx.drawImage(spill, -142, -120, 284, 240);
+    ctx.restore();
+    if (!image.isConnected) mark.after(image);
+    if (!s.active || level < .998 || Math.abs(s.targetX - x) + Math.abs(s.targetY - y) > .15)
+      typeFrame = requestAnimationFrame(moveType);
+  }
+
+  function contact(event) {
+    if (!canLightType()) return;
+    const box = mark.getBoundingClientRect();
+    const targetX = (event.clientX - box.left) * 680 / box.width;
+    const targetY = (event.clientY - box.top) * 499 / box.height;
+    if (ripple?.wave) restType();
+    if (!ripple) {
+      ripple = typeSurface(box);
+      if (!ripple) return;
+      Object.assign(ripple, { x: targetX, y: targetY, last: performance.now() - 12, level: 0 });
+    }
+    Object.assign(ripple, { targetX, targetY, active: 1 });
+    if (!typeFrame) typeFrame = requestAnimationFrame(moveType);
+  }
+  function coolType() {
+    if (!ripple || ripple.wave) return;
+    ripple.active = 0;
+    if (!typeFrame) typeFrame = requestAnimationFrame(moveType);
+  }
   mark.addEventListener("pointerenter", event => {
-    contact(event);
     if (event.pointerType !== "touch") pulse(true);
   });
-  mark.addEventListener("pointerup", event => {
-    if (event.pointerType === "touch") pulse(true);
+  mark.addEventListener("pointermove", event => {
+    // WebKit can dispatch another move at the same point after a scroll.
+    if (event.pointerType === "touch" ||
+        (event.clientX === cursorX && event.clientY === cursorY)) return;
+    cursorX = event.clientX;
+    cursorY = event.clientY;
+    contact(event);
   });
+  mark.addEventListener("pointerup", event => {
+    if (event.pointerType !== "touch") return;
+    pulse(true);
+    contact(event);
+    clearTimeout(touchTimer);
+    touchTimer = setTimeout(coolType, 175);
+  });
+  mark.addEventListener("pointerleave", event => {
+    if (event.pointerType === "touch") return;
+    cursorX = cursorY = null;
+    coolType();
+  });
+  mark.addEventListener("pointercancel", restType);
+  contrast.addEventListener("change", restType);
+  window.addEventListener("blur", restType);
+  window.addEventListener("scroll", restType, { passive: true });
   trigger.addEventListener("pointerenter", event => {
     if (event.pointerType !== "touch") pulse(false);
   });
@@ -158,6 +331,7 @@
   const portrait = matchMedia("(max-width: 479px), (orientation: portrait)");
 
   function routeLinks() {
+    restType();
     const pcb = board.getBoundingClientRect();
     const title = mark.getBoundingClientRect();
     if (!pcb.width || !title.width) return;
@@ -246,6 +420,7 @@
     document.documentElement.removeAttribute("data-opening");
     hero.dataset.etched = reason === "printed" ? "printed" : "";
     hero.removeAttribute("data-etching");
+    moving.removeAttribute("transform");
     pins.removeAttribute("transform");
     sheen.setAttribute("gradientTransform", "translate(-96)");
     for (const [layer] of layers) layer.style.opacity = "";
@@ -265,22 +440,92 @@
     if (reason === "printed") pulse(true);
   }
 
-  function flare(x, y, power) {
-    if (power <= 0) return;
+  // One soft pool, a very narrow reflection, and the white cutting point.
+  // Stamp the same three soft edges at every scale instead of shading an
+  // entire close-up with a new radial gradient on every frame.
+  function pool(stops) {
+    const stamp = document.createElement("canvas");
+    stamp.width = stamp.height = 256;
+    const ctx = stamp.getContext("2d");
+    const tint = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    for (const [i, t] of [0, .11, .34, 1].entries()) tint.addColorStop(t, stops[i]);
+    ctx.fillStyle = tint;
+    ctx.fillRect(0, 0, 256, 256);
+    return stamp;
+  }
+  const ember = pool(["#ff9951e6", "#ff341983", "#ed190d35", "#a1110600"]);
+  const white = pool(["#ffffff", "#fff6cd", "#ff4918cc", "#ff230500"]);
+  const spill = pool(["#ff461e66", "#fd300c4f", "#e7150926", "#d00f0800"]);
+
+  function glow(x, y, width, height, intensity, ink = ember) {
+    if (intensity < .012) return;
     pen.save();
-    pen.translate(x, y);
-    pen.globalCompositeOperation = "lighter";
-    pen.globalAlpha = power;
-    const halo = pen.createRadialGradient(0, 0, 0, 0, 0, 16);
-    halo.addColorStop(0, "#fffff8");
-    halo.addColorStop(0.08, "#ffca95");
-    halo.addColorStop(0.18, "#ff3828c0");
-    halo.addColorStop(0.48, "#f21a132d");
-    halo.addColorStop(1, "#bf171700");
-    pen.fillStyle = halo;
-    pen.fillRect(-22, -22, 44, 44);
-    pen.scale(1.75, 0.11);
-    pen.fillRect(-22, -22, 44, 44);
+    if (ink !== spill) pen.globalCompositeOperation = "lighter";
+    pen.globalAlpha = clamp(intensity);
+    pen.drawImage(ink, x - width, y - height, 2 * width, 2 * height);
+    pen.restore();
+  }
+
+  // Continuous rays are reserved for the die outline and the long type cuts.
+  function flare(x, y, power, focus = 1, angle) {
+    if (power <= 0) return;
+    if (angle !== undefined) {
+      pen.save();
+      pen.translate(x, y);
+      pen.rotate(angle);
+      pen.scale(focus, focus);
+      pen.globalCompositeOperation = "lighter";
+      pen.globalAlpha = power;
+      const ray = pen.createLinearGradient(0, 0, 78, 0);
+      ray.addColorStop(0, "#fff1db");
+      ray.addColorStop(.05, "#ff7b36");
+      ray.addColorStop(.3, "#fe2c1280");
+      ray.addColorStop(1, "#f3140a00");
+      pen.fillStyle = ray;
+      pen.fillRect(0, -.72, 78, 1.44);
+      pen.restore();
+    }
+    glow(x, y, 101 * focus, 84 * focus, power, spill);
+    glow(x, y, 35 * focus, 32 * focus, power);
+    glow(x, y, 94 * focus, 2 * focus, power);
+    glow(x, y, 11 * focus, 9 * focus, power, white);
+  }
+
+  // Follow the same cut corners as the finished board. The wave leaves the
+  // processor as its first pins make contact, then dies at the edge.
+  const boardShape = new Path2D(board.querySelector("#outline").getAttribute("d"));
+  function wake(time, box) {
+    const k = box.width / boardW;
+    pen.save();
+    pen.translate(box.x + box.width / 2, box.y + box.height / 2);
+    pen.scale(k, k);
+    const strike = Math.exp(-(((time - 331) / 100) ** 2));
+    if (strike > .01) {
+      glow(0, 0, 76, 70, .42 * strike, spill);
+      for (const [x, y] of [[-37, -43], [41, -43], [37, 43], [-41, 43]]) {
+        glow(x, y, 28, 32, .65 * strike);
+        glow(x, y, 35, 1.12, .67 * strike);
+      }
+    }
+    const t = clamp((time - 355) / 770);
+    if (t > 0 && t < 1) {
+      const front = 46 + 108 * (1 - (1 - t) ** 1.6);
+      const power = .485 * clamp(t * 6) * (1 - t * t);
+      for (let r = 55; r <= 163; r += 6) {
+        const strength = power * Math.exp(-(((r - front) / 23) ** 2));
+        if (strength < .01) continue;
+        pen.save();
+        pen.scale(r / 145, r / 145);
+        pen.lineWidth = .57 * 145 / r;
+        pen.strokeStyle = `rgba(255,58,17,${strength})`;
+        pen.stroke(boardShape);
+        pen.restore();
+      }
+    }
+    const led = Math.exp(-(((time - 1625) / 181) ** 2));
+    glow(0, -135, 102, 28, led);
+    glow(0, -135, 125, 2, led);
+    glow(0, -135, 14, 13, led, white);
     pen.restore();
   }
 
@@ -292,18 +537,21 @@
     pen.globalCompositeOperation = "lighter";
     pen.strokeStyle = "#ff9a53";
     pen.lineWidth = .85;
-    for (let i = 1; i <= 3; i++) {
-      const launch = duration * i / 4;
-      const t = (age - launch) / 118;
+    for (let i = 1; i <= 11; i++) {
+      const launch = duration * i / 12;
+      const t = (age - launch) / 192;
       if (t < 0 || t >= 1) continue;
       const origin = x + width * progress(launch, 0, duration);
       const angle = start + i * 2.4;
-      const dx = Math.cos(angle) * 18;
-      const dy = Math.sin(angle) * 17;
+      const reach = 22 + 32 * (.5 + .5 * Math.sin(start + i * 73)) ** 3;
+      const dx = (Math.cos(angle) - .4) * reach;
+      const dy = Math.sin(angle) * reach;
+      const a = t * (1.7 - .7 * t);
+      const b = a + .13 * (1 - t);
       pen.globalAlpha = .86 * (1 - t) ** 2;
       pen.beginPath();
-      pen.moveTo(origin + dx * t, y + dy * t);
-      pen.lineTo(origin + dx * (t + .19), y + dy * (t + .19));
+      pen.moveTo(origin + dx * a, y + dy * a);
+      pen.lineTo(origin + dx * b, y + dy * b);
       pen.stroke();
     }
     pen.restore();
@@ -384,7 +632,7 @@
       const early = (row + column) % 3 === 0;
       const pass = early ? random() * 4 : 1 + random() * (pulses.length - 1);
       const burst = pulses[Math.floor(pass)];
-      let start = burst + random() * 135;
+      let start = 425 + column * 39 + burst * .607 + random() * 132;
       const duration = 100 + width * 1.14 + random() * 56;
       // Connect the last cut on this row to the wire without a gap in time.
       const outlet = outlets.get(y + 5);
@@ -404,7 +652,8 @@
     const trail = pen.createLinearGradient(0, 0, 1, 0);
     for (const [offset, color] of heatStops) trail.addColorStop(offset, color);
     const hot = [];
-    return (time) => {
+    return (time, focus) => {
+      if (time <= strokes[0].start) return;
       hot.length = 0;
       pen.save();
       pen.translate(box.x, box.y);
@@ -438,11 +687,15 @@
       }
       pen.restore();
       for (const stroke of hot) {
-        if (!stroke.tip) continue;
         const age = time - stroke.start;
         const power = clamp(Math.min(age, stroke.duration - age) / 32);
         const y = stroke.y + rowHeight / 2;
-        flare(stroke.x + stroke.cut, y, .76 * power);
+        const x = stroke.x + stroke.cut;
+        if (!stroke.tip) {
+          if (stroke.width < 65 * sx) glow(x, y, 21 * focus, 23 * focus, .42 * power);
+          continue;
+        }
+        flare(x, y, power, focus, Math.atan2(y - box.height / 2, x - box.width / 2));
         filings(stroke, y, age);
       }
       pen.restore();
@@ -471,7 +724,7 @@
     pen.restore();
   }
 
-  function plotBoard(time, previous, box) {
+  function plotBoard(time, previous, box, focus) {
     // Read path geometry before changing SVG attributes. Interleaving the
     // two can force a fresh layout for every hot contact on the same frame.
     for (const cut of cuts) {
@@ -486,7 +739,9 @@
       flare(
         box.x + (0.5 + p.x / boardW) * box.width,
         box.y + (0.5 + p.y / boardH) * box.height,
-        tipPower * intensity,
+        Math.min(1, tipPower * 1.25) * intensity,
+        focus * (tipPower > .5 ? .86 : .6),
+        tipPower > .6 ? Math.atan2(p.y, p.x) : undefined,
       );
     }
     // A dropped frame must still paint the last position of each moving part.
@@ -567,28 +822,31 @@
         };
       };
       const pcb = local(board);
-      // Restrict the backing store to the union of the art and a small glow
-      // margin. A 3× phone gets 3× lines without allocating a 3× full page.
-      const title = local(mark);
-      const floor = n => Math.floor(n / step) * step;
+      // Frame the die first. Move its vector artwork and light together,
+      // leaving the socket, hit area and page layout in their final positions.
+      const cx = pcb.x + pcb.width / 2, cy = pcb.y + pcb.height / 2;
+      const viewHeight = Math.min(root.height, innerHeight);
+      const closeUp = Math.min(518, .54 * root.width, .56 * viewHeight);
+      const zoom = Math.min(4.5, closeUp / (88 * pcb.width / boardW));
+      const shiftX = root.width / 2 - cx, shiftY = viewHeight / 2 - cy;
+      const lens = Math.min(1.1, Math.max(.61, pcb.width / 540));
+      // In close-up the red light can reach any edge of the first screen.
+      // Snap it to the device grid and cap the bitmap on dense displays.
       const ceil = n => Math.ceil(n / step) * step;
-      const left = floor(Math.min(title.x, pcb.x) - 32);
-      const top = floor(Math.min(title.y, pcb.y) - 32);
-      const width = ceil(Math.max(title.x + title.width, pcb.x + pcb.width) - left + 32);
-      const height = ceil(Math.max(title.y + title.height, pcb.y + pcb.height) - top + 32);
+      const width = ceil(root.width);
+      const height = ceil(root.height);
       const scale = Math.min(
         devicePixelRatio || 1, 3, 4096 / width, 4096 / height,
         Math.sqrt(6_000_000 / (width * height)),
       );
-      const letters = prepareType(title, scale);
+      const letters = prepareType(local(mark), scale);
       light.width = Math.round(width * scale);
       light.height = Math.round(height * scale);
       Object.assign(light.style, {
-        left: `${left}px`, top: `${top}px`,
+        left: "0", top: "0",
         width: `${width}px`, height: `${height}px`,
       });
       pen.scale(scale, scale);
-      pen.translate(-left, -top);
       hero.append(light);
       hero.dataset.etching = "black";
 
@@ -607,9 +865,24 @@
         if (hero.dataset.etching === "black") hero.dataset.etching = "printing";
         const time = now - start;
         if (time >= end) return finish("printed");
-        pen.clearRect(left, top, width + 1, height + 1);
-        letters(time);
-        plotBoard(time, previous, pcb);
+        pen.clearRect(0, 0, width + 1, height + 1);
+        const t = clamp((time - 207) / 583);
+        const near = 1 - t * t * (3 - 2 * t);
+        const size = 1 + (zoom - 1) * near;
+        letters(time, lens);
+        pen.save();
+        if (near > 0) {
+          const dx = shiftX * near, dy = shiftY * near;
+          const toUnit = boardW / pcb.width;
+          moving.setAttribute("transform", `translate(${dx * toUnit} ${dy * toUnit}) scale(${size})`);
+          pen.translate(cx + dx, cy + dy);
+          pen.scale(size, size);
+          pen.translate(-cx, -cy);
+        } else if (previous < 790) moving.removeAttribute("transform");
+        const focus = lens / Math.sqrt(size);
+        plotBoard(time, previous, pcb, focus);
+        wake(time, pcb);
+        pen.restore();
         previous = time;
         frame = requestAnimationFrame(draw);
       }
@@ -619,7 +892,10 @@
     }
   }
   function syncReplay() {
-    if (reduced.matches) clearSignals();
+    if (reduced.matches) {
+      clearSignals();
+      restType();
+    }
     if (reduced.matches && document.activeElement === trigger) {
       finish();
       hero.querySelector(".calendar").focus({ preventScroll: true });
@@ -636,7 +912,7 @@
   layout.observe(trigger.parentElement);
   // Keep the chip hit area stable even while its pins are being engraved.
   function onProcessor(event) {
-    const box = board.getBoundingClientRect();
+    const box = socket.getBoundingClientRect();
     const radius = Math.max(22, box.width * 44 / boardW);
     return Math.abs(event.clientX - box.left - box.width / 2) <= radius &&
       Math.abs(event.clientY - box.top - box.height / 2) <= radius;

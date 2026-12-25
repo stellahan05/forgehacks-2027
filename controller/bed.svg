@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-268.8 -252.8 537.6 505.6">
+  <defs>
+    <radialGradient id="spill">
+      <stop stop-color="#ff4612" stop-opacity=".94"/>
+      <stop offset=".26" stop-color="#f82c0c" stop-opacity=".59"/>
+      <stop offset=".54" stop-color="#b4150b" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#8d0d01" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cast">
+      <stop stop-color="#ff9160"/>
+      <stop offset=".36" stop-color="#ff4e28" stop-opacity=".66"/>
+      <stop offset="1" stop-color="#ff370a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rim">
+      <stop stop-color="#fff"/>
+      <stop offset=".42" stop-color="#fff" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="vignette" x="-269" y="-253" width="538" height="506" maskUnits="userSpaceOnUse">
+      <ellipse cy="-128" rx="198" ry="112" fill="url(#rim)"/>
+      <ellipse cx="-20" cy="120" rx="182" ry="104" fill="url(#rim)" opacity=".7"/>
+    </mask>
+    <pattern id="slots" width="13" height="5.5" patternUnits="userSpaceOnUse">
+      <rect x="1.4" y="2.25" width="10.2" height="2.66" rx="1.33" fill="#ffa668" opacity=".55"/>
+      <rect x="1.4" y="1.65" width="10.2" height="2.64" rx="1.32" fill="#100402"/>
+      <rect x="1.9" y="2.1" width="9.2" height=".92" rx=".46" fill="#ff3714" opacity=".18"/>
+    </pattern>
+    <filter id="shade" x="-.55" y="-.55" width="2.1" height="2.1">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <path id="plate" d="M-98-136H98L145-102V102L98 136H-98L-145 102V-102Z"/>
+  </defs>
+  <ellipse cx="14" cy="-126" rx="250" ry="126" fill="url(#spill)"/>
+  <ellipse cy="-136" rx="97" ry="48" fill="url(#spill)" opacity=".85"/>
+  <ellipse cx="-29" cy="136" rx="201" ry="101" fill="url(#spill)" opacity=".56"/>
+  <rect x="-226" y="-245" width="452" height="490" fill="url(#slots)" mask="url(#vignette)"/>
+  <ellipse cy="-136" rx="83" ry="31" fill="url(#cast)" opacity=".55"/>
+  <use href="#plate" y="10" filter="url(#shade)"/>
+  <use href="#plate" y="4"/>
+</svg>

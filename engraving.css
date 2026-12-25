@@ -48,6 +48,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero-pcb { transition: color 220ms; }
+  .hero[data-etching] :is(.chip-face, .pcb-pins > circle, .board-light) { filter: none; }
   /* Keep the 364 stripes on one layer while the board moves past them. */
   .drawing img { will-change: opacity; }
 }
@@ -75,7 +76,7 @@
     padding-inline: round(var(--gutter), var(--print-step));
     padding-top: round(var(--headroom), var(--print-step));
   }
-  .drawing img, .drawing::after {
+  .drawing img, .drawing canvas {
     width: round(100%, var(--print-step));
   }
 }
@@ -154,30 +155,15 @@ body:has(.hero[data-etching]) {
 }
 
 .hero-pcb[inert] + .replay:not(:focus-visible) { display: none; }
-/* The heat catches only the metal under the pointer. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .drawing { position: relative; }
-  .drawing::before, :root:not([data-local-file]) .drawing::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 220ms ease-out;
-  }
-  .drawing::before {
-    background: radial-gradient(ellipse 15% 14% at var(--probe-at), #ff611027, transparent 80%);
-  }
-  .drawing::after {
-    mask: var(--wordmark) left top / 100% 100% no-repeat;
-    background: radial-gradient(ellipse 22% 14% at var(--probe-at), white 0 6%,
-      #ffb8888c 19%, #ff652c27 48%, transparent);
-  }
-  .hero:not([data-etching], [data-fuse]) .drawing:hover::before,
-  .hero:not([data-etching], [data-fuse]) .drawing:hover::after {
-    opacity: 1;
-    transition-duration: 90ms;
-  }
+/* Paint the responsive rows on top of the same, accessible wordmark. */
+.drawing h1 { position: relative; }
+.drawing h1:has(canvas) img { opacity: 0; }
+.drawing canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .pcb-links {
@@ -310,4 +296,43 @@ body:has(.hero[data-fuse="tripped"]) {
 @keyframes restore-power {
   0%, 100% { opacity: 0; }
   4%, 93% { opacity: 1; }
+}
+
+/* Light escapes through the vents at the top of the controller. The
+   socket stays on the bench and loses power as the board lifts. */
+@media (forced-colors: none) {
+  .hero-pcb::before, .hero-pcb::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    opacity: var(--power, 1);
+  }
+  .hero-pcb::before {
+    z-index: -1;
+    inset: -30%;
+    background: url("controller/bed.svg") center / cover no-repeat;
+    mask-image: linear-gradient(90deg, transparent 8%, black 19%);
+  }
+  .hero-pcb::after {
+    inset: 0;
+    background:
+      radial-gradient(ellipse 8% 1.2% at 50% 7.2%, #ffdf9f99, #ff5a1a81 38%, transparent),
+      radial-gradient(ellipse 22% 0.61% at 50% 7.2%, #ff6846bd, transparent),
+      radial-gradient(ellipse 20% 8% at 50% 7.2%, #ff350da6, transparent),
+      radial-gradient(ellipse 31% 9% at 42% 93.2%, #ff5b191f, transparent);
+  }
+  .hero-pcb[inert] { --power: calc(1 - var(--unplug, 0)); }
+  .hero[data-etching="black"] .hero-pcb { --power: 0; }
+  /* Let the vents come on as the trace reaches the top edge. */
+  .hero[data-etching="printing"] .hero-pcb::before,
+  .hero[data-etching="printing"] .hero-pcb::after {
+    animation: power-on 520ms 1320ms cubic-bezier(.4,0,.4,1) backwards;
+  }
+  @keyframes power-on { from { opacity: 0; } }
+  .hero .intro { z-index: 1; }
+  @media (max-width: 479px), (orientation: portrait) {
+    .hero-pcb::before {
+      mask-image: linear-gradient(transparent 16%, black 23% 81%, transparent 95%);
+    }
+  }
 }
