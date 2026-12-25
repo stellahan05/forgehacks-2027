@@ -1,6 +1,8 @@
 # ForgeHacks 2027
 
-UBC BizTech’s hardware hackathon site is static. Run `python3 -m http.server 8000 --bind 127.0.0.1` here and open [localhost](http://localhost:8000/). You can also open `index.html` directly for an offline preview.
+Run `python3 -m http.server 8000 --bind 127.0.0.1` in this folder and open [localhost](http://localhost:8000/). The site is static and needs no build step.
+
+For an offline preview, open `index.html`. Use localhost to test downloads. Some browsers display the calendar as plain text when opening files directly.
 
 - Edit the event, schedule, FAQ and sponsor links in `index.html`. Keep the dates in `ForgeHacks-2027.ics` in sync. Its all-day end date is the day after the event.
 - The opening and BizBot share the `#controller` drawing in `index.html`. The F, contacts and traces sit over textures in `controller/`. The opening uses `engraving.js` and `engraving.css`.
