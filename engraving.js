@@ -748,9 +748,10 @@
     clearTimeout(cooldown);
     if (hero.hasAttribute("data-etching")) {
       finish();
-      watchInterruptions();
       clicks = 1;
     }
+    // The first tap may already have skipped the opening and removed its listeners.
+    if (clicks === 1) watchInterruptions();
     clicks++;
     if (clicks === 4) {
       hero.dataset.fuse = "tripped";
