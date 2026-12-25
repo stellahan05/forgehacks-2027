@@ -57,6 +57,7 @@
     line(box.width - edge - bend, startY);
     line(box.width - edge, startY + bend);
     stop(enter);
+    const step = bend * 0.36;
     sections.slice(1).forEach((section, index) => {
       const seam = top(section);
       const center =
@@ -70,7 +71,6 @@
       const direction = index % 2 === 0 ? -1 : 1;
       const across = direction < 0 ? edge : box.width - edge;
       const elbow = box.width * ([0.36, 0.68, 0.55][index] ?? 0.5);
-      const step = bend * 0.36;
       line(x, seam - bend - step);
       stop(center - sweep);
       line(x + direction * bend, seam - step);
@@ -104,6 +104,7 @@
     // The hero and the body have different maximum widths. Trim the
     // hairline at the first bend, and align the ruler's tiles at the last.
     hero.style.setProperty("--trace-inset", edge + bend + "px");
+    sections[0].style.setProperty("--stop-inset", step + "px");
     reminder.style.setProperty("--tick-offset", gutter + "px");
     const d = "M" + points.map(({ x, y }) => `${x} ${y}`).join(" L");
     const tailLength = Math.min(172, Math.max(84, box.width * 0.14));

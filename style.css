@@ -505,6 +505,7 @@ main {
   color: var(--paper);
 }
 #about {
+  position: relative;
   padding-bottom: clamp(40px, 4.5vw, 80px);
   grid-template-columns: 50% 50%;
   grid-template-areas:
@@ -623,6 +624,28 @@ main {
   @keyframes engage {
     42% { transform: rotate(var(--turn, 19deg)); }
   }
+}
+/* The first copper trace doubles as the road to campus. */
+.line-99 {
+  position: absolute;
+  z-index: 5;
+  bottom: var(--stop-inset, 0px);
+  left: 41%;
+  width: clamp(144px, 15vw, 260px);
+  max-width: 44%;
+  pointer-events: none;
+  overflow: visible;
+  opacity: 0;
+}
+.assembly[data-boarded] ~ .line-99 { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .line-99 { transition: opacity 145ms ease-out; }
+  /* Let the destination appear on the display before the bus rolls in. */
+  .assembly[data-boarded] ~ .line-99 { transition-delay: 200ms; }
+  .assembly[data-boarded] ~ .line-99 .coach-99 {
+    animation: pull-in 640ms cubic-bezier(.18, .42, .25, 1) 230ms backwards;
+  }
+  @keyframes pull-in { from { translate: 15% 0; } }
 }
 .assembly {
   /* Measure both lights here, before the rear cover switches to --dock. */

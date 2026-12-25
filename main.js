@@ -536,6 +536,8 @@ if (roster) {
     }
     // Catch the 99 to campus only after a full, hands-on reassembly.
     function catchBus() {
+      if (phase !== 1) return;
+      assembly.setAttribute("data-boarded", "");
       if (!awake()) return;
       neutral();
       lookAhead();
@@ -592,7 +594,8 @@ if (roster) {
         scheduleDrawings();
         tween = t < 1 ? requestAnimationFrame(step) : 0;
         if (t === 1) {
-          if (to && opened) requestAnimationFrame(catchBus);
+          if (!to) assembly.removeAttribute("data-boarded");
+          else if (opened) requestAnimationFrame(catchBus);
           opened = !to;
         }
       }
