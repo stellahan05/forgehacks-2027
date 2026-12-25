@@ -558,20 +558,6 @@
   .day-option:has(:focus-visible) { outline-color: CanvasText; }
 }
 
-/* A narrow printed page still needs every day. */
-@media print {
-  #schedule .day-picker { display: none; }
-  #schedule .day-program { display: block; }
-  #schedule .schedule-day {
-    display: block;
-    visibility: visible;
-    break-inside: avoid;
-    border-left: 0;
-  }
-  #schedule .schedule-day h3 { display: flex; }
-  #schedule .clock-day, #schedule .clock-cursor { display: none; }
-}
-
 /* The probe follows actual elapsed time. Its native range represents stops,
    so keyboard or assistive input moves exactly one scheduled event. */
 .day-picker input,

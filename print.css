@@ -1,0 +1,115 @@
+/* The same event details and timetable on a single sheet of Letter or A4.
+   Printed ink and rules stay visible with background graphics switched off. */
+@page { margin: 12mm; }
+:root {
+  --ink: white;
+  --paper: #151515;
+  --signal: #bd231a;
+  --line: #b3b3b3;
+  --mono: "IBM Plex Mono", Menlo, Consolas, monospace;
+  color: var(--paper);
+  font: 10pt/1.32 "Geist Sans", Arial, sans-serif;
+}
+body, h1, h2, h3, p, dl, dd, ol { margin: 0; padding: 0; }
+p, dd { text-wrap: pretty; }
+a { color: inherit; text-decoration: none; }
+button, canvas, svg, .board-stage, .fuse-outage, .scroll, .cta, .keycap,
+.build-window, .day-picker, .event-reminder, .sponsor-contact { display: none; }
+main {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  column-gap: 16pt;
+}
+.hero, #schedule, #sponsors { grid-column: 1 / -1; }
+#about, #faq { grid-row: 3; }
+#sponsors { grid-row: 4; }
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 13pt;
+  padding: 0 41pt 16pt 0;
+}
+.mlh-corner { position: absolute; right: 0; top: 0; }
+.mlh-corner img { width: 30pt; }
+.drawing img { width: 92pt; height: auto; display: block; filter: brightness(0); }
+.lead {
+  font: 650 17pt/1.04 "Funnel Display", Arial, sans-serif;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+.meta { margin-top: 4pt; white-space: nowrap; font-size: 9.5pt; font-weight: 600; }
+.meta i::before { content: " / "; font-style: normal; color: var(--signal); }
+.credits { margin-left: auto; display: flex; gap: 18pt; }
+.credits a { display: grid; white-space: nowrap; gap: 14pt; text-transform: uppercase; font: 6.6pt var(--mono); }
+.credits img { height: 14pt; max-width: 66pt; object-fit: contain; filter: brightness(0); }
+
+section:not(.hero) { border-top: 1pt solid; padding: 10pt 0 14pt; }
+h2 { font: 650 18pt/1 "Funnel Display", Arial, sans-serif; letter-spacing: -.04em; margin-bottom: 10pt; }
+h2::after { content: ""; display: inline-block; height: .12em; border-left: .12em solid var(--signal); margin-left: .05em; }
+.schedule-title, h3, .faq-aside, footer { display: flex; align-items: baseline; justify-content: space-between; }
+.schedule-title span, h3 time, .faq-contact { font: 8.3pt var(--mono); letter-spacing: 0; }
+.schedule-title span { text-transform: uppercase; }
+.day-program { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16pt; }
+h3 { font: 650 14pt "Funnel Display", Arial, sans-serif; letter-spacing: -.03em; padding-bottom: 5pt; }
+h3 time { color: var(--signal); }
+li {
+  display: grid;
+  grid-template-columns: 43pt 1fr;
+  font-size: 9.3pt;
+  letter-spacing: -.012em;
+  align-items: baseline;
+  border-top: .5pt solid var(--line);
+  padding: 5.5pt 0;
+}
+.event-time { font: 8.3pt var(--mono); text-transform: uppercase; letter-spacing: 0; }
+.milestone, .milestone .event-time { font-weight: 650; color: var(--signal); }
+.campus { --xray-line: #303030; --window: white; }
+.campus svg { display: block; width: 100%; height: 44pt; stroke-width: 1.4; }
+.campus .night { display: none; }
+
+.faq-contact::after { content: " ↗"; color: var(--signal); }
+details::details-content { content-visibility: visible; }
+summary { display: block; }
+summary::-webkit-details-marker { display: none; }
+summary, dt { font-weight: 700; }
+dt { padding-top: 7pt; border-top: .5pt solid var(--line); }
+details + details, dt { margin-top: 8pt; }
+details p, dd { margin-top: 1pt; }
+#answers a { text-decoration: underline; }
+
+/* The title partner appears in the masthead. Set six marks across the
+   first line, then seven across the second. */
+.title-tier { display: none; }
+.sponsor-roster { display: grid; grid-template-columns: repeat(42, minmax(0, 1fr)); row-gap: 14pt; }
+.sponsor-tier:not(.title-tier) { display: contents; }
+.brand-link { grid-column: span 6; }
+:is(.gold-tier, .silver-tier) .brand-link { grid-column: span 7; }
+.sponsor-mark { display: flex; align-items: center; justify-content: center; gap: 2pt; }
+.sponsor-mark img { width: 78%; height: 15pt; object-fit: contain; filter: brightness(0); }
+.ombligo img { width: 85%; }
+:is(.notability, .apify-logo, .modal-lockup-on-dark) img { width: 65%; }
+.cognition { font: 12pt Arial, sans-serif; letter-spacing: -.04em; }
+.cognition img { width: 15pt; }
+.joescan img { filter: grayscale(1) invert(1) contrast(1.4); translate: 0 -8%; }
+footer { border-top: .5pt solid var(--line); padding-top: 8pt; font-size: 8.8pt; }
+footer::before { content: "forgehacks.ca"; order: 1; font-weight: 600; }
+footer a:nth-child(2) { order: 2; }
+
+@media (orientation: landscape) {
+  :root { font-size: 9.3pt; line-height: 1.25; }
+  .hero { gap: 19pt; padding-bottom: 10pt; }
+  .drawing img { width: 74pt; }
+  .lead { font-size: 18pt; }
+  .credits { margin-right: 18pt; }
+  section:not(.hero) { padding: 8pt 0; }
+  h2 { font-size: 16pt; margin-bottom: 7pt; }
+  h3 { font-size: 13pt; padding-bottom: 4pt; }
+  li { grid-template-columns: 52pt 1fr; padding: 3.5pt 0; }
+  .campus svg { height: 35pt; }
+  dt { padding-top: 0; border: 0; }
+  #answers { columns: 2; column-gap: 16pt; }
+  details { break-inside: avoid; }
+  details + details, dt { margin-top: 6pt; }
+  .sponsor-roster { row-gap: 8pt; }
+  .sponsor-mark img { height: 13pt; }
+}
