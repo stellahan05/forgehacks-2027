@@ -632,13 +632,13 @@ main {
 @media (prefers-reduced-motion: no-preference) {
   .assembly:enabled:not([data-boarded]) ~ .line-99 .coach-99 { transition: opacity 145ms ease-out; }
   .assembly[data-boarded] ~ .line-99 .coach-99 {
-    animation: pull-in 590ms cubic-bezier(.2,.54,.32,1) 35ms backwards;
+    animation: pull-in 720ms cubic-bezier(.28,.49,.42,1) 35ms backwards;
   }
   .assembly[data-boarded] ~ .line-99[data-waiting] .coach-99 { animation-play-state: paused; }
   @keyframes pull-in {
     /* The right-hand bend is closer to the stop on narrow screens. */
     from { translate: clamp(13%, 100vw - 280px, 52%) 0; opacity: 0; }
-    30% { opacity: 1; }
+    16% { opacity: 1; }
   }
 }
 .assembly {
