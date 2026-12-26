@@ -1,6 +1,29 @@
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const answers = [...document.querySelectorAll("#answers details")];
 
+// Holding Enter should download one copy, just like a single pointer press.
+for (const link of document.querySelectorAll("a[download]")) {
+  link.addEventListener("keydown", event => {
+    if (event.key === "Enter" && event.repeat) event.preventDefault();
+  });
+}
+
+// Very short taps and keyboard activation can finish before :active paints.
+const calendar = document.querySelector(".hero .calendar");
+if (calendar) {
+  let release;
+  let down = 0;
+  calendar.addEventListener("pointerdown", () => { down = performance.now(); });
+  calendar.addEventListener("click", event => {
+    if (motion.matches || event.defaultPrevented) return;
+    const held = event.pointerType === "mouse" ? performance.now() - down : 0;
+    if (held >= 80) return;
+    clearTimeout(release);
+    calendar.dataset.press = "";
+    release = setTimeout(() => { delete calendar.dataset.press; }, 80 - held);
+  });
+}
+
 // Coast to a stop over the last grid tile. Opening answers can now move
 // the sticky column without dragging the drafting plane along with it.
 const blueprintField = document.querySelector(".blueprint-field");
@@ -275,7 +298,6 @@ if (roster) {
     if (phase === next) return;
     const closed = next >= halfway;
     if (phase === undefined || (phase >= halfway) !== closed) {
-      if (closed && manual === null && !assembly.hasAttribute("data-boarded")) pickup.observe(busStop);
       assembly.toggleAttribute("data-closed", closed);
       assembly.setAttribute("aria-label", closed ? "Disassemble BizBot" : "Assemble BizBot");
     }
@@ -284,6 +306,7 @@ if (roster) {
     assembly.toggleAttribute("data-exposed", next === 0);
     if (powerChanged) {
       assembly.toggleAttribute("data-powered", phase === 1);
+      if (phase === 1 && !assembly.hasAttribute("data-boarded")) pickup.observe(busStop);
       refreshFace();
     }
     const set = (key, progress) => assembly.style.setProperty(key, progress.toFixed(4));
@@ -310,6 +333,30 @@ if (roster) {
   const seated = plate?.getAttribute("transform");
   const restingLight = reflection?.getAttribute("gradientTransform");
   let lift = 0;
+
+  // The Explore arrow still uses native fragment navigation. Fast jumps
+  // can otherwise skip both the turn of the board and the closing stroke.
+  let visit;
+  function releaseVisit(event) {
+    if (!visit || (event?.type === "hashchange" && location.hash === "#about")) return;
+    // Let a wheel gesture take over from an unfinished native smooth scroll.
+    if (event?.type === "wheel" && !visit.met && event.deltaY && !event.ctrlKey)
+      window.scrollBy({ top: 0, behavior: "instant" });
+    visit.events.abort();
+    visit = null;
+    scheduleDrawings();
+  }
+  document.querySelector(".hero .scroll")?.addEventListener("click", event => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey ||
+        event.altKey || event.button || motion.matches || phase > 0) return;
+    releaseVisit();
+    const events = new AbortController();
+    visit = { start: performance.now(), events };
+    const options = { signal: events.signal, passive: true };
+    for (const type of ["pointerdown", "wheel", "keydown", "hashchange", "pagehide", "resize"])
+      window.addEventListener(type, releaseVisit, options);
+    motion.addEventListener("change", releaseVisit, options);
+  });
 
   // A single scroll can skip the whole descent, in either direction.
   function resetProjection() {
@@ -393,14 +440,24 @@ if (roster) {
     if (y >= finish || motion.matches) closedAt = null;
     const close = Math.min(closedAt ?? finish, finish);
     const meet = Math.max(9, Math.min(approach, close - .175 * vh));
-    const travellingToCase = !motion.matches && y < meet;
+    const elapsed = visit ? performance.now() - visit.start : Infinity;
+    const t = Math.min((y - 8) / (meet - 8), .68 + .32 * elapsed / 224);
+    const travellingToCase = !motion.matches && t < 1;
     if (travellingToCase) releaseParts();
     assembly.toggleAttribute("data-travelling", travellingToCase);
-    const progress = motion.matches ? 1 : Math.min(1, (y - meet) / Math.max(1, close - meet));
+    let progress = motion.matches ? 1 : Math.min(1, (y - meet) / Math.max(1, close - meet));
+    if (visit) {
+      if (!travellingToCase && progress > 0) visit.met ??= elapsed;
+      const stroke = (elapsed - (visit.met ?? elapsed)) / 370;
+      if (stroke >= 1 || elapsed > 1500 || motion.matches) releaseVisit();
+      else {
+        progress = Math.min(progress, stroke);
+        scheduleDrawings();
+      }
+    }
     assemble((manual ?? 1) * progress);
     if (travellingToCase) {
       const from = anchor.getBoundingClientRect();
-      const t = (y - 8) / (meet - 8);
       const turn = ease(t);
       const start = from.width / drawing.viewBox.baseVal.width / unit;
       // Lift toward the viewer, bank toward the light, then settle into
@@ -411,7 +468,10 @@ if (roster) {
       const yaw = .68172 * turn + .7 * bank;
       const pitch = .44434 * turn + .12 * bank;
       const x = (from.left + from.width / 2 - bounds.left) / unit;
-      const top = (from.top + from.height / 2 - origin + lift) / unit;
+      // Keep the handoff in view when the page has already reached About.
+      let source = from.top + from.height / 2;
+      if (visit) source = Math.min(center - y, source + y - 8 - t * (meet - 8));
+      const top = (source - origin + lift) / unit;
       // Ease scale and rotation, but track scroll directly on the vertical
       // axis. Easing the entire translation would make the part bob twice.
       // Let the calendar clear the board before crossing to a centred bot.
@@ -447,7 +507,7 @@ if (roster) {
     // board into the case early. Finish the drawing before enabling a drag.
     if (!travellingToCase) return 1;
     const begin = Math.max(8, origin + y - 1.08 * vh);
-    return Math.max(0, (y - begin) / (meet - begin));
+    return Math.min(1, Math.max(0, (y - begin) / (meet - begin)));
   }
 
   // Sketch the guides first, then the rear shell and finally the faceplate.
@@ -541,8 +601,6 @@ if (roster) {
     }
     // The destination and wink are reserved for a hands-on reassembly.
     function catchBus() {
-      if (phase !== 1) return;
-      pickup.observe(busStop);
       if (!awake()) return;
       neutral();
       lookAhead();
@@ -617,7 +675,8 @@ if (roster) {
       if (!event.isPrimary || event.button !== 0 || assembly.disabled) return;
       dragged = false;
       // Catch the visible part immediately, even before the drag threshold.
-      if (tween) {
+      if (visit?.met) destination = 1;
+      if (tween || visit?.met) {
         cancelAnimationFrame(tween);
         tween = 0;
         manual = phase;

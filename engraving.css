@@ -131,6 +131,10 @@ body:has(.hero[data-etching="black"]) {
   body:has(.hero[data-etching="printing"]) {
     --hero-details: reveal-details 265ms 490ms ease-out backwards;
   }
+  /* Let the moving pins and wake clear the calendar before it fades in. */
+  .hero[data-etching="printing"] .intro {
+    animation: reveal-details 195ms 700ms ease-out backwards;
+  }
   /* Cover the grid and chips from first paint. The laser canvas paints
      above this layer as the blueprint comes up behind the first spark. */
   [data-opening] .hero::before,

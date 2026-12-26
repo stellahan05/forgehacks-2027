@@ -1037,13 +1037,12 @@
   function activate(event) {
     if (trigger.disabled || reduced.matches || hero.dataset.fuse === "tripped") return;
     if (!onProcessor(event)) {
-      if (!hero.hasAttribute("data-etching")) play();
+      if (!hero.hasAttribute("data-etching")) play(0);
       return;
     }
     if (!clicks) {
-      // A single click follows the original engraving timeline. Only a
-      // subsequent click within the overload window heats the processor.
-      play();
+      // Skip the first visit’s dark pause but keep the overload window.
+      play(0);
       primeFuse();
       return;
     }
