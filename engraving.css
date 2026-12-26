@@ -72,6 +72,8 @@
 .hero-pcb[inert] .board-print {
   opacity: 0;
 }
+/* About reuses #controller. Keep its hidden copy out of the opening print. */
+.hero[data-etching] ~ #about .board-placement { display: none; }
 .hero[data-etching] .pcb-pins {
   clip-path: url(#pcb-pin-window);
 }

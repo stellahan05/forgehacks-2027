@@ -746,7 +746,9 @@
       const distance = length * t;
       heatTrace(cut, time, distance, box);
       if (!tip || t >= 1) continue;
-      const p = path.getPointAtLength(distance);
+      // Measure a detached copy so reading the tip leaves pending SVG changes alone.
+      cut.guide ??= path.cloneNode();
+      const p = cut.guide.getPointAtLength(distance);
       const intensity = clamp(Math.min(t, 1 - t) * 11);
       flare(
         box.x + (0.5 + p.x / boardW) * box.width,
