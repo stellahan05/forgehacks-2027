@@ -6,6 +6,7 @@
   --paper: #151515;
   --signal: #bd231a;
   --line: #b3b3b3;
+  --time-width: 43pt;
   --mono: "IBM Plex Mono", Menlo, Consolas, monospace;
   color: var(--paper);
   font: 10pt/1.32 "Geist Sans", Arial, sans-serif;
@@ -46,15 +47,32 @@ main {
 section:not(.hero) { border-top: 1pt solid; padding: 10pt 0 14pt; }
 h2 { font: 650 18pt/1 "Funnel Display", Arial, sans-serif; letter-spacing: -.04em; margin-bottom: 10pt; }
 h2::after { content: ""; display: inline-block; height: .12em; border-left: .12em solid var(--signal); margin-left: .05em; }
-.schedule-title, h3, .faq-aside, footer { display: flex; align-items: baseline; justify-content: space-between; }
+.schedule-title, .faq-aside, footer { display: flex; align-items: baseline; justify-content: space-between; }
 .schedule-title span, h3 time, .faq-contact { font: 8.3pt var(--mono); letter-spacing: 0; }
 .schedule-title span { text-transform: uppercase; }
 .day-program { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16pt; }
-h3 { font: 650 14pt "Funnel Display", Arial, sans-serif; letter-spacing: -.03em; padding-bottom: 5pt; }
-h3 time { color: var(--signal); }
+/* Set each date in the same column as its times. */
+h3 {
+  display: grid;
+  grid-template-columns: var(--time-width) 1fr;
+  grid-template-areas: "mark month" "mark day";
+  font: 650 14pt/1 "Funnel Display", Arial, sans-serif;
+  letter-spacing: -.03em;
+  padding-bottom: 5pt;
+  align-items: center;
+}
+h3 time { display: contents; color: var(--signal); }
+h3 .date-month { grid-area: month; text-transform: uppercase; }
+h3 .date-number {
+  grid-area: mark;
+  font: 600 30pt/.85 "Funnel Display", Arial, sans-serif;
+  letter-spacing: -.01em;
+  text-indent: -.03em;
+  color: var(--paper);
+}
 li {
   display: grid;
-  grid-template-columns: 43pt 1fr;
+  grid-template-columns: var(--time-width) 1fr;
   font-size: 9.3pt;
   letter-spacing: -.012em;
   align-items: baseline;
@@ -64,7 +82,7 @@ li {
 .event-time { font: 8.3pt var(--mono); text-transform: uppercase; letter-spacing: 0; }
 .milestone, .milestone .event-time { font-weight: 650; color: var(--signal); }
 .campus { --campus-line: #303030; --window: white; }
-.campus svg { display: block; width: 100%; height: 44pt; stroke-width: 1.4; }
+.campus svg { display: block; width: 100%; height: 42pt; stroke-width: 1.6; }
 .campus .night { display: none; }
 
 .faq-contact::after { content: " ↗"; color: var(--signal); }
@@ -96,7 +114,7 @@ footer::before { content: "forgehacks.ca"; order: 1; font-weight: 600; }
 footer a:nth-child(2) { order: 2; }
 
 @media (orientation: landscape) {
-  :root { font-size: 9.3pt; line-height: 1.25; }
+  :root { --time-width: 52pt; font-size: 9.3pt; line-height: 1.25; }
   .hero { gap: 19pt; padding-bottom: 10pt; }
   .drawing img { width: 74pt; }
   .lead { font-size: 18pt; }
@@ -104,7 +122,7 @@ footer a:nth-child(2) { order: 2; }
   section:not(.hero) { padding: 8pt 0; }
   h2 { font-size: 16pt; margin-bottom: 7pt; }
   h3 { font-size: 13pt; padding-bottom: 4pt; }
-  li { grid-template-columns: 52pt 1fr; padding: 3.5pt 0; }
+  li { padding: 3.5pt 0; }
   .campus svg { height: 35pt; }
   dt { padding-top: 0; border: 0; }
   #answers { columns: 2; column-gap: 16pt; }
