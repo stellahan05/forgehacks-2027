@@ -946,20 +946,27 @@ if (roster) {
 
   const trace = graph.querySelector("svg");
   const table = days.closest(".timetable");
-  // Trigger the feed once at the slot. A reader can stop scrolling without
-  // leaving half the timetable inside it, or jump straight to a linked row.
+  // Draw the trace as it enters, then stamp the dates once the header is in view.
   if (!returning && !motion.matches && !days.contains(fragmentTarget()) && window.IntersectionObserver) {
-    // Start when the trace itself reaches the screen, below the readout.
+    const headerFraction = .23;
     const feed = new IntersectionObserver(entries => {
-      for (const { target, isIntersecting, boundingClientRect } of entries) {
+      for (const { target, isIntersecting, boundingClientRect, intersectionRatio } of entries) {
         if (!isIntersecting) continue;
         if (location.hash === "#faq" || boundingClientRect.top < 0) return complete();
+        if (target === table && intersectionRatio < headerFraction) continue;
         feed.unobserve(target);
         (target === trace ? graph : table).dataset.feed = "run";
       }
-    }, { rootMargin: "0px 0px -32px" });
+    }, { rootMargin: "0px 0px -12px", threshold: [0, headerFraction] });
+    // A rotation can swap the three date buttons for the desktop headings.
+    // Clear the trigger after Sunday so the second set can't replay the stamp.
+    function finishStamp(event) {
+      if (event.animationName === "imprint" && event.target.closest(".day-option:last-child, .schedule-day:last-child")) complete();
+    }
+    table.addEventListener("animationend", finishStamp);
     function complete() {
       feed.disconnect();
+      table.removeEventListener("animationend", finishStamp);
       delete graph.dataset.feed;
       delete table.dataset.feed;
     }

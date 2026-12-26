@@ -770,8 +770,9 @@
     }
   }
 }
+.hot-ink { opacity: 0; }
 /* Removing data-feed must also cancel a running transition. */
-.program-sheet, .inked-program, .clock-wave { transition: none; }
+.clock-wave { transition: none; }
 @media (prefers-reduced-motion: no-preference) {
   .campus .night { transition: opacity 220ms ease-out; }
   .campus :is(.hour-hand, .minute-hand) { transition: transform 180ms ease-out; }
@@ -798,16 +799,27 @@
       clip-path: inset(0);
       transition: clip-path 230ms cubic-bezier(.18,.16,.43,1);
     }
-    /* Match the observer’s 32px inset. Only the edge moves, keeping the rows in place. */
-    .timetable[data-feed="ready"]:not(:has(:target), :focus-within) .program-sheet {
-      transform: translateY(calc(32px - 100%));
+    .timetable[data-feed="run"] .hot-ink {
+      stroke: #ff9561;
+      animation: imprint 280ms linear var(--stamp-delay, 0ms);
     }
-    .timetable[data-feed="ready"]:not(:has(:target), :focus-within) .inked-program {
-      transform: translateY(calc(100% - 32px));
+    .timetable :is(.day-option, .schedule-day):nth-child(2) { --stamp-delay: 48ms; }
+    .timetable :is(.day-option, .schedule-day):nth-child(3) { --stamp-delay: 96ms; }
+    @keyframes imprint {
+      from { opacity: 1; clip-path: inset(0 0 100%); }
+      23% { clip-path: inset(0 0 77%); }
+      77% { clip-path: inset(77% 0 0); }
+      to { opacity: 1; clip-path: inset(100% 0 0); }
     }
-    .timetable[data-feed="run"]:not(:has(:target), :focus-within) :is(.program-sheet, .inked-program) {
-      transition: transform 375ms ease-in-out;
+    .timetable[data-feed="run"]::after {
+      transform-origin: top;
+      animation: seat-rail 180ms ease-in-out;
     }
+    @keyframes seat-rail {
+      32% { transform: scaleY(1.12); }
+    }
+    .timetable[data-feed="ready"] .date-glyphs { transform: translateY(-12%); }
+    .timetable[data-feed="run"] .date-glyphs { transition: transform 168ms cubic-bezier(.25, .65, .26, 1) 52ms; }
   }
 }
 @media (forced-colors: active) {
