@@ -124,6 +124,11 @@
   filter: drop-shadow(0 0 3px var(--lamp));
   clip-path: inset(0 100% 0 0);
 }
+@property --cursor-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: .125;
+}
 .clock-cursor {
   position: absolute;
   bottom: 0;
@@ -706,15 +711,21 @@
 @media (prefers-reduced-motion: no-preference) {
   .campus :is(.sun, .night) { transition: opacity 220ms ease-out, transform 280ms ease-out; }
   .campus :is(.hour-hand, .minute-hand) { transition: transform 180ms ease-out; }
-  .day-option { transition: color 160ms ease; }
+  #schedule { --day-motion: 160ms cubic-bezier(.23,.76,.24,1); }
+  .day-option { transition: color 100ms ease-out; }
   .timetable[data-aligned] .day-picker::before, .timetable[data-swipe="release"] .schedule-day {
-    transition: translate 200ms cubic-bezier(.22,.7,.2,1);
+    transition: translate var(--day-motion);
   }
-  .timetable[data-swipe="held"] .day-picker::before { transition: none; }
-  /* Day tabs can ease across. A probe reading and its row must agree immediately. */
-  .build-window:not([data-instant]) .clock-day {
-    transition: clip-path 180ms ease-out;
+  .build-window:not([data-instant]) .clock-day { transition: clip-path var(--day-motion); }
+  @media (max-width: 900px) {
+    .build-window:not([data-instant]) .clock-cursor { transition: --cursor-x var(--day-motion); }
   }
+  /* A direct reading moves the date, the probe and the highlighted row together. */
+  .timetable[data-swipe="held"] .day-picker::before,
+  #schedule:has(.build-window[data-instant]) .day-picker::before,
+  #schedule:has(.build-window[data-instant]) .day-option,
+  .build-window[data-instant] .clock-day,
+  .build-window[data-instant] .clock-cursor { transition: none; }
   @media (forced-colors: none) {
     .build-window:not([data-instant])[data-feed="ready"] .clock-wave {
       clip-path: inset(0 100% 0 0);
@@ -750,6 +761,7 @@
   scroll-margin-top: 96px;
 }
 .build-window:has(.clock-input) {
+  container-type: inline-size;
   cursor: ew-resize;
   touch-action: pan-y pinch-zoom;
   user-select: none;
@@ -773,7 +785,9 @@
 /* The probe rests on the selected day's first timed event. The two
    square terminals keep denoting the start and end of the build. */
 .build-window:has(.clock-input) .clock-cursor {
-  left: var(--instant, 12.5%);
+  --cursor-x: var(--instant, .125);
+  left: calc(var(--instant, .125) * 100%);
+  translate: calc((var(--cursor-x) - var(--instant, .125)) * 100cqw);
   opacity: 1;
 }
 /* The grip protrudes past the trace at either end of the scale. */
@@ -784,6 +798,13 @@
   pointer-events: auto;
   background: radial-gradient(circle 4px at 50% calc(var(--trace-height) * var(--level)),
     #fff9ed 38%, var(--lamp) 53% 74%, transparent 95%);
+}
+/* While the grip travels, the dot stays on the high or low part of the trace. */
+@supports (opacity: sign(1)) {
+  .clock-cursor::before {
+    --outside: max(.125 - var(--cursor-x), var(--cursor-x) - .875);
+    --level: calc((8 + 24 * max(0, sign(var(--outside)))) / 48);
+  }
 }
 .clock-cursor::after {
   content: "";

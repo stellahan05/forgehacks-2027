@@ -824,7 +824,7 @@ if (roster) {
     if (stop) stop.row.setAttribute("data-probing", "");
     const cursor = stop ?? stops[input.valueAsNumber];
     if (campus) setTower(stop?.minutes ?? minutesToday(cursor.radio) ?? cursor.minutes);
-    graph.style.setProperty("--instant", cursor.fraction * 100 + "%");
+    graph.style.setProperty("--instant", cursor.fraction);
     // The two shoulders of the trace sit at hours 6 and 42.
     const high = cursor.fraction >= 6 / 48 && cursor.fraction <= 42 / 48;
     graph.style.setProperty("--level", high ? 8 / 48 : 32 / 48);
@@ -832,6 +832,7 @@ if (roster) {
     next.disabled = stop === stops.at(-1);
   }
   function showSelected() {
+    if (table.dataset.swipe === "release") endSwipe();
     linked = null;
     const stop = stops[input.valueAsNumber];
     if (stop.radio) stop.radio.checked = true;
@@ -845,6 +846,7 @@ if (roster) {
     if (active && document.activeElement !== input) timer = setTimeout(restore, 1200);
   }
   function followDay() {
+    if (table.dataset.swipe === "release") endSwipe();
     linked = null;
     const index = stops.findIndex(s => s.radio?.checked);
     select(Math.max(0, index));
@@ -1067,6 +1069,7 @@ if (roster) {
     if (!swipe.moving) {
       if (Math.abs(dx) < Math.max(8, 1.2 * Math.abs(event.clientY - swipe.y))) return;
       swipe.moving = true;
+      if (active) paint(null);
       if (!motion.matches) table.dataset.swipe = "held";
     }
     if (motion.matches) return;
@@ -1089,7 +1092,7 @@ if (roster) {
       if (motion.matches) return endSwipe();
       table.dataset.swipe = "release";
       table.style.removeProperty("--drag");
-      settle = setTimeout(endSwipe, 230);
+      settle = setTimeout(endSwipe, 190);
       return;
     }
     const target = swipe?.target ?? event.target;
