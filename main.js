@@ -1044,7 +1044,7 @@ if (roster) {
     if (!grip) return null;
     const box = grip.getBoundingClientRect();
     const dx = event.clientX - box.left - box.width / 2;
-    if (event.clientY < box.bottom - 10 || Math.abs(dx) > (event.pointerType === "touch" ? 20 : 10))
+    if (event.clientY < box.bottom - 10 || Math.abs(dx) > (event.pointerType === "touch" ? 20 : 12))
       return null;
     return dx;
   }
