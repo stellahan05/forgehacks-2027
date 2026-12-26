@@ -8,6 +8,12 @@
   const paper = "#f4efe5", muted = "#d1cabc", orange = "#ff876b", ink = "#121211";
 
   function drawWordmark(ctx) {
+    if (!mark?.complete || !mark.naturalWidth) {
+      ctx.fillStyle = paper;
+      ctx.font = '600 34px "Funnel Display", sans-serif';
+      ctx.fillText("FORGEHACKS", 22, 90, 217);
+      return;
+    }
     // Unstack the two halves, just like the footer.
     for (const [x, y] of [[21, 61], [131, 25.25]]) {
       ctx.save();
@@ -34,7 +40,7 @@
   }
 
   async function program() {
-    await Promise.all([mark.decode(), document.fonts.ready]);
+    await document.fonts.ready;
     const sheet = document.createElement("canvas");
     sheet.width = 1170;
     sheet.height = 2532;
@@ -88,7 +94,7 @@
   }
 
   // Unbundled file:// images cannot be exported by a canvas.
-  if (location.protocol === "file:" && !mark.src.startsWith("data:")) return;
+  if (location.protocol === "file:" && !mark?.src.startsWith("data:")) return;
   // All three days are in one image, independent of the day in view.
   let file;
   save.hidden = false;
@@ -106,7 +112,7 @@
     } catch {
       save.removeEventListener("click", download);
       save.textContent = "Print schedule";
-      save.removeAttribute("aria-label");
+      save.setAttribute("aria-label", "Print schedule (image unavailable)");
       save.addEventListener("click", () => window.print());
     } finally {
       save.removeAttribute("aria-busy");
