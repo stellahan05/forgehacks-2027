@@ -1134,7 +1134,7 @@ main {
 }
 /* Give stacked links separate tap areas without changing the line breaks. */
 .faq-list p:has(a) { line-height: max(26px, 1.48em); }
-.faq-list a {
+.resources a, .faq-list a {
   position: relative;
   padding-block: 1px 3px;
   color: var(--paper);
@@ -1143,7 +1143,7 @@ main {
   text-underline-offset: .2em;
   text-decoration-color: var(--signal);
 }
-.faq-list a:focus-visible {
+.resources a:focus-visible, .faq-list a:focus-visible {
   outline-width: 2px;
   outline-offset: 1px;
   text-decoration: none;
@@ -1153,6 +1153,7 @@ main {
   .faq-aside:has(.faq-switch:enabled:hover) + .faq-list { --key-edge: #bd462e; }
   .faq-switch:hover .faq-action { text-decoration: underline #ff725a; text-underline-offset: .25em; }
   #faq summary:hover::after, .faq-list a:hover { color: var(--active); }
+  .resources a:hover { color: #ff7855; }
 }
 .faq-aside:has(.faq-switch:focus-visible) + .faq-list { --key-edge: #bd462e; }
 /* End a pending visibility change if reduced motion switches on. */

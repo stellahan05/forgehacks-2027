@@ -93,7 +93,7 @@ summary, dt { font-weight: 700; }
 dt { padding-top: 7pt; border-top: .5pt solid var(--line); }
 details + details, dt { margin-top: 8pt; }
 details p, dd { margin-top: 1pt; }
-#answers a { text-decoration: underline; }
+.resources a, #answers a { text-decoration: underline; }
 
 /* The title partner appears in the masthead. Set six marks across the
    first line, then seven across the second. */

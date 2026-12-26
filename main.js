@@ -157,7 +157,8 @@ document.addEventListener("click", event => {
   const link = event.target.closest("a[href]");
   if (!link) return;
   const stop = document.querySelector(".clock-input")?.valueAsNumber;
-  const keyboard = event.detail === 0 || link.matches(":focus-visible");
+  // Firefox may report a click count of one for Enter, with no pointer type.
+  const keyboard = event.detail === 0 || event.pointerType === "" || link.matches(":focus-visible");
   // Native fragment history should remember the section we leave.
   if (link.matches('[href^="#"]')) {
     trackJump(link.hash);
@@ -169,9 +170,12 @@ document.addEventListener("click", event => {
     } else if (fragmentTarget()?.closest(".day-program")) {
       const timetable = { stop, y: window.scrollY };
       history.replaceState({ ...history.state, timetable }, "");
-    } else if (keyboard || history.state?.jump) {
-      const jump = keyboard ? { link: [...document.links].indexOf(link), y: scrollY, width: innerWidth, height: innerHeight, keyboard } : null;
-      history.replaceState({ ...history.state, jump }, "");
+    } else {
+      // On short screens a workshop link can be a full scroll below its heading.
+      const jump = keyboard || link.closest(".resources")
+        ? { link: [...document.links].indexOf(link), y: scrollY, width: innerWidth, height: innerHeight, keyboard }
+        : null;
+      if (jump || history.state?.jump) history.replaceState({ ...history.state, jump }, "");
     }
     return;
   }
@@ -1114,9 +1118,8 @@ if (roster) {
   // Include the date picker and Vancouver time when linking to a day.
   const linkedStops = stops.filter(stop => stop.row.id);
   function alignDays() {
-    // Measure from the fixed slot even while the paper is moving.
     const top = table.getBoundingClientRect().top - schedule.getBoundingClientRect().top + days.offsetTop;
-    // The FAQ links point to rows. Keep the date and dial above them in view.
+    // Leave room for the date and dial above a linked event.
     const start = top + parseFloat(getComputedStyle(schedule).scrollMarginTop);
     const offsets = linkedStops.map(({ row }) => start + row.offsetTop);
     days.style.setProperty("--day-inset", `${top}px`);
@@ -1201,10 +1204,10 @@ if (roster) {
     restoreDay(resume ?? input.valueAsNumber);
   }, { once: true });
   // Following the same fragment twice does not fire hashchange.
-  document.querySelector("#answers")?.addEventListener("click", event => {
+  document.addEventListener("click", event => {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const link = event.target.closest('a[href^="#"]');
-    if (link?.hash === location.hash) {
+    if (link?.hash === location.hash && days.contains(fragmentTarget())) {
       restoreDay();
       rememberStop();
     }
