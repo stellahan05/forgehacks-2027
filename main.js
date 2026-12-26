@@ -832,6 +832,10 @@ if (roster) {
   function restore() {
     paint(document.activeElement === input ? stops[input.valueAsNumber] : linked);
   }
+  function delayRestore() {
+    clearTimeout(timer);
+    if (active && document.activeElement !== input) timer = setTimeout(restore, 1200);
+  }
   function followDay() {
     linked = null;
     const index = stops.findIndex(s => s.radio?.checked);
@@ -973,6 +977,7 @@ if (roster) {
   }
   graph.addEventListener("pointerdown", event => {
     if (!event.isPrimary || event.button !== 0) return;
+    if (event.pointerType === "touch") clearTimeout(timer);
     // A browser may expand a touch target into the nearby clock trace.
     const key = event.target.closest(".clock-step");
     pressed = key && event.clientY <= key.getBoundingClientRect().bottom ? key : null;
@@ -997,7 +1002,7 @@ if (roster) {
   window.addEventListener("pointerup", moved, { passive: true });
   window.addEventListener("pointermove", event => {
     if (event.pointerType === "touch" || !moved(event) || drag) return;
-    if (days.contains(event.target)) return preview(rowAt(event));
+    if (days.contains(event.target)) return preview(rowAt(event.target));
     if (!graph.contains(event.target) || window.innerWidth <= 900) return;
     // Crossing into the controls must not preview the event underneath a key.
     if (document.activeElement === input || gripOffset(event) !== null) return;
@@ -1018,12 +1023,15 @@ if (roster) {
     if (drag.moving) scrub(event.clientX);
     else if (Math.abs(event.clientY - drag.y) < 6) scrub(drag.x);
   });
-  graph.addEventListener("pointerleave", () => {
-    if (!drag) restore();
+  graph.addEventListener("pointercancel", restore);
+  graph.addEventListener("pointerleave", event => {
+    // Touch leaves the key before click. Keep the tapped row until the key acts.
+    if (event.pointerType === "touch") delayRestore();
+    else if (!drag) restore();
   });
   graph.addEventListener("lostpointercapture", () => { drag = null; });
-  function rowAt(event) {
-    const row = event.target.closest("li");
+  function rowAt(target) {
+    const row = target?.closest("li");
     return stops.find(s => s.row === row) ?? linked;
   }
   // On a touch display the day strip can follow a finger. Taps, keys and
@@ -1037,9 +1045,12 @@ if (roster) {
   }
   days.addEventListener("pointerdown", event => {
     if (event.pointerType !== "touch" || !radios[0].offsetWidth) return;
+    const settling = table.dataset.swipe === "release";
     endSwipe();
     if (!event.isPrimary) return;
+    // Keep the row under the finger, unless it belonged to a day sliding away.
     swipe = { id: event.pointerId, x: event.clientX, y: event.clientY,
+      target: settling ? document.elementFromPoint(event.clientX, event.clientY) : event.target,
       day: radios.findIndex(radio => radio.checked), width: days.clientWidth, start: event.timeStamp };
   });
   days.addEventListener("pointermove", event => {
@@ -1073,9 +1084,10 @@ if (roster) {
       settle = setTimeout(endSwipe, 230);
       return;
     }
+    const target = swipe?.target ?? event.target;
     swipe = null;
-    paint(rowAt(event));
-    timer = setTimeout(restore, 1200);
+    paint(rowAt(target));
+    delayRestore();
   });
   days.addEventListener("pointerleave", event => {
     if (event.pointerType !== "touch") restore();
