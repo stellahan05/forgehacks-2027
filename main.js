@@ -273,12 +273,9 @@ if (roster) {
     ".resources div, .brand-link, .faq-list details + details",
   );
   const ready = new WeakSet();
-  function reset(line) {
-    delete line.dataset.sweep;
-    line.style.removeProperty("--seam-x");
-  }
   function finish(event) {
-    if (event.animationName === "sweep") reset(event.target);
+    if (event.animationName === "sweep") delete event.target.dataset.sweep;
+    if (event.animationName === "seam-glint") event.target.remove();
   }
   document.addEventListener("animationend", finish);
   document.addEventListener("animationcancel", finish);
@@ -303,16 +300,25 @@ if (roster) {
         // All logos on a row share one pass across the entire frame.
         frame ??= roster.getBoundingClientRect();
         if (rect.bottom >= frame.bottom - 1) continue;
-        line.style.setProperty("--seam-x", `${frame.left - rect.left}px`);
+        const y = rect.bottom - frame.top;
+        const row = Math.round(y);
+        if (roster.querySelector(`[data-seam="${row}"]`)) continue;
+        const strip = document.createElement("span");
+        strip.setAttribute("aria-hidden", "true");
+        strip.dataset.seam = row;
+        strip.style.setProperty("--row", `${y}px`);
+        roster.append(strip);
+      } else {
+        line.dataset.sweep = "top";
       }
-      line.dataset.sweep = bottom ? "bottom" : "top";
     }
   }, { rootMargin: "-36px 0px", threshold: [0, .999] });
   function watch() {
     observer.disconnect();
+    for (const strip of document.querySelectorAll("[data-seam]")) strip.remove();
     for (const line of lines) {
       ready.delete(line);
-      if (line.dataset.sweep) reset(line);
+      delete line.dataset.sweep;
       if (enabled.matches) observer.observe(line);
     }
   }

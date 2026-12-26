@@ -94,6 +94,7 @@
   .contact-signal:has(+ .sponsor-contact:not(:focus-visible)) { visibility: hidden; }
 }
 .sponsor-roster {
+  position: relative;
   container-type: inline-size;
   --hairline: 1px;
   --rule: rgb(240 238 229 / 19%);

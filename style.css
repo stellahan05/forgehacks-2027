@@ -884,8 +884,24 @@ main {
     background-position-y: top;
     animation: sweep 1.2s cubic-bezier(.23, .1, .38, 1);
   }
-  [data-sweep="bottom"] {
-    --start: calc(var(--seam-x) - 130cqi);
+  @keyframes sweep {
+    from { background-position-x: 100%; }
+    to { background-position-x: 0%; }
+  }
+  /* Move the hairline on its own layer without repainting every logo. */
+  [data-seam] {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--row) - 2 * var(--hairline));
+    height: var(--hairline);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  [data-seam]::before {
+    content: "";
+    display: block;
+    width: 230cqi;
+    height: 100%;
     background-image: linear-gradient(
       to right,
       transparent 43.6%,
@@ -895,12 +911,11 @@ main {
       #fff4ea 50%,
       transparent 50.32%
     );
-    background-size: 230cqi var(--hairline);
-    background-position-y: bottom;
+    animation: seam-glint 1.2s cubic-bezier(.23, .1, .38, 1);
   }
-  @keyframes sweep {
-    from { background-position-x: var(--start, 100%); }
-    to { background-position-x: var(--seam-x, 0%); }
+  @keyframes seam-glint {
+    from { transform: translateX(calc(-130cqi - var(--hairline))); }
+    to { transform: translateX(calc(-1 * var(--hairline))); }
   }
 }
 @media (prefers-reduced-motion: no-preference) {
