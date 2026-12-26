@@ -625,8 +625,33 @@ main {
   left: 41%;
   width: clamp(144px, 15vw, 260px);
   max-width: 44%;
-  pointer-events: none;
-  overflow: visible;
+  -webkit-tap-highlight-color: transparent;
+}
+.line-99 svg { overflow: visible; }
+.line-99::after {
+  content: "";
+  position: absolute;
+  inset: -5px 0 auto;
+  height: max(44px, 100% + 12px);
+}
+.line-99:focus-visible { outline: 2px solid var(--paper); outline-offset: 5px; }
+@media (hover: hover) {
+  .line-99:hover .stop-face { fill: #ffe7a6; }
+}
+.bus-answer { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.line-99[data-reply] .stop-face { fill: #ffad47; stroke: #ffba56; }
+.line-99[data-reply] .stop-number { display: none; }
+.line-99[data-reply] .stop-reply { display: inline; }
+.line-99[data-reply] .lamp-beam { opacity: .44; }
+.line-99[data-reply] .headlamp { stroke: #ffedaf; stroke-width: 5; }
+@media (prefers-reduced-motion: no-preference) {
+  .line-99 .lamp-beam { transition: opacity 150ms ease-out; }
+  .line-99 .stop-plate {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transition: transform 160ms cubic-bezier(.2,.82,.28,1);
+  }
+  .line-99[data-reply] .stop-plate { transform: rotate(-4deg) scale(1.11); }
 }
 .assembly:enabled:not([data-boarded]) ~ .line-99 .coach-99 { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {

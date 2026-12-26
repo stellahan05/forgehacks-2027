@@ -2,7 +2,7 @@ const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const answers = [...document.querySelectorAll("#answers details")];
 
 // Holding Enter should download one copy or move a switch once.
-for (const control of document.querySelectorAll("a[download], .save-program, .assembly, .faq-switch, #answers summary")) {
+for (const control of document.querySelectorAll("a[download], .save-program, .assembly, .line-99, .faq-switch, #answers summary")) {
   control.addEventListener("keydown", event => {
     if (event.key === "Enter" && event.repeat) event.preventDefault();
   });
@@ -388,6 +388,7 @@ if (roster) {
     assembly.toggleAttribute("data-exposed", next === 0);
     if (seatChanged) {
       assembly.toggleAttribute("data-powered", phase === 1);
+      if (phase === 1) busStop.inert = false;
       if (phase === 1 && !assembly.hasAttribute("data-boarded")) pickup.observe(busStop);
     }
     if (seatChanged || (lit && displayPower < 1)) refreshFace();
@@ -687,7 +688,7 @@ if (roster) {
       mouth.setAttribute("d", expression.mouth);
       idleTimer = setTimeout(refreshFace, expression.ms);
     }
-    // The destination and wink are reserved for a hands-on reassembly.
+    // The 99 and wink follow reassembly or a wave at the stop.
     function catchBus() {
       if (!awake()) return;
       neutral();
@@ -695,6 +696,21 @@ if (roster) {
       assembly.dataset.expression = "route";
       idleTimer = setTimeout(() => react(expressions.at(-1)), 1250);
     }
+    // An intentional wave works even when the main display is off screen.
+    const reply = document.querySelector(".bus-answer");
+    let waveTimer;
+    function clearWave() {
+      clearTimeout(waveTimer);
+      delete busStop.dataset.reply;
+      reply.textContent = "";
+    }
+    busStop.addEventListener("click", () => {
+      clearTimeout(waveTimer);
+      busStop.dataset.reply = "";
+      reply.textContent = "BizBot smiles back.";
+      catchBus();
+      waveTimer = setTimeout(clearWave, 1450);
+    });
     // Only run one reaction at a time. Sleep when the display loses power
     // or leaves the viewport, even in the middle of a wink.
     refreshFace = () => {
@@ -750,6 +766,8 @@ if (roster) {
         if (!to) {
           pickup.disconnect();
           assembly.removeAttribute("data-boarded");
+          busStop.inert = true;
+          clearWave();
         }
         const ride = to && opened;
         opened = !to;
