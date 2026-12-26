@@ -44,10 +44,19 @@ const navigation = document.querySelector(".site-nav");
 const bar = navigation.querySelector(".nav-bar");
 const jumps = [...navigation.querySelectorAll(".nav-links a")];
 const destinations = jumps.map(link => document.getElementById(link.hash.slice(1)));
+// Remember which section links are still at their original landing point.
+const anchored = new Map();
+let navOffsets;
 let marked = -1;
 let navFrame = 0;
 function updateNav() {
   navFrame = 0;
+  const hash = location.hash;
+  const width = anchored.get(hash);
+  if (width && width !== innerWidth) {
+    anchored.delete(hash);
+    document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+  }
   const docked = bar.getBoundingClientRect().top <= .5;
   const guide = Math.min(innerHeight * .33, 206);
   const boxes = destinations.map(section => section.getBoundingClientRect());
@@ -56,7 +65,8 @@ function updateNav() {
 
   // On tall screens two links can land at the same bottom scroll position.
   // Honour the requested section if it is entirely visible there.
-  if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1) {
+  const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+  if (atEnd) {
     const target = document.querySelector(":target");
     const requested = destinations.findIndex((section, i) =>
       boxes[i].top >= 0 && section.contains(target));
@@ -69,6 +79,16 @@ function updateNav() {
       answers.some(item => item.open);
     if (reading || expanded) current = last;
   }
+  if (!navOffsets) {
+    const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+    navOffsets = destinations.map(section => padding + parseFloat(getComputedStyle(section).scrollMarginTop));
+  }
+  const distance = boxes[current]?.top - navOffsets[current];
+  // A short last section can land at the page end below the usual offset.
+  if (jumps[current]?.hash === hash && (Math.abs(distance) < 2 || (atEnd && distance > 0)))
+    anchored.set(hash, innerWidth);
+  else
+    anchored.delete(hash);
   positionGrid(boxes[last].top);
   navigation.toggleAttribute("data-docked", docked);
   if (marked === current) return;
@@ -80,7 +100,10 @@ function scheduleNav() {
   if (!navFrame) navFrame = requestAnimationFrame(updateNav);
 }
 window.addEventListener("scroll", scheduleNav, { passive: true });
-window.addEventListener("resize", scheduleNav);
+window.addEventListener("resize", () => {
+  navOffsets = null;
+  scheduleNav();
+});
 window.addEventListener("hashchange", scheduleNav);
 motion.addEventListener("change", scheduleNav);
 if (window.ResizeObserver) new ResizeObserver(scheduleNav).observe(document.body);
@@ -97,12 +120,16 @@ document.addEventListener("click", event => {
   // Native fragment history should remember the section we leave.
   if (link.matches('[href^="#"]')) {
     history.scrollRestoration = "auto";
+    anchored.delete(link.hash);
     if (link.closest("#answers")) {
       const answer = { target: link.hash, y: window.scrollY, stop, keyboard };
       history.replaceState({ ...history.state, answer }, "");
     } else if (document.querySelector(".day-program :target")) {
       const timetable = { stop, y: window.scrollY };
       history.replaceState({ ...history.state, timetable }, "");
+    } else if (keyboard || history.state?.jump) {
+      const jump = keyboard ? { link: [...document.links].indexOf(link), y: scrollY, width: innerWidth, keyboard } : null;
+      history.replaceState({ ...history.state, jump }, "");
     }
     return;
   }
@@ -122,7 +149,8 @@ document.addEventListener("click", event => {
 function returnToLink(link, position) {
   window.scrollTo({ top: position.y, behavior: "instant" });
   const rect = link?.getBoundingClientRect();
-  if (rect && (rect.top < bar.getBoundingClientRect().bottom || rect.bottom > innerHeight)) {
+  if (rect && !navigation.contains(link) &&
+      (rect.top < bar.getBoundingClientRect().bottom || rect.bottom > innerHeight)) {
     const faq = link.closest("#faq");
     if (faq && faq.offsetHeight <= innerHeight - bar.offsetHeight)
       faq.scrollIntoView({ behavior: "instant" });
@@ -131,6 +159,34 @@ function returnToLink(link, position) {
   }
   if (position.keyboard) link?.focus({ preventScroll: true });
 }
+
+// A fragment traversal can restore the page while leaving focus behind.
+window.addEventListener("hashchange", event => {
+  const previous = new URL(event.oldURL).hash;
+  if (history.state?.answer?.target === previous) return;
+  const jump = history.state?.jump;
+  const source = document.links[jump?.link];
+  if (source?.hash === previous) {
+    // Let the header dock before focusing its Home link.
+    requestAnimationFrame(() => {
+      if (location.href !== event.newURL) return;
+      // Rotation has already realigned the section. Only restore its sticky link.
+      if (navigation.contains(source) && jump.width !== innerWidth) source.focus({ preventScroll: true });
+      else returnToLink(source, jump);
+    });
+    return;
+  }
+  const active = document.activeElement;
+  if (active === document.body && location.hash) return;
+  const section = destinations.find(element => element.matches(":target"));
+  if (!section && location.hash && location.hash !== "#top") return;
+  if (section?.contains(active)) return;
+  // Start the next Tab at the destination without adding a tab stop.
+  const target = section || document.body;
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  target.removeAttribute("tabindex");
+});
 
 const departure = returning && history.state?.departure;
 if (departure) {
