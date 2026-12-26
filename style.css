@@ -553,6 +553,23 @@ main {
   font-size: clamp(17px, 1.72vw, 28px);
   line-height: 1.32;
 }
+.about-intro .apply-update {
+  margin-top: .45em;
+  text-wrap: pretty;
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.5;
+  color: #c8c8c3;
+}
+.apply-update a {
+  display: inline-flex;
+  align-items: baseline;
+  color: var(--paper);
+  white-space: nowrap;
+  text-decoration: underline var(--signal);
+  text-underline-offset: .2em;
+}
+.apply-update svg { width: .78em; height: .78em; margin-left: .28em; color: #ff714f; }
+.apply-update a:is(:hover, :focus-visible) { color: #ff7855; }
 .resources dd {
   margin: 4px 0 0;
   color: #c8c8c3;
