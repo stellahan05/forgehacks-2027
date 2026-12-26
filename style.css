@@ -1438,39 +1438,49 @@ footer a:is(:hover, :focus-visible) svg {
 .letter-contacts { display: none; }
 .last-cut { inset: 0; }
 .last-cut img { bottom: 0; right: 0; width: 515.15152%; }
-/* All three crops share one laser position measured from the first F. */
-@property --scan {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: -.17;
-}
 @media (prefers-reduced-motion: no-preference) {
   .signature {
     pointer-events: auto;
     container-type: inline-size;
   }
   .signature .gripper { pointer-events: none; }
-  :root:not([data-local-file]) .signature .word::after {
-    content: "";
+  /* Move the light under the fixed perforations and lettering. */
+  .scan-layer {
     position: absolute;
     inset: 0;
+    overflow: clip;
     pointer-events: none;
-    mask: var(--wordmark) var(--crop, left top) / var(--ink-width, 100%) 207.91667% no-repeat;
-    --beam: min(22cqw, 308px);
-    background: linear-gradient(90deg, transparent, #ff2c11 17%, #ff662c 23%, #fff3be 31%, #ff8848 38%, #f7361a 53%, transparent);
-    background-size: var(--beam) 100%;
-    background-repeat: no-repeat;
-    background-position: calc(var(--scan) * 100cqw - var(--offset, 0px) - var(--beam) * .31) 0;
     opacity: var(--heat, 0);
     transition: opacity 100ms ease-out;
   }
+  .scan-layer::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(22cqw, 308px);
+    translate: calc(var(--scan, -.17) * 100cqw - var(--lead, 31%));
+  }
+  .signature[data-scanning] .scan-layer { opacity: 1; }
+  .signature[data-scanning] .scan-layer::before {
+    animation: scan-word 1080ms cubic-bezier(.35,.03,.26,1);
+  }
+  @keyframes scan-word {
+    from { translate: calc(95.5cqw - var(--lead, 31%)); }
+    to { translate: calc(-17cqw - var(--lead, 31%)); }
+  }
+  :root:not([data-local-file]) .word .scan-layer {
+    mask: var(--wordmark) var(--crop, left top) / var(--ink-width, 100%) 207.91667% no-repeat;
+  }
+  :root:not([data-local-file]) .word .scan-layer::before {
+    background: linear-gradient(90deg, transparent, #ff2c11 17%, #ff662c 23%, #fff3be 31%, #ff8848 38%, #f7361a 53%, transparent);
+  }
   .hack-print {
-    --offset: 50.50946cqw;
+    --lead: calc(50.50946cqw + 31%);
     --crop: left bottom;
     --ink-width: 124.08759%;
   }
   .last-cut {
-    --offset: 90.39301cqw;
+    --lead: calc(90.39301cqw + 31%);
     --crop: right bottom;
     --ink-width: 515.15152%;
   }
@@ -1596,29 +1606,25 @@ footer a:is(:hover, :focus-visible) svg {
   }
   /* The same beam travels across the ink and the perforated surface beneath it. */
   .signature { isolation: isolate; }
-  .signature::before, .signature::after {
-    content: "";
-    position: absolute;
+  .signature > .scan-layer {
+    --lead: 6cqw;
     inset: -32% -6% -24%;
     z-index: -1;
-    pointer-events: none;
-    background-size: 24cqw 100%;
-    background-position: calc(var(--scan) * 100cqw - 6cqw) 0;
-    background-repeat: no-repeat;
-    opacity: var(--heat, 0);
-    transition: opacity 100ms ease-out;
   }
-  .signature::before {
+  .signature > .scan-layer::before { width: 24cqw; }
+  .surface-grid {
+    mask: radial-gradient(ellipse 50% 36%, black 62%, transparent 87%) center / max(.72cqw, 4.6px) max(.37cqw, 2.75px);
+  }
+  .surface-light::before {
     background-image:
       radial-gradient(ellipse 48% 13% at 50% 84%, #ff491253, transparent),
       radial-gradient(ellipse 36% 43% at 50% 56%, #ff330d24, transparent);
   }
-  .signature::after {
+  .surface-grid::before {
     background-image:
       radial-gradient(ellipse 50% 17% at 50% 82%, #ff591490, transparent),
       radial-gradient(ellipse 40% 40% at 50% 56%, #ff2d0c34, transparent),
       radial-gradient(ellipse 46% 19% at 50% 25%, #ff3c1350, transparent);
-    mask: radial-gradient(ellipse 50% 36%, black 62%, transparent 87%) center / max(.72cqw, 4.6px) max(.37cqw, 2.75px);
   }
 }
 @media (max-width: 700px) {

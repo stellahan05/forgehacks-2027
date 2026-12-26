@@ -1399,24 +1399,14 @@ if (roster) {
     const state = signature.dataset;
     let fixture;
     let queued = false;
-    let sweep;
     let hold;
     let pickedUp = false;
 
-    function scan() {
-      sweep?.cancel();
-      // Leave the light beyond the first F, even if replay began under a pointer.
-      signature.style.removeProperty("--scan");
-      sweep = signature.animate([
-        { "--scan": .955, "--heat": 1 },
-        { "--scan": -.17, "--heat": 1 },
-      ], { duration: 1080, easing: "cubic-bezier(.35,.03,.26,1)" });
-    }
     signature.addEventListener("pointermove", event => {
       if (motion.matches || event.pointerType === "touch" || state.cycle) return;
       const box = signature.getBoundingClientRect();
       if (event.clientY < box.top) return cool();
-      sweep?.cancel();
+      delete state.scanning;
       signature.style.setProperty("--scan", (event.clientX - box.left) / box.width);
       signature.style.setProperty("--heat", ".84");
     });
@@ -1493,13 +1483,15 @@ if (roster) {
     // Use the end of each physical stroke to start the next.
     signature.addEventListener("animationend", event => {
       if (motion.matches) return;
+      if (event.animationName === "scan-word") delete state.scanning;
       if (event.animationName === "lift-letter") {
         if (hold) state.cycle = "ready";
         else place();
       }
       if (event.animationName === "set-letter") {
         state.cycle = "release";
-        scan();
+        signature.style.removeProperty("--scan");
+        state.scanning = "";
       }
       if (event.animationName === "withdraw") {
         if (queued) state.cycle = "lift";
@@ -1508,7 +1500,7 @@ if (roster) {
       }
     });
     motion.addEventListener("change", () => {
-      sweep?.cancel();
+      delete state.scanning;
       release();
       cool();
       fixture?.disconnect();
