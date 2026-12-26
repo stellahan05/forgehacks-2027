@@ -966,6 +966,8 @@ main {
 .key-reflection { opacity: var(--depth, var(--press, 0)); }
 .faq-switch[aria-expanded="true"] .faq-legend { stroke: #ff7552; }
 .faq-list {
+  /* The sticky key sets the scroll position while the rows fold. */
+  overflow-anchor: none;
   --rule: rgb(233 228 218 / 20%);
   --pad: clamp(16px, 1.3vw, 23px);
   --active: #ff705e;
@@ -1099,6 +1101,8 @@ main {
   #faq summary:hover::after, .faq-list a:hover { color: var(--active); }
 }
 .faq-aside:has(.faq-switch:focus-visible) + .faq-list { --key-edge: #bd462e; }
+/* End a pending visibility change if reduced motion switches on. */
+.faq-list details::details-content { transition: none; }
 @media (prefers-reduced-motion: no-preference) {
   .faq-switch:focus-visible { --preload: 5px; }
   #faq summary::before, #faq summary::after {
@@ -1324,19 +1328,21 @@ footer a:is(:hover, :focus-visible) svg {
   footer a:is(:hover, :focus-visible) svg {
     transform: translateY(-2px);
   }
-  @supports (interpolate-size: allow-keywords) {
+  @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
     .faq-list summary { transition: padding-bottom 230ms ease; }
     .faq-list details::details-content {
-      interpolate-size: allow-keywords;
-      height: 0;
+      /* Keep the answer measurable while the row reveals it. */
+      display: grid;
+      align-items: start;
+      grid-template-rows: minmax(0, 0fr);
       overflow: clip;
       overflow-clip-margin: 4px;
       transition:
-        height 230ms ease,
+        grid-template-rows 230ms ease,
         content-visibility 230ms allow-discrete;
     }
     .faq-list details[open]::details-content {
-      height: auto;
+      grid-template-rows: minmax(0, 1fr);
     }
     /* The first link must be available on the very next Tab. */
     .faq-list[data-restoring] summary,

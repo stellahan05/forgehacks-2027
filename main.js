@@ -1,6 +1,20 @@
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const answers = [...document.querySelectorAll("#answers details")];
 
+// Coast to a stop over the last grid tile. Opening answers can now move
+// the sticky column without dragging the drafting plane along with it.
+const blueprintField = document.querySelector(".blueprint-field");
+function positionGrid(faqTop) {
+  if (!blueprintField) return;
+  const tile = 200;
+  const brake = 1 - Math.max(0, Math.min(1, faqTop / tile));
+  const top = window.scrollY + Math.min(0, faqTop);
+  const scroll = motion.matches ? 0 : top - tile / 2 * brake ** 2;
+  function wrap(value) { return ((value % tile + 1.5 * tile) % tile) - tile / 2; }
+  blueprintField.style.setProperty("--grid-travel", `${wrap(-scroll * .3)}px`);
+  blueprintField.style.setProperty("--grid-side", `${wrap(scroll * .075)}px`);
+}
+
 // Keep native fragment navigation and browser history. The marker also
 // follows people who move between the same sections by scrolling.
 const navigation = document.querySelector(".site-nav");
@@ -32,6 +46,7 @@ function updateNav() {
       answers.some(item => item.open);
     if (reading || expanded) current = last;
   }
+  positionGrid(boxes[last].top);
   navigation.toggleAttribute("data-docked", docked);
   if (marked === current) return;
   jumps[marked]?.removeAttribute("aria-current");
@@ -44,6 +59,7 @@ function scheduleNav() {
 window.addEventListener("scroll", scheduleNav, { passive: true });
 window.addEventListener("resize", scheduleNav);
 window.addEventListener("hashchange", scheduleNav);
+motion.addEventListener("change", scheduleNav);
 if (window.ResizeObserver) new ResizeObserver(scheduleNav).observe(document.body);
 updateNav();
 
@@ -118,26 +134,6 @@ if (departure) {
   const target = document.getElementById(location.hash.slice(1));
   if (target?.matches("main section, #event-dates"))
     target.scrollIntoView({ behavior: "instant" });
-}
-
-// The background moves at a fraction of the page's speed, giving it depth.
-const blueprintField = document.querySelector(".blueprint-field");
-if (blueprintField) {
-  let gridFrame = 0;
-  function wrap(value) { return ((value % 200 + 300) % 200) - 100; }
-  function positionGrid() {
-    gridFrame = 0;
-    const scroll = motion.matches ? 0 : window.scrollY;
-    // Both minor and major lines repeat every 200px, so wrapping is seamless.
-    blueprintField.style.setProperty("--grid-travel", `${wrap(-scroll * .3)}px`);
-    blueprintField.style.setProperty("--grid-side", `${wrap(scroll * .075)}px`);
-  }
-  function scheduleGrid() {
-    if (!gridFrame) gridFrame = requestAnimationFrame(positionGrid);
-  }
-  window.addEventListener("scroll", scheduleGrid, { passive: true });
-  motion.addEventListener("change", scheduleGrid);
-  positionGrid();
 }
 
 // Only the mark scales. Keep the light on the stationary link, including
@@ -1135,12 +1131,22 @@ if (roster) {
     }
     window.addEventListener("resize", measureKey);
     document.fonts.ready.then(measureKey);
+    motion.addEventListener("change", () => {
+      if (!motion.matches) return;
+      for (const animation of list.parentElement.getAnimations({ subtree: true })) animation.cancel();
+    });
     key.addEventListener("click", () => {
       const open = !answers.every(item => item.open);
-      if (!open) {
+      if (!open && !list.getAnimations().length) {
         // Keep the switch under the pointer as the sticky column shortens.
         const offset = list.getBoundingClientRect().top - key.parentElement.getBoundingClientRect().top;
-        if (offset < 0) window.scrollBy({ top: offset, behavior: "instant" });
+        if (offset < 0) {
+          window.scrollBy({ top: offset, behavior: "instant" });
+          // Return the list in step with the rows. Rapid presses share this motion.
+          if (!motion.matches) list.animate(
+            { marginTop: [offset + "px", "0px"] }, { duration: 230, easing: "ease" },
+          );
+        }
       }
       for (const item of answers) item.open = open;
       syncKey();
