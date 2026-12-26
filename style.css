@@ -2,7 +2,7 @@
   --ink: #080808;
   --paper: #f6f6f3;
   --signal: #dc2225;
-  --wordmark: url("type/stacked.svg?v=forge-5");
+  --wordmark: url("type/stacked.svg?v=forge-6");
   /* Plex covers symbols outside the Latin subset, including the FAQ arrow. */
   --sans: "Geist Sans", "IBM Plex Mono", system-ui, sans-serif;
   --mono:
