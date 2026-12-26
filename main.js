@@ -46,6 +46,10 @@ const jumps = [...navigation.querySelectorAll(".nav-links a")];
 const destinations = jumps.map(link => document.getElementById(link.hash.slice(1)));
 // Remember which section links are still at their original landing point.
 const anchored = new Map();
+// WebKit can leave :target on the previous fragment after a manual history return.
+function fragmentTarget() {
+  return document.getElementById(location.hash.slice(1));
+}
 // The hero and section offsets depend on viewport height as well as width.
 const viewportChanged = size => size.width !== innerWidth || size.height !== innerHeight;
 // A real departure can land in the same frame as a mobile toolbar resize.
@@ -78,7 +82,7 @@ function updateNav() {
   // Honour the requested section if it is entirely visible there.
   const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
   if (atEnd) {
-    const target = document.querySelector(":target");
+    const target = fragmentTarget();
     const requested = destinations.findIndex((section, i) =>
       boxes[i].top >= 0 && section.contains(target));
     current = requested < 0 ? last : requested;
@@ -133,9 +137,9 @@ document.addEventListener("click", event => {
     history.scrollRestoration = "auto";
     anchored.delete(link.hash);
     if (link.closest("#answers")) {
-      const answer = { target: link.hash, y: window.scrollY, stop, keyboard };
+      const answer = { target: link.hash, y: scrollY, stop, keyboard, answers: answers.map(item => item.open) };
       history.replaceState({ ...history.state, answer }, "");
-    } else if (document.querySelector(".day-program :target")) {
+    } else if (fragmentTarget()?.closest(".day-program")) {
       const timetable = { stop, y: window.scrollY };
       history.replaceState({ ...history.state, timetable }, "");
     } else if (keyboard || history.state?.jump) {
@@ -189,7 +193,7 @@ window.addEventListener("hashchange", event => {
   }
   const active = document.activeElement;
   if (active === document.body && location.hash) return;
-  const section = destinations.find(element => element.matches(":target"));
+  const section = destinations.find(element => element.id === location.hash.slice(1));
   if (!section && location.hash && location.hash !== "#top") return;
   if (section?.contains(active)) return;
   // Start the next Tab at the destination without adding a tab stop.
@@ -199,29 +203,32 @@ window.addEventListener("hashchange", event => {
   target.removeAttribute("tabindex");
 });
 
-const departure = returning && history.state?.departure;
-if (departure) {
-  const link = document.links[departure.link];
-  // Restore the height of the page before returning to the saved link.
+// Restore the page height before locating a link inside an answer.
+function restoreLink(link, position) {
   const list = document.getElementById("answers");
   list.setAttribute("data-restoring", "");
   answers.forEach((item, i) => {
-    item.open = departure.answers?.[i] || item.contains(link);
+    item.open = position.answers?.[i] || item.contains(link);
   });
-  const restorePosition = () => returnToLink(link, departure);
-  restorePosition();
+  returnToLink(link, position);
   list.removeAttribute("data-restoring");
+}
+
+const departure = returning && history.state?.departure;
+if (departure) {
+  const link = document.links[departure.link];
+  restoreLink(link, departure);
   // The fallback font can make the page too short to reach the footer.
   // Settle once the text fits, unless the reader has already taken over.
   const waiting = new AbortController();
   for (const type of ["pointerdown", "wheel", "keydown"])
     window.addEventListener(type, () => waiting.abort(), { passive: true, signal: waiting.signal });
   document.fonts.ready.then(() => {
-    if (!waiting.signal.aborted) restorePosition();
+    if (!waiting.signal.aborted) returnToLink(link, departure);
     waiting.abort();
   });
 } else if (location.hash && !window.scrollY) {
-  const target = document.getElementById(location.hash.slice(1));
+  const target = fragmentTarget();
   if (target?.matches("main section, #event-dates"))
     target.scrollIntoView({ behavior: "instant" });
 }
@@ -847,7 +854,7 @@ if (roster) {
   const table = days.closest(".timetable");
   // Trigger the feed once at the slot. A reader can stop scrolling without
   // leaving half the timetable inside it, or jump straight to a linked row.
-  if (!returning && !motion.matches && !days.querySelector(":target") && window.IntersectionObserver) {
+  if (!returning && !motion.matches && !days.contains(fragmentTarget()) && window.IntersectionObserver) {
     // Start when the trace itself reaches the screen, below the readout.
     const feed = new IntersectionObserver(entries => {
       for (const { target, isIntersecting, boundingClientRect } of entries) {
@@ -1040,27 +1047,37 @@ if (roster) {
   }
   // Pick the local day once. Preserve links, history and early tab presses.
   const untouched = radios.every(r => r.checked === r.defaultChecked && r !== document.activeElement);
-  if (!returning && untouched && !days.querySelector(":target")) {
+  if (!returning && untouched && !days.contains(fragmentTarget())) {
     const today = radios.find(r => minutesToday(r) !== undefined);
     if (today) today.checked = true;
   }
-  restoreDay(departure?.stop);
+  const resume = returning ? history.state?.timetable?.stop ?? departure?.stop : undefined;
+  restoreDay(resume);
+  // Form controls can be restored after the script runs.
+  if (returning) window.addEventListener("pageshow", () => {
+    restoreDay(resume ?? input.valueAsNumber);
+  }, { once: true });
   // Following the same fragment twice does not fire hashchange.
   document.querySelector("#answers")?.addEventListener("click", event => {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const link = event.target.closest('a[href^="#"]');
-    if (link?.hash === location.hash) restoreDay();
+    if (link?.hash === location.hash) {
+      restoreDay();
+      rememberStop();
+    }
   });
   window.addEventListener("hashchange", event => {
+    clearTimeout(saveTimer);
+    saveTimer = null;
     // On a tall tablet, expanding the FAQ can change where its fragment lands.
     const answer = history.state?.answer;
     if (answer && answer.target === new URL(event.oldURL).hash) {
       restoreDay(answer.stop);
       const source = [...document.querySelectorAll("#answers a")].find(link => link.hash === answer.target);
-      returnToLink(source, answer);
+      restoreLink(source, answer);
       return;
     }
-    if (!days.querySelector(":target")) {
+    if (!days.contains(fragmentTarget())) {
       if (linked) followDay();
       return;
     }
@@ -1082,6 +1099,28 @@ if (roster) {
     if (!active?.row.matches(":hover")) paint(null);
   });
   for (const radio of radios) radio.addEventListener("change", followDay);
+  // Keep an explicit choice across Back and Forward. Coalesce rapid key
+  // repeats so traversing the dial cannot exhaust the browser's history quota.
+  let saveTimer, nextSave = 0;
+  function saveStop() {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    const stop = input.valueAsNumber;
+    if (history.state?.timetable?.stop === stop) return;
+    nextSave = performance.now() + 200;
+    history.replaceState({ ...history.state, timetable: { stop, y: scrollY } }, "");
+  }
+  function rememberStop() {
+    const wait = nextSave - performance.now();
+    if (wait <= 0) saveStop();
+    else if (!saveTimer) saveTimer = setTimeout(saveStop, wait);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && saveTimer) saveStop();
+  });
+  schedule.addEventListener("change", rememberStop);
+  graph.addEventListener("click", rememberStop);
+  graph.addEventListener("lostpointercapture", rememberStop);
   // Move focus with the selection, including when wrapping between Fri and Sun.
   schedule.querySelector(".day-picker").addEventListener("keydown", event => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
