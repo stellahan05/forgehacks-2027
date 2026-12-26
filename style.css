@@ -1786,6 +1786,7 @@ footer a:is(:hover, :focus-visible) svg {
 }
 @media (forced-colors: active) {
   .site-nav[data-docked] .nav-bar { background: Canvas; }
+  .nav-links a, footer a { color: LinkText; }
   .nav-links a[aria-current] { text-decoration: underline; }
   .nav-home svg { fill: LinkText; }
 }
