@@ -226,7 +226,6 @@
 }
 /* Two mirrored signals light the pinholes already cut in the grille. */
 .vent-light {
-  mask: url("signal.svg") center / 100% 100% no-repeat;
   opacity: calc(var(--lit, 0) * .9);
 }
 .dial-light { opacity: calc(.41 + var(--lit, 0) * .5); }
