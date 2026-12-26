@@ -10,8 +10,8 @@
   function drawCover(ctx, photo) {
     // Leave the middle of the inlet clear for the running order.
     if (photo) {
-      ctx.drawImage(photo, 0, -9, 390, 366);
-      ctx.drawImage(photo, 0, 478, 390, 366);
+      ctx.drawImage(photo, 0, -4, 390, 366);
+      ctx.drawImage(photo, 0, 483, 390, 366);
       const shade = ctx.createLinearGradient(0, 95, 0, 770);
       shade.addColorStop(0, ink + "00");
       shade.addColorStop(.09, ink);
@@ -33,7 +33,7 @@
 
   function drawDate(ctx, digits, y) {
     ctx.save();
-    ctx.translate(326, y);
+    ctx.translate(52, y);
     ctx.scale(42 / 123, 42 / 123);
     ctx.strokeStyle = paper;
     ctx.lineWidth = 3.5;
@@ -66,33 +66,35 @@
     }
     ctx.letterSpacing = "-.2px";
     ctx.textAlign = "right";
-    label("UBC · " + year, 368, 116, '400 13px "IBM Plex Mono"', muted);
-    label("Vancouver time", 368, 136, '480 14px "Geist Sans"');
+    label("UBC · " + year, 368, 116, '400 14px "IBM Plex Mono", monospace', muted);
+    label("Vancouver time", 368, 136, '480 14px "Geist Sans", sans-serif');
 
-    // The timetable runs from 146 to 743, leaving the boat in the clear.
+    // The timetable runs from 142 to 739, leaving the boat in the clear.
     const height = (597 - days.length * 51) / document.querySelectorAll(".schedule-day li").length;
-    let y = 146;
+    // The date and times share one column, the weekday and events the other.
+    const eventX = 112;
+    let y = 142;
     for (const day of days) {
       const list = day.querySelector("ol");
       y += 51;
       ctx.textAlign = "left";
       ctx.letterSpacing = "-1px";
-      label(list.getAttribute("aria-label"), 22, y - 10, '580 28px "Funnel Display"');
+      label(list.getAttribute("aria-label"), eventX, y - 10, '580 29px "Funnel Display", sans-serif');
       ctx.letterSpacing = "-.2px";
-      ctx.textAlign = "right";
       const month = day.querySelector(".date-month").textContent;
-      label(month.toUpperCase(), 319, y - 12, '400 12px "IBM Plex Mono"', muted);
+      label(month.toUpperCase(), 22, y - 11, '400 14px "IBM Plex Mono", monospace', muted);
       drawDate(ctx, day.querySelector(".date-number").textContent, y - 36);
-      ctx.fillStyle = "#d1cabc92";
+      ctx.fillStyle = "#d1cabc6e";
       ctx.fillRect(22, y, 346, .8);
-      ctx.textAlign = "left";
       for (const row of list.children) {
         const hot = row.classList.contains("milestone");
-        const baseline = y + height / 2 + 6;
+        const baseline = y + height / 2 + 7;
         const stamp = row.querySelector(".event-time").textContent.trim();
         const title = row.querySelector(".event-title").textContent.trim();
-        label(stamp.toUpperCase(), 22, baseline, '400 13.4px "IBM Plex Mono"', hot ? orange : muted);
-        label(title, 106, baseline, (hot ? 620 : 455) + ' 16px "Geist Sans"', hot ? orange : paper, 262);
+        ctx.textAlign = "right";
+        label(stamp.toUpperCase(), 94, baseline, '400 16px "IBM Plex Mono", monospace', hot ? orange : muted, 72);
+        ctx.textAlign = "left";
+        label(title, eventX, baseline, (hot ? 620 : 455) + ' 18px "Geist Sans", sans-serif', hot ? orange : paper, 368 - eventX);
         y += height;
       }
     }
