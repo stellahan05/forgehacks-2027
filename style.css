@@ -586,7 +586,7 @@ main {
 }
 .resources div {
   position: relative;
-  padding: clamp(15px, 1.4vw, 24px) 0 clamp(15px, 1.4vw, 24px) clamp(54px, 4.9vw, 84px);
+  padding: clamp(15px, 1.4vw, 24px) 0 clamp(15px, 1.4vw, 24px) clamp(62px, 5.5vw, 86px);
   border-top: 1px solid var(--rule);
 }
 .resources dt {
@@ -601,39 +601,28 @@ main {
   left: 0;
   top: 50%;
   transform: translateY(-50%);
-  width: clamp(36px, 3.2vw, 58px);
+  width: clamp(48px, 4.45vw, 64px);
   fill: none;
-  stroke: #ece5d8;
-  stroke-width: 1.78;
   stroke-linejoin: round;
 }
-.resources .metal { stroke: #d99d75; }
-.resources .hot { fill: #ed3627; stroke: #ff4a3b; }
-.resources .signal { stroke: #ff4a3b; opacity: 0; }
 
-/* Run with the divider on entry, then let the pointer try each tool. */
-@media (prefers-reduced-motion: no-preference) {
-  .resources div:is([data-sweep], :hover) .signal {
-    stroke-dasharray: .32 1;
-    animation: transmit .75s ease-out .12s;
-  }
-  .resources div:is([data-sweep], :hover) .nozzle { animation: extrude 1.2s ease-in-out; }
-  .resources div:is([data-sweep], :hover) :is(.driver, .wrench) {
-    transform-origin: 24px 24px;
-    animation: engage .8s ease-in-out;
-  }
-  .resources .wrench { --turn: -19deg; }
-  @keyframes transmit {
-    from { stroke-dashoffset: .32; }
-    12%, 83% { opacity: 1; }
-    to { stroke-dashoffset: -1; }
-  }
+/* The same board, shell and display as the full assembly. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .resources div:is([data-sweep], :hover) .traces { animation: conduct .7s ease-out; }
+  .resources div:is([data-sweep], :hover) .led { animation: test-light .7s ease-out; }
+  .resources div:is([data-sweep], :hover) .nozzle { animation: extrude 1s ease-in-out; }
+  .resources div:is([data-sweep], :hover) .driver { animation: tighten .32s ease-in-out 2; }
+  .resources div:is([data-sweep], :hover) .eyes { animation: blink .8s ease-out; }
+  @keyframes conduct { 36% { stroke: #ffe3ad; } }
+  @keyframes test-light { 40%, 65% { fill: #fff1ad; } }
   @keyframes extrude {
-    16%, 60% { transform: translateX(-5px); }
-    38%, 82% { transform: translateX(5px); }
+    20%, 70% { transform: translate(-6px,-1px); }
+    45%, 88% { transform: translate(6px,1px); }
   }
-  @keyframes engage {
-    42% { transform: rotate(var(--turn, 19deg)); }
+  @keyframes tighten { 50% { transform: scaleY(.58); } }
+  @keyframes blink {
+    0%, 58%, 88% { transform: none; }
+    72% { transform: scaleY(.16); }
   }
 }
 /* The first copper trace doubles as the road to campus. */
