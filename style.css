@@ -778,7 +778,7 @@ main {
 .bizbot .display-smile {
   opacity: var(--smile, 1);
   stroke-dasharray: var(--smile, 1) 1;
-  stroke-dashoffset: calc((var(--smile, 1) - 1) / 2);
+  stroke-dashoffset: calc((var(--smile, 1) - 1) * .5px);
 }
 .bizbot .display-route { opacity: var(--power, 0); }
 .assembly:not([data-expression="route"]) .display-route,
@@ -914,7 +914,7 @@ main {
   }
   .assembly[data-draft-complete="false"] .draft-stroke {
     stroke-dasharray: 1;
-    stroke-dashoffset: calc(1 - var(--line-progress));
+    stroke-dashoffset: calc((1 - var(--line-progress)) * 1px);
     fill-opacity: var(--line-progress);
   }
   .assembly[data-draft-complete="false"] .draft-detail {

@@ -67,7 +67,9 @@
     stroke-width: clamp(1.5px, 3px - .07vw, 2.55px);
     stroke-linecap: round;
     stroke-dasharray: var(--length) 115;
-    stroke-dashoffset: var(--length);
+    stroke-dashoffset: calc((var(--length) - var(--pulse, 0)) * 1px);
+    /* Reset the pulse only once the trace has faded. */
+    transition: stroke-dashoffset var(--pulse-time, 0s 180ms);
     filter: drop-shadow(0 0 3px var(--signal));
   }
   .contact-signal use + use {
@@ -78,11 +80,10 @@
   .contact-signal:has(+ .sponsor-contact:is(:hover, :focus-visible)) {
     opacity: 1;
     transition-duration: 90ms;
+    --pulse: 105;
+    --pulse-time: 550ms cubic-bezier(.26, .08, .5, .97);
   }
-  .contact-signal:has(+ .sponsor-contact:is(:hover, :focus-visible)) use {
-    stroke-dashoffset: calc(var(--length) - 105);
-    transition: stroke-dashoffset 550ms cubic-bezier(.26, .08, .5, .97);
-  }
+  .contact-signal .terminal { transition: stroke 0s 180ms, filter 0s 180ms; }
   .contact-signal:has(+ .sponsor-contact:is(:hover, :focus-visible)) .terminal {
     stroke: #ff5034;
     filter: drop-shadow(0 0 3px var(--signal));
@@ -290,7 +291,7 @@
     transform: translate(-3px, 3px);
     transition: opacity 130ms ease, transform 200ms ease-out;
   }
-  .brand-link:is(:hover, :focus-visible, :active)::after { transform: none; }
+  .brand-link:is(:hover, :focus-visible, :active, [data-press])::after { transform: none; }
   .brand-link:is(:active, [data-press])::before { transition-duration: 70ms; }
   .brand-link:is(:active, [data-press])::after { transition: none; }
   .sponsor-mark {

@@ -191,7 +191,7 @@ body:has(.hero[data-etching="black"]) {
 }
 .hero-pcb[inert] .pcb-links path {
   stroke-dasharray: var(--wire);
-  stroke-dashoffset: calc(var(--unplug) * var(--wire));
+  stroke-dashoffset: calc(var(--unplug) * var(--wire) * 1px);
 }
 .hero-pcb[inert] .pcb-release {
   display: inline;
@@ -199,7 +199,7 @@ body:has(.hero[data-etching="black"]) {
   stroke: #ff6338;
   stroke-width: 1.35;
   stroke-dasharray: 13 110;
-  stroke-dashoffset: calc((var(--unplug) - 1) * 100);
+  stroke-dashoffset: calc((var(--unplug) - 1) * 100px);
   filter: url(#pulse-light);
 }
 .pcb-release path:nth-child(3n + 2) { stroke: #ffcf8c; }
