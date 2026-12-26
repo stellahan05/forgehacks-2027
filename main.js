@@ -1195,6 +1195,8 @@ if (roster) {
   const untouched = radios.every(r => r.checked === r.defaultChecked && r !== document.activeElement);
   const resume = returning ? history.state?.timetable?.stop ?? departure?.stop : undefined;
   restoreDay(resume);
+  // A calendar link can land as soon as its day and scroll margin are set.
+  if (!returning && !window.scrollY) linked?.row.scrollIntoView({ behavior: "instant" });
   if (!returning && untouched && !days.contains(fragmentTarget())) {
     document.addEventListener("visibilitychange", followClock);
     followClock();
