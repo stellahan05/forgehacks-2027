@@ -780,6 +780,7 @@ main {
   stroke-dasharray: var(--smile, 1) 1;
   stroke-dashoffset: calc((var(--smile, 1) - 1) / 2);
 }
+.bizbot .display-route { opacity: var(--power, 0); }
 .assembly:not([data-expression="route"]) .display-route,
 .assembly[data-expression="route"] :is(.display-eyes, .display-smile) { display: none; }
 /* The display comes alive once the board and housing are fully seated. */

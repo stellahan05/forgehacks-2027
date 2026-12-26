@@ -1,9 +1,9 @@
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const answers = [...document.querySelectorAll("#answers details")];
 
-// Holding Enter should download one copy, just like a single pointer press.
-for (const link of document.querySelectorAll("a[download]")) {
-  link.addEventListener("keydown", event => {
+// Holding Enter should download one copy or move a switch once.
+for (const control of document.querySelectorAll("a[download], .save-program, .assembly, #answers summary")) {
+  control.addEventListener("keydown", event => {
     if (event.key === "Enter" && event.repeat) event.preventDefault();
   });
 }
@@ -273,14 +273,13 @@ if (roster) {
   let closedAt = null;
   let phase;
   let refreshFace;
-  let tween = 0;
+  let tween = null;
   let destination = null;
 
   function releaseParts() {
-    cancelAnimationFrame(tween);
     manual = null;
     destination = null;
-    tween = 0;
+    tween = null;
   }
 
   // Park the 99 when its stop comes into view. On short screens the
@@ -529,11 +528,14 @@ if (roster) {
   }
 
   let frame = 0;
-  function updateDrawings() {
+  function updateDrawings(now = performance.now()) {
     frame = 0;
+    // Advance and paint in the same frame, including during a reversal.
+    const onArrival = tween?.(now);
     const bounds = bot && assembly.getBoundingClientRect();
     if (!assembly || !bounds) return;
     const value = placeBoard(bounds);
+    onArrival?.();
     const next = value.toFixed(4);
     if (assembly.style.getPropertyValue("--draft-progress") === next) return;
     assembly.style.setProperty("--draft-progress", next);
@@ -642,8 +644,10 @@ if (roster) {
       releaseParts();
       closedAt = window.scrollY;
       destination = to;
+      // Light the destination directly, without a flash of the smile.
+      if (to && opened && !motion.matches) assembly.dataset.expression = "route";
       const start = performance.now();
-      const strokeMs = speed === undefined ? 720 : 490;
+      const strokeMs = speed === undefined ? (to ? 520 : 450) : 425;
       const duration = motion.matches ? 0 : Math.abs(to - from) * strokeMs;
       // Convert rail speed to phase speed using the derivative of ease().
       // A lead of one preserves the tap motion. Cap fast throws to avoid overshoot.
@@ -651,24 +655,25 @@ if (roster) {
       const lead = speed === undefined
         ? 1
         : Math.min(2.5, Math.max(0, speed * Math.sign(to - from) * strokeMs / slope));
-      function step(now) {
+      tween = now => {
         const t = duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
         manual = from + (to - from) * t * (1 + (lead - 1) * (1 - t) ** 2);
-        scheduleDrawings();
-        tween = t < 1 ? requestAnimationFrame(step) : 0;
-        if (t === 1) {
-          if (!to) {
-            pickup.disconnect();
-            assembly.removeAttribute("data-boarded");
-          } else if (opened) requestAnimationFrame(catchBus);
-          opened = !to;
+        if (t < 1) return scheduleDrawings();
+        tween = null;
+        if (!to) {
+          pickup.disconnect();
+          assembly.removeAttribute("data-boarded");
         }
-      }
-      step(start);
+        const ride = to && opened;
+        opened = !to;
+        if (ride) return catchBus;
+      };
+      scheduleDrawings();
     }
 
     assembly.addEventListener("click", event => {
-      if (dragged && event.detail) return;
+      // Pointer capture is for drags. A press released outside still cancels.
+      if (event.detail && (dragged || !assembly.contains(document.elementFromPoint(event.clientX, event.clientY)))) return;
       settle((destination ?? phase) < halfway ? 1 : 0);
     });
     assembly.addEventListener("pointerdown", event => {
@@ -677,8 +682,7 @@ if (roster) {
       // Catch the visible part immediately, even before the drag threshold.
       if (visit?.met) destination = 1;
       if (tween || visit?.met) {
-        cancelAnimationFrame(tween);
-        tween = 0;
+        tween = null;
         manual = phase;
       }
       grip = {
