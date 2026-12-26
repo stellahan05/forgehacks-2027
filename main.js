@@ -693,6 +693,30 @@ if (roster) {
   if (!days || !stampLabel || !eventLabel) return;
 
   const table = days.closest(".timetable");
+  // Trigger the feed once at the slot. A reader can stop scrolling without
+  // leaving half the timetable inside it, or jump straight to a linked row.
+  if (!returning && !motion.matches && !days.querySelector(":target") && window.IntersectionObserver) {
+    const feed = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        feed.unobserve(target);
+        target.dataset.feed = "run";
+      }
+    }, { rootMargin: "0px 0px -24px" });
+    function complete() {
+      feed.disconnect();
+      delete graph.dataset.feed;
+      delete table.dataset.feed;
+    }
+    for (const part of [graph, table]) {
+      part.dataset.feed = "ready";
+      feed.observe(part);
+      part.addEventListener("pointerdown", complete, { once: true });
+    }
+    schedule.addEventListener("focusin", complete, { once: true });
+    motion.addEventListener("change", complete, { once: true });
+  }
+
   const origin = Date.parse(graph.dataset.origin);
   const campus = days.querySelector(".campus");
   const radios = [...schedule.querySelectorAll(".day-option input")];

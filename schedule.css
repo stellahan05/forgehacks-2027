@@ -701,6 +701,8 @@
   .program-sheet { padding-bottom: 6px; }
   .day-option { padding-block: 6px; }
 }
+/* Removing data-feed must also cancel a running transition. */
+.program-sheet, .clock-wave { transition: none; }
 @media (prefers-reduced-motion: no-preference) {
   .campus :is(.sun, .night) { transition: opacity 220ms ease-out, transform 280ms ease-out; }
   .campus :is(.hour-hand, .minute-hand) { transition: transform 180ms ease-out; }
@@ -713,35 +715,20 @@
   .build-window:not([data-instant]) .clock-day {
     transition: clip-path 180ms ease-out;
   }
-  @supports (view-timeline-name: --schedule-clock) {
-    .build-window { view-timeline-name: --schedule-clock; }
-    .build-window:not([data-instant]) .clock-wave {
-      animation: print-window linear both;
-      animation-timeline: --schedule-clock;
-      animation-range: entry 0% cover 25%;
+  @media (forced-colors: none) {
+    .build-window:not([data-instant])[data-feed="ready"] .clock-wave {
+      clip-path: inset(0 100% 0 0);
     }
-  }
-  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 80%) {
-    @media (min-height: 540px) and (forced-colors: none) {
-      .timetable {
-        view-timeline-name: --feed;
-        view-timeline-inset: 0;
-      }
-      /* Focus and deep links always reveal the complete program. */
-      #schedule:not(:target, :has(:target), :focus-within) .program-sheet {
-        animation: feed-sheet cubic-bezier(.42,.04,.57,.98) both;
-        animation-timeline: --feed;
-        animation-range: entry 14% entry 66%;
-      }
+    .build-window:not([data-instant])[data-feed="run"] .clock-wave {
+      clip-path: inset(0);
+      transition: clip-path 230ms cubic-bezier(.18,.16,.43,1);
     }
-  }
-  @keyframes feed-sheet {
-    from { transform: translateY(calc(var(--rail) + 9px - 100%)); }
-    to { transform: translateY(0); }
-  }
-  @keyframes print-window {
-    from { clip-path: inset(0 100% 0 0); }
-    to { clip-path: inset(0); }
+    .timetable[data-feed="ready"]:not(:has(:target), :focus-within) .program-sheet {
+      transform: translateY(calc(var(--rail) + 9px - 100%));
+    }
+    .timetable[data-feed="run"]:not(:has(:target), :focus-within) .program-sheet {
+      transition: transform 390ms cubic-bezier(.22,.11,.44,1);
+    }
   }
 }
 @media (forced-colors: active) {
