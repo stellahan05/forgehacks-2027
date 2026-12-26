@@ -5,30 +5,30 @@
   const days = document.querySelectorAll(".schedule-day");
   const year = days[0].querySelector("time").dateTime.slice(0, 4);
   const mark = document.querySelector("h1 img");
-  const paper = "#f4efe5", muted = "#d1cabc", orange = "#ff876b", ink = "#121211";
+  const paper = "#f5f0e6", muted = "#d2cdc5", orange = "#ff7458", ink = "#0e0e0e";
 
   function drawWordmark(ctx) {
     if (!mark?.complete || !mark.naturalWidth) {
       ctx.fillStyle = paper;
-      ctx.font = '600 34px "Funnel Display", sans-serif';
-      ctx.fillText("FORGEHACKS", 22, 90, 217);
+      ctx.font = '600 52px "Funnel Display", sans-serif';
+      ctx.fillText("FORGEHACKS", 22, 97, 346);
       return;
     }
     // Unstack the two halves, just like the footer.
-    for (const [x, y] of [[21, 61], [131, 25.25]]) {
+    for (const [x, y] of [[22, 48], [196, -9]]) {
       ctx.save();
       ctx.beginPath();
-      ctx.rect(x, 61, 108, 33);
+      ctx.rect(x, 48, 172, 53);
       ctx.clip();
-      ctx.drawImage(mark, x, y, 108, 68.75);
+      ctx.drawImage(mark, x, y, 172, 109.5);
       ctx.restore();
     }
   }
 
   function drawDate(ctx, digits, y) {
     ctx.save();
-    ctx.translate(52, y);
-    ctx.scale(42 / 123, 42 / 123);
+    ctx.translate(35, y);
+    ctx.scale(56 / 123, 56 / 123);
     ctx.strokeStyle = paper;
     ctx.lineWidth = 3.5;
     ctx.lineCap = "round";
@@ -48,47 +48,64 @@
     ctx.scale(3, 3);
     ctx.fillStyle = ink;
     ctx.fillRect(0, 0, 390, 844);
-    drawWordmark(ctx);
 
-    function label(value, x, y, font, color = paper, width = 346) {
+    function label(value, x, y, font, color = paper, width = 390) {
       ctx.font = font;
       ctx.fillStyle = color;
       ctx.fillText(value, x, y, width);
     }
-    ctx.letterSpacing = "-.2px";
-    ctx.textAlign = "right";
-    label("UBC · " + year, 368, 73, '400 14px "IBM Plex Mono", monospace', muted);
-    label("Vancouver time", 368, 93, '480 14px "Geist Sans", sans-serif');
 
-    // Leave enough space at both ends for a phone's status and home bars.
-    let y = 110;
-    const dayHeight = 55;
-    const height = (778 - y - days.length * dayHeight) / document.querySelectorAll(".schedule-day li").length;
-    // The date and times share one column, the weekday and events the other.
-    const eventX = 112;
+    drawWordmark(ctx);
+    const month = days[0].querySelector(".date-month").textContent;
+    label("UBC · " + month.toUpperCase() + " " + year, 23, 122, '400 14px "IBM Plex Mono", monospace', muted);
+    ctx.textAlign = "right";
+    label("Vancouver time", 367, 122, '520 14px "Geist Sans", sans-serif', muted);
+
+    const dayHeight = 59;
+    let y = 129, lastMark;
+    const height = (752 - y - days.length * dayHeight) / document.querySelectorAll(".schedule-day li").length;
     for (const day of days) {
       const list = day.querySelector("ol");
       y += dayHeight;
       ctx.textAlign = "left";
-      ctx.letterSpacing = "-1px";
-      label(list.getAttribute("aria-label"), eventX, y - 10, '580 29px "Funnel Display", sans-serif');
-      ctx.letterSpacing = "-.2px";
-      const month = day.querySelector(".date-month").textContent;
-      label(month.toUpperCase(), 22, y - 11, '400 14px "IBM Plex Mono", monospace', muted);
-      drawDate(ctx, day.querySelector(".date-number").textContent, y - 36);
-      ctx.fillStyle = "#d1cabc6e";
-      ctx.fillRect(22, y, 346, .8);
+      ctx.letterSpacing = "-1.3px";
+      label(list.getAttribute("aria-label"), 117, y - 9, '620 37px "Funnel Display", sans-serif');
+      ctx.letterSpacing = "-.25px";
+      drawDate(ctx, day.querySelector(".date-number").textContent, y - 46);
       for (const row of list.children) {
         const hot = row.classList.contains("milestone");
-        const baseline = y + height / 2 + 7;
+        const center = y + height / 2;
         const stamp = row.querySelector(".event-time").textContent.trim();
         const title = row.querySelector(".event-title").textContent.trim();
+        // The three solder pads mark the build window and printing cutoff.
+        if (hot) {
+          ctx.fillStyle = orange;
+          if (lastMark) ctx.fillRect(104, lastMark, 1, center - lastMark);
+          ctx.fillRect(101, center - 3.5, 7, 7);
+          lastMark = center;
+        }
         ctx.textAlign = "right";
-        label(stamp.toUpperCase(), 94, baseline, '400 16px "IBM Plex Mono", monospace', hot ? orange : muted, 72);
+        label(stamp.toUpperCase(), 91, center + 6, '400 16px "IBM Plex Mono", monospace', hot ? orange : muted, 71);
         ctx.textAlign = "left";
-        label(title, eventX, baseline, (hot ? 620 : 455) + ' 18px "Geist Sans", sans-serif', hot ? orange : paper, 368 - eventX);
+        label(title, 117, center + 6, (hot ? 660 : 470) + ' 18px "Geist Sans", sans-serif', hot ? orange : paper, 251);
         y += height;
       }
+    }
+
+    // The 99 B-Line shares its route numeral with BizBot.
+    const bus = document.querySelector(".line-99 svg")?.cloneNode(true);
+    const nine = document.getElementById("nine");
+    if (bus && nine) {
+      bus.querySelector("defs").append(nine.cloneNode(true));
+      bus.setAttribute("viewBox", "-6 -10 380 75");
+      bus.setAttribute("width", "760");
+      bus.setAttribute("height", "150");
+      const image = new Image();
+      image.src = "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(bus));
+      try {
+        await image.decode();
+        ctx.drawImage(image, 114, 764, 256, 50.5);
+      } catch { /* Keep the timetable usable without the illustration. */ }
     }
     return new Promise(resolve => sheet.toBlob(resolve));
   }
