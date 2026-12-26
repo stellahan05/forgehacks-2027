@@ -190,6 +190,9 @@
 .program-sheet {
   position: relative;
   isolation: isolate;
+  overflow: clip;
+}
+.inked-program {
   padding: calc(var(--rail) + clamp(16px, 1.3vw, 23px)) var(--pad) clamp(14px, 1.34vw, 24px);
 }
 .program-sheet::before {
@@ -391,7 +394,7 @@
 }
 @media (min-width: 901px) and (max-height: 800px) {
   #schedule { padding-bottom: 49px; }
-  .program-sheet { padding-bottom: 13px; }
+  .inked-program { padding-bottom: 13px; }
 }
 @media (max-width: 900px) {
   #schedule {
@@ -413,7 +416,7 @@
   }
   .schedule-head { margin-bottom: clamp(13px, 8svh - 33px, 32px); }
   .build-window { --trace-height: clamp(28px, 7svh - 12px, 42px); }
-  .program-sheet { padding-block: var(--rail) 9px; }
+  .inked-program { padding-block: var(--rail) 9px; }
   .program-sheet::before { --fold: none; }
   .day-program { grid-template-columns: 100%; }
   .schedule-day + .schedule-day { border-top: 1px solid var(--seam); }
@@ -712,7 +715,7 @@
 }
 @media (max-width: 350px) and (max-height: 640px) {
   .schedule-day { padding-bottom: 0; }
-  .program-sheet { padding-bottom: 6px; }
+  .inked-program { padding-bottom: 6px; }
   .day-option { padding-block: 6px; }
 }
 /* Read down each column on short, wide screens. */
@@ -756,7 +759,7 @@
   }
 }
 /* Removing data-feed must also cancel a running transition. */
-.program-sheet, .clock-wave { transition: none; }
+.program-sheet, .inked-program, .clock-wave { transition: none; }
 @media (prefers-reduced-motion: no-preference) {
   .campus :is(.sun, .night) { transition: opacity 220ms ease-out, transform 280ms ease-out; }
   .campus :is(.hour-hand, .minute-hand) { transition: transform 180ms ease-out; }
@@ -783,11 +786,15 @@
       clip-path: inset(0);
       transition: clip-path 230ms cubic-bezier(.18,.16,.43,1);
     }
+    /* The paper moves below the slot while the printed targets stay put. */
     .timetable[data-feed="ready"]:not(:has(:target), :focus-within) .program-sheet {
       transform: translateY(calc(var(--rail) + 9px - 100%));
     }
-    .timetable[data-feed="run"]:not(:has(:target), :focus-within) .program-sheet {
-      transition: transform 390ms cubic-bezier(.22,.11,.44,1);
+    .timetable[data-feed="ready"]:not(:has(:target), :focus-within) .inked-program {
+      transform: translateY(calc(100% - var(--rail) - 9px));
+    }
+    .timetable[data-feed="run"]:not(:has(:target), :focus-within) :is(.program-sheet, .inked-program) {
+      transition: transform 375ms cubic-bezier(.32,.03,.4,1);
     }
   }
 }

@@ -825,17 +825,20 @@ if (roster) {
   const eventLabel = graph?.querySelector(".clock-event");
   if (!days || !stampLabel || !eventLabel) return;
 
+  const trace = graph.querySelector("svg");
   const table = days.closest(".timetable");
   // Trigger the feed once at the slot. A reader can stop scrolling without
   // leaving half the timetable inside it, or jump straight to a linked row.
   if (!returning && !motion.matches && !days.querySelector(":target") && window.IntersectionObserver) {
+    // Start when the trace itself reaches the screen, below the readout.
     const feed = new IntersectionObserver(entries => {
-      for (const { target, isIntersecting } of entries) {
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
         if (!isIntersecting) continue;
+        if (location.hash === "#faq" || boundingClientRect.top < 0) return complete();
         feed.unobserve(target);
-        target.dataset.feed = "run";
+        (target === trace ? graph : table).dataset.feed = "run";
       }
-    }, { rootMargin: "0px 0px -24px" });
+    }, { rootMargin: "0px 0px -32px" });
     function complete() {
       feed.disconnect();
       delete graph.dataset.feed;
@@ -843,9 +846,10 @@ if (roster) {
     }
     for (const part of [graph, table]) {
       part.dataset.feed = "ready";
-      feed.observe(part);
+      feed.observe(part === graph ? trace : table);
       part.addEventListener("pointerdown", complete, { once: true });
     }
+    jumps.find(link => link.hash === "#faq")?.addEventListener("click", complete, { once: true });
     schedule.addEventListener("focusin", complete, { once: true });
     motion.addEventListener("change", complete, { once: true });
   }
@@ -871,7 +875,6 @@ if (roster) {
   if (!stops.length || stops.some(s => !(s.fraction >= 0 && s.fraction <= 1))) return;
 
   // Use the same timestamps for the notches, the handle and keyboard steps.
-  const trace = graph.querySelector("svg");
   const width = trace.viewBox.baseVal.width;
   const ticks = stops.map(s => `M${s.fraction * width} 17v8`);
   trace.querySelector(".clock-stops").setAttribute("d", ticks.join(" "));
