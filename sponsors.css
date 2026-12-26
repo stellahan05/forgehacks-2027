@@ -99,7 +99,7 @@
   --rule: rgb(240 238 229 / 19%);
   --seam: rgb(240 238 229 / 18%);
   display: grid;
-  grid-template-columns: 42fr 58fr;
+  grid-template-columns: 44fr 56fr;
   border-top: var(--hairline) solid var(--rule);
   border-inline: var(--hairline) solid var(--seam);
   background: linear-gradient(120deg, #151411cf, #0b0b0bd9 75%);
@@ -339,9 +339,9 @@
 .brand-link:has(.joescan) { mix-blend-mode: screen; }
 .joescan img { filter: grayscale(1) brightness(2.2) contrast(1.1); }
 .tenstorrent { --size: min(75%, 260px); }
-.tesla { --size: min(76%, 228px); }
-.modal-lockup-on-dark { --size: min(61%, 180px); }
-.notability { --size: min(60%, 155px); }
+.tesla { --size: min(73%, 228px); }
+.modal-lockup-on-dark { --size: min(58%, 180px); }
+.notability { --size: min(60%, 155px); translate: 0 -4%; }
 .modal-lockup-on-dark img, .notability img { filter: grayscale(1); }
 .tech-access { --size: min(78%, 208px); --rest: .96; }
 .dream-labs { --size: min(76%, 194px); }
