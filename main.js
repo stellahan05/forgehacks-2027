@@ -980,18 +980,19 @@ if (roster) {
     const row = time.closest("li");
     const day = row.closest("ol").getAttribute("aria-label");
     const stamp = time.textContent.trim();
+    const start = Date.parse(time.dateTime);
     const title = row.querySelector(".event-title").textContent.trim();
     // The clock tower reads the printed Vancouver time, wherever the visitor is.
     const [hour, minute] = time.dateTime.slice(11, 16).split(":").map(Number);
     return {
-      row, title, minutes: hour * 60 + minute,
+      row, title, start, minutes: hour * 60 + minute,
       radio: radios.find(el => el.value === time.dateTime.slice(0, 10)),
-      fraction: (Date.parse(time.dateTime) - origin) / (48 * 3600000),
+      fraction: (start - origin) / (48 * 3600000),
       short: day.slice(0, 3) + " " + stamp,
       full: day + " at " + stamp + ", " + title
     };
   });
-  if (!stops.length || stops.some(s => !(s.fraction >= 0 && s.fraction <= 1))) return;
+  if (!stops.length || stops.some(s => !s.radio || !(s.fraction >= 0 && s.fraction <= 1))) return;
 
   // Use the same timestamps for the notches, the handle and keyboard steps.
   const width = trace.viewBox.baseVal.width;
@@ -1032,18 +1033,20 @@ if (roster) {
   const previous = stepButton(-1);
   const next = stepButton(1);
 
-  let active, drag, pressed, timer, linked;
+  let active, drag, pressed, timer, linked, upcoming, wake;
   function select(index) {
     const stop = stops[index];
     input.value = String(index);
-    input.setAttribute("aria-valuetext", stop.full);
+    input.setAttribute("aria-valuetext", stop === upcoming ? phase() + ", " + stop.full : stop.full);
   }
   // Use the offset in the schedule, even on devices with old Vancouver
   // time-zone data. All three days of the event share that offset.
+  function midnight(day) {
+    return Date.parse(day.value + "T00:00" + graph.dataset.origin.slice(-6));
+  }
   function minutesToday(day) {
     if (!day) return;
-    const midnight = Date.parse(day.value + "T00:00" + graph.dataset.origin.slice(-6));
-    const minutes = Math.floor((Date.now() - midnight) / 60000);
+    const minutes = Math.floor((Date.now() - midnight(day)) / 60000);
     if (minutes >= 0 && minutes < 1440) return minutes;
   }
 
@@ -1060,10 +1063,10 @@ if (roster) {
   function paint(stop) {
     clearTimeout(timer);
     window.removeEventListener("scroll", restore);
+    stampLabel.textContent = stop && stop === upcoming ? phase() + " · " + stop.short : stop?.short ?? "";
     if (stop && active === stop) return;
     active?.row.removeAttribute("data-probing");
     active = stop;
-    stampLabel.textContent = stop?.short ?? "";
     eventLabel.textContent = stop?.title ?? "";
     graph.toggleAttribute("data-instant", !!stop);
     if (stop) stop.row.setAttribute("data-probing", "");
@@ -1084,7 +1087,7 @@ if (roster) {
     paint(stop);
   }
   function restore() {
-    paint(document.activeElement === input ? stops[input.valueAsNumber] : linked);
+    paint(document.activeElement === input ? stops[input.valueAsNumber] : linked ?? upcoming);
   }
   function restoreOnScroll() {
     window.addEventListener("scroll", restore, { once: true, passive: true });
@@ -1094,6 +1097,7 @@ if (roster) {
     if (active && document.activeElement !== input) timer = setTimeout(restore, 1200);
   }
   function followDay() {
+    stopFollowing();
     if (table.dataset.swipe === "release") endSwipe();
     linked = null;
     const index = stops.findIndex(s => s.radio?.checked);
@@ -1116,6 +1120,7 @@ if (roster) {
   }
   new ResizeObserver(alignDays).observe(schedule);
   function restoreDay(saved) {
+    stopFollowing();
     const target = linkedStops.find(stop => stop.row.id === location.hash.slice(1));
     linked = null;
     if (stops[saved] && stops[saved] !== target) {
@@ -1140,14 +1145,50 @@ if (roster) {
     }
     followDay();
   }
-  // Pick the local day once. Preserve links, history and early tab presses.
-  const untouched = radios.every(r => r.checked === r.defaultChecked && r !== document.activeElement);
-  if (!returning && untouched && !days.contains(fragmentTarget())) {
-    const today = radios.find(r => minutesToday(r) !== undefined);
-    if (today) today.checked = true;
+  // Follow the next published time until someone chooses a day or event.
+  // Only wake at a boundary. A workshop has a start time, no assumed duration.
+  const dayLength = 24 * 3600000;
+  const opens = midnight(radios[0]);
+  const closes = midnight(radios.at(-1)) + dayLength;
+  function phase() {
+    return Date.now() < upcoming.start ? "Next" : "Now";
   }
+  function stopFollowing() {
+    clearTimeout(wake);
+    document.removeEventListener("visibilitychange", followClock);
+    if (upcoming) {
+      upcoming = null;
+      select(input.valueAsNumber);
+    }
+  }
+  function followClock() {
+    clearTimeout(wake);
+    if (document.hidden) return;
+    const now = Date.now();
+    if (now < opens) {
+      wake = setTimeout(followClock, Math.min(opens - now, dayLength));
+      return;
+    }
+    const previewing = active && active !== upcoming;
+    const index = stops.findIndex(stop => now < stop.start + 60000);
+    upcoming = stops[index];
+    // After equipment return keep Sunday open until midnight.
+    select(index >= 0 ? index : now < closes ? stops.length - 1 : 0);
+    stops[input.valueAsNumber].radio.checked = true;
+    if (!previewing) paint(upcoming);
+    if (now >= closes) return stopFollowing();
+    const boundary = !upcoming ? closes
+      : now < upcoming.start ? upcoming.start : upcoming.start + 60000;
+    wake = setTimeout(followClock, boundary - now);
+  }
+  // Preserve links, history and early tab presses.
+  const untouched = radios.every(r => r.checked === r.defaultChecked && r !== document.activeElement);
   const resume = returning ? history.state?.timetable?.stop ?? departure?.stop : undefined;
   restoreDay(resume);
+  if (!returning && untouched && !days.contains(fragmentTarget())) {
+    document.addEventListener("visibilitychange", followClock);
+    followClock();
+  }
   // Form controls can be restored after the script runs.
   if (returning) window.addEventListener("pageshow", () => {
     restoreDay(resume ?? input.valueAsNumber);
@@ -1183,6 +1224,7 @@ if (roster) {
     else linked?.row.scrollIntoView({ block: "start" });
   });
   input.addEventListener("input", () => {
+    stopFollowing();
     select(input.valueAsNumber);
     showSelected();
   });
@@ -1192,7 +1234,7 @@ if (roster) {
     graph.removeAttribute("data-pointer");
     // A hovered selection becomes a preview when the range loses focus.
     if (active?.row.matches(":hover")) restoreOnScroll();
-    else paint(null);
+    else paint(upcoming);
   });
   for (const radio of radios) radio.addEventListener("change", followDay);
   // Keep an explicit choice across Back and Forward. Coalesce rapid key
@@ -1233,6 +1275,7 @@ if (roster) {
   });
 
   function commit(index) {
+    stopFollowing();
     const bounded = Math.max(0, Math.min(stops.length - 1, index));
     if (bounded !== input.valueAsNumber) select(bounded);
     if (document.activeElement !== input) input.focus({ preventScroll: true });
@@ -1323,7 +1366,7 @@ if (roster) {
   graph.addEventListener("lostpointercapture", () => { drag = null; });
   function rowAt(target) {
     const row = target?.closest("li");
-    return stops.find(s => s.row === row) ?? linked;
+    return stops.find(s => s.row === row) ?? linked ?? upcoming;
   }
   // On a touch display the day strip can follow a finger. Taps, keys and
   // the time scale all use the same radios and stay independent of the swipe.
@@ -1372,6 +1415,7 @@ if (roster) {
       const flick = Math.abs(dx) > 32 && Math.abs(dx) > (event.timeStamp - start) * .42;
       if ((flick || Math.abs(dx) > width / 4) && Math.abs(dx) > Math.abs(event.clientY - y))
         radios[day - Math.sign(dx)]?.click();
+      if (upcoming) paint(upcoming);
       if (motion.matches) return endSwipe();
       table.dataset.swipe = "release";
       table.style.removeProperty("--drag");
