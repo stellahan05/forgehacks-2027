@@ -984,8 +984,6 @@ if (roster) {
     campus.querySelector(".hour-hand").style.transform = `rotate(${hourTurns}turn)`;
     campus.querySelector(".minute-hand").style.transform = `rotate(${minuteTurns}turn)`;
     campus.toggleAttribute("data-night", hours >= 18 || hours < 7);
-    const offset = hours - 12;
-    campus.querySelector(".sun").style.transform = `translate(${4 * offset}px, ${2 * Math.abs(offset) - 10}px)`;
   }
   function paint(stop) {
     clearTimeout(timer);

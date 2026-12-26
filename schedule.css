@@ -251,9 +251,7 @@
       height: 100%;
       opacity: .94;
     }
-    .campus .sun circle:first-child { opacity: .3; }
-    .campus .sun circle + circle { fill: #fb714b; }
-    .campus:not([data-night]) .night, .campus[data-night] .sun { opacity: 0; }
+    .campus:not([data-night]) .night { opacity: 0; }
   }
   @media screen and (max-width: 900px) {
     .schedule-day:has(.campus) { grid-template-rows: 5fr 2fr; }
@@ -776,7 +774,7 @@
 /* Removing data-feed must also cancel a running transition. */
 .program-sheet, .inked-program, .clock-wave { transition: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .campus :is(.sun, .night) { transition: opacity 220ms ease-out, transform 280ms ease-out; }
+  .campus .night { transition: opacity 220ms ease-out; }
   .campus :is(.hour-hand, .minute-hand) { transition: transform 180ms ease-out; }
   #schedule { --day-motion: 160ms cubic-bezier(.23,.76,.24,1); }
   .day-option { transition: color 100ms ease-out; }
