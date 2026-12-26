@@ -715,6 +715,46 @@
   .program-sheet { padding-bottom: 6px; }
   .day-option { padding-block: 6px; }
 }
+/* Read down each column on short, wide screens. */
+@supports (grid-template-rows: subgrid) and selector(:has(:checked)) {
+  @media screen and (scripting: enabled) and (min-width: 541px) and (max-width: 900px) and (max-height: 450px) {
+    .day-program { grid-template-rows: repeat(4, minmax(clamp(44px, 13.5svh, 58px), auto)); }
+    .day-program .schedule-day {
+      --pad: clamp(11px, 8vw - 32px, 20px);
+      grid-row: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: subgrid;
+      column-gap: calc(2 * var(--pad));
+    }
+    .day-program .schedule-day ol {
+      grid-area: 1 / 1 / -1 / -1;
+      grid-template-columns: subgrid;
+      grid-template-rows: subgrid;
+      grid-auto-flow: column;
+    }
+    /* Saturday splits after workshops so the drawing fits below dinner. */
+    .day-program .schedule-day:has(.campus) ol { grid-row-end: 4; }
+    .campus { grid-area: 3 / 2 / -1 / -1; }
+    .schedule-day:not(:has(.campus)) li:nth-child(5),
+    .schedule-day:has(.campus) li:nth-child(4) { border-top: 0; }
+    .schedule-day li {
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: clamp(12px, var(--pad), 16px);
+      padding-block: 6px;
+      font-size: clamp(16px, 2.1vw, 18px);
+      line-height: 1.24;
+    }
+    .schedule-day .event-time { min-width: 7ch; font-size: clamp(13px, 1.75vw, 15px); }
+    .schedule-day .event-title { text-wrap: balance; }
+    .schedule-day::before {
+      content: "";
+      position: absolute;
+      inset: 8px 50% 7px auto;
+      width: 1px;
+      background: repeating-linear-gradient(to bottom, var(--seam) 0 3px, transparent 3px 8px);
+    }
+  }
+}
 /* Removing data-feed must also cancel a running transition. */
 .program-sheet, .clock-wave { transition: none; }
 @media (prefers-reduced-motion: no-preference) {
