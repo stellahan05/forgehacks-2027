@@ -1016,6 +1016,9 @@ if (roster) {
   function restore() {
     paint(document.activeElement === input ? stops[input.valueAsNumber] : linked);
   }
+  function restoreOnScroll() {
+    window.addEventListener("scroll", restore, { once: true, passive: true });
+  }
   function delayRestore() {
     clearTimeout(timer);
     if (active && document.activeElement !== input) timer = setTimeout(restore, 1200);
@@ -1117,8 +1120,9 @@ if (roster) {
   input.addEventListener("keydown", () => graph.removeAttribute("data-pointer"));
   input.addEventListener("blur", () => {
     graph.removeAttribute("data-pointer");
-    // Pressing a row blurs the range after that row has begun its preview.
-    if (!active?.row.matches(":hover")) paint(null);
+    // A hovered selection becomes a preview when the range loses focus.
+    if (active?.row.matches(":hover")) restoreOnScroll();
+    else paint(null);
   });
   for (const radio of radios) radio.addEventListener("change", followDay);
   // Keep an explicit choice across Back and Forward. Coalesce rapid key
@@ -1165,12 +1169,12 @@ if (roster) {
     graph.setAttribute("data-pointer", "");
     showSelected();
   }
-  // Only pointer movement starts a preview. Moving the page under a
-  // parked cursor should neither select a row nor pin an old preview.
+  // A move or press starts a preview. Scrolling under a parked cursor
+  // should neither select a row nor pin an old preview.
   function preview(stop) {
     if (active === stop) return;
     paint(stop);
-    window.addEventListener("scroll", restore, { once: true, passive: true });
+    restoreOnScroll();
   }
   function scrub(x, hovering = false) {
     if (drag?.fine) return commit(drag.start + Math.round((x - drag.x) / drag.fine));
@@ -1261,6 +1265,8 @@ if (roster) {
     table.style.removeProperty("--drag");
   }
   days.addEventListener("pointerdown", event => {
+    // Scrolling a row under a stationary pointer skips its hover preview.
+    if (event.pointerType === "mouse" && event.button === 0) return preview(rowAt(event.target));
     if (event.pointerType !== "touch" || !radios[0].offsetWidth) return;
     const settling = table.dataset.swipe === "release";
     endSwipe();

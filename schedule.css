@@ -827,10 +827,8 @@
 
 /* The probe follows actual elapsed time. Its native range represents stops,
    so keyboard or assistive input moves exactly one scheduled event. */
-.day-picker input,
-.clock-input {
-  scroll-margin-top: 96px;
-}
+.day-picker input { scroll-margin-top: 96px; }
+.clock-input { scroll-margin-top: 8px; }
 .build-window:has(.clock-input) {
   container-type: inline-size;
   cursor: ew-resize;
