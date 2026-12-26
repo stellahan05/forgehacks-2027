@@ -799,15 +799,15 @@
       clip-path: inset(0);
       transition: clip-path 230ms cubic-bezier(.18,.16,.43,1);
     }
-    /* The paper moves below the slot while the printed targets stay put. */
+    /* Match the observer’s 32px inset. Only the edge moves, keeping the rows in place. */
     .timetable[data-feed="ready"]:not(:has(:target), :focus-within) .program-sheet {
-      transform: translateY(calc(var(--rail) + 9px - 100%));
+      transform: translateY(calc(32px - 100%));
     }
     .timetable[data-feed="ready"]:not(:has(:target), :focus-within) .inked-program {
-      transform: translateY(calc(100% - var(--rail) - 9px));
+      transform: translateY(calc(100% - 32px));
     }
     .timetable[data-feed="run"]:not(:has(:target), :focus-within) :is(.program-sheet, .inked-program) {
-      transition: transform 375ms cubic-bezier(.32,.03,.4,1);
+      transition: transform 375ms ease-in-out;
     }
   }
 }
