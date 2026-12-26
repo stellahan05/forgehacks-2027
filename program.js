@@ -156,7 +156,6 @@
 
   function prepareCalendar() {
     const timed = [...document.querySelectorAll(".schedule-day time.event-time")];
-    dialog.querySelector(".event-count").textContent = timed.length;
     const keys = timed.filter(time => time.closest(".milestone"));
     for (const [name, times] of [["key-times", keys], ["all-times", timed]]) {
       const link = dialog.querySelector("." + name);
@@ -186,7 +185,7 @@
   save.hidden = false;
   if (!dialog.showModal) {
     save.removeAttribute("aria-haspopup");
-    save.textContent = localFile ? "Print schedule" : "Save as image";
+    save.textContent = localFile ? "Print schedule" : "Download image";
     save.addEventListener("click", saveImage);
     return;
   }

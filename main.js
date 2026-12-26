@@ -1015,7 +1015,7 @@ if (roster) {
   input.className = "clock-input";
   input.min = "0";
   input.max = String(stops.length - 1);
-  input.setAttribute("aria-label", "Explore timed events");
+  input.setAttribute("aria-label", "Explore the schedule");
   input.setAttribute("aria-controls", days.id);
   graph.append(input);
 
@@ -1029,7 +1029,7 @@ if (roster) {
     button.className = "clock-step keycap";
     button.type = "button";
     button.tabIndex = -1;
-    button.setAttribute("aria-label", delta < 0 ? "Previous timed event" : "Next timed event");
+    button.setAttribute("aria-label", delta < 0 ? "Previous event" : "Next event");
     button.setAttribute("aria-controls", days.id);
     button.append(document.createElement("span"));
     button.addEventListener("mousedown", event => event.preventDefault());
