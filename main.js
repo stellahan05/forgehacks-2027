@@ -260,12 +260,22 @@ if (roster) {
     tween = 0;
   }
 
+  // Park the 99 when its stop comes into view. On short screens the
+  // copper road can still be below the fold when the case closes.
+  const busStop = document.querySelector(".line-99");
+  const pickup = new IntersectionObserver(entries => {
+    if (entries.at(-1).intersectionRatio < .65) return;
+    pickup.disconnect();
+    assembly.setAttribute("data-boarded", "");
+  }, { threshold: .65 });
+
   // One reversible sequence for scrolling, direct manipulation and taps.
   function assemble(value) {
     const next = Math.max(0, Math.min(1, value));
     if (phase === next) return;
     const closed = next >= halfway;
     if (phase === undefined || (phase >= halfway) !== closed) {
+      if (closed && manual === null && !assembly.hasAttribute("data-boarded")) pickup.observe(busStop);
       assembly.toggleAttribute("data-closed", closed);
       assembly.setAttribute("aria-label", closed ? "Disassemble BizBot" : "Assemble BizBot");
     }
@@ -529,10 +539,10 @@ if (roster) {
       mouth.setAttribute("d", expression.mouth);
       idleTimer = setTimeout(refreshFace, expression.ms);
     }
-    // Catch the 99 to campus only after a full, hands-on reassembly.
+    // The destination and wink are reserved for a hands-on reassembly.
     function catchBus() {
       if (phase !== 1) return;
-      assembly.setAttribute("data-boarded", "");
+      pickup.observe(busStop);
       if (!awake()) return;
       neutral();
       lookAhead();
@@ -589,8 +599,10 @@ if (roster) {
         scheduleDrawings();
         tween = t < 1 ? requestAnimationFrame(step) : 0;
         if (t === 1) {
-          if (!to) assembly.removeAttribute("data-boarded");
-          else if (opened) requestAnimationFrame(catchBus);
+          if (!to) {
+            pickup.disconnect();
+            assembly.removeAttribute("data-boarded");
+          } else if (opened) requestAnimationFrame(catchBus);
           opened = !to;
         }
       }

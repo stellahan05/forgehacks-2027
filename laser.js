@@ -7,6 +7,8 @@
   const spark = head.querySelector(".laser-light");
   const origin = layer.querySelector(".laser-origin");
   const light = layer.querySelector(".laser-beam");
+  let road = main.querySelector(".line-99");
+  road?.setAttribute("data-waiting", "");
   const gradient = layer.querySelector("#laser-heat");
   // Each straight run and each crossing has its own scroll interval. A long
   // horizontal cut should stay in view even on very wide displays.
@@ -31,8 +33,7 @@
     const startY = cue ? cue.top + cue.height / 2 - box.top : first;
     const last = top(reminder);
     const height = window.innerHeight;
-    // Cross each seam at the same height. Finish while the ruler is still
-    // visible, even when the closing section fills a landscape screen.
+    // Finish at the ruler even when the footer fills a landscape screen.
     const crossing = height * 0.6;
     const maxScroll = document.documentElement.scrollHeight - height;
     const bottom = Math.max(1, Math.min(last - crossing, maxScroll));
@@ -56,7 +57,6 @@
     }
     line(box.width - edge - bend, startY);
     line(box.width - edge, startY + bend);
-    stop(enter);
     const step = bend * 0.36;
     sections.slice(1).forEach((section, index) => {
       const seam = top(section);
@@ -72,9 +72,12 @@
       const across = direction < 0 ? edge : box.width - edge;
       const elbow = box.width * ([0.36, 0.68, 0.55][index] ?? 0.5);
       line(x, seam - bend - step);
-      stop(center - sweep);
+      if (index) stop(center - sweep);
       line(x + direction * bend, seam - step);
       line(elbow - direction * step, seam - step);
+      // Cut one continuous path to the bus stop as it enters view.
+      // The turn on the far side still follows the Sponsors heading.
+      if (!index) stop(Math.min(center, Math.max(enter, seam - step - height - 24)));
       line(elbow + direction * step, seam + step);
       line(across - direction * bend, seam + step);
       line(across, seam + bend + step);
@@ -140,6 +143,11 @@
     return a + ((lengths[i + 1] ?? a) - a) * (progress - i);
   }
   function paint(energy) {
+    // A flick can put the stop on screen before the beam finishes its cut.
+    if (road && drawn >= route.lengths[1]) {
+      road.removeAttribute("data-waiting");
+      road = null;
+    }
     const p = path.getPointAtLength(drawn);
     // Only the short, freshly cut stretch gets a glow. Never reheat a
     // cooled section, even when scrolling starts again mid-fade.

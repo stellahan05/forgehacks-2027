@@ -625,17 +625,19 @@ main {
   max-width: 44%;
   pointer-events: none;
   overflow: visible;
-  opacity: 0;
 }
-.assembly[data-boarded] ~ .line-99 { opacity: 1; }
+.assembly:enabled:not([data-boarded]) ~ .line-99 .coach-99 { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .line-99 { transition: opacity 145ms ease-out; }
-  /* Let the destination appear on the display before the bus rolls in. */
-  .assembly[data-boarded] ~ .line-99 { transition-delay: 200ms; }
+  .assembly:enabled:not([data-boarded]) ~ .line-99 .coach-99 { transition: opacity 145ms ease-out; }
   .assembly[data-boarded] ~ .line-99 .coach-99 {
-    animation: pull-in 640ms cubic-bezier(.18, .42, .25, 1) 230ms backwards;
+    animation: pull-in 590ms cubic-bezier(.2,.54,.32,1) 35ms backwards;
   }
-  @keyframes pull-in { from { translate: 15% 0; } }
+  .assembly[data-boarded] ~ .line-99[data-waiting] .coach-99 { animation-play-state: paused; }
+  @keyframes pull-in {
+    /* The right-hand bend is closer to the stop on narrow screens. */
+    from { translate: clamp(13%, 100vw - 280px, 52%) 0; opacity: 0; }
+    30% { opacity: 1; }
+  }
 }
 .assembly {
   /* The lamp follows the face as the contacts meet. */
