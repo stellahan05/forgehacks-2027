@@ -395,8 +395,8 @@
         }
         path.setAttribute("d", route);
         if ((signal || portrait.matches) && lane === 1) path.classList.add("signal-line");
-        links.append(path);
         const length = path.getTotalLength();
+        links.append(path);
         // The solder line retracts into the lettering as the PCB lifts.
         path.style.setProperty("--wire", length);
         const hot = path.cloneNode();

@@ -334,6 +334,7 @@ if (roster) {
   let manual = null;
   let closedAt = null;
   let phase;
+  let displayPower;
   let refreshFace;
   let tween = null;
   let destination = null;
@@ -362,21 +363,23 @@ if (roster) {
       assembly.toggleAttribute("data-closed", closed);
       assembly.setAttribute("aria-label", closed ? "Disassemble BizBot" : "Assemble BizBot");
     }
-    const powerChanged = (phase === 1) !== (next === 1);
+    const seatChanged = (phase === 1) !== (next === 1);
+    const lit = displayPower === 1;
     phase = next;
+    displayPower = ease((phase - .74) / .21);
     assembly.toggleAttribute("data-exposed", next === 0);
-    if (powerChanged) {
+    if (seatChanged) {
       assembly.toggleAttribute("data-powered", phase === 1);
       if (phase === 1 && !assembly.hasAttribute("data-boarded")) pickup.observe(busStop);
-      refreshFace();
     }
+    if (seatChanged || (lit && displayPower < 1)) refreshFace();
     const set = (key, progress) => assembly.style.setProperty(key, progress.toFixed(4));
     // The rear shell leads the faceplate, slowing as the mounts engage.
     const seat = ease(phase);
     set("--dock", 2 * seat / (1 + seat));
     set("--seat", seat);
     set("--fasten", ease((phase - .65) / .31));
-    set("--power", ease((phase - .74) / .21));
+    set("--power", displayPower);
     set("--smile", ease((phase - .89) / .11));
   }
 
@@ -640,7 +643,10 @@ if (roster) {
     let expressionIndex = 0;
     let visible = false;
     let idleTimer;
-    const awake = () => visible && phase === 1 && !grip && !motion.matches && !document.hidden;
+    // The eyes finish booting just before the housing seats. Leave the 99
+    // and idle reactions tied to the completed assembly.
+    const canTrack = () => visible && displayPower === 1 && !grip && !motion.matches && !document.hidden;
+    const awake = () => phase === 1 && canTrack();
 
     function neutral() {
       clearTimeout(idleTimer);
@@ -674,9 +680,10 @@ if (roster) {
     // Only run one reaction at a time. Sleep when the display loses power
     // or leaves the viewport, even in the middle of a wink.
     refreshFace = () => {
+      assembly.toggleAttribute("data-awake", awake());
+      if (canTrack() && assembly.hasAttribute("data-tracking")) return;
       neutral();
       lookAhead();
-      assembly.toggleAttribute("data-awake", awake());
       if (awake()) idleTimer = setTimeout(react, 4300);
     };
     new IntersectionObserver(([entry]) => {
@@ -686,7 +693,7 @@ if (roster) {
     document.addEventListener("visibilitychange", refreshFace);
     motion.addEventListener("change", refreshFace);
     window.addEventListener("pointermove", event => {
-      if (event.pointerType !== "mouse" || !awake() || assembly.dataset.expression === "route") return;
+      if (event.pointerType !== "mouse" || !canTrack() || assembly.dataset.expression === "route") return;
       const box = bot.getBoundingClientRect();
       if (!assembly.hasAttribute("data-tracking")) {
         neutral();
