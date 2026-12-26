@@ -579,7 +579,7 @@
   .schedule-day:has([data-probing]) h3 { border-color: var(--accent); }
   .schedule-day:has([data-probing]) :is(h3 time, .date-month) { color: var(--accent); }
 }
-@media (max-width: 760px) {
+@media (max-width: 540px), (max-width: 760px) and (min-height: 451px) {
   #schedule { padding-top: clamp(16px, 10svh - 55px, 26px); }
   .schedule-head {
     align-items: start;
@@ -717,6 +717,21 @@
   .schedule-day { padding-bottom: 0; }
   .inked-program { padding-bottom: 6px; }
   .day-option { padding-block: 6px; }
+}
+@media (min-width: 541px) and (max-width: 760px) and (max-height: 450px) {
+  #schedule { padding-top: 16px; }
+  .schedule-head { flex-wrap: wrap; gap: 16px; margin-bottom: 14px; }
+  .schedule-title { flex: none; }
+  .schedule-meta span { font: 400 13px/1.25 var(--sans); }
+  .save-program:not([hidden]) {
+    margin-left: .8em;
+    text-decoration: underline 1px #ffffff83;
+    text-underline-offset: .24em;
+  }
+  .save-program::before { display: none; }
+  .build-window { flex: 1 0 44vw; font-size: clamp(11px, 1.9vw, 12px); }
+  .build-window :is(.build-bounds, .clock-readout) { height: 4lh; }
+  .clock-step { top: calc(2lh - 22px); }
 }
 /* Read down each column on short, wide screens. */
 @supports (grid-template-rows: subgrid) and selector(:has(:checked)) {

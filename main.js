@@ -2,7 +2,7 @@ const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const answers = [...document.querySelectorAll("#answers details")];
 
 // Holding Enter should download one copy or move a switch once.
-for (const control of document.querySelectorAll("a[download], .save-program, .assembly, #answers summary")) {
+for (const control of document.querySelectorAll("a[download], .save-program, .assembly, .faq-switch, #answers summary")) {
   control.addEventListener("keydown", event => {
     if (event.key === "Enter" && event.repeat) event.preventDefault();
   });
@@ -1259,6 +1259,22 @@ if (roster) {
   }
   if (key && answers.length) {
     key.disabled = false;
+    // Phones can delay :active until release. Let a swipe cancel before pressing.
+    const bank = key.closest("#faq");
+    let pressTimer;
+    function followPress(event) {
+      if (event.isPrimary === false) return;
+      const button = event.target.closest(".faq-switch, summary");
+      if (!button) return;
+      const touch = event.pointerType === "touch";
+      button.toggleAttribute("data-touch", touch);
+      if (!touch) return;
+      clearTimeout(pressTimer);
+      if (event.type === "pointerdown") pressTimer = setTimeout(() => { button.dataset.press = ""; }, 80);
+      else button.removeAttribute("data-press");
+    }
+    for (const type of ["keydown", "pointerdown", "pointerup", "pointercancel", "lostpointercapture"])
+      bank.addEventListener(type, followPress);
     // On tall tablets the bottom of the page limits how far the key can scroll.
     // Measure its resting position even if the tablet rotates with answers open.
     function measureKey() {

@@ -1035,9 +1035,9 @@ main {
     linear-gradient(currentColor 0 0) center / 45% 2.5px no-repeat,
     linear-gradient(currentColor 0 0) center / 2.5px 45% no-repeat;
 }
-#faq :is([open] summary, summary:active)::before,
-#faq :is([open] summary, summary:active)::after { translate: 0 calc(-50% + 2px); }
-#faq :is([open] summary, summary:active)::before {
+#faq summary:is([open] summary, :active:not([data-touch]), [data-press])::before,
+#faq summary:is([open] summary, :active:not([data-touch]), [data-press])::after { translate: 0 calc(-50% + 2px); }
+#faq summary:is([open] summary, :active:not([data-touch]), [data-press])::before {
   background: radial-gradient(93% 68% at 50% 119%, #692819, transparent) #201d1b;
   box-shadow: inset 0 1px #655c54, inset 0 0 0 1px #9c8e7d61, 0 1px #ec472c;
 }
@@ -1067,7 +1067,7 @@ main {
   right: 0;
   top: calc(var(--space) + .625em);
   translate: 0 -50%;
-  width: min(100%, 5.2em);
+  width: min(100%, 6em);
   pointer-events: none;
   opacity: 0;
 }
@@ -1085,14 +1085,15 @@ main {
 }
 @media (prefers-reduced-motion: no-preference) {
   .rover { transition: opacity 85ms ease; }
-  [open] .rover { transition-delay: 110ms; }
+  [open] .rover { transition-delay: 90ms; }
+  .rover .echo path { opacity: .66; }
   [open] .echo path { animation: sonar 360ms 125ms ease-out backwards; }
   [open] .echo path:nth-child(2) { animation-delay: 200ms; }
   [open] .echo path:nth-child(3) { animation-delay: 275ms; }
   [open] .rover .patch { animation: reflect 260ms 365ms ease-out; }
   @keyframes sonar {
     from { opacity: 0; }
-    45% { opacity: 1; stroke: #ffb48f; }
+    28% { opacity: 1; stroke: #ffb48f; }
   }
   @keyframes reflect {
     32% { fill: #fff2db; stroke: #fff2db; }
@@ -1148,17 +1149,26 @@ main {
     transform-origin: center bottom;
     transform: scaleY(calc(1 - .365 * var(--depth)));
   }
-  .faq-switch:active .faq-key,
-  #faq:has(summary:active) .faq-key {
+  .faq-switch:is(:active:not([data-touch]), [data-press]) .faq-key,
+  #faq:has(summary:is(:active:not([data-touch]), [data-press])) .faq-key {
     --spring: 65ms ease-out;
     --preload: 0px;
   }
-  .faq-switch:active .faq-key { --depth: 1.23; }
-  #faq:has(summary:active) .faq-key { --depth: min(1.23, var(--press, 0) + .23); }
+  .faq-switch:is(:active:not([data-touch]), [data-press]) .faq-key { --depth: 1.23; }
+  #faq:has(summary:is(:active:not([data-touch]), [data-press])) .faq-key { --depth: min(1.23, var(--press, 0) + .23); }
 }
-@media (max-width: 760px) {
+@media (min-width: 541px) and (max-width: 760px) and (max-height: 450px) {
+  #faq { padding-top: clamp(36px, 15svh - 9px, 48px); }
+  .faq-aside { position: sticky; top: calc(var(--nav-height) + 10px); }
+  .faq-aside .faq-contact { margin-top: 4px; }
+  .faq-switch { width: clamp(64px, 23svh, 100px); margin: 6px 0 0 -6px; }
+  .faq-action { white-space: nowrap; }
+  #faq summary { --space: 15px; font-size: 17px; }
+}
+@media (max-width: 540px), (max-width: 760px) and (min-height: 451px) {
   #faq {
     padding-top: clamp(40px, 6svh, 59px);
+    padding-bottom: clamp(32px, 100svh - 100vw - 24rem, 64px);
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
@@ -1179,7 +1189,7 @@ main {
     width: clamp(84px, 24vw, 110px);
   }
   #faq summary {
-    --space: clamp(16px, 4vw, 23px);
+    --space: clamp(14px, 3.5vw, 21px);
     font-size: clamp(17px, 4.68vw, 22px);
   }
   #faq [open] summary { padding-bottom: .6em; }
@@ -1375,6 +1385,24 @@ footer a:is(:hover, :focus-visible) svg {
 
 #partners, .sponsor-contact, .brand-link, #faq summary, .faq-contact {
   scroll-margin-top: 100px;
+}
+@media (min-width: 761px) and (max-height: 649px) and (min-aspect-ratio: 7/4) {
+  #faq { padding-top: clamp(52px, 14svh, 88px); }
+  .faq-aside {
+    position: sticky;
+    top: calc(var(--nav-height) + 14px);
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    align-items: end;
+    column-gap: min(1.8vw, 24px);
+  }
+  .faq-aside .faq-contact { align-self: start; margin-top: 6px; }
+  .faq-switch {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    margin: 0;
+    width: min(80%, 41svh, 13vw);
+  }
 }
 @media (min-width: 761px) and (min-height: 650px) {
   #faq { padding-top: clamp(72px, min(7vw, 13svh - 24px), 120px); }
