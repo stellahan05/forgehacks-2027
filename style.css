@@ -2,7 +2,7 @@
   --ink: #080808;
   --paper: #f6f6f3;
   --signal: #dc2225;
-  --wordmark: url("type/stacked.svg?v=forge-4");
+  --wordmark: url("type/stacked.svg?v=forge-5");
   /* Plex covers symbols outside the Latin subset, including the FAQ arrow. */
   --sans: "Geist Sans", "IBM Plex Mono", system-ui, sans-serif;
   --mono:
@@ -1822,6 +1822,22 @@ footer a:is(:hover, :focus-visible) svg {
   .site-nav[data-docked] .nav-links { width: min(80%, 455px); margin-left: 10%; }
   .nav-home svg { width: 25px; }
   .hero { --headroom: calc(var(--nav-start) + var(--nav-height) + clamp(10px, 1.6svh, 21px)); }
+}
+/* Paint before the title can run behind the links during a quick scroll. */
+@media (scripting: enabled) and (forced-colors: none) {
+  @supports (animation-timeline: scroll()) {
+    .site-nav:not([data-docked])::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: var(--nav-start) 0 0;
+      background: #0b0b0a;
+      animation: dock-ink steps(1, end) both;
+      animation-timeline: scroll(root);
+      animation-range: 0px var(--nav-start);
+    }
+    @keyframes dock-ink { from { opacity: 0; } }
+  }
 }
 /* Close the gaps before Home appears. Leave each target at its natural
    size and share the lost space equally between neighbouring links. */
