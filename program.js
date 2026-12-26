@@ -1,4 +1,4 @@
-// Make a phone-sized print from the same dates and rows as the timetable.
+// The phone print and calendar downloads share the dates and rows of the timetable.
 (() => {
   const save = document.querySelector(".save-program");
   if (!save) return;
@@ -96,7 +96,7 @@
     const bus = document.querySelector(".line-99 svg")?.cloneNode(true);
     const nine = document.getElementById("nine");
     if (bus && nine) {
-      bus.querySelector("defs").append(nine.cloneNode(true));
+      bus.querySelector("defs")?.append(nine.cloneNode(true));
       bus.setAttribute("viewBox", "-6 -10 380 75");
       bus.setAttribute("width", "760");
       bus.setAttribute("height", "150");
@@ -110,29 +110,117 @@
     return new Promise(resolve => sheet.toBlob(resolve));
   }
 
-  // Unbundled file:// images cannot be exported by a canvas.
-  if (location.protocol === "file:" && !mark?.src.startsWith("data:")) return;
-  // All three days are in one image, independent of the day in view.
-  let file;
-  save.hidden = false;
-  save.addEventListener("click", async function download() {
-    if (save.hasAttribute("aria-busy")) return;
-    save.setAttribute("aria-busy", "true");
-    try {
-      file ??= await program();
-      if (!file) throw new Error("Could not export schedule");
-      const link = document.createElement("a");
-      link.download = `ForgeHacks-${year}-schedule.png`;
-      link.href = URL.createObjectURL(file);
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-    } catch {
-      save.removeEventListener("click", download);
-      save.textContent = "Print schedule";
-      save.setAttribute("aria-label", "Print schedule (image unavailable)");
-      save.addEventListener("click", () => window.print());
-    } finally {
-      save.removeAttribute("aria-busy");
+  // Use the offsets on the printed rows. A milestone is a point in time,
+  // with no inferred end time, alert or busy block on someone's calendar.
+  const utc = date => date.toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+  const escapeText = value => value.replace(/[\\,;]/g, "\\$&").replace(/\r?\n/g, "\\n");
+  const encoder = new TextEncoder();
+  function fold(line) {
+    // iCalendar has a 75-byte line limit. Never split a UTF-8 character.
+    if (encoder.encode(line).length <= 75) return line;
+    let bytes = 0, folded = "";
+    for (const char of line) {
+      const length = encoder.encode(char).length;
+      if (bytes + length > 75) {
+        folded += "\r\n ";
+        bytes = 1;
+      }
+      folded += char;
+      bytes += length;
     }
+    return folded;
+  }
+  function calendar(times) {
+    const stamp = utc(new Date());
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", `PRODID:-//UBC BizTech//ForgeHacks ${year}//EN`];
+    for (const time of times) {
+      const row = time.closest("li");
+      const title = row.querySelector(".event-title").textContent.trim();
+      const day = row.closest("ol").getAttribute("aria-label");
+      const start = utc(new Date(time.dateTime));
+      lines.push("BEGIN:VEVENT", `UID:${year}-${row.id || start}@forgehacks.ca`,
+        "DTSTAMP:" + stamp, "DTSTART:" + start,
+        "SUMMARY:ForgeHacks · " + escapeText(title), "LOCATION:UBC Vancouver",
+        "DESCRIPTION:" + escapeText(day + " at " + time.textContent.trim() + " Vancouver time"),
+        "URL:https://www.forgehacks.ca/#" + (row.id || "schedule"),
+        "TRANSP:TRANSPARENT", "END:VEVENT");
+    }
+    lines.push("END:VCALENDAR", "");
+    return new Blob([lines.map(fold).join("\r\n")], { type: "text/calendar;charset=utf-8" });
+  }
+
+  const dialog = document.getElementById("save-options");
+  const image = dialog.querySelector(".print-preview img");
+  const download = dialog.querySelector(".save-image");
+  const localFile = location.protocol === "file:" && !mark?.src.startsWith("data:");
+
+  function prepareCalendar() {
+    const timed = [...document.querySelectorAll(".schedule-day time.event-time")];
+    dialog.querySelector(".event-count").textContent = timed.length;
+    const keys = timed.filter(time => time.closest(".milestone"));
+    for (const [name, times] of [["key-times", keys], ["all-times", timed]]) {
+      const link = dialog.querySelector("." + name);
+      link.download = `ForgeHacks-${year}-${name}.ics`;
+      link.href = URL.createObjectURL(calendar(times));
+    }
+  }
+
+  // One render for the preview, repeat visits and the full-resolution file.
+  let poster;
+  function prepareImage() {
+    if (localFile) return Promise.resolve(null);
+    return poster ??= program().then(png => png && URL.createObjectURL(png)).catch(() => null);
+  }
+  async function saveImage() {
+    const url = await prepareImage();
+    if (!url) {
+      if (dialog.open) dialog.close();
+      window.print();
+      return;
+    }
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `ForgeHacks-${year}-schedule.png`;
+    link.click();
+  }
+  save.hidden = false;
+  if (!dialog.showModal) {
+    save.removeAttribute("aria-haspopup");
+    save.textContent = localFile ? "Print schedule" : "Save as image";
+    save.addEventListener("click", saveImage);
+    return;
+  }
+
+  save.addEventListener("click", async () => {
+    prepareCalendar();
+    const url = await prepareImage();
+    if (url) image.src = url;
+    else {
+      image.parentElement.hidden = true;
+      download.querySelector("span").textContent = "Print schedule";
+      download.querySelector("svg").remove();
+    }
+  }, { once: true });
+
+  // In landscape the second tap of a double tap can land on the new download.
+  // Accept taps on other controls immediately, and leave keyboard input alone.
+  let lastTap;
+  save.addEventListener("click", event => {
+    lastTap = event;
+    dialog.showModal();
   });
+  dialog.addEventListener("click", event => {
+    const last = lastTap;
+    lastTap = event;
+    if (!event.detail || !last?.detail || event.timeStamp - last.timeStamp > 300) return;
+    if (Math.hypot(event.clientX - last.clientX, event.clientY - last.clientY) < 15) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
+  dialog.querySelector(".close-options").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) dialog.close();
+  });
+  download.addEventListener("click", saveImage);
 })();

@@ -22,8 +22,8 @@
 </style>
 <link rel="stylesheet" media="not print" href="style.css?v=forge-56">
 <link rel="stylesheet" media="not print" href="sponsors.css?v=forge-20">
-<link rel="stylesheet" media="not print" href="schedule.css?v=forge-24">
-<link rel="stylesheet" media="print" href="print.css?v=forge-7">
+<link rel="stylesheet" media="not print" href="schedule.css?v=forge-25">
+<link rel="stylesheet" media="print" href="print.css?v=forge-8">
 <script>
   // Keep the engraved shapes visible if a texture fails before the scripts load.
   document.addEventListener("error", event => {
@@ -899,8 +899,8 @@
       <h2 id="schedule-heading">Schedule</h2>
       <div class="schedule-meta">
         <span>Vancouver time</span>
-        <button type="button" class="save-program" aria-label="Save as image, full weekend schedule (PNG)" hidden>
-          Save as image
+        <button type="button" class="save-program" aria-haspopup="dialog" aria-controls="save-options" hidden>
+          Save schedule
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M12 2v14m-7-7 7 7 7-7M3 15v6h18v-6"/>
             <g>
@@ -1024,7 +1024,7 @@
               </time>
             </h3>
             <ol aria-label="Friday">
-              <li>
+              <li id="check-in" tabindex="-1">
                 <time class="event-time" datetime="2027-02-26T17:00-07:00">5 PM</time>
                 <span class="event-title">Check-in &amp; sponsor booths</span>
               </li>
@@ -1032,11 +1032,11 @@
                 <time class="event-time" datetime="2027-02-26T18:00-07:00">6 PM</time>
                 <span class="event-title">Team formation</span>
               </li>
-              <li>
+              <li id="friday-dinner" tabindex="-1">
                 <time class="event-time" datetime="2027-02-26T19:00-07:00">7 PM</time>
                 <span class="event-title">Dinner</span>
               </li>
-              <li>
+              <li id="opening" tabindex="-1">
                 <time class="event-time" datetime="2027-02-26T20:00-07:00">8 PM</time>
                 <span class="event-title">Opening ceremony</span>
               </li>
@@ -1044,11 +1044,11 @@
                 <time class="event-time" datetime="2027-02-26T20:30-07:00">8:30 PM</time>
                 <span class="event-title">CAD workshop</span>
               </li>
-              <li>
+              <li id="electronics" tabindex="-1">
                 <time class="event-time" datetime="2027-02-26T21:15-07:00">9:15 PM</time>
                 <span class="event-title">Electronics workshop</span>
               </li>
-              <li class="milestone">
+              <li id="build-start" tabindex="-1" class="milestone">
                 <time class="event-time" datetime="2027-02-26T22:00-07:00">10 PM</time>
                 <span class="event-title">Build starts</span>
               </li>
@@ -1069,7 +1069,7 @@
                 <span class="event-time">All day</span>
                 <span class="event-title">Build time &amp; mentorship</span>
               </li>
-              <li>
+              <li id="saturday-breakfast" tabindex="-1">
                 <time class="event-time" datetime="2027-02-27T08:00-07:00">8 AM</time>
                 <span class="event-title">Breakfast</span>
               </li>
@@ -1077,11 +1077,11 @@
                 <span class="event-time">Daytime</span>
                 <span class="event-title">Optional workshops</span>
               </li>
-              <li>
+              <li id="saturday-lunch" tabindex="-1">
                 <time class="event-time" datetime="2027-02-27T12:00-07:00">Noon</time>
                 <span class="event-title">Lunch</span>
               </li>
-              <li>
+              <li id="saturday-dinner" tabindex="-1">
                 <time class="event-time" datetime="2027-02-27T18:00-07:00">6 PM</time>
                 <span class="event-title">Dinner</span>
               </li>
@@ -1175,11 +1175,11 @@
               </time>
             </h3>
             <ol aria-label="Sunday">
-              <li>
+              <li id="sunday-breakfast" tabindex="-1">
                 <time class="event-time" datetime="2027-02-28T08:00-07:00">8 AM</time>
                 <span class="event-title">Breakfast</span>
               </li>
-              <li class="milestone">
+              <li id="printing-cutoff" tabindex="-1" class="milestone">
                 <time class="event-time" datetime="2027-02-28T09:00-07:00">9 AM</time>
                 <span class="event-title">3D printing cutoff</span>
               </li>
@@ -1187,19 +1187,19 @@
                 <time class="event-time" datetime="2027-02-28T10:00-07:00">10 AM</time>
                 <span class="event-title">Submissions due</span>
               </li>
-              <li>
+              <li id="judging" tabindex="-1">
                 <time class="event-time" datetime="2027-02-28T11:00-07:00">11 AM</time>
                 <span class="event-title">Demos &amp; judging</span>
               </li>
-              <li>
+              <li id="sunday-lunch" tabindex="-1">
                 <time class="event-time" datetime="2027-02-28T13:00-07:00">1 PM</time>
                 <span class="event-title">Lunch</span>
               </li>
-              <li>
+              <li id="awards" tabindex="-1">
                 <time class="event-time" datetime="2027-02-28T14:00-07:00">2 PM</time>
                 <span class="event-title">Awards</span>
               </li>
-              <li>
+              <li id="equipment-return" tabindex="-1">
                 <time class="event-time" datetime="2027-02-28T15:00-07:00">3 PM</time>
                 <span class="event-title">Equipment return</span>
               </li>
@@ -1471,6 +1471,34 @@
     </svg>
   </a>
 </footer>
-<script src="main.js?v=forge-52"></script>
-<script src="program.js?v=forge-6"></script>
+<dialog id="save-options" aria-labelledby="save-heading" closedby="any">
+  <div class="takeaway">
+    <div class="print-preview"><img width="1170" height="2532" alt=""></div>
+    <div class="save-actions">
+      <h2 id="save-heading">Save schedule</h2>
+      <button type="button" class="keycap close-options" aria-label="Close">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M4 4l12 12M4 16L16 4"/>
+        </svg>
+      </button>
+      <button type="button" class="keycap cta save-image" autofocus>
+        <span>Save as image</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <use href="#program-download"/>
+        </svg>
+      </button>
+      <h3 id="calendar-format">Add to calendar · ICS</h3>
+      <a class="key-times" aria-describedby="calendar-format" download>
+        <span>Key times<small>Build start and both Sunday deadlines</small></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path id="program-download" d="M12 2v14m-7-7 7 7 7-7M3 15v6h18v-6"/></svg>
+      </a>
+      <a class="all-times" aria-describedby="calendar-format" download>
+        <span>All <span class="event-count"></span> timed events</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="#program-download"/></svg>
+      </a>
+    </div>
+  </div>
+</dialog>
+<script src="main.js?v=forge-53"></script>
+<script src="program.js?v=forge-7"></script>
 </body></html>
