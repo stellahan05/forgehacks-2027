@@ -1301,17 +1301,20 @@ if (roster) {
       fixture.observe(signature);
     }
     // A tap still clicks. A held press keeps the S in the jaws until release.
-    function arm(delay) {
+    function arm(input = "key") {
       pickedUp = false;
       if (state.cycle || motion.matches) return;
+      replay.dataset.held = input;
+      // Leave a little longer for a touch to become a scroll.
       hold = setTimeout(() => {
         pickedUp = true;
         cool();
         state.cycle = "lift";
-      }, delay);
+      }, input === "touch" ? 170 : 90);
     }
     function release() {
       clearTimeout(hold);
+      delete replay.dataset.held;
       hold = 0;
       if (pickedUp && state.cycle === "ready") place();
     }
@@ -1322,22 +1325,28 @@ if (roster) {
     replay.addEventListener("pointerdown", event => {
       if (!event.isPrimary || event.button !== 0) return;
       replay.setPointerCapture(event.pointerId);
-      // Leave a little longer for a touch to become a scroll.
-      arm(event.pointerType === "touch" ? 170 : 90);
+      arm(event.pointerType);
     });
     replay.addEventListener("keydown", event => {
-      if (event.code === "Space" && !event.repeat) arm(90);
+      if (event.key === "Enter" && event.repeat) event.preventDefault();
+      if (event.code === "Space" && !event.repeat) arm();
     });
     replay.addEventListener("keyup", event => {
       if (event.code !== "Space") return;
       if (pickedUp) event.preventDefault();
       release();
     });
-    for (const type of ["pointerup", "pointercancel", "lostpointercapture", "blur"])
+    // Safari can blur this button as a pointer press begins.
+    replay.addEventListener("blur", () => {
+      if (replay.dataset.held === "key") release();
+    });
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
       replay.addEventListener(type, release);
     window.addEventListener("blur", release);
     replay.addEventListener("click", event => {
-      if (motion.matches || (event.detail && pickedUp)) return;
+      if (motion.matches) return;
+      // Capture follows a held S outside the button. A tap can still be cancelled.
+      if (event.detail && (pickedUp || document.elementFromPoint(event.clientX, event.clientY) !== replay)) return;
       cool();
       if (state.cycle === "ready") place();
       else if (!state.cycle) state.cycle = "lift";

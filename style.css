@@ -1183,8 +1183,7 @@ main {
 /* Event reminder and footer */
 .event-reminder,
 footer {
-  /* At 300svh wide, the letter and its full stroke fit in a short window. */
-  --gutter: max(6vw, (100% - 1460px) / 2, 50% - 150svh);
+  --gutter: max(6vw, (100% - var(--print-limit, 1460px)) / 2);
   padding-inline: var(--gutter);
   background: transparent;
   border-top: 1px solid #ffffff26;
@@ -1478,13 +1477,12 @@ footer a:is(:hover, :focus-visible) svg {
     transition: stroke 90ms, filter 110ms;
   }
   .signature:is([data-cycle="ready"], [data-cycle="lower"], [data-cycle="lift"]),
-  .signature:not([data-cycle]) .replay-gripper:focus-visible + .tool-slide {
+  .signature:not([data-cycle]) .replay-gripper:is(:focus-visible, [data-held]) + .tool-slide {
     --pilot: #ffd4a1;
     --pilot-glow: drop-shadow(0 0 3px #ff391e);
   }
-  .signature[data-cycle="lift"] .tool-light { transition-delay: 240ms; }
   @media (hover: hover) {
-    .signature:not([data-cycle]) .replay-gripper:hover + .tool-slide {
+    .signature:not([data-cycle]) .replay-gripper:hover:not([data-held]) + .tool-slide {
       --pilot: #ff8261;
       --pilot-glow: drop-shadow(0 0 3px #ff391e);
     }
@@ -1594,6 +1592,26 @@ footer a:is(:hover, :focus-visible) svg {
   }
   .replay-gripper { height: 230%; }
   .replay-gripper::before { min-width: max(44px, 128%); }
+}
+
+/* In shallow windows the full stroke must fit below the nav, even at the
+   bottom of the page. Reserve 10svh of padding, a link row and 4px. */
+@media (max-height: 720px) and (min-aspect-ratio: 2/1),
+       (max-height: 420px) and (orientation: landscape) {
+  .event-reminder, footer {
+    --stroke-room: calc(90svh - var(--nav-height) - 49px);
+    /* The 1374 × 207 print needs 2.12 heights for a full stroke. */
+    --print-limit: clamp(430px, var(--stroke-room) * var(--reach, 3.1), 1460px);
+  }
+  .event-reminder { padding-bottom: 5svh; }
+  footer { padding-block: 2.5svh; }
+  .signature { margin-top: min(7.7vw, max(4px, 24svh - 72px)); }
+  @media (max-width: 700px) {
+    .event-reminder, footer { --reach: 2.76; }
+  }
+  @media (max-height: 340px) {
+    #event-dates { font-size: clamp(20px, 6vw, 10svh); }
+  }
 }
 
 /* This row sits beside the credits until the page catches up with it. */
