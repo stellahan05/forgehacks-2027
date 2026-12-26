@@ -46,14 +46,25 @@ const jumps = [...navigation.querySelectorAll(".nav-links a")];
 const destinations = jumps.map(link => document.getElementById(link.hash.slice(1)));
 // Remember which section links are still at their original landing point.
 const anchored = new Map();
+// The hero and section offsets depend on viewport height as well as width.
+const viewportChanged = size => size.width !== innerWidth || size.height !== innerHeight;
+// A real departure can land in the same frame as a mobile toolbar resize.
+function releaseAnchor(event) {
+  if (event.defaultPrevented) return;
+  if (event.type === "wheel" && (!event.deltaY || event.ctrlKey)) return;
+  if (event.type === "keydown" && !["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(event.key)) return;
+  anchored.delete(location.hash);
+}
+for (const type of ["wheel", "touchmove", "keydown"])
+  window.addEventListener(type, releaseAnchor, { passive: true });
 let navOffsets;
 let marked = -1;
 let navFrame = 0;
 function updateNav() {
   navFrame = 0;
   const hash = location.hash;
-  const width = anchored.get(hash);
-  if (width && width !== innerWidth) {
+  const size = anchored.get(hash);
+  if (size && viewportChanged(size)) {
     anchored.delete(hash);
     document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "instant" });
   }
@@ -86,7 +97,7 @@ function updateNav() {
   const distance = boxes[current]?.top - navOffsets[current];
   // A short last section can land at the page end below the usual offset.
   if (jumps[current]?.hash === hash && (Math.abs(distance) < 2 || (atEnd && distance > 0)))
-    anchored.set(hash, innerWidth);
+    anchored.set(hash, { width: innerWidth, height: innerHeight });
   else
     anchored.delete(hash);
   positionGrid(boxes[last].top);
@@ -128,7 +139,7 @@ document.addEventListener("click", event => {
       const timetable = { stop, y: window.scrollY };
       history.replaceState({ ...history.state, timetable }, "");
     } else if (keyboard || history.state?.jump) {
-      const jump = keyboard ? { link: [...document.links].indexOf(link), y: scrollY, width: innerWidth, keyboard } : null;
+      const jump = keyboard ? { link: [...document.links].indexOf(link), y: scrollY, width: innerWidth, height: innerHeight, keyboard } : null;
       history.replaceState({ ...history.state, jump }, "");
     }
     return;
@@ -171,7 +182,7 @@ window.addEventListener("hashchange", event => {
     requestAnimationFrame(() => {
       if (location.href !== event.newURL) return;
       // Rotation has already realigned the section. Only restore its sticky link.
-      if (navigation.contains(source) && jump.width !== innerWidth) source.focus({ preventScroll: true });
+      if (navigation.contains(source) && viewportChanged(jump)) source.focus({ preventScroll: true });
       else returnToLink(source, jump);
     });
     return;
