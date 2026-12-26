@@ -57,8 +57,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .hero-pcb { transition: color 220ms; }
   .hero[data-etching] :is(.chip-face, .pcb-pins > circle, .board-light) { filter: none; }
-  /* Keep the 364 stripes on one layer while the board moves past them. */
-  .drawing img { will-change: opacity; }
 }
 .etch-light {
   position: absolute;
@@ -74,9 +72,6 @@
 }
 /* About reuses #controller. Keep its hidden copy out of the opening print. */
 .hero[data-etching] ~ #about .board-placement { display: none; }
-.hero[data-etching] .pcb-pins {
-  clip-path: url(#pcb-pin-window);
-}
 .pcb-core { color: var(--chip-color, inherit); }
 /* Align the SVG with the canvas when the last hot line cools. */
 @supports (width: round(100%, 1px)) {
@@ -90,8 +85,10 @@
     width: round(100%, var(--print-step));
   }
 }
+/* Keep the name readable beneath the heated strokes from first paint. */
+[data-opening] .hero .drawing img,
 .hero[data-etching] .drawing img {
-  opacity: 0;
+  opacity: .84;
 }
 /* The copper endpoints and footer crops require the original striped artwork. */
 [data-plain-title] :is(.pcb-links, .pcb-pulses, .pcb-release, .signature) { display: none; }
@@ -101,7 +98,7 @@
   font: 680 calc(var(--print-height) * .402) / 1 "Funnel Display", var(--sans);
   letter-spacing: -.048em;
 }
-/* Keep the calendar usable while the title finishes printing. */
+/* Only the blown fuse hides the controls. */
 .hero .intro,
 .hero .credits,
 .hero .scroll,
@@ -118,45 +115,7 @@ main > .laser-trail {
     opacity: 0;
   }
 }
-@keyframes reveal-details {
-  from {
-    visibility: hidden;
-    opacity: 0;
-  }
-}
-/* Follow the actual print state on both autoplay and replay. */
-[data-opening] body,
-body:has(.hero[data-etching="black"]) {
-  --hero-details: hold-details 1ms both;
-}
-@media (prefers-reduced-motion: no-preference) {
-  body:has(.hero[data-etching="printing"]) {
-    --hero-details: reveal-details 265ms 490ms ease-out backwards;
-  }
-  /* Let the moving pins and wake clear the calendar before it fades in. */
-  .hero[data-etching="printing"] .intro {
-    animation: reveal-details 195ms 700ms ease-out backwards;
-  }
-  /* Cover the grid and chips from first paint. The laser canvas paints
-     above this layer as the blueprint comes up behind the first spark. */
-  [data-opening] .hero::before,
-  .hero[data-etching]::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: #000;
-  }
-  .hero[data-etching="printing"]::before {
-    animation: lift-black 160ms ease-out forwards;
-  }
-  @keyframes lift-black {
-    to {
-      opacity: 0;
-    }
-  }
-}
+
 @media (max-width: 479px), (orientation: portrait) {
   .hero-pcb, .replay {
     /* Leave space for the arrow as the board lifts past it. */
@@ -170,6 +129,7 @@ body:has(.hero[data-etching="black"]) {
 }
 
 .hero-pcb[inert] + .replay:not(:focus-visible) { display: none; }
+.hero-pcb[inert] + .replay { pointer-events: none; }
 /* Paint the responsive rows on top of the same, accessible wordmark. */
 .drawing h1 { position: relative; }
 .drawing h1:has(canvas) img { opacity: 0; }
@@ -337,13 +297,6 @@ body:has(.hero[data-fuse="tripped"]) {
       radial-gradient(ellipse 31% 9% at 42% 93.2%, #ff5b191f, transparent);
   }
   .hero-pcb[inert] { --power: calc(1 - var(--unplug, 0)); }
-  .hero[data-etching="black"] .hero-pcb { --power: 0; }
-  /* Let the vents come on as the trace reaches the top edge. */
-  .hero[data-etching="printing"] .hero-pcb::before,
-  .hero[data-etching="printing"] .hero-pcb::after {
-    animation: power-on 520ms 1320ms cubic-bezier(.4,0,.4,1) backwards;
-  }
-  @keyframes power-on { from { opacity: 0; } }
   .hero .intro { z-index: 1; }
   @media (max-width: 479px), (orientation: portrait) {
     .hero-pcb::before {

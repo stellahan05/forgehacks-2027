@@ -7,7 +7,6 @@
   const board = hero?.querySelector(".etch-board");
   if (!trigger || !mark || !board || trigger.dataset.bound) return;
   const socket = board.closest(".hero-pcb");
-  const moving = board.querySelector(".board-print");
   trigger.dataset.bound = "true";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const { width: boardW, height: boardH } = board.viewBox.baseVal;
@@ -21,10 +20,10 @@
   }
 
   const sheen = board.querySelector("#chip-sheen");
-  const pins = board.querySelector("#pcb-pin-window rect");
-  if (!sheen || !pins) return;
-  const openingMs = 300;
+  if (!sheen) return;
+  // Keep one clock for the chip, the contacts and all 48 lines of type.
   const end = 2030;
+  const openingMs = 1560;
   const coolingMs = 194;
   const heatStops = [
     [0, "#864a5200"],
@@ -39,8 +38,7 @@
     return t * (0.72 + 0.28 * t * (3 - 2 * t));
   }
 
-  // The center and the branches use real path lengths. The adjacent wires in
-  // each bundle leave the same IC side a few milliseconds apart.
+  // Stagger neighbouring pins, then follow the length of each copper path.
   const fixedCuts = [
     ...board.querySelectorAll(".pcb-core path, [data-start] path"),
   ].map((path) => {
@@ -50,13 +48,12 @@
     const bundle = path.parentElement;
     const lane = Array.prototype.indexOf.call(bundle.children, path);
     const start = Number(bundle.dataset.start);
-    // Space the existing trace bundles out between the core and the rim.
-    const onset = main ? 15 : rim ? start : 370 + (start - 370) * 2.4 + lane * 26;
+    const onset = main ? 0 : rim ? start - 250 : start - 190 + lane * 22;
     const duration = main
-      ? 365
+      ? 302
       : rim
-        ? 625
-        : Math.min(640, 265 + length * 2.7);
+        ? 445
+        : Math.min(500, 193 + length * 1.95);
     return {
       path,
       route: new Path2D(path.getAttribute("d")),
@@ -65,7 +62,7 @@
       length,
       start: onset,
       duration,
-      tipPower: main ? .77 : rim ? .64 : .33,
+      tipPower: main ? .35 : rim ? .32 : .5,
       tip: path.hasAttribute("data-tip"),
     };
   });
@@ -80,14 +77,6 @@
   board.append(pulses);
 
   const core = board.querySelector(".chip-face");
-  // Show the letter whole. Only the contacts emerge from under the cap.
-  const layers = [
-    [board.querySelector(".pcb-pins"), 120, 210],
-    [board.querySelector(".die-mark"), 230, 140],
-    [board.querySelector(".pcb-details"), 960, 665],
-    [board.querySelector(".board-surface"), 1190, 725],
-    [board.querySelector(".datums"), 1630, 360, .54],
-  ];
   const signals = [];
   let returnTimer;
   const tail = 12;
@@ -334,11 +323,11 @@
 
   // Match the scan lines of stacked.svg to contacts on the shared BizBot controller.
   const bundles = [
-    { row: -92, start: 1160, feed: "trace-high", ends: [[671, 5], [671, 15], [671, 25]] },
-    { row: -30, start: 790, feed: "trace-upper", ends: [[654, 105], [654, 115], [654, 125]] },
-    { row: 0, start: 925, feed: "trace-left", ends: [[673, 215], [671, 225], [676, 235]], signal: true },
-    { row: 30, start: 1015, feed: "trace-lower", ends: [[643, 264], [658, 274], [667, 284]] },
-    { row: 66, start: 1110, feed: "trace-low", ends: [[673, 434], [675, 444], [672, 454]] },
+    { row: -92, feed: "trace-high", ends: [[671, 5], [671, 15], [671, 25]] },
+    { row: -30, feed: "trace-upper", ends: [[654, 105], [654, 115], [654, 125]] },
+    { row: 0, feed: "trace-left", ends: [[673, 215], [671, 225], [676, 235]], signal: true },
+    { row: 30, feed: "trace-lower", ends: [[643, 264], [658, 274], [667, 284]] },
+    { row: 66, feed: "trace-low", ends: [[673, 434], [675, 444], [672, 454]] },
   ];
   const portrait = matchMedia("(max-width: 479px), (orientation: portrait)");
 
@@ -355,14 +344,16 @@
     release.replaceChildren();
     pulses.replaceChildren();
     cuts = [...fixedCuts];
-    for (const { row, start, ends, feed, signal } of bundles) {
+    for (const { row, ends, feed, signal } of bundles) {
       if (portrait.matches && feed !== "trace-low") continue;
+      const terminal = portrait.matches ? "trace-top" : feed;
+      const lead = fixedCuts.find(cut => cut.path.id === terminal);
       ends.forEach(([x, y], lane) => {
         const tx = right - title.width * (680 - x) / 680 * scale;
         const ty = (title.top + title.height * y / 499 - pcb.top) * scale - boardH / 2;
         const py = row + (lane - 1) * 5;
         const path = document.createElementNS(board.namespaceURI, "path");
-        // Carry each hot stripe directly into its own edge contact.
+        // Lay the wire from the letters so it retracts there on scroll.
         let points;
         if (portrait.matches) {
           // Keep the contact pitch unless the focus ring needs the space.
@@ -382,11 +373,12 @@
           points = [[tx, ty], [elbow, ty], [elbow + run, py], [edge, py]];
         }
         const route = "M" + points.join("L");
+        const outward = points.reverse().join("L");
         if (lane === 1) {
           const pulsePath = document.createElementNS(board.namespaceURI, "path");
           // Use the same route for the engraving and the returning current.
-          const inner = document.getElementById(portrait.matches ? "trace-top" : feed).getAttribute("d");
-          pulsePath.setAttribute("d", inner + "L" + points.reverse().join("L"));
+          const inner = lead.path.getAttribute("d");
+          pulsePath.setAttribute("d", inner + "L" + outward);
           pulsePath.setAttribute("pathLength", "100");
           pulsePath.setAttribute("stroke-dasharray", tail + " 110");
           const tip = pulsePath.cloneNode();
@@ -404,10 +396,11 @@
         hot.setAttribute("pathLength", "100");
         release.append(hot);
         cuts.push({
-          path, route: new Path2D(route), length, origin: { x, y },
-          width: .72, heat: .65, start: start + lane * 38,
-          duration: portrait.matches ? 665 : Math.min(560, 330 + length * 1.45),
-          tip: lane === 1, tipPower: .5,
+          path, route: new Path2D("M" + outward), length, origin: { x, y },
+          width: .72, heat: .65,
+          start: lead.start + lead.duration + (lane - 1) * 22,
+          duration: Math.min(340, 118 + length * 1.55),
+          tip: lane === 1, tipPower: .52,
         });
       });
     }
@@ -432,14 +425,8 @@
     document.documentElement.removeAttribute("data-opening");
     hero.dataset.etched = reason === "printed" ? "printed" : "";
     hero.removeAttribute("data-etching");
-    moving.removeAttribute("transform");
-    pins.removeAttribute("transform");
+    core.style.opacity = "";
     sheen.setAttribute("gradientTransform", "translate(-96)");
-    for (const [layer] of layers) layer.style.opacity = "";
-    for (const { path } of cuts) {
-      path.style.strokeDasharray = "";
-      path.style.strokeDashoffset = "";
-    }
     light.remove();
     light.width = light.height = 0;
     window.removeEventListener("scroll", leavePrint);
@@ -448,8 +435,6 @@
     window.removeEventListener("pagehide", finish);
     reduced.removeEventListener("change", finish);
     routeLinks();
-    // Test the new connections once, while the date becomes available.
-    if (reason === "printed") pulse(true);
   }
 
   // One soft pool, a very narrow reflection, and the white cutting point.
@@ -478,40 +463,22 @@
     pen.restore();
   }
 
-  // Continuous rays are reserved for the die outline and the long type cuts.
-  function flare(x, y, power, focus = 1, angle) {
+  function flare(x, y, power, focus = 1) {
     if (power <= 0) return;
-    if (angle !== undefined) {
-      pen.save();
-      pen.translate(x, y);
-      pen.rotate(angle);
-      pen.scale(focus, focus);
-      pen.globalCompositeOperation = "lighter";
-      pen.globalAlpha = power;
-      const ray = pen.createLinearGradient(0, 0, 78, 0);
-      ray.addColorStop(0, "#fff1db");
-      ray.addColorStop(.05, "#ff7b36");
-      ray.addColorStop(.3, "#fe2c1280");
-      ray.addColorStop(1, "#f3140a00");
-      pen.fillStyle = ray;
-      pen.fillRect(0, -.72, 78, 1.44);
-      pen.restore();
-    }
     glow(x, y, 101 * focus, 84 * focus, power, spill);
     glow(x, y, 35 * focus, 32 * focus, power);
     glow(x, y, 94 * focus, 2 * focus, power);
     glow(x, y, 11 * focus, 9 * focus, power, white);
   }
 
-  // Follow the same cut corners as the finished board. The wave leaves the
-  // processor as its first pins make contact, then dies at the edge.
-  const boardShape = new Path2D(board.querySelector("#outline").getAttribute("d"));
+  // Light travels from the seated processor to the board perimeter.
   function wake(time, box) {
     const k = box.width / boardW;
     pen.save();
     pen.translate(box.x + box.width / 2, box.y + box.height / 2);
     pen.scale(k, k);
-    const strike = Math.exp(-(((time - 331) / 100) ** 2));
+    const strike = Math.exp(-(((time - 214) / 100) ** 2));
+    core.style.opacity = strike < .01 ? "" : strike * .88;
     if (strike > .01) {
       glow(0, 0, 76, 70, .42 * strike, spill);
       for (const [x, y] of [[-37, -43], [41, -43], [37, 43], [-41, 43]]) {
@@ -519,58 +486,13 @@
         glow(x, y, 35, 1.12, .67 * strike);
       }
     }
-    const t = clamp((time - 355) / 770);
-    if (t > 0 && t < 1) {
-      const front = 46 + 108 * (1 - (1 - t) ** 1.6);
-      const power = .485 * clamp(t * 6) * (1 - t * t);
-      for (let r = 55; r <= 163; r += 6) {
-        const strength = power * Math.exp(-(((r - front) / 23) ** 2));
-        if (strength < .01) continue;
-        pen.save();
-        pen.scale(r / 145, r / 145);
-        pen.lineWidth = .57 * 145 / r;
-        pen.strokeStyle = `rgba(255,58,17,${strength})`;
-        pen.stroke(boardShape);
-        pen.restore();
-      }
-    }
-    const led = Math.exp(-(((time - 1625) / 181) ** 2));
+    const led = Math.exp(-(((time - 1310) / 175) ** 2));
     glow(0, -135, 102, 28, led);
     glow(0, -135, 125, 2, led);
     glow(0, -135, 14, 13, led, white);
     pen.restore();
   }
 
-  // A hot filing leaves the exact point where it was cut. It cools in flight
-  // while the laser continues across the stroke.
-  function filings(stroke, y, age) {
-    const { x, width, duration, start } = stroke;
-    pen.save();
-    pen.globalCompositeOperation = "lighter";
-    pen.strokeStyle = "#ff9a53";
-    pen.lineWidth = .85;
-    for (let i = 1; i <= 11; i++) {
-      const launch = duration * i / 12;
-      const t = (age - launch) / 192;
-      if (t < 0 || t >= 1) continue;
-      const origin = x + width * progress(launch, 0, duration);
-      const angle = start + i * 2.4;
-      const reach = 22 + 32 * (.5 + .5 * Math.sin(start + i * 73)) ** 3;
-      const dx = (Math.cos(angle) - .4) * reach;
-      const dy = Math.sin(angle) * reach;
-      const a = t * (1.7 - .7 * t);
-      const b = a + .13 * (1 - t);
-      pen.globalAlpha = .86 * (1 - t) ** 2;
-      pen.beginPath();
-      pen.moveTo(origin + dx * a, y + dy * a);
-      pen.lineTo(origin + dx * b, y + dy * b);
-      pen.stroke();
-    }
-    pen.restore();
-  }
-
-  // Locate the dashes once, in the SVG's 680 × 499 viewBox. This small
-  // analysis surface is never used for display. Keep only the 364 extents.
   function findDashes() {
     const probe = document.createElement("canvas");
     probe.width = 680;
@@ -627,32 +549,27 @@
     const sy = box.height / 499;
     const rowHeight = 10 * sy;
 
-    // Reproducible but irregular. Short bursts overlap across both words.
-    // A dash passes once from left to right, and stays permanently cut.
+    // Keep the slight variation in the print identical on replay.
     let seed = 2027;
     function random() {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
       return seed / 4294967296;
     }
-    const pulses = [30, 200, 272, 452, 579, 690, 787, 982, 1064, 1240, 1330, 1505];
-    const outlets = new Map(cuts.filter(cut => cut.origin).map(cut => [cut.origin.y, cut]));
+    // Each stripe lights from right to left as the closest contact arrives.
+    // On phones the single bundle feeds all 48 stripes from the lower S.
+    const feeds = cuts.filter(cut => cut.origin);
+    const travel = .84;
     const strokes = dashes.map(({ x, y, width }) => {
-      // Cut every third line early so the name reads before the fill pass.
-      // Offset that first set by one row per letter to avoid a uniform wipe.
-      const row = (y % 259) / 10;
-      const column = Math.floor(x / 136);
-      const early = (row + column) % 3 === 0;
-      const pass = early ? random() * 4 : 1 + random() * (pulses.length - 1);
-      const burst = pulses[Math.floor(pass)];
-      let start = 425 + column * 39 + burst * .607 + random() * 132;
-      const duration = 100 + width * 1.14 + random() * 56;
-      // Connect the last cut on this row to the wire without a gap in time.
-      const outlet = outlets.get(y + 5);
-      if (outlet && x <= outlet.origin.x && x + width >= outlet.origin.x - 2)
-        start = outlet.start - duration * .96;
+      const nearest = feeds.reduce((a, b) =>
+        Math.abs(a.origin.y - y - 5) <= Math.abs(b.origin.y - y - 5) ? a : b
+      );
+      const gap = Math.abs(nearest.origin.y - y - 5);
+      const start = nearest.start + nearest.duration
+        + (gap * .5 + Math.max(0, nearest.origin.x - x - width)) * travel + (gap ? random() * 51 : 0);
+      const duration = 78 + width * travel + random() * 26;
       return { x: x * sx, y: y * sy, width: width * sx, start, duration };
     }).sort((a, b) => a.start - b.start);
-    // Only the long strokes should draw the eye away from the chip.
+    // Leave a single bright tip among the long strokes.
     let nextContact = 0;
     for (const stroke of strokes) {
       if (stroke.start >= nextContact && stroke.width >= 65 * sx) {
@@ -675,7 +592,7 @@
         if (age <= 0) break;
         const { x, y, width, duration } = stroke;
         stroke.cut = width * progress(age, 0, duration);
-        pen.rect(x, y, stroke.cut, rowHeight);
+        pen.rect(x + width - stroke.cut, y, stroke.cut, rowHeight);
         if (age < duration + coolingMs) hot.push(stroke);
       }
       pen.save();
@@ -684,7 +601,8 @@
       pen.globalCompositeOperation = "source-in";
       pen.drawImage(ink, -dx / scale, -dy / scale, ink.width / scale, ink.height / scale);
       pen.globalCompositeOperation = "source-atop";
-      pen.globalAlpha = clamp((end - time) / 115);
+      const fade = clamp((end - time) / coolingMs);
+      pen.globalAlpha = fade;
       pen.fillStyle = trail;
       for (const { x, y, width, start, duration, cut } of hot) {
         // Advance the heat beyond the tip while the cut itself stays put.
@@ -692,23 +610,22 @@
         const head = cut + speed * Math.max(0, time - start - duration);
         const span = speed * coolingMs;
         pen.save();
-        pen.translate(x + head - span, y);
-        pen.scale(span, 1);
+        pen.translate(x + width - head + span, y);
+        pen.scale(-span, 1);
         pen.fillRect(1 - head / span, 0, cut / span, rowHeight);
         pen.restore();
       }
       pen.restore();
       for (const stroke of hot) {
         const age = time - stroke.start;
-        const power = clamp(Math.min(age, stroke.duration - age) / 32);
+        const power = fade * clamp(Math.min(age, stroke.duration - age) / 32);
         const y = stroke.y + rowHeight / 2;
-        const x = stroke.x + stroke.cut;
+        const x = stroke.x + stroke.width - stroke.cut;
         if (!stroke.tip) {
           if (stroke.width < 65 * sx) glow(x, y, 21 * focus, 23 * focus, .42 * power);
           continue;
         }
-        flare(x, y, power, focus, Math.atan2(y - box.height / 2, x - box.width / 2));
-        filings(stroke, y, age);
+        flare(x, y, power * .48, focus);
       }
       pen.restore();
     };
@@ -737,8 +654,6 @@
   }
 
   function plotBoard(time, previous, box, focus) {
-    // Read path geometry before changing SVG attributes. Interleaving the
-    // two can force a fresh layout for every hot contact on the same frame.
     for (const cut of cuts) {
       const { path, length, start, duration, tip, tipPower } = cut;
       if (time <= start || time >= start + duration + coolingMs) continue;
@@ -746,36 +661,19 @@
       const distance = length * t;
       heatTrace(cut, time, distance, box);
       if (!tip || t >= 1) continue;
-      // Measure a detached copy so reading the tip leaves pending SVG changes alone.
+      // Trace a detached path so moving the glint never forces a layout.
       cut.guide ??= path.cloneNode();
-      const p = cut.guide.getPointAtLength(distance);
+      const p = cut.guide.getPointAtLength(cut.origin ? length - distance : distance);
       const intensity = clamp(Math.min(t, 1 - t) * 11);
       flare(
         box.x + (0.5 + p.x / boardW) * box.width,
         box.y + (0.5 + p.y / boardH) * box.height,
-        Math.min(1, tipPower * 1.25) * intensity,
-        focus * (tipPower > .5 ? .86 : .6),
-        tipPower > .6 ? Math.atan2(p.y, p.x) : undefined,
+        tipPower * intensity, focus * .6,
       );
-    }
-    // A dropped frame must still paint the last position of each moving part.
-    if (previous < 380) {
-      const reach = 44 + 14 * progress(time, 255, 125);
-      pins.setAttribute("transform", `scale(${reach / 58})`);
     }
     if (time > 245 && previous < 735) {
       const x = 192 * progress(time, 245, 490) - 96;
       sheen.setAttribute("gradientTransform", `translate(${x}) skewX(-24)`);
-    }
-    for (const [layer, start, duration, alpha = 1] of layers) {
-      if (time > start && previous < start + duration)
-        layer.style.opacity = alpha * progress(time, start, duration);
-    }
-    for (const cut of cuts) {
-      if (cut.done || time <= cut.start) continue;
-      const t = progress(time, cut.start, cut.duration);
-      cut.path.style.strokeDashoffset = String(cut.length * (1 - t));
-      cut.done = t === 1;
     }
   }
 
@@ -809,7 +707,7 @@
     return 1;
   }
 
-  function play(delay = openingMs) {
+  function play() {
     if (reduced.matches) return finish();
     const step = pixelStep(devicePixelRatio);
     hero.style.setProperty("--print-step", `${step}px`);
@@ -818,12 +716,6 @@
     try {
       window.scrollTo({ top: 0, behavior: "instant" });
       watchInterruptions();
-      for (const [layer] of layers) layer.style.opacity = "0";
-      for (const cut of cuts) {
-        cut.done = false;
-        cut.path.style.strokeDasharray = String(cut.length);
-        cut.path.style.strokeDashoffset = String(cut.length);
-      }
       const root = hero.getBoundingClientRect();
       if (root.bottom <= 0 || window.scrollY > 8) return finish();
       const local = (el) => {
@@ -836,21 +728,13 @@
         };
       };
       const pcb = local(board);
-      // Frame the die first. Move its vector artwork and light together,
-      // leaving the socket, hit area and page layout in their final positions.
-      const cx = pcb.x + pcb.width / 2, cy = pcb.y + pcb.height / 2;
-      const viewHeight = Math.min(root.height, innerHeight);
-      const closeUp = Math.min(518, .54 * root.width, .56 * viewHeight);
-      const zoom = Math.min(4.5, closeUp / (88 * pcb.width / boardW));
-      const shiftX = root.width / 2 - cx, shiftY = viewHeight / 2 - cy;
       const lens = Math.min(1.1, Math.max(.61, pcb.width / 540));
-      // In close-up the red light can reach any edge of the first screen.
       // Snap it to the device grid and cap the bitmap on dense displays.
       const ceil = n => Math.ceil(n / step) * step;
       const width = ceil(root.width);
       const height = ceil(root.height);
       const scale = Math.min(
-        devicePixelRatio || 1, 3, 4096 / width, 4096 / height,
+        devicePixelRatio || 1, 2, 4096 / width, 4096 / height,
         Math.sqrt(6_000_000 / (width * height)),
       );
       const letters = prepareType(local(mark), scale);
@@ -862,45 +746,30 @@
       });
       pen.scale(scale, scale);
       hero.append(light);
-      hero.dataset.etching = "black";
+      hero.dataset.etching = "printing";
 
-      // Start the pause on the first visible frame, including when the page
-      // was opened in a background tab. Keep the print timeline unchanged.
+      // Only run the clock once the first frame is visible.
       let start, previous = 0;
-      function draw(now) {
+      function draw() {
+        const now = performance.now();
         if (id !== current) return;
         if (!hero.isConnected) return finish();
-        if (start === undefined && !document.hidden)
-          start = now + delay;
-        if (start === undefined || now < start) {
+        if (start === undefined && document.hidden) {
           frame = requestAnimationFrame(draw);
           return;
         }
-        if (hero.dataset.etching === "black") hero.dataset.etching = "printing";
-        const time = now - start;
+        start ??= now;
+        const time = (now - start) * end / openingMs;
         if (time >= end) return finish("printed");
         pen.clearRect(0, 0, width + 1, height + 1);
-        const t = clamp((time - 207) / 583);
-        const near = 1 - t * t * (3 - 2 * t);
-        const size = 1 + (zoom - 1) * near;
         letters(time, lens);
-        pen.save();
-        if (near > 0) {
-          const dx = shiftX * near, dy = shiftY * near;
-          const toUnit = boardW / pcb.width;
-          moving.setAttribute("transform", `translate(${dx * toUnit} ${dy * toUnit}) scale(${size})`);
-          pen.translate(cx + dx, cy + dy);
-          pen.scale(size, size);
-          pen.translate(-cx, -cy);
-        } else if (previous < 790) moving.removeAttribute("transform");
-        const focus = lens / Math.sqrt(size);
-        plotBoard(time, previous, pcb, focus);
+        plotBoard(time, previous, pcb, lens);
         wake(time, pcb);
-        pen.restore();
         previous = time;
         frame = requestAnimationFrame(draw);
       }
-      frame = requestAnimationFrame(draw);
+      // Paint the seated board before the first pulse, even on a cold canvas.
+      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(draw); });
     } catch {
       if (id === current) finish();
     }
@@ -924,7 +793,7 @@
   layout.observe(board);
   // The stage can move a width-limited board when the text above it reflows.
   layout.observe(trigger.parentElement);
-  // Keep the chip hit area stable even while its pins are being engraved.
+  // Keep the processor target at least 44 pixels wide.
   function onProcessor(event) {
     const box = socket.getBoundingClientRect();
     const radius = Math.max(22, box.width * 44 / boardW);
@@ -1015,7 +884,7 @@
   // Advance only after each visible stage completes, even on slower devices.
   hero.querySelector(".fuse-status").addEventListener("animationend", event => {
     if (event.animationName === "restore-power" && hero.dataset.fuse === "tripped") {
-      play(0);
+      play();
     }
   });
 
@@ -1039,12 +908,11 @@
   function activate(event) {
     if (trigger.disabled || reduced.matches || hero.dataset.fuse === "tripped") return;
     if (!onProcessor(event)) {
-      if (!hero.hasAttribute("data-etching")) play(0);
+      if (!hero.hasAttribute("data-etching")) play();
       return;
     }
     if (!clicks) {
-      // Skip the first visit’s dark pause but keep the overload window.
-      play(0);
+      play();
       primeFuse();
       return;
     }

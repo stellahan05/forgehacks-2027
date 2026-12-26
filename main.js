@@ -386,10 +386,11 @@ if (roster) {
     phase = next;
     displayPower = ease((phase - .74) / .21);
     assembly.toggleAttribute("data-exposed", next === 0);
-    if (seatChanged) {
-      assembly.toggleAttribute("data-powered", phase === 1);
-      if (phase === 1) busStop.inert = false;
-      if (phase === 1 && !assembly.hasAttribute("data-boarded")) pickup.observe(busStop);
+    if (seatChanged) assembly.toggleAttribute("data-powered", phase === 1);
+    // Let a scrolling visitor pause when the eyes light up. Taps still seat the case.
+    if (phase === 1 || (!lit && displayPower === 1 && manual === null && !visit)) {
+      busStop.inert = false;
+      if (!assembly.hasAttribute("data-boarded")) pickup.observe(busStop);
     }
     if (seatChanged || (lit && displayPower < 1)) refreshFace();
     const set = (key, progress) => assembly.style.setProperty(key, progress.toFixed(4));
@@ -417,28 +418,32 @@ if (roster) {
   const restingLight = reflection?.getAttribute("gradientTransform");
   let lift = 0;
 
-  // The Explore arrow still uses native fragment navigation. Fast jumps
+  // Both ways from the top use native fragment navigation. Fast jumps
   // can otherwise skip both the turn of the board and the closing stroke.
   let visit;
   function releaseVisit(event) {
     if (!visit || (event?.type === "hashchange" && location.hash === "#about")) return;
-    // Let a wheel gesture take over from an unfinished native smooth scroll.
-    if (event?.type === "wheel" && !visit.met && event.deltaY && !event.ctrlKey)
+    // Let a touch or wheel gesture take over an unfinished smooth scroll.
+    if (event?.pointerType === "touch" || (event?.type === "wheel" && event.deltaY && !event.ctrlKey))
       window.scrollBy({ top: 0, behavior: "instant" });
     visit.events.abort();
     visit = null;
     scheduleDrawings();
   }
-  document.querySelector(".hero .scroll")?.addEventListener("click", event => {
+  function startVisit(event) {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey ||
         event.altKey || event.button || motion.matches || phase > 0) return;
     releaseVisit();
     const events = new AbortController();
     visit = { start: performance.now(), events };
     const options = { signal: events.signal, passive: true };
-    for (const type of ["pointerdown", "wheel", "keydown", "hashchange", "pagehide", "resize"])
+    for (const type of ["pointerdown", "wheel", "keydown", "hashchange", "pagehide"])
       window.addEventListener(type, releaseVisit, options);
     motion.addEventListener("change", releaseVisit, options);
+  }
+  document.querySelector(".hero .scroll")?.addEventListener("click", startVisit);
+  navigation.querySelector('[href="#about"]')?.addEventListener("click", event => {
+    if (scrollY <= 8) startVisit(event);
   });
 
   // A single scroll can skip the whole descent, in either direction.
@@ -662,8 +667,7 @@ if (roster) {
     let expressionIndex = 0;
     let visible = false;
     let idleTimer;
-    // The eyes finish booting just before the housing seats. Leave the 99
-    // and idle reactions tied to the completed assembly.
+    // The eyes can track before the housing seats. Idle reactions wait.
     const canTrack = () => visible && displayPower === 1 && !grip && !motion.matches && !document.hidden;
     const awake = () => phase === 1 && canTrack();
 

@@ -61,6 +61,7 @@ button {
   text-decoration: none;
   font: inherit;
   cursor: pointer;
+  -webkit-tap-highlight-color: rgb(247 129 88 / .16);
 }
 button {
   padding: 0;
@@ -179,7 +180,7 @@ svg {
 .lead {
   align-self: end;
   margin: 0;
-  font: 450 clamp(16px, var(--span) * .0202, 31px)/1.14 var(--sans);
+  font: 450 clamp(16px, var(--span) * .0202, 31px)/1.14 "Geist Sans", system-ui, sans-serif;
   letter-spacing: -.025em;
 }
 .meta {
@@ -211,6 +212,7 @@ svg {
   z-index: 6;
   left: max(64px, var(--gutter));
   bottom: clamp(15px, 3vh, 42px);
+  -webkit-tap-highlight-color: transparent;
   width: 56px;
   height: 44px;
   display: grid;
@@ -220,7 +222,7 @@ svg {
 .scroll svg { width: 42px; height: 42px; overflow: visible; }
 .scroll-echo { color: var(--signal); opacity: .65; }
 .scroll-arrow { filter: drop-shadow(0 0 5px #ff492c80); }
-.scroll:is(:hover, :focus-visible) { color: #ff7855; }
+.scroll:is(:hover, :active, :focus-visible) { color: #ff7855; }
 @media (prefers-reduced-motion: no-preference) {
   .scroll-arrow { animation: invite-scroll 1.85s ease-in-out 2; }
   .scroll-echo { animation: scroll-echo 1.85s ease-in-out 2; }
@@ -657,13 +659,13 @@ main {
 @media (prefers-reduced-motion: no-preference) {
   .assembly:enabled:not([data-boarded]) ~ .line-99 .coach-99 { transition: opacity 145ms ease-out; }
   .assembly[data-boarded] ~ .line-99 .coach-99 {
-    animation: pull-in 720ms cubic-bezier(.28,.49,.42,1) 35ms backwards;
+    animation: pull-in 720ms cubic-bezier(.28,.49,.42,1);
   }
   .assembly[data-boarded] ~ .line-99[data-waiting] .coach-99 { animation-play-state: paused; }
   @keyframes pull-in {
     /* The right-hand bend is closer to the stop on narrow screens. */
     from { translate: clamp(13%, 100vw - 280px, 52%) 0; opacity: 0; }
-    16% { opacity: 1; }
+    9% { opacity: 1; }
   }
 }
 .assembly {
@@ -1720,7 +1722,10 @@ footer a:is(:hover, :focus-visible) svg {
 }
 .nav-home svg { width: 30px; fill: currentColor; }
 /* A sticky link is already clear of the page’s scroll padding. */
-.site-nav a { scroll-margin-top: calc(-1 * var(--nav-height) - 6px); }
+.site-nav a {
+  scroll-margin-top: calc(-1 * var(--nav-height) - 6px);
+  -webkit-tap-highlight-color: transparent;
+}
 .site-nav a:focus-visible { outline: none; }
 .site-nav a:focus-visible::before {
   content: "";
@@ -1747,7 +1752,6 @@ footer a:is(:hover, :focus-visible) svg {
   place-items: center;
   min-height: 44px;
   min-width: 44px;
-  -webkit-tap-highlight-color: transparent;
 }
 .nav-links a::after {
   content: "";
@@ -1781,7 +1785,7 @@ footer a:is(:hover, :focus-visible) svg {
   .nav-links { transition: translate 195ms ease-out; }
 }
 @media (forced-colors: active) {
-  .nav-bar { background: Canvas; }
+  .site-nav[data-docked] .nav-bar { background: Canvas; }
   .nav-links a[aria-current] { text-decoration: underline; }
   .nav-home svg { fill: LinkText; }
 }
