@@ -143,16 +143,16 @@
     return a + ((lengths[i + 1] ?? a) - a) * (progress - i);
   }
   function paint(energy) {
-    // A flick can put the stop on screen before the beam finishes its cut.
-    if (road && drawn >= route.lengths[1]) {
-      road.removeAttribute("data-waiting");
-      road = null;
-    }
     const p = path.getPointAtLength(drawn);
     // Only the short, freshly cut stretch gets a glow. Never reheat a
     // cooled section, even when scrolling starts again mid-fade.
     tailStart = Math.max(tailStart, drawn - route.tailLength * energy);
     const start = path.getPointAtLength(tailStart);
+    // A flick can put the stop on screen before the beam finishes its cut.
+    if (road && drawn >= route.lengths[1]) {
+      road.removeAttribute("data-waiting");
+      road = null;
+    }
     path.style.strokeDashoffset = String(route.length - drawn);
     head.setAttribute("transform", `translate(${p.x} ${p.y})`);
     head.classList.toggle("landed", drawn === route.length);

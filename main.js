@@ -52,14 +52,38 @@ function fragmentTarget() {
 }
 // The hero and section offsets depend on viewport height as well as width.
 const viewportChanged = size => size.width !== innerWidth || size.height !== innerHeight;
+// A previous scrollend can arrive after the next jump. Track its destination instead.
+let pendingJump, jumpTimer;
+function endJump() {
+  if (pendingJump == null) return;
+  pendingJump = null;
+  clearTimeout(jumpTimer);
+  window.removeEventListener("wheel", releaseAnchor, true);
+}
+function trackJump(hash) {
+  if (motion.matches) return;
+  pendingJump = hash;
+  // Only the first wheel input during a smooth jump needs to run before native scrolling.
+  window.addEventListener("wheel", releaseAnchor, { capture: true, passive: false });
+  clearTimeout(jumpTimer);
+  jumpTimer = setTimeout(endJump, 1500);
+}
 // A real departure can land in the same frame as a mobile toolbar resize.
 function releaseAnchor(event) {
   if (event.defaultPrevented) return;
+  if (event.type === "pointerdown" && event.pointerType !== "touch") return;
   if (event.type === "wheel" && (!event.deltaY || event.ctrlKey)) return;
   if (event.type === "keydown" && !["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(event.key)) return;
-  anchored.delete(location.hash);
+  if (!motion.matches && pendingJump === location.hash && !anchored.has(pendingJump)) {
+    // Cancel the glide at the visible position and retain the first wheel movement.
+    const wheel = event.type === "wheel" && event.cancelable && event.deltaMode === 0;
+    if (wheel) event.preventDefault();
+    window.scrollTo({ top: scrollY + (wheel ? event.deltaY : 0), behavior: "instant" });
+  }
+  endJump();
+  if (event.type !== "pointerdown") anchored.delete(location.hash);
 }
-for (const type of ["wheel", "touchmove", "keydown"])
+for (const type of ["pointerdown", "wheel", "touchmove", "keydown"])
   window.addEventListener(type, releaseAnchor, { passive: true });
 let navOffsets;
 let marked = -1;
@@ -104,6 +128,7 @@ function updateNav() {
     anchored.set(hash, { width: innerWidth, height: innerHeight });
   else
     anchored.delete(hash);
+  if (hash === pendingJump && (anchored.has(hash) || (!scrollY && (!hash || hash === "#top")))) endJump();
   positionGrid(boxes[last].top);
   navigation.toggleAttribute("data-docked", docked);
   if (marked === current) return;
@@ -120,6 +145,7 @@ window.addEventListener("resize", () => {
   scheduleNav();
 });
 window.addEventListener("hashchange", scheduleNav);
+window.addEventListener("popstate", () => trackJump(location.hash));
 motion.addEventListener("change", scheduleNav);
 if (window.ResizeObserver) new ResizeObserver(scheduleNav).observe(document.body);
 updateNav();
@@ -134,6 +160,7 @@ document.addEventListener("click", event => {
   const keyboard = event.detail === 0 || link.matches(":focus-visible");
   // Native fragment history should remember the section we leave.
   if (link.matches('[href^="#"]')) {
+    trackJump(link.hash);
     history.scrollRestoration = "auto";
     anchored.delete(link.hash);
     if (link.closest("#answers")) {
@@ -388,9 +415,9 @@ if (roster) {
     assembly.toggleAttribute("data-exposed", next === 0);
     if (seatChanged) assembly.toggleAttribute("data-powered", phase === 1);
     // Let a scrolling visitor pause when the eyes light up. Taps still seat the case.
-    if (phase === 1 || (!lit && displayPower === 1 && manual === null && !visit)) {
+    if (busStop.inert && (phase === 1 || (displayPower === 1 && manual === null && !visit))) {
       busStop.inert = false;
-      if (!assembly.hasAttribute("data-boarded")) pickup.observe(busStop);
+      pickup.observe(busStop);
     }
     if (seatChanged || (lit && displayPower < 1)) refreshFace();
     const set = (key, progress) => assembly.style.setProperty(key, progress.toFixed(4));
@@ -421,11 +448,17 @@ if (roster) {
   // Both ways from the top use native fragment navigation. Fast jumps
   // can otherwise skip both the turn of the board and the closing stroke.
   let visit;
+
+  // Native scrolling can advance a full viewport between paints. Keep the
+  // moving SVG in view while its button holds the same place in the layout.
+  function landBoard() {
+    if (!bot.style.position) return;
+    Object.assign(bot.style, { position: "", left: "", top: "", width: "" });
+    assembly.style.aspectRatio = "";
+  }
   function releaseVisit(event) {
     if (!visit || (event?.type === "hashchange" && location.hash === "#about")) return;
-    // Let a touch or wheel gesture take over an unfinished smooth scroll.
-    if (event?.pointerType === "touch" || (event?.type === "wheel" && event.deltaY && !event.ctrlKey))
-      window.scrollBy({ top: 0, behavior: "instant" });
+    landBoard();
     visit.events.abort();
     visit = null;
     scheduleDrawings();
@@ -435,11 +468,18 @@ if (roster) {
         event.altKey || event.button || motion.matches || phase > 0) return;
     releaseVisit();
     const events = new AbortController();
-    visit = { start: performance.now(), events };
+    visit = { start: performance.now(), from: scrollY, events };
     const options = { signal: events.signal, passive: true };
     for (const type of ["pointerdown", "wheel", "keydown", "hashchange", "pagehide"])
       window.addEventListener(type, releaseVisit, options);
     motion.addEventListener("change", releaseVisit, options);
+    // Re-measure the board without restarting the turn when a mobile toolbar moves.
+    window.addEventListener("resize", () => {
+      landBoard();
+      visit.alignAt = performance.now() - visit.start + 100;
+    }, options);
+    cancelAnimationFrame(frame);
+    updateDrawings();
   }
   document.querySelector(".hero .scroll")?.addEventListener("click", startVisit);
   navigation.querySelector('[href="#about"]')?.addEventListener("click", event => {
@@ -471,8 +511,11 @@ if (roster) {
   // The replay button is the top-down registration mark. Its drawing and
   // BizBot's middle layer both reference #controller. As soon as we scroll,
   // render only the middle layer so the shell can pass behind it and the face
-  // can pass in front. All distances come from layout, never elapsed time.
+  // can pass in front. Manual scrolling maps directly to these positions.
   function placeBoard(bounds) {
+    // A tab can resume after the visit ends. Clear its fixed coordinates first.
+    const elapsed = visit ? performance.now() - visit.start : 0;
+    if (visit && (elapsed > 1500 || motion.matches || !bounds.width)) releaseVisit();
     if (!drawing || !about || !plate || !bounds.width) return 1;
     // Leave all transform and custom properties untouched below the scene.
     if (
@@ -480,7 +523,7 @@ if (roster) {
       manual === null && phase === 1
     ) return 1;
     const y = Math.max(0, window.scrollY);
-    const travelling = !motion.matches && y > 8;
+    const travelling = !motion.matches && (y > 8 || !!visit);
     if (anchor.inert !== travelling) {
       anchor.inert = travelling;
       if (!travelling) anchor.style.removeProperty("--unplug");
@@ -497,11 +540,6 @@ if (roster) {
     }
 
     const vh = window.innerHeight;
-    if (travelling) {
-      const unplug = ease((y - 8) / (.14 * vh)).toFixed(4);
-      if (anchor.style.getPropertyValue("--unplug") !== unplug)
-        anchor.style.setProperty("--unplug", unplug);
-    }
     const unit = bounds.width / bot.viewBox.baseVal.width;
     // Undo the previous lift to measure the open position in the 760 × 570 drawing.
     const origin = bounds.top + lift;
@@ -520,7 +558,7 @@ if (roster) {
     const travel = (y - approach) / (finish - approach);
     const clearance = origin + y + bounds.height - approach - vh + 12;
     const rise = Math.min(finish - approach, Math.max(0, clearance, center - approach - .56 * vh));
-    raiseCase(motion.matches ? 0 : rise * Math.max(0, Math.min(1, 1 - travel)));
+    const offset = motion.matches ? 0 : rise * Math.max(0, Math.min(1, 1 - travel));
 
     // A tap can close the case halfway through its arrival. Give the parts
     // room to open again on the way up, without jumping the whole drawing.
@@ -528,16 +566,48 @@ if (roster) {
     if (y >= finish || motion.matches) closedAt = null;
     const close = Math.min(closedAt ?? finish, finish);
     const meet = Math.max(9, Math.min(approach, close - .175 * vh));
-    const elapsed = visit ? performance.now() - visit.start : Infinity;
-    const t = Math.min((y - 8) / (meet - 8), .68 + .32 * elapsed / 224);
+    let t = Math.max(0, (y - 8) / (meet - 8));
+    if (visit) {
+      // Allow enough time to see the turn, even if the link jumps instantly.
+      if (y > visit.from) visit.depart ??= elapsed;
+      const initial = Math.max(0, (visit.from - 8) / (meet - 8));
+      const portion = (elapsed - (visit.depart ?? elapsed)) / 400;
+      // Let the toolbar settle before asking the browser to correct the landing.
+      if (visit.alignAt && elapsed >= visit.alignAt) {
+        visit.alignAt = 0;
+        if (location.hash === "#about" && !anchored.has("#about")) about.scrollIntoView();
+      }
+      t = Math.min(t, initial + (1 - initial) * portion);
+    }
     const travellingToCase = !motion.matches && t < 1;
+    const from = travellingToCase ? anchor.getBoundingClientRect() : null;
+    if (travelling) {
+      const unplug = ease((y - 8) / (.14 * vh)).toFixed(4);
+      if (anchor.style.getPropertyValue("--unplug") !== unplug)
+        anchor.style.setProperty("--unplug", unplug);
+    }
+    if (visit && travellingToCase) {
+      raiseCase(0);
+      if (!bot.style.position) {
+        assembly.style.aspectRatio = "4 / 3";
+        Object.assign(bot.style, {
+          position: "fixed",
+          left: bounds.left + "px",
+          width: bounds.width + "px",
+        });
+      }
+      bot.style.top = origin - offset + "px";
+    } else {
+      landBoard();
+      raiseCase(offset);
+    }
     if (travellingToCase) releaseParts();
     assembly.toggleAttribute("data-travelling", travellingToCase);
     let progress = motion.matches ? 1 : Math.min(1, (y - meet) / Math.max(1, close - meet));
     if (visit) {
       if (!travellingToCase && progress > 0) visit.met ??= elapsed;
       const stroke = (elapsed - (visit.met ?? elapsed)) / 370;
-      if (stroke >= 1 || elapsed > 1500 || motion.matches) releaseVisit();
+      if (stroke >= 1) releaseVisit();
       else {
         progress = Math.min(progress, stroke);
         scheduleDrawings();
@@ -545,21 +615,20 @@ if (roster) {
     }
     assemble((manual ?? 1) * progress);
     if (travellingToCase) {
-      const from = anchor.getBoundingClientRect();
       const turn = ease(t);
       const start = from.width / drawing.viewBox.baseVal.width / unit;
       // Lift toward the viewer, bank toward the light, then settle into
       // the housing. The angles and scale end on its (.86, .30, 0, 1) axes.
       const bank = Math.sin(Math.PI * t) ** 2;
-      const near = start * (1 + .11 * ease(t / .36));
+      const near = start * (1 + (visit ? .05 : .11) * ease(t / .36));
       const scale = near + (1.10755 - near) * ease((t - .3) / .7);
       const yaw = .68172 * turn + .7 * bank;
       const pitch = .44434 * turn + .12 * bank;
       const x = (from.left + from.width / 2 - bounds.left) / unit;
       // Keep the handoff in view when the page has already reached About.
       let source = from.top + from.height / 2;
-      if (visit) source = Math.min(center - y, source + y - 8 - t * (meet - 8));
-      const top = (source - origin + lift) / unit;
+      if (visit) source = Math.min(center - y, source + y - visit.from);
+      const top = (source - origin + offset) / unit;
       // Ease scale and rotation, but track scroll directly on the vertical
       // axis. Easing the entire translation would make the part bob twice.
       // Let the calendar clear the board before crossing to a centred bot.
@@ -595,7 +664,7 @@ if (roster) {
     // board into the case early. Finish the drawing before enabling a drag.
     if (!travellingToCase) return 1;
     const begin = Math.max(8, origin + y - 1.08 * vh);
-    return Math.min(1, Math.max(0, (y - begin) / (meet - begin)));
+    return Math.min(visit ? t : 1, Math.max(0, (y - begin) / (meet - begin)));
   }
 
   // Sketch the guides first, then the rear shell and finally the faceplate.

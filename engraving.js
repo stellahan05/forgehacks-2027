@@ -8,6 +8,7 @@
   if (!trigger || !mark || !board || trigger.dataset.bound) return;
   const socket = board.closest(".hero-pcb");
   trigger.dataset.bound = "true";
+  const nav = document.querySelector(".site-nav");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const { width: boardW, height: boardH } = board.viewBox.baseVal;
   const light = document.createElement("canvas");
@@ -429,6 +430,7 @@
     sheen.setAttribute("gradientTransform", "translate(-96)");
     light.remove();
     light.width = light.height = 0;
+    nav?.removeEventListener("click", finish, true);
     window.removeEventListener("scroll", leavePrint);
     window.removeEventListener("keydown", skipPrint);
     window.removeEventListener("resize", finish);
@@ -691,6 +693,8 @@
   }
 
   function watchInterruptions() {
+    // Finish before an About jump moves the controller into BizBot.
+    nav?.addEventListener("click", finish, true);
     window.addEventListener("scroll", leavePrint, { passive: true });
     window.addEventListener("keydown", skipPrint);
     window.addEventListener("resize", finish);

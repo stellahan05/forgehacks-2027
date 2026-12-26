@@ -56,6 +56,11 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero-pcb { transition: color 220ms; }
+  /* Keep the title on its own layer only while it is near the viewport. */
+  @supports (content-visibility: auto) {
+    .drawing { content-visibility: auto; }
+    .drawing img { will-change: opacity; }
+  }
   .hero[data-etching] :is(.chip-face, .pcb-pins > circle, .board-light) { filter: none; }
 }
 .etch-light {
@@ -81,7 +86,7 @@
     padding-inline: round(var(--gutter), var(--print-step));
     padding-top: round(var(--headroom), var(--print-step));
   }
-  .drawing img, .drawing canvas {
+  .drawing, .drawing img, .drawing canvas {
     width: round(100%, var(--print-step));
   }
 }
