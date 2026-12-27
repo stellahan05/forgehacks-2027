@@ -503,6 +503,7 @@ if (roster) {
   const laminate = plate?.querySelector(".laminate");
   const die = plate?.querySelector(".raised-die");
   const drawing = anchor?.querySelector("svg");
+  const lean = anchor ? Number(getComputedStyle(anchor).getPropertyValue("--lean")) || 0 : 0;
   const seated = plate?.getAttribute("transform");
   const restingLight = reflection?.getAttribute("gradientTransform");
   let lift = 0;
@@ -704,7 +705,7 @@ if (roster) {
       const b = scale * Math.sin(yaw) * Math.sin(pitch);
       const d = scale * Math.cos(pitch);
       plate.setAttribute("transform",
-        `translate(${tx} ${ty}) rotate(${10 * bank * bank}) matrix(${a} ${b} 0 ${d} 0 0)`);
+        `translate(${tx} ${ty}) rotate(${10 * bank * bank + lean * (1 - turn)}) matrix(${a} ${b} 0 ${d} 0 0)`);
 
       // Project the laminate and processor along the board normal.
       const depth = 9.5 * bank;

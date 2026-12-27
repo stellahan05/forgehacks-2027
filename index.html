@@ -20,16 +20,16 @@
   @font-face { font-family: "Geist Sans"; src: url("type/GeistSans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
   @font-face { font-family: "Funnel Display"; src: url("funnel-display-latin.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
 </style>
-<link rel="stylesheet" media="not print" href="style.css?v=forge-68">
+<link rel="stylesheet" media="not print" href="style.css?v=forge-69">
 <link rel="stylesheet" media="not print" href="sponsors.css?v=forge-22">
 <link rel="stylesheet" media="not print" href="schedule.css?v=forge-29">
-<link rel="stylesheet" media="not print" href="engraving.css?v=forge-27">
+<link rel="stylesheet" media="not print" href="engraving.css?v=forge-28">
 <link rel="stylesheet" media="not print" href="laser.css?v=forge-4">
 <link rel="stylesheet" media="print" href="print.css?v=forge-10">
 <script>
   // Keep the engraved shapes visible if a texture fails before the scripts load.
   document.addEventListener("error", event => {
-    if (event.target.matches?.("#controller image")) event.target.remove();
+    if (event.target.matches?.(".etch-board image")) event.target.remove();
   }, true);
   // Browsers block external SVG masks when the page opens directly from disk.
   if (location.protocol === "file:") document.documentElement.dataset.localFile = "";
@@ -51,7 +51,7 @@
     setTimeout(skipOpening, 1500);
   }
 </script>
-<script defer fetchpriority="high" src="main.js?v=forge-68"></script>
+<script defer fetchpriority="high" src="main.js?v=forge-69"></script>
 <script defer src="program.js?v=forge-10"></script>
 </head>
 <body id="top">
@@ -75,7 +75,7 @@
 </nav>
 <main>
 <script defer src="laser.js?v=forge-6"></script>
-<script defer src="engraving.js?v=forge-26"></script>
+<script defer src="engraving.js?v=forge-27"></script>
 <section class="hero" aria-label="ForgeHacks 2027">
 <div class="drawing">
   <h1><img src="type/stacked.svg?v=forge-6" alt="ForgeHacks" width="680" height="499" fetchpriority="high"><span hidden>FORGE<br>HACKS</span></h1>
@@ -125,6 +125,7 @@
       </filter>
       <path id="contacts" d="M-36-48H36M-36 48H36M-48-36V36M48-36V36" stroke-width="8" stroke-dasharray="2 3"/>
       <path id="processor-f" d="M-15-16L-10-21H20V-15L15-10H-3V-2H15V3L10 8H-3V20L-8 25H-15Z"/>
+      <path id="printed-f" d="M-14.69-20.14-10.11-20.98-8.01-20.69-4.87-20.77-1.69-20.47 2.86-20.9 6.71-20.77 10.57-20.93 16.88-20.61 19.3-20.28 19.7-20.13 20.01-19.26 19.7-18.39 19.33-18.25 15.12-18.19 13.03-17.95 9.17-18.28 0.4-17.98-2.04-18.11-5.55-17.95-8.37-18.23-11.87-18.05-14.69-18.55-14.92-18.89-14.92-19.79ZM-14.59-17.02-10.62-16.91-1.69-17.07 1.6-16.85 4.58-17.08 7.21-16.83 9.2-17.09 11.18-16.83 13.16-16.9 15.14-16.71 17.79-16.91 19.48-16.63 19.77-15.67 19.48-14.71 17.14-14.17 13.16-14.47 4.9-14.09-4.34-14.25-6.65-14.05-8.96-14.32-11.63-14.13-14.59-14.31-14.94-14.52-15.16-15.02-15.16-16.32-14.94-16.82ZM-14.39-12.7-11.7-13.18-9.61-13.12-3.77-12.25-3.27-11.81-3.77-11.37-7.52-10.44-13.72-10.17-14.39-10.38-14.77-10.88-14.89-11.54-14.77-12.2ZM-13.82-9.13-7.54-9.25-3.8-8.33-3.43-8.1-3.31-7.81-3.43-7.51-3.8-7.28-4.42-7.19-10.16-6.51-13.82-6.27-14.44-6.48-14.81-7.01-14.94-7.7-14.81-8.39-14.44-8.92ZM-14.7-4.81-9.9-5.29-4.74-5.41-4.07-5.19-3.7-4.68-3.57-4.03-3.7-3.37-4.07-2.86-4.7-2.66-11.45-2.41-14.7-2.99-15.08-3.38-15.2-3.9-15.08-4.41ZM-14.59-0.91-5.77-1.52-1.38-1.26 1.69-1.45 4.05-1.19 9.48-1.32 13.88-1.17 14.24-0.97 14.54 0.17 14.24 1.31 13.88 1.51 9.48 1.07 5.41 1.49-9.84 0.93-12.89 1.21-14.96 0.89-15.19 0.53-15.19-0.41-14.96-0.76ZM-15.01 3.12-12.61 2.53-10.24 2.78 1.65 2.57 3.68 2.37 7.41 2.62 9.78 2.44 12.15 2.65 13.85 2.54 14.21 2.71 14.5 3.67 14.21 4.62 11.81 5.18 5.71 4.93 1.99 5.24-0.72 4.96-6.18 5.4-8.89 5.06-11.6 5.16-14.65 5.02-15.01 4.87-15.3 3.99ZM-14.17 6.38-9.41 6.28-4.69 6.73-4.09 6.91-3.73 7.36-3.62 7.94-3.73 8.52-4.09 8.96-4.69 9.14-10.46 9.29-12.03 9.18-14.77 8.57-15.13 8.13-15.24 7.56-15.13 6.99-14.77 6.55ZM-13.7 10.44-8.07 10.17-4.68 10.23-3.84 10.47-3.43 11.02-3.29 11.72-3.43 12.43-3.84 12.97-4.52 13.19-10.12 13.05-13.7 12.78-14.38 12.6-14.79 12.17-14.92 11.61-14.79 11.05-14.38 10.61ZM-14.66 14.67-10.9 14.1-7.24 14.28-4.62 14.04-4.01 14.26-3.64 14.8-3.52 15.5-3.64 16.2-4.01 16.73-4.62 16.95-10.38 17.08-14.04 16.89-14.66 16.71-15.02 16.27-15.15 15.69-15.02 15.11ZM-13.59 17.93-7.56 18.31-4.68 18.73-3.8 18.89-3.38 19.24-3.24 19.68-3.38 20.13-3.8 20.47-4.51 20.61-10.57 20.71-13.59 20.97-14.3 20.75-14.72 20.18-14.87 19.45-14.72 18.72-14.3 18.16ZM-13.85 21.96-10.32 22.05-4.73 21.83-4.03 22.05-3.62 22.61-3.48 23.34-3.62 24.07-4.03 24.64-4.73 24.86-13.85 24.19-14.55 24.03-14.96 23.61-15.11 23.08-14.96 22.54-14.55 22.13Z"/>
       <filter id="backlight" x="-50%" y="-50%" width="200%" height="200%">
         <feGaussianBlur stdDeviation="4"/>
       </filter>
@@ -135,188 +136,66 @@
         <stop offset=".76" stop-color="#fff6e4" stop-opacity=".06"/>
         <stop offset="1" stop-color="#fff6e4" stop-opacity="0"/>
       </linearGradient>
-      <linearGradient id="cap-reflection" href="#chip-sheen"/>
-      <radialGradient id="copper-heat" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="112" gradientTransform="translate(-320)">
-        <stop stop-color="#fff5ce"/>
-        <stop offset=".18" stop-color="#ff9745"/>
-        <stop offset=".44" stop-color="#ff3f13" stop-opacity=".88"/>
-        <stop offset=".78" stop-color="#fc250f" stop-opacity=".15"/>
-        <stop offset="1" stop-color="#fc250f" stop-opacity="0"/>
+      <radialGradient id="work-light" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="112" gradientTransform="translate(-320)">
+        <stop stop-color="white"/>
+        <stop offset=".56" stop-color="white" stop-opacity=".36"/>
+        <stop offset="1" stop-color="white" stop-opacity="0"/>
       </radialGradient>
+      <mask id="lamp-mask" maskUnits="userSpaceOnUse" x="-168" y="-158" width="336" height="316">
+        <rect x="-168" y="-158" width="336" height="316" fill="url(#work-light)" stroke="none"/>
+      </mask>
       <path id="outline" d="M-98-136H98Q102-136 106-133L141-107Q145-104 145-100V100
         Q145 104 141 107L106 133Q102 136 98 136H-98Q-102 136-106 133L-141 107
         Q-145 104-145 100V-100Q-145-104-141-107L-106-133Q-102-136-98-136Z"/>
-      <clipPath id="board-edge"><use href="#outline"/></clipPath>
+
       <g id="mount" stroke-width="1.1">
         <circle r="7"/>
         <path d="M0-12V12M-12 0H12"/>
       </g>
-      <radialGradient id="lamp" cx=".37" cy=".3" r=".78">
-        <stop stop-color="#ffc3a4"/><stop offset=".38" stop-color="#ff4d33"/><stop offset=".78" stop-color="#ff2c1a"/><stop offset="1" stop-color="#9f1612"/>
-      </radialGradient>
-      <linearGradient id="pcb-edge" gradientUnits="userSpaceOnUse" x1="-128" y1="-36" x2="144" y2="61">
-        <stop stop-color="#d9d1c6"/><stop offset=".18" stop-color="#afa99e"/><stop offset=".46" stop-color="#b0aa9f"/><stop offset=".71" stop-color="#e0dacc"/><stop offset="1" stop-color="#96938e"/>
-      </linearGradient>
-      <linearGradient id="chip-ink" x1=".24" y1=".1" x2=".63" y2="1">
-        <stop stop-color="#fff9ed"/><stop offset=".41" stop-color="#e4dcce"/><stop offset=".69" stop-color="#f3ebdf"/><stop offset="1" stop-color="#beac99"/>
-      </linearGradient>
     </defs>
-    <!-- The same copper, holes and bevels are projected into the assembly below. -->
+    <!-- The opening and BizBot share this board. The paths underneath the
+         render drive the lights and keep the board visible while it loads. -->
     <g class="board-print">
-    <g id="controller" stroke-width=".76" stroke="currentColor" fill="none" stroke-linejoin="round">
-      <g class="board-surface">
-        <use href="#outline" y="2.4" fill="#111" stroke="#706455" stroke-width=".72"/>
-        <use href="#outline" y="1.2" fill="#181615" stroke="#aa855f" stroke-width=".55"/>
-        <use class="substrate" href="#outline" fill="url(#board-mask)" stroke="none"/>
-        <image href="controller/enamel.webp" clip-path="url(#board-edge)" preserveAspectRatio="none" x="-145" y="-136" width="290" height="272"/>
-      </g>
-      <g class="pcb-core" stroke-width="1.06">
-        <path id="processor-edge" data-tip="" d="M-44-36L-36-44H41Q44-44 44-41V36L36 44H-41Q-44 44-44 41Z"/>
-        <path id="processor-cap" d="M42 35L35 42H-40Q-42 42-42 40V-35L-35-42H40Q42-42 42-40Z" stroke-width=".52"/>
-      </g>
-      <!-- The metalwork is static. The mark, copper and lights stay live. -->
-      <g id="processor-face" class="pcb-pins" stroke="none">
-        <use href="#processor-cap" fill="url(#ceramic)"/>
-        <use href="#contacts" stroke="#8d8476"/>
-        <image href="controller/processor.webp?v=forge-2" x="-58" y="-58" width="116" height="116"/>
-        <use href="#processor-cap" fill="url(#chip-sheen)"/>
-        <use class="die-mark" href="#processor-f" fill="url(#chip-ink)"/>
-        <g class="chip-face" opacity="0" fill="#ff4522" fill-opacity=".04" stroke="#ff9e77">
-          <use href="#processor-cap"/>
-          <use href="#contacts" stroke="#ff4820" opacity=".36"/>
-          <use href="#processor-f" fill="#ff381c" fill-opacity=".5" stroke="#ff381c" stroke-width="1.6" filter="url(#backlight)"/>
-          <use href="#processor-f" fill="#fffdf3" fill-opacity="1" stroke="none"/>
-        </g>
-        <circle cx="-32.4" cy="-32.4" r="1.9" fill="url(#lamp)"/>
-      </g>
-      <!-- The middle line of each incoming bundle also carries the hover pulse. -->
-      <g class="pcb-traces" stroke-width=".79" stroke="url(#board-copper)">
-        <g id="copper-runs">
-          <g data-start="548">
-            <path d="M-52-35H-59L-121-97H-142"/>
-            <path id="trace-high" data-tip="" d="M-52-30H-61L-123-92H-142"/>
-            <path d="M-52-25H-63L-125-87H-142"/>
-          </g>
-          <g data-start="370">
-            <path d="M-52-20H-81L-96-35H-142"/>
-            <path id="trace-upper" data-tip="" d="M-52-15H-83L-98-30H-142"/>
-            <path d="M-52-10H-85L-100-25H-142"/>
-          </g>
-          <g data-start="415">
-            <path d="M-52-5H-142"/>
-            <path id="trace-left" class="signal-line" data-tip="" d="M-52 0H-142"/>
-            <path d="M-52 5H-142"/>
-          </g>
-          <g data-start="472">
-            <path d="M-52 10H-86L-101 25H-142"/>
-            <path id="trace-lower" data-tip="" d="M-52 15H-84L-99 30H-142"/>
-            <path d="M-52 20H-82L-97 35H-142"/>
-          </g>
-          <g data-start="533">
-            <path d="M-52 25H-69L-105 61H-142"/>
-            <path id="trace-low" data-tip="" d="M-52 30H-67L-103 66H-142"/>
-            <path d="M-52 35H-65L-101 71H-142"/>
-          </g>
-          <g data-start="567">
-            <path d="M20-52V-87L43-110V-133"/>
-            <path id="trace-top" data-tip="" d="M25-52V-85L48-108V-133"/>
-            <path d="M30-52V-83L53-106V-133"/>
-          </g>
-          <g data-start="515">
-            <path d="M-35-52V-59L-62.5-86.5V-99"/>
-            <path d="M-30-52V-61L-57.5-88.5V-99"/>
-            <path data-tip="" d="M-25-52V-63L-52.5-90.5V-99"/>
-            <path d="M-20-52V-65L-47.5-92.5V-99"/>
-            <path d="M-15-52V-67L-42.5-94.5V-99"/>
-          </g>
-          <g data-start="447">
-            <path d="M52-5H119"/>
-            <path id="trace-right" class="signal-line" data-tip="" d="M52 0H119"/>
-            <path d="M52 5H119"/>
-          </g>
-          <g data-start="478">
-            <path d="M-5 52V123"/>
-            <path data-tip="" d="M0 52V123"/>
-            <path d="M5 52V123"/>
-          </g>
-          <g data-start="398">
-            <path d="M-5-52V-68L-15-78V-102"/>
-            <path d="M0-52V-70L-10-80V-102"/>
-            <path data-tip="" d="M5-52V-72L-5-82V-102"/>
-            <path d="M10-52V-74L0-84V-102"/>
-          </g>
-          <g data-start="580">
-            <path d="M52-35H59L83.5-59.5H106"/>
-            <path d="M52-30H61L85.5-54.5H106"/>
-            <path data-tip="" d="M52-25H63L87.5-49.5H106"/>
-            <path d="M52-20H65L89.5-44.5H106"/>
-          </g>
-          <g data-start="390">
-            <path d="M52 15H68L96 43H115"/>
-            <path d="M52 20H66L95 49H115"/>
-            <path data-tip="" d="M52 25H64L94 55H115"/>
-            <path d="M52 30H62L93 61H115"/>
-            <path d="M52 35H60L92 67H115"/>
-          </g>
-          <g data-start="540">
-            <path d="M-35 52V60L-66 91V111"/>
-            <path d="M-30 52V62L-60 92V111"/>
-            <path data-tip="" d="M-25 52V64L-54 93V111"/>
-            <path d="M-20 52V66L-48 94V111"/>
-            <path d="M-15 52V68L-42 95V111"/>
-          </g>
-          <g data-start="441">
+      <g id="controller" stroke="none">
+        <g id="processor-face">
+          <use href="#outline" fill="url(#board-mask)" transform="scale(.993)"/>
+          <g class="pcb-traces" stroke-width=".92" stroke="url(#board-copper)">
+            <path id="trace-high" d="M-52-30H-61L-123-92H-142"/>
+            <path id="trace-upper" d="M-52-15H-83L-98-30H-142"/>
+            <path id="trace-left" class="signal-line" d="M-52 0H-142"/>
+            <path id="trace-lower" d="M-52 15H-84L-99 30H-142"/>
+            <path id="trace-low" d="M-52 30H-67L-103 66H-142"/>
+            <path id="trace-top" d="M25-52V-85L48-108V-133"/>
+            <path id="trace-right" class="signal-line" d="M52 0H119"/>
             <path id="trace-display" d="M20 52V67L42 89V98"/>
-            <path data-tip="" d="M25 52V65L47 87V98"/>
-            <path d="M30 52V63L52 85V98"/>
+          </g>
+          <g class="pcb-core" stroke="#9e978a" fill="#171715" stroke-width="1.06">
+            <path id="processor-edge" d="M-44-36L-36-44H41Q44-44 44-41V36L36 44H-41Q-44 44-44 41Z"/>
+            <path id="processor-cap" d="M42 35L35 42H-40Q-42 42-42 40V-35L-35-42H40Q42-42 42-40Z" stroke-width=".52"/>
+          </g>
+          <use href="#contacts" stroke="#8d8476"/>
+          <use href="#printed-f" fill="#eee5d3"/>
+          <image class="controller-photo" href="controller/fh-27.webp" x="-168" y="-158" width="336" height="316" preserveAspectRatio="none"/>
+          <use href="#processor-cap" fill="url(#chip-sheen)"/>
+          <g class="chip-face" opacity="0" fill="#ff4522" fill-opacity=".04" stroke="#ff9e77">
+            <use href="#processor-cap"/>
+            <use href="#contacts" stroke="#ff7429" opacity=".26"/>
+            <use href="#printed-f" fill="#ff381c" fill-opacity=".5" stroke="#ff381c" stroke-width=".84" filter="url(#backlight)"/>
+            <use href="#printed-f" fill="#fffdf3" fill-opacity="1" stroke="none"/>
           </g>
         </g>
-        <g data-start="603" stroke="#b48f6e" opacity=".52" stroke-width=".64">
-          <path d="M35-52V-58L45-68H84L106-90"/>
-          <path d="M35 52V58L57 80H84L94 90H106"/>
-        </g>
-      </g>
-      <g class="pcb-rim" stroke="url(#pcb-edge)" stroke-width="1.1">
-        <g data-start="1170">
-          <path d="M0-136H-98Q-102-136-106-133L-141-107Q-145-104-145-100V0"/>
-          <path data-tip="" d="M0-136H98Q102-136 106-133L141-107Q145-104 145-100V0"/>
-        </g>
-        <g data-start="1290">
-          <path data-tip="" d="M0 136H-98Q-102 136-106 133L-141 107Q-145 104-145 100V0"/>
-          <path d="M0 136H98Q102 136 106 133L141 107Q145 104 145 100V0"/>
-        </g>
-      </g>
-      <g class="pcb-details">
-        <path d="M-97-131H-15M15-131H37M59-131H97M140-99V99M97 131H26M-26 131H-97M-140 96V80M-140-42V-78" stroke="#958679" opacity=".52" stroke-width=".59"/>
-        <path d="M42 102V112M47 102V112M52 102V112" stroke="#b09778" stroke-width=".68"/>
-        <path d="M-125-55V-60H-119M-125 48V54H-119M-75 107V102H-69M-39 102H-33V107M60-116V-121H66M89-121H95V-116" opacity=".85" stroke="#b5ab9b" stroke-width=".55"/>
-        <image href="controller/components.webp" x="-150" y="-141" width="300" height="282"/>
-        <path stroke="var(--trace-ink, #f44636)" stroke-width="1.6" d="M114.5-90h9M114.5 90h9M119 85.5v9"/>
-        <path d="M-15-137H15V-133H-15Z" fill="#161415" stroke="#8a7964" stroke-width=".72"/>
-        <rect x="-13.5" y="-137" width="27" height="4.2" rx=".46" stroke="#0d0c0b" fill="#310e0a" stroke-width="1"/>
-        <path class="board-light" d="M-11-135H11" stroke="var(--trace-ink, #ff3d2b)" stroke-width="3"/>
-        <path d="M-10.6-136H10.6" stroke="#ffceae" stroke-width=".68"/>
+        <path class="board-light" d="M-10.5-134.5H10.5" stroke="var(--trace-ink, #ff3d2b)" stroke-width="2"/>
       </g>
     </g>
-    </g>
-    <g class="board-glint" stroke="url(#copper-heat)" stroke-width="1.1" opacity="0">
-      <use href="#outline" fill="url(#copper-heat)" fill-opacity=".09"/>
-      <use href="#copper-runs"/>
-      <use href="#contacts"/>
-      <use href="#processor-edge"/>
-      <use href="#processor-cap" fill="url(#cap-reflection)" stroke="none"/>
-    </g>
+    <image class="board-glint" opacity="0" mask="url(#lamp-mask)" data-src="controller/reflection.webp" x="-168" y="-158" width="336" height="316" preserveAspectRatio="none"/>
+    <image class="pressed-key" opacity="0" href="controller/pressed.webp" x="62" y="-128" width="35" height="33" preserveAspectRatio="none"/>
     <!-- Leave the mounting template in the drawing when the board lifts out. -->
-    <g class="footprint" stroke="#ddd8cd" opacity=".32">
+    <g class="footprint" stroke="#e1dacd" opacity=".32">
       <use href="#outline" stroke-dasharray="4 4"/>
       <use href="#mount" x="-110" y="-116"/><use href="#mount" x="110" y="-116"/>
       <use href="#mount" x="-110" y="116"/><use href="#mount" x="110" y="116"/>
       <use href="#processor-edge"/>
       <path d="M-15 0H15M0-15V15"/>
-    </g>
-    <g class="datums" stroke-width=".5" opacity=".54">
-      <path d="M-159-116H-142M-159 116H-142M142-116H159M142 116H159M-110-154V-140M110-154V-140M-110 140V154M110 140V154" stroke-dasharray="7 3 1 3" opacity=".42"/>
-      <path d="M-162 0H-150M150 0H162M0-156V-143M0 143V156"/>
     </g>
     <use class="board-focus" href="#outline" transform="scale(1.05)" visibility="hidden"/>
   </svg>

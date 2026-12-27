@@ -365,7 +365,7 @@ svg {
   }
   .intro { align-self: center; gap: 8px; margin-bottom: 24px; }
   .lead { font-size: calc(var(--span) * .042); text-wrap: balance; }
-  .meta { font-size: max(12px, var(--span) * .02); }
+  .meta { gap: .54em; font-size: max(12.5px, var(--span) * .0215); }
   .intro .cta {
     margin-top: 8px;
     min-height: clamp(46px, var(--span) * .08, 98px);
