@@ -442,6 +442,7 @@ if (roster) {
   let destination = null;
 
   function releaseParts() {
+    assembly.removeAttribute("data-wired");
     manual = null;
     destination = null;
     tween = null;
@@ -455,6 +456,12 @@ if (roster) {
     pickup.disconnect();
     assembly.setAttribute("data-boarded", "");
   }, { threshold: .65 });
+
+  function enableStop() {
+    if (!busStop.inert) return;
+    busStop.inert = false;
+    pickup.observe(busStop);
+  }
 
   // One reversible sequence for scrolling, direct manipulation and taps.
   function assemble(value) {
@@ -472,10 +479,7 @@ if (roster) {
     assembly.toggleAttribute("data-exposed", next === 0);
     if (seatChanged) assembly.toggleAttribute("data-powered", phase === 1);
     // Let a scrolling visitor pause when the eyes light up. Taps still seat the case.
-    if (busStop.inert && (phase === 1 || (displayPower === 1 && manual === null && !visit))) {
-      busStop.inert = false;
-      pickup.observe(busStop);
-    }
+    if (phase === 1 || (displayPower === 1 && manual === null && !visit)) enableStop();
     if (seatChanged || (lit && displayPower < 1)) refreshFace();
     const set = (key, progress) => assembly.style.setProperty(key, progress.toFixed(4));
     // The rear shell leads the faceplate, slowing as the mounts engage.
@@ -829,6 +833,12 @@ if (roster) {
       assembly.dataset.expression = "route";
       idleTimer = setTimeout(() => react(expressions.at(-1)), 1250);
     }
+    // The faceplate stays plugged in when the shell opens by hand.
+    function wireDisplay() {
+      if (manual !== 0) return;
+      enableStop();
+      if (!motion.matches) assembly.dataset.wired = "";
+    }
     // An intentional wave works even when the main display is off screen.
     const reply = document.querySelector(".bus-answer");
     let waveTimer;
@@ -842,10 +852,16 @@ if (roster) {
       // Read before changing the display. If the face is off screen or
       // motion is reduced, show the route right beside the stop.
       const sign = bot.querySelector(".display-route").getBoundingClientRect();
-      const seen = awake() && sign.height && sign.top >= bar.getBoundingClientRect().bottom && sign.bottom <= innerHeight;
-      catchBus();
+      const wired = assembly.hasAttribute("data-wired") && !grip;
+      const seen = (awake() || wired) && sign.height &&
+        sign.top >= bar.getBoundingClientRect().bottom && sign.bottom <= innerHeight;
+      if (wired && seen) {
+        for (const animation of bot.getAnimations({ subtree: true })) {
+          if (["send-route", "read-route"].includes(animation.animationName)) animation.currentTime = 0;
+        }
+      } else catchBus();
       busStop.dataset.reply = seen ? "bot" : "stop";
-      reply.textContent = "BizBot smiles back.";
+      reply.textContent = wired && seen ? "BizBot displays 99 UBC." : "BizBot smiles back.";
       waveTimer = setTimeout(clearWave, 1450);
     });
     // Only run one reaction at a time. Sleep when the display loses power
@@ -900,14 +916,10 @@ if (roster) {
         manual = from + (to - from) * t * (1 + (lead - 1) * (1 - t) ** 2);
         if (t < 1) return scheduleDrawings();
         tween = null;
-        if (!to) {
-          pickup.disconnect();
-          assembly.removeAttribute("data-boarded");
-          busStop.inert = true;
-          clearWave();
-        }
         const ride = to && opened;
         opened = !to;
+        clearWave();
+        if (!to) return wireDisplay;
         if (ride) return catchBus;
       };
       scheduleDrawings();

@@ -770,11 +770,11 @@ main {
 #bolt .drive {
   transform: rotate(calc(450deg * var(--fasten, 0)));
 }
-/* The same three traces carry a signal on arrival and when opened. */
-.board-current { display: none; pointer-events: none; }
+/* The board lights on arrival. Opening by hand follows the display wire. */
+.board-current, .outgoing { display: none; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   .assembly:not([data-travelling]) .display-lead { transition: opacity 110ms ease-out; }
-  .assembly[data-exposed] .board-current {
+  .assembly[data-exposed]:not([data-wired]) .board-current {
     display: inline;
     filter: url(#pulse-light);
   }
@@ -788,6 +788,31 @@ main {
   @keyframes test-current {
     from { stroke-dashoffset: calc(26px - var(--tip, 0px)); }
     to { stroke-dashoffset: calc(-144px - var(--tip, 0px)); }
+  }
+  .assembly[data-wired] .outgoing {
+    display: inline;
+    stroke: #ffc36a;
+    stroke-dasharray: 26 360;
+    filter: url(#pulse-light);
+    animation: send-route 155ms linear both;
+    --end: -60px;
+  }
+  .assembly[data-wired] .on-wire {
+    stroke: #ffab35;
+    stroke-dasharray: 54 360;
+    animation: send-route 380ms 115ms linear both;
+    --end: -270px;
+  }
+  .assembly[data-wired] .display-route {
+    animation: read-route 1350ms 370ms ease-out both;
+  }
+  @keyframes send-route {
+    from { stroke-dashoffset: 60px; }
+    to { stroke-dashoffset: var(--end); }
+  }
+  @keyframes read-route {
+    0%, 100% { opacity: 0; }
+    6%, 86% { opacity: 1; }
   }
 }
 .board-light { opacity: calc(1 - .92 * var(--contact, 0)); }
@@ -818,7 +843,7 @@ main {
   stroke-dashoffset: calc((var(--smile, 1) - 1) * .5px);
 }
 .bizbot .display-route { opacity: var(--power, 0); }
-.assembly:not([data-expression="route"]) .display-route { visibility: hidden; }
+.assembly:not([data-expression="route"], [data-wired]) .display-route { visibility: hidden; }
 .assembly[data-expression="route"] :is(.display-eyes, .display-smile) { display: none; }
 /* The display comes alive once the board and housing are fully seated. */
 @media (prefers-reduced-motion: no-preference) {
@@ -893,7 +918,7 @@ main {
     padding-block: 8.5vw 7vw;
   }
   #about-heading { font-size: 5.6vw; letter-spacing: -.025em; }
-  .about-intro p { font-size: 2.65vw; }
+  .about-intro p { font-size: 2.45vw; }
   .assembly { width: 114%; }
 }
 @media (min-width: 680px) and (max-width: 900px) {
