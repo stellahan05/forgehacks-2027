@@ -1939,6 +1939,11 @@ footer a:is(:hover, :focus-visible) svg {
 @media (max-width: 540px) {
   #faq { scroll-margin-top: -36px; }
 }
+@media (max-width: 540px) and (orientation: portrait) {
+  /* Let the 99 arrive on screen without crowding the moving faceplate. */
+  #about { scroll-margin-top: calc(-1 * var(--nav-height) - 10px); }
+  .resources div { padding-block: clamp(10px, 8svh - 55px, 15px); }
+}
 @media (min-width: 901px) {
   #about, #faq { scroll-margin-top: calc(-1 * var(--nav-height)); }
 }
