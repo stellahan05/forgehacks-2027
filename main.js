@@ -1406,7 +1406,7 @@ if (roster) {
   window.addEventListener("pointermove", event => {
     if (event.pointerType === "touch" || !moved(event) || drag) return;
     if (days.contains(event.target)) return preview(rowAt(event.target));
-    if (!graph.contains(event.target) || window.innerWidth <= 900) return;
+    if (!graph.contains(event.target) || radios[0].offsetWidth) return;
     // Crossing into the controls must not preview the event underneath a key.
     if (document.activeElement === input || gripOffset(event) !== null) return;
     if (event.clientY >= trace.getBoundingClientRect().top) scrub(event.clientX, true);

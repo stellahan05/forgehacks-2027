@@ -1227,19 +1227,25 @@ main {
 @media (max-width: 540px), (max-width: 760px) and (min-height: 451px) {
   #faq {
     padding-top: clamp(40px, 6svh, 59px);
-    padding-bottom: clamp(32px, 100svh - 100vw - 24rem, 64px);
+    padding-bottom: clamp(32px, 100svh - 100vw - 25rem, 64px);
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
   .faq-aside {
     grid-template-columns: 1fr auto;
-    grid-template-rows: 1fr 1fr;
+    grid-template-rows: 1fr 18px;
     align-items: end;
   }
+  #faq-heading {
+    font-size: clamp(48px, 15vw, 58px);
+    margin-bottom: 22px;
+  }
+  .faq-action { line-height: 18px; }
   .faq-aside .faq-contact {
-    align-self: start;
-    margin-top: 6px;
+    align-self: center;
+    margin-top: 0;
     font-size: 16px;
+    outline-offset: 0;
   }
   .faq-switch {
     grid-column: 2;
@@ -1250,6 +1256,7 @@ main {
   #faq summary {
     --space: clamp(14px, 3.5vw, 21px);
     font-size: clamp(17px, 4.68vw, 22px);
+    letter-spacing: -.02em;
   }
   #faq [open] summary { padding-bottom: .6em; }
   .faq-list p {
@@ -1404,11 +1411,6 @@ footer a:is(:hover, :focus-visible) svg {
     grid-column: 2;
   }
 }
-@media (max-width: 540px) {
-  #faq-heading {
-    font-size: clamp(36px, 10vw, 50px);
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .faq-contact svg,
   footer svg {
@@ -1472,6 +1474,12 @@ footer a:is(:hover, :focus-visible) svg {
 @media (min-width: 761px) and (min-height: 650px) {
   #faq { padding-top: clamp(72px, min(7vw, 13svh - 24px), 120px); }
   .faq-aside { position: sticky; top: calc(var(--nav-height) + 14px); }
+}
+@media (min-width: 761px) and (max-width: 980px) and (orientation: portrait) {
+  #faq-heading { font-size: 58px; }
+  #faq summary { font-size: clamp(20px, 2.66vw, 23px); --space: clamp(19px, 2.65vw, 24px); }
+  .faq-switch { width: clamp(156px, 21vw, 190px); }
+  .faq-list p { font-size: clamp(16px, 2.25vw, 18px); text-wrap: pretty; }
 }
 @media (min-width: 761px) and (orientation: portrait) {
   .faq-aside { position: static; align-self: stretch; }
@@ -1928,6 +1936,9 @@ footer a:is(:hover, :focus-visible) svg {
 #about { scroll-margin-top: calc(-1 * var(--nav-height) + 6px); }
 #faq, #sponsors { scroll-margin-top: -28px; }
 #schedule { scroll-margin-top: -12px; }
+@media (max-width: 540px) {
+  #faq { scroll-margin-top: -36px; }
+}
 @media (min-width: 901px) {
   #about, #faq { scroll-margin-top: calc(-1 * var(--nav-height)); }
 }
