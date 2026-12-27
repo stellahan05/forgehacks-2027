@@ -856,6 +856,7 @@ main {
     max-width: 100%;
   }
   .about-intro p { font-size: clamp(16px, 4.5vw, 25px); }
+  .resources dd { text-wrap: balance; }
   .assembly {
     width: min(109%, 594px, 96svh);
     margin-block: 20px;
@@ -865,7 +866,8 @@ main {
   }
 }
 /* Keep the board in the right-hand column as it leaves the opening. */
-@media (min-width: 480px) and (max-width: 900px) and (orientation: landscape) {
+@media (min-width: 480px) and (max-width: 900px) and (orientation: landscape),
+       (min-width: 680px) and (max-width: 900px) and (min-aspect-ratio: 13/20) {
   #about {
     grid-template-columns: 44% 56%;
     grid-template-areas: "title bizbot" "intro bizbot" "resources resources";
@@ -881,6 +883,27 @@ main {
   .about-intro p { font-size: clamp(16px, 2.5vw, 21px); }
   .resources { margin-top: max(24px, 4vw); }
   .assembly { width: min(100%, 500px, 96svh); margin-block: 0; }
+}
+@media (min-width: 680px) and (max-width: 900px) and (orientation: portrait) and (min-aspect-ratio: 13/20) {
+  #about {
+    grid-template-columns: 1fr 1fr;
+    padding-block: 8.5vw 7vw;
+  }
+  #about-heading { font-size: 5.6vw; letter-spacing: -.025em; }
+  .about-intro p { font-size: 2.65vw; }
+  .assembly { width: 114%; }
+}
+@media (min-width: 680px) and (max-width: 900px) {
+  .resources div {
+    display: grid;
+    grid-template-columns: 37% 1fr;
+    align-items: center;
+    min-height: 78px;
+    padding-left: 68px;
+  }
+  .resources svg { width: 50px; }
+  .resources dt { font-size: clamp(18px, 2.3vw, 21px); }
+  .resources dd { margin: 0; font-size: max(16px, 1.98vw); }
 }
 @media (min-width: 480px) and (max-height: 720px) and (orientation: landscape) {
   #about {
@@ -1728,6 +1751,20 @@ footer a:is(:hover, :focus-visible) svg {
   pointer-events: auto;
 }
 .nav-home svg { width: 30px; fill: currentColor; }
+.nav-home span { display: none; }
+@media (min-width: 901px) {
+  .nav-home {
+    display: flex;
+    gap: 4px;
+    width: auto;
+    padding-inline: 3px 10px;
+  }
+  .nav-home span {
+    display: block;
+    font: 600 clamp(18px, 1.5vw, 24px)/1 "Funnel Display", var(--sans);
+    letter-spacing: -.03em;
+  }
+}
 /* A sticky link is already clear of the page’s scroll padding. */
 .site-nav a {
   scroll-margin-top: calc(-1 * var(--nav-height) - 6px);
@@ -1772,6 +1809,7 @@ footer a:is(:hover, :focus-visible) svg {
 /* A tap can leave :hover on a phone. Reserve the square for the current section. */
 .nav-links a[aria-current]::after,
 .nav-links:not(:has([aria-current])) a:is(:active, :focus-visible)::after { transform: scale(1); }
+.site-nav[data-docked] .nav-links:has([aria-current]) { color: #b9b7b1; }
 .nav-links a:is(:active, :focus-visible, [aria-current]) { color: white; }
 @media (hover: hover) {
   .nav-home:hover { color: #ff674a; }

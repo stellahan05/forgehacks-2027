@@ -436,7 +436,7 @@ if (roster) {
 
   const anchor = document.querySelector(".hero-pcb");
   const about = document.querySelector("#about");
-  const stackedAbout = matchMedia("(max-width: 479px), (max-width: 900px) and (orientation: portrait)");
+  const splitAbout = matchMedia("(min-width: 901px), (min-width: 480px) and (orientation: landscape), (min-width: 680px) and (min-aspect-ratio: 13/20)");
   const bot = assembly?.querySelector(".bizbot");
   const plate = bot?.querySelector(".board-placement");
   const reflection = bot?.querySelector("#tilt-light");
@@ -593,7 +593,7 @@ if (roster) {
     }
     // Once the case enters a single column, let it scroll with the heading
     // below it. A fixed board can lag behind the page and cover the type.
-    if (visit && travellingToCase && (!stackedAbout.matches || origin > vh)) {
+    if (visit && travellingToCase && (splitAbout.matches || origin > vh)) {
       raiseCase(0);
       if (!bot.style.position) {
         assembly.style.aspectRatio = "4 / 3";
