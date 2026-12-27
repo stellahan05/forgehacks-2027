@@ -196,7 +196,6 @@ document.addEventListener("click", event => {
   if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
   const link = event.target.closest("a[href]");
   if (!link) return;
-  const stop = document.querySelector(".clock-input")?.valueAsNumber;
   // Firefox may report a click count of one for Enter, with no pointer type.
   const keyboard = event.detail === 0 || event.pointerType === "" || link.matches(":focus-visible");
   // Native fragment history should remember the section we leave.
@@ -205,11 +204,10 @@ document.addEventListener("click", event => {
     history.scrollRestoration = "auto";
     anchored.delete(link.hash);
     if (link.closest("#answers")) {
-      const answer = { target: link.hash, y: scrollY, stop, keyboard, answers: answers.map(item => item.open) };
+      const answer = { target: link.hash, y: scrollY, keyboard, answers: answers.map(item => item.open) };
       history.replaceState({ ...history.state, answer }, "");
     } else if (fragmentTarget()?.closest(".day-program")) {
-      const timetable = { stop, y: window.scrollY };
-      history.replaceState({ ...history.state, timetable }, "");
+      history.replaceState({ ...history.state, scheduleY: scrollY }, "");
     } else {
       // On short screens a workshop link can be a full scroll below its heading.
       const jump = keyboard || link.closest(".resources")
@@ -225,7 +223,6 @@ document.addEventListener("click", event => {
     link: [...document.links].indexOf(link),
     keyboard,
     answers: answers.map(item => item.open),
-    stop,
   };
   history.scrollRestoration = "manual";
   history.replaceState({ ...history.state, departure }, "");
@@ -1199,31 +1196,26 @@ if (roster) {
     table.toggleAttribute("data-aligned", true);
   }
   new ResizeObserver(alignDays).observe(schedule);
-  function restoreDay(saved) {
-    stopFollowing();
-    const target = linkedStops.find(stop => stop.row.id === location.hash.slice(1));
-    linked = null;
-    if (stops[saved] && stops[saved] !== target) {
-      select(saved);
-      const { radio } = stops[saved];
-      if (radio) radio.checked = true;
-      paint(null);
-      return;
-    }
-    linked = target;
+  // Only explicit links open a particular day or event.
+  function openSchedule() {
+    const target = fragmentTarget();
+    linked = linkedStops.find(stop => stop.row === target);
     if (linked) {
+      stopFollowing();
       select(stops.indexOf(linked));
-      if (linked.radio) linked.radio.checked = true;
+      linked.radio.checked = true;
       paint(linked);
       alignDays();
       return;
     }
-    const day = radios.find(radio => radio.getAttribute("aria-controls") === location.hash.slice(1));
-    if (day) {
-      day.checked = true;
-      alignDays();
-    }
+    const day = radios.find(radio => radio.getAttribute("aria-controls") === target?.id);
+    (day ?? radios[0]).checked = true;
     followDay();
+    if (day) alignDays();
+    else {
+      document.addEventListener("visibilitychange", followClock);
+      followClock();
+    }
   }
   // Follow the next published time until someone chooses a day or event.
   // Only wake at a boundary. A workshop has a start time, no assumed duration.
@@ -1261,48 +1253,38 @@ if (roster) {
       : now < upcoming.start ? upcoming.start : upcoming.start + 60000;
     wake = setTimeout(followClock, boundary - now);
   }
-  // Preserve links, history and early tab presses.
+  // Keep a day someone picked before the script finished loading.
   const untouched = radios.every(r => r.checked === r.defaultChecked && r !== document.activeElement);
-  const resume = returning ? history.state?.timetable?.stop ?? departure?.stop : undefined;
-  restoreDay(resume);
-  // A calendar link can land as soon as its day and scroll margin are set.
+  if (untouched || returning || days.contains(fragmentTarget())) openSchedule();
+  else followDay();
   if (!returning && !window.scrollY) linked?.row.scrollIntoView({ behavior: "instant" });
-  if (!returning && untouched && !days.contains(fragmentTarget())) {
-    document.addEventListener("visibilitychange", followClock);
-    followClock();
-  }
-  // Form controls can be restored after the script runs.
-  if (returning) window.addEventListener("pageshow", () => {
-    restoreDay(resume ?? input.valueAsNumber);
-  }, { once: true });
+  window.addEventListener("pageshow", event => {
+    if (returning || event.persisted) openSchedule();
+  });
   // Following the same fragment twice does not fire hashchange.
   document.addEventListener("click", event => {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const link = event.target.closest('a[href^="#"]');
-    if (link?.hash === location.hash && days.contains(fragmentTarget())) {
-      restoreDay();
-      rememberStop();
-    }
+    if (link?.hash === location.hash && (link.hash === "#schedule" || days.contains(fragmentTarget())))
+      openSchedule();
   });
   window.addEventListener("hashchange", event => {
-    clearTimeout(saveTimer);
-    saveTimer = null;
     // On a tall tablet, expanding the FAQ can change where its fragment lands.
     const answer = history.state?.answer;
     if (answer && answer.target === new URL(event.oldURL).hash) {
-      restoreDay(answer.stop);
+      openSchedule();
       const source = [...document.querySelectorAll("#answers a")].find(link => link.hash === answer.target);
       restoreLink(source, answer);
       return;
     }
     if (!days.contains(fragmentTarget())) {
-      if (linked) followDay();
+      if (linked || location.hash === "#schedule") openSchedule();
       return;
     }
-    const saved = history.state?.timetable;
-    restoreDay(saved?.stop);
+    openSchedule();
     linked?.row.focus({ preventScroll: true });
-    if (saved) window.scrollTo({ top: saved.y, behavior: "instant" });
+    const y = history.state?.scheduleY;
+    if (y != null) window.scrollTo({ top: y, behavior: "instant" });
     else linked?.row.scrollIntoView({ block: "start" });
   });
   input.addEventListener("input", () => {
@@ -1319,28 +1301,6 @@ if (roster) {
     else paint(upcoming);
   });
   for (const radio of radios) radio.addEventListener("change", followDay);
-  // Keep an explicit choice across Back and Forward. Coalesce rapid key
-  // repeats so traversing the dial cannot exhaust the browser's history quota.
-  let saveTimer, nextSave = 0;
-  function saveStop() {
-    clearTimeout(saveTimer);
-    saveTimer = null;
-    const stop = input.valueAsNumber;
-    if (history.state?.timetable?.stop === stop) return;
-    nextSave = performance.now() + 200;
-    history.replaceState({ ...history.state, timetable: { stop, y: scrollY } }, "");
-  }
-  function rememberStop() {
-    const wait = nextSave - performance.now();
-    if (wait <= 0) saveStop();
-    else if (!saveTimer) saveTimer = setTimeout(saveStop, wait);
-  }
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden && saveTimer) saveStop();
-  });
-  schedule.addEventListener("change", rememberStop);
-  graph.addEventListener("click", rememberStop);
-  graph.addEventListener("lostpointercapture", rememberStop);
   // Move focus with the selection, including when wrapping between Fri and Sun.
   schedule.querySelector(".day-picker").addEventListener("keydown", event => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
