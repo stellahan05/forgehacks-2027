@@ -66,6 +66,11 @@
     const height = (752 - y - days.length * dayHeight) / document.querySelectorAll(".schedule-day li").length;
     for (const day of days) {
       const list = day.querySelector("ol");
+      if (day !== days[0]) {
+        ctx.fillStyle = "#534f48";
+        ctx.fillRect(22, y + 6, 69, .6);
+        ctx.fillRect(117, y + 6, 250, .6);
+      }
       y += dayHeight;
       ctx.textAlign = "left";
       ctx.letterSpacing = "-1.3px";
@@ -92,10 +97,14 @@
       }
     }
 
+    ctx.letterSpacing = "0px";
+    label("forgehacks.ca", 22, 800, '550 14px "Geist Sans", sans-serif', muted, 95);
+
     // The 99 B-Line shares its route numeral with BizBot.
     const bus = document.querySelector(".line-99 svg")?.cloneNode(true);
     const nine = document.getElementById("nine");
     if (bus && nine) {
+      bus.querySelector(".stop-route")?.remove();
       bus.querySelector("defs")?.append(nine.cloneNode(true));
       bus.setAttribute("viewBox", "-6 -10 380 75");
       bus.setAttribute("width", "760");
@@ -104,7 +113,7 @@
       image.src = "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(bus));
       try {
         await image.decode();
-        ctx.drawImage(image, 114, 764, 256, 50.5);
+        ctx.drawImage(image, 125, 766, 245, 48.4);
       } catch { /* Keep the timetable usable without the illustration. */ }
     }
     return new Promise(resolve => sheet.toBlob(resolve));

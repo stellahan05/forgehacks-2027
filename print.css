@@ -65,10 +65,19 @@ h3 time { display: contents; color: var(--signal); }
 h3 .date-month { grid-area: month; text-transform: uppercase; }
 h3 .date-number {
   grid-area: mark;
-  font: 600 30pt/.85 "Funnel Display", Arial, sans-serif;
+  position: relative;
+  font: 700 33pt/.77 "Funnel Display", Arial, sans-serif;
   letter-spacing: -.01em;
   text-indent: -.03em;
   color: var(--paper);
+}
+/* Keep dates selectable in a PDF and solid if background printing is disabled. */
+h3 .date-number::after {
+  content: "";
+  position: absolute;
+  inset: -1pt 0;
+  print-color-adjust: exact;
+  background: repeating-linear-gradient(transparent 0 1.12pt, white 1.12pt 1.5pt);
 }
 li {
   display: grid;
@@ -85,7 +94,27 @@ li {
 .campus svg { display: block; width: 100%; height: 42pt; stroke-width: 1.6; }
 .campus .night { display: none; }
 
-.faq-contact::after { content: " ↗"; color: var(--signal); }
+.line-99 {
+  display: block;
+  margin: 8pt 0 0;
+  border: 0;
+  padding: 0;
+  width: 121pt;
+  background: none;
+}
+.line-99 svg { display: block; width: 100%; overflow: visible; }
+.line-99 .stop-face { stroke: var(--paper); }
+.resources dd { text-wrap: balance; }
+
+/* Reveal the address on paper. In the existing monospace face, mailto: is 7ch. */
+.faq-contact::after {
+  content: attr(href);
+  display: inline-block;
+  overflow: clip;
+  text-indent: -7ch;
+  margin-left: 1.5ch;
+  color: var(--paper);
+}
 details::details-content { content-visibility: visible; }
 summary { display: block; }
 summary::-webkit-details-marker { display: none; }
@@ -124,6 +153,7 @@ footer a:nth-child(2) { order: 2; }
   h3 { font-size: 13pt; padding-bottom: 4pt; }
   li { padding: 3.5pt 0; }
   .campus svg { height: 35pt; }
+  .line-99 { width: 92pt; margin-top: 5pt; }
   dt { padding-top: 0; border: 0; }
   #answers { columns: 2; column-gap: 16pt; }
   details { break-inside: avoid; }
