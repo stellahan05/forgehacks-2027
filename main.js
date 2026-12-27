@@ -329,7 +329,10 @@ if (roster) {
       // lighting the link for a longer press.
       clearTimeout(hold);
       hold = setTimeout(() => { link.dataset.press = ""; }, 90);
-    } else {
+    } else if (event.type !== "pointerover" && (pointer?.x !== event.clientX || pointer?.y !== event.clientY)) {
+      // WebKit can repeat a stationary pointermove as keyboard focus scrolls.
+      if (roster.dataset.input === "keys" && (pointer || event.movementX || event.movementY || event.type === "pointerdown"))
+        roster.dataset.input = "mouse";
       pointer = { x: event.clientX, y: event.clientY };
     }
     if (!motion.matches) light(link, event.clientX, event.clientY);
@@ -340,7 +343,7 @@ if (roster) {
     event.target.closest(".brand-link")?.removeAttribute("data-press");
   }
   function follow() {
-    if (!pointer || motion.matches) return;
+    if (!pointer || motion.matches || roster.dataset.input === "keys") return;
     const { x, y } = pointer;
     const link = document.elementFromPoint(x, y)?.closest(".brand-link");
     if (link) light(link, x, y);
@@ -349,7 +352,17 @@ if (roster) {
     roster.addEventListener(type, locate);
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
     roster.addEventListener(type, release);
-  roster.addEventListener("pointerleave", () => { pointer = null; });
+  // A resting pointer should not light a second company when tabbing.
+  roster.addEventListener("focusin", event => {
+    if (!event.target.matches(":focus-visible")) return;
+    const box = event.target.getBoundingClientRect();
+    if (box.bottom > innerHeight || box.top < bar.getBoundingClientRect().bottom)
+      event.target.scrollIntoView({ block: "nearest", behavior: "instant" });
+    roster.dataset.input = "keys";
+  });
+  roster.addEventListener("pointerleave", () => {
+    if (roster.dataset.input !== "keys") pointer = null;
+  });
   window.addEventListener("scroll", follow, { passive: true });
   window.addEventListener("resize", follow);
 }
@@ -826,9 +839,13 @@ if (roster) {
     }
     busStop.addEventListener("click", () => {
       clearTimeout(waveTimer);
-      busStop.dataset.reply = "";
-      reply.textContent = "BizBot smiles back.";
+      // Read before changing the display. If the face is off screen or
+      // motion is reduced, show the route right beside the stop.
+      const sign = bot.querySelector(".display-route").getBoundingClientRect();
+      const seen = awake() && sign.height && sign.top >= bar.getBoundingClientRect().bottom && sign.bottom <= innerHeight;
       catchBus();
+      busStop.dataset.reply = seen ? "bot" : "stop";
+      reply.textContent = "BizBot smiles back.";
       waveTimer = setTimeout(clearWave, 1450);
     });
     // Only run one reaction at a time. Sleep when the display loses power

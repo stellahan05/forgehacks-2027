@@ -20,8 +20,8 @@
   @font-face { font-family: "Geist Sans"; src: url("type/GeistSans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
   @font-face { font-family: "Funnel Display"; src: url("funnel-display-latin.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
 </style>
-<link rel="stylesheet" media="not print" href="style.css?v=forge-59">
-<link rel="stylesheet" media="not print" href="sponsors.css?v=forge-21">
+<link rel="stylesheet" media="not print" href="style.css?v=forge-60">
+<link rel="stylesheet" media="not print" href="sponsors.css?v=forge-22">
 <link rel="stylesheet" media="not print" href="schedule.css?v=forge-27">
 <link rel="stylesheet" media="not print" href="engraving.css?v=forge-27">
 <link rel="stylesheet" media="not print" href="laser.css?v=forge-4">
@@ -51,7 +51,7 @@
     setTimeout(skipOpening, 1500);
   }
 </script>
-<script defer fetchpriority="high" src="main.js?v=forge-59"></script>
+<script defer fetchpriority="high" src="main.js?v=forge-60"></script>
 <script defer src="program.js?v=forge-8"></script>
 </head>
 <body id="top">
@@ -776,6 +776,7 @@
       </defs>
       <path d="M0 62H369" stroke="#533024" stroke-width="1.55"/>
       <path d="M14 62V27M10 58h8m-6-23h4" stroke="#ac9e8b" stroke-width="2.25"/>
+      <use class="stop-route" href="#route" transform="translate(-113 27) scale(.86)" opacity="0"/>
       <g class="stop-plate">
         <path class="stop-face" d="M-4-7.6H33V28H-4Z" fill="#e4dfd5" stroke="#d0cbbd" stroke-width="1.85"/>
         <path d="M-3 24H32" stroke="#1b4861" stroke-width="4"/>
@@ -838,7 +839,7 @@
                 <rect x="1.5" y="2" width="12" height="3" rx="1.5"/>
                 <use href="#qnx-pins"/>
               </g>
-              <pattern id="qnx-grille" width="15" height="15" patternUnits="userSpaceOnUse">
+              <pattern id="qnx-grille" x="50%" y="50%" width="15" height="15" patternUnits="userSpaceOnUse">
                 <use href="#qnx-slot" y=".8" fill="#dfcba7" opacity=".38"/>
                 <use href="#qnx-slot" fill="#030303"/>
               </pattern>

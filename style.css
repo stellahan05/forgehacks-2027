@@ -647,13 +647,15 @@ main {
   .line-99:hover .stop-face { fill: #ffe7a6; }
 }
 .bus-answer { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.stop-route { pointer-events: none; }
+.line-99[data-reply="stop"] .stop-route { opacity: 1; }
 .line-99[data-reply] .stop-face { fill: #ffad47; stroke: #ffba56; }
 .line-99[data-reply] .stop-number { display: none; }
 .line-99[data-reply] .stop-reply { display: inline; }
 .line-99[data-reply] .lamp-beam { opacity: .44; }
 .line-99[data-reply] .headlamp { stroke: #ffedaf; stroke-width: 5; }
 @media (prefers-reduced-motion: no-preference) {
-  .line-99 .lamp-beam { transition: opacity 150ms ease-out; }
+  .line-99 :is(.lamp-beam, .stop-route) { transition: opacity 150ms ease-out; }
   .line-99 .stop-plate {
     transform-box: fill-box;
     transform-origin: 50% 100%;
@@ -815,7 +817,7 @@ main {
   stroke-dashoffset: calc((var(--smile, 1) - 1) * .5px);
 }
 .bizbot .display-route { opacity: var(--power, 0); }
-.assembly:not([data-expression="route"]) .display-route,
+.assembly:not([data-expression="route"]) .display-route { visibility: hidden; }
 .assembly[data-expression="route"] :is(.display-eyes, .display-smile) { display: none; }
 /* The display comes alive once the board and housing are fully seated. */
 @media (prefers-reduced-motion: no-preference) {

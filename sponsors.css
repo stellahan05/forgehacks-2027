@@ -268,9 +268,10 @@
 }
 .dial-scale path { filter: drop-shadow(0 0 3px #ff160e66); }
 @media (hover: hover) {
-  .brand-link:hover { --lit: 1; --strength: 1; }
+  .sponsor-roster:not([data-input="keys"]) .brand-link:hover { --lit: 1; --strength: 1; }
 }
-.brand-link:is(:focus-visible, :active, [data-press]) { --lit: 1; --strength: 1; }
+.sponsor-roster:not([data-input="mouse"]:has(.brand-link:hover)) .brand-link:focus-visible,
+.brand-link:is(:active, [data-press]) { --lit: 1; --strength: 1; }
 .brand-link:is(:active, [data-press]) {
   --zoom: 1.06;
   --lift-time: 88ms ease-out;
@@ -278,6 +279,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .sponsor-contact svg { transition: transform 220ms ease; }
   .sponsor-contact:is(:hover, :focus-visible) svg { transform: translate(3px, -3px); }
+  .sponsor-roster[data-input="mouse"] .brand-link,
   .brand-link:not(:focus-visible) { --light: var(--pointer, var(--corner)); }
   .brand-link::before, .dial-light { transition: opacity 210ms ease; }
   .vent-light {
@@ -312,14 +314,20 @@
     transition: transform 680ms cubic-bezier(.22, .75, .23, 1.09);
   }
 }
+/* Touch visitors see the signal without pressing an outbound link. */
+@media (hover: none) {
+  .title-tier .vent-light { opacity: max(.64, calc(var(--lit, 0) * .9)); clip-path: inset(0); }
+}
 @media (hover: none) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .title-tier { view-timeline-name: --dial-entry; }
-    .dial-scale {
+    .dial-scale, .vent-light {
       animation: turn-dial 1s ease-in-out both;
       animation-timeline: --dial-entry;
       animation-range: entry 85% cover 47%;
     }
+    .vent-light { animation-name: light-grille; }
+    @keyframes light-grille { from { opacity: 0; } }
   }
 }
 @keyframes turn-dial {
@@ -396,6 +404,10 @@
   .inkind-tier .brand-link { padding-inline: max(8%, 50% - 82px); }
 }
 @media (max-width: 540px) {
+  /* Fit both halves of the signal in the narrow strip beside the dial. */
+  .qnx-vents { --space: max(0px, 50% - var(--height) * 1.045); }
+  .qnx-vents svg { width: 200%; height: 200%; transform: scale(.5); transform-origin: 0 0; }
+  #peaks { transform: scaleX(.5); }
   .sponsor-heading { gap: 0 8px; }
   .sponsor-heading h2 { font-size: clamp(32px, 12.5vw - 8px, 44px); }
   .sponsor-contact { font-size: clamp(13px, 3.84vw, 15px); gap: .35em; }
