@@ -2,7 +2,7 @@ const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const answers = [...document.querySelectorAll("#answers details")];
 
 // Holding Enter should download one copy or move a switch once.
-for (const control of document.querySelectorAll("a[download], .save-program, .save-image, .assembly, .line-99, .faq-switch, #answers summary")) {
+for (const control of document.querySelectorAll("a[download], .save-program, .save-image, .share-event, .assembly, .line-99, .faq-switch, #answers summary")) {
   control.addEventListener("keydown", event => {
     if (event.key === "Enter" && event.repeat) event.preventDefault();
   });
@@ -21,6 +21,46 @@ if (calendar) {
     clearTimeout(release);
     calendar.dataset.press = "";
     release = setTimeout(() => { delete calendar.dataset.press; }, 80 - held);
+  });
+}
+
+// Local previews and links into the schedule should still share the public homepage.
+const invite = document.querySelector(".share-event");
+if (invite) {
+  const url = document.querySelector('meta[property="og:url"]').content;
+  const details = { title: document.title, url };
+  let native = navigator.share && (!navigator.canShare || navigator.canShare(details));
+  const caption = invite.querySelector("span");
+  const icon = invite.querySelector("path");
+  const copy = icon.getAttribute("d");
+  const share = "M6 9H3v12h18V9h-3M12 15V2m-5 5 5-5 5 5";
+  let reset;
+  function label(copied) {
+    caption.textContent = copied ? "Copied" : native ? "Share" : "Copy link";
+    icon.setAttribute("d", copied ? "m3 12 6 6L21 5" : native ? share : copy);
+  }
+  label(false);
+  invite.hidden = !native && !navigator.clipboard?.writeText;
+  invite.addEventListener("click", async () => {
+    if (native) {
+      try {
+        await navigator.share(details);
+      } catch (error) {
+        // Cancellation is final. Offer an explicit copy on other failures.
+        if (error.name === "AbortError" || error.name === "InvalidStateError") return;
+        native = false;
+        label(false);
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      label(true);
+      clearTimeout(reset);
+      reset = setTimeout(() => label(false), 1800);
+    } catch {
+      window.prompt("Copy the ForgeHacks link", url);
+    }
   });
 }
 

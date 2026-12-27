@@ -1309,24 +1309,28 @@ footer {
   font-size: clamp(16px, 1.5vw, 23px);
   letter-spacing: -.016em;
 }
-.event-reminder p span {
+.event-reminder p > span {
   color: #d9d6cf;
   line-height: 1;
   padding-right: var(--space);
   border-right: 1px solid #ffffff4a;
 }
+.event-reminder .share-event:not([hidden]),
 .event-reminder .calendar {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   gap: .45em;
   font-weight: 500;
+  letter-spacing: inherit;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-decoration-color: #ffffff83;
   text-underline-offset: .24em;
 }
-.event-reminder .calendar:is(:hover, :focus-visible, :active) {
+.share-event { min-width: 5.6em; }
+.share-event:active svg { transform: translateY(2px); }
+.event-reminder :is(.calendar, .share-event):is(:hover, :focus-visible, :active) {
   text-decoration-color: var(--signal);
 }
 footer {
@@ -1361,13 +1365,13 @@ footer a:is(:hover, :focus-visible) {
   text-decoration: underline;
   text-underline-offset: .2em;
 }
-.event-reminder .calendar svg,
+.event-reminder p svg,
 footer a:is(:hover, :focus-visible) svg {
   color: var(--signal);
 }
-.event-reminder .calendar svg { width: .9em; }
+.event-reminder p svg { width: .9em; }
 @media (forced-colors: active) {
-  .event-reminder .calendar svg, footer .keycap svg {
+  .event-reminder p svg, footer .keycap svg {
     forced-color-adjust: auto;
     color: LinkText;
   }
@@ -1381,11 +1385,13 @@ footer a:is(:hover, :focus-visible) svg {
   }
 }
 @media (max-width: 479px) {
+  .event-reminder { padding-top: 36px; }
+  .event-reminder p { gap: 0 1.35em; margin-top: .55em; }
+  .event-reminder p > span { flex-basis: 100%; border-right: 0; line-height: 1.12; }
   footer .keycap span { display: none; }
 }
 @media (max-width: 319px) {
-  .event-reminder p { --space: .62em; }
-  .event-reminder p span { padding-right: 0; border-right: 0; }
+  .event-reminder p { column-gap: .62em; }
   footer {
     display: grid;
     grid-template-columns: 1fr auto;
