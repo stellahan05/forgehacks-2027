@@ -316,8 +316,9 @@ svg {
   .credits .qnx { width: min(17vw, 65px); }
 }
 @media (max-width: 479px), (orientation: portrait) {
+  :root { --stack-span: min(88vw, max(286px, 53svh), 1250px); }
   .hero {
-    --span: min(88vw, max(286px, 53svh), 1250px);
+    --span: var(--stack-span);
     --gutter: max(20px, (100% - var(--span)) / 2);
     --title-height: min(var(--span) * .72, max(156px, 32svh));
     --headroom: clamp(72px, 11.15svh, 216px);
@@ -1873,17 +1874,31 @@ footer a:is(:hover, :focus-visible) svg {
   .credits .logo { width: 98px; }
   .credits .qnx { width: 51px; }
 }
-@media (max-width: 594px), (max-width: 840px) and (orientation: portrait) {
+@media (max-width: 594px), (max-width: 1100px) and (orientation: portrait) {
   :root { --nav-start: clamp(65px, 10.1svh, 82px); --nav-height: 46px; }
-  .site-nav .nav-links, .site-nav:not([data-docked]) .nav-links {
-    width: min(89%, 480px);
-    translate: none;
-    font-size: clamp(14px, 4.05vw, 18px);
-  }
+  .site-nav:not([data-docked]) .nav-links { translate: none; }
   .site-nav[data-docked] .nav-home { z-index: 1; left: max(2px, 5vw - 13px); }
-  .site-nav[data-docked] .nav-links { width: min(80%, 455px); margin-left: 10%; }
   .nav-home svg { width: 25px; }
   .hero { --headroom: calc(var(--nav-start) + var(--nav-height) + clamp(10px, 1.6svh, 21px)); }
+}
+@media (max-width: 479px), (max-width: 1100px) and (orientation: portrait) {
+  .site-nav {
+    --link-span: min(var(--stack-span), 460px);
+    /* Home ends at 5vw + 31px. Use the existing gutter before moving About. */
+    --home-room: max(0px, 5vw + 39px - (100vw - var(--link-span)) / 2);
+  }
+  .nav-links {
+    width: var(--link-span);
+    font-size: clamp(14px, min(4.05vw, 12px + .8vw), 18px);
+  }
+  .nav-links a:first-child { justify-content: start; }
+  .nav-links a:last-child { justify-content: end; }
+  /* Center the marker on the text inside each 44px tap target. */
+  .nav-links a::after { grid-column: 1 / 2; }
+  .site-nav[data-docked] .nav-links {
+    width: calc(var(--link-span) - var(--home-room));
+    margin-left: var(--home-room);
+  }
 }
 /* Paint before the title can run behind the links during a quick scroll. */
 @media (scripting: enabled) and (forced-colors: none) {
@@ -1903,16 +1918,15 @@ footer a:is(:hover, :focus-visible) svg {
 }
 /* Close the gaps before Home appears. Leave each target at its natural
    size and share the lost space equally between neighbouring links. */
-@media (scripting: enabled) and (max-width: 840px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+@media (scripting: enabled) and (max-width: 1100px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) and (translate: calc(sibling-index() * 1px)) {
     .site-nav:not([data-docked]) .nav-links a {
-      --share: calc(.5 - (sibling-index() - 1) / (sibling-count() - 1));
-      --room: calc(min(89vw, 480px) - min(80vw, 455px));
+      --share: calc((sibling-count() - sibling-index()) / (sibling-count() - 1));
       animation: dock-links linear both;
       animation-timeline: scroll(root);
       animation-range: 0px var(--nav-start);
     }
-    @keyframes dock-links { to { translate: calc(5vw + var(--share) * var(--room)); } }
+    @keyframes dock-links { to { translate: calc(var(--share) * var(--home-room)); } }
   }
 }
 @media (min-width: 480px) and (max-width: 594px) and (orientation: landscape) {
@@ -1921,6 +1935,7 @@ footer a:is(:hover, :focus-visible) svg {
   .credits { gap: 10px; font-size: clamp(7px, 1.41vw, 8px); }
   .credits a + a { padding-left: 10px; }
   .credits .logo { width: min(17vw, 98px); }
+  .site-nav[data-docked] .nav-links { width: min(80%, 455px); margin-left: 10%; font-size: 18px; }
   .site-nav:not([data-docked]) .nav-links {
     width: min(44vw, 245px);
     margin: 0 50px 0 auto;
