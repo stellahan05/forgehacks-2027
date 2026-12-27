@@ -304,7 +304,7 @@ body:has(.hero[data-fuse="tripped"]) {
     mask-image: linear-gradient(black 76%, transparent);
     opacity: .54;
   }
-  /* Leave the shadow on the bench when the board lifts into BizBot. */
+  /* Keep the shadow hollow so the grid shows through as the board lifts. */
   .hero-pcb::before, .hero-pcb::after {
     content: "";
     position: absolute;
@@ -314,7 +314,6 @@ body:has(.hero[data-fuse="tripped"]) {
     z-index: -1;
     inset: 7.2% 7% 6.2%;
     border-radius: 22%;
-    background: #020200;
     opacity: var(--power, 1);
     box-shadow:
       0 calc(var(--board-size) * .006) calc(var(--board-size) * .009) #000d,
@@ -325,7 +324,7 @@ body:has(.hero[data-fuse="tripped"]) {
     opacity: calc(.19 * var(--power, 1));
     background: radial-gradient(ellipse 16% 3% at 50% 7.2%, #ff6a36, transparent);
   }
-  .hero-pcb[inert] { --power: calc(1 - var(--unplug, 0)); }
+  .hero-pcb[inert] { --power: max(0, 1 - 3 * var(--unplug, 0)); }
   .hero .intro { z-index: 1; }
   @media (max-width: 479px), (orientation: portrait) {
     .hero::before {
