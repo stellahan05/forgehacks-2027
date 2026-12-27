@@ -1280,8 +1280,8 @@ main {
     width: clamp(84px, 24vw, 110px);
   }
   #faq summary {
-    --space: clamp(14px, 3.5vw, 21px);
-    font-size: clamp(17px, 4.68vw, 22px);
+    --space: clamp(14px, 5vw - 10px, 21px);
+    font-size: clamp(17px, 4.68vw, 20px);
     letter-spacing: -.02em;
   }
   #faq [open] summary { padding-bottom: .6em; }
@@ -1302,6 +1302,7 @@ main {
 .event-reminder,
 footer {
   --gutter: max(6vw, (100% - var(--print-limit, 1460px)) / 2);
+  --footer-pad: clamp(16px, 1.7vw, 30px);
   padding-inline: var(--gutter);
   background: transparent;
   border-top: 1px solid #ffffff26;
@@ -1372,7 +1373,7 @@ footer {
   display: flex;
   align-items: center;
   gap: clamp(12px, 2.3vw, 40px);
-  padding-block: clamp(16px, 1.7vw, 30px);
+  padding-block: var(--footer-pad);
   font-size: clamp(14px, 1.2vw, 18px);
   color: #c8c8c3;
 }
@@ -1514,7 +1515,7 @@ footer a:is(:hover, :focus-visible) svg {
 
 /* 680 + 14 + 680. The split in HACKS is in the 13-unit gap before S. */
 .signature {
-  --lift: -50%;
+  --lift: -68%;
   --last-width: 9.60699%;
   position: relative;
   width: 100%;
@@ -1559,14 +1560,6 @@ footer a:is(:hover, :focus-visible) svg {
     width: min(22cqw, 308px);
     translate: calc(var(--scan, -.17) * 100cqw - var(--lead, 31%));
   }
-  .signature[data-scanning] .scan-layer { opacity: 1; }
-  .signature[data-scanning] .scan-layer::before {
-    animation: scan-word 1080ms cubic-bezier(.35,.03,.26,1);
-  }
-  @keyframes scan-word {
-    from { translate: calc(95.5cqw - var(--lead, 31%)); }
-    to { translate: calc(-17cqw - var(--lead, 31%)); }
-  }
   :root:not([data-local-file]) .word .scan-layer {
     mask: var(--wordmark) var(--crop, left top) / var(--ink-width, 100%) 207.91667% no-repeat;
   }
@@ -1604,7 +1597,7 @@ footer a:is(:hover, :focus-visible) svg {
     position: absolute;
     /* Leave room for the open jaws and keep the focus ring clear of K. */
     inset: auto -.5% -2px calc(100% - var(--last-width) + 1px);
-    height: calc(100% + max(48px, 112%));
+    height: calc(164% - var(--lift));
     z-index: 1;
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
@@ -1640,45 +1633,97 @@ footer a:is(:hover, :focus-visible) svg {
       --pilot-glow: drop-shadow(0 0 3px #ff391e);
     }
   }
-  /* Pick up the S on replay, then use the same descent and release both times. */
-  .signature[data-cycle="lift"] .gripper { animation: pickup 700ms ease-in-out both; }
-  .signature[data-cycle="lift"] .finger { animation: grip 700ms ease-in-out both; }
-  .signature[data-cycle="lift"] .tool-slide { animation: lift-letter 700ms cubic-bezier(.4,0,.25,1) both; }
-  @keyframes pickup { 30%, 100% { transform: none; } }
+  /* Close the pads before lifting. Leave a short dwell at the top. */
+  .signature {
+    --pickup: 690ms cubic-bezier(.36,.04,.24,1) both;
+    --descent: 430ms cubic-bezier(.44,.02,.55,.84) both;
+  }
+  .signature[data-cycle="lift"] .gripper { animation: pickup var(--pickup); }
+  .signature[data-cycle="lift"] .finger { animation: grip var(--pickup); }
+  .signature[data-cycle="lift"] .tool-slide { animation: lift-letter var(--pickup); }
+  @keyframes pickup { 27%, 100% { transform: none; } }
   @keyframes grip {
-    30% { transform: var(--open-jaw); }
-    47%, 100% { transform: var(--closed-jaw); }
+    25% { transform: var(--open-jaw); }
+    41%, 100% { transform: var(--closed-jaw); }
   }
   @keyframes lift-letter {
-    48% { transform: none; }
-    92%, 100% { transform: translateY(var(--lift)); }
+    42% { transform: none; }
+    94%, 100% { transform: translateY(var(--lift)); }
   }
   .signature[data-cycle="ready"] .tool-slide { transform: translateY(var(--lift)); }
   .signature:is([data-cycle="ready"], [data-cycle="lower"]) .gripper { transform: none; }
   .signature:is([data-cycle="ready"], [data-cycle="lower"]) .finger { transform: var(--closed-jaw); }
-  .signature[data-cycle="lower"] .tool-slide { animation: set-letter 520ms cubic-bezier(.39,.02,.36,1) both; }
+  .signature[data-cycle="lower"] .tool-slide { animation: set-letter var(--descent); }
   @keyframes set-letter { from { transform: translateY(var(--lift)); } }
-  .signature[data-cycle="release"] .finger { animation: release 145ms 20ms ease-in-out backwards; }
-  .signature[data-cycle="release"] .gripper { animation: withdraw 360ms 170ms cubic-bezier(.4,0,.18,1) backwards; }
+  .signature[data-cycle="release"] .finger { animation: release 142ms 74ms ease-in-out backwards; }
+  .signature[data-cycle="release"] .gripper { animation: withdraw 570ms ease-in-out backwards; }
   @keyframes release { from { transform: var(--closed-jaw); } }
-  @keyframes withdraw { from { transform: none; } }
+  /* The head takes the last bit of travel. The letter stays planted. */
+  @keyframes withdraw {
+    0%, 18% { transform: none; }
+    7% { transform: translateY(1.7%); }
+    39% { transform: none; animation-timing-function: cubic-bezier(.36,0,.2,1); }
+  }
 }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  /* The pins travel half as far as the carriage. Match its curves from the
-     first lift to halfway up, and from halfway down until the S seats. */
+  /* The socket stays put. Reveal just the part below the moving S. */
   .letter-contacts {
     display: block;
     pointer-events: none;
-    filter: drop-shadow(0 .38cqw .72cqw #ff401688);
-    transform-origin: 50% 99%;
-    transform: scaleY(0);
+    clip-path: inset(100% 0 0);
   }
-  .signature:is([data-cycle="lift"], [data-cycle="ready"]) .letter-contacts { transform: none; }
-  .signature[data-cycle="lift"] .letter-contacts {
-    transition: transform 114ms 336ms cubic-bezier(.54, 0, .71, .5);
+  .signature[data-cycle="ready"] .letter-contacts { clip-path: none; }
+  .signature[data-cycle="lift"] .letter-contacts { animation: expose-pins var(--pickup); }
+  .signature[data-cycle="lower"] .letter-contacts { animation: cover-pins var(--descent); }
+  @keyframes expose-pins {
+    42% { clip-path: inset(100% 0 0); }
+    94%, 100% { clip-path: inset(calc(100% + var(--lift)) 0 0); }
   }
-  .signature[data-cycle="lower"] .letter-contacts {
-    transition: transform 311ms 209ms cubic-bezier(.204, .5, .459, 1);
+  @keyframes cover-pins { from { clip-path: inset(calc(100% + var(--lift)) 0 0); } }
+  /* Only the loose S is lit until it closes the circuit. */
+  .signature[data-cycle="lift"] .word:not(.last-cut) img {
+    transition: opacity 280ms 295ms ease-in;
+  }
+  .signature:is([data-cycle="lift"], [data-cycle="ready"], [data-cycle="lower"]) .word:not(.last-cut) img {
+    opacity: .46;
+  }
+  /* Uncover the original ink behind the hot stripe in each letter.
+     A half-word is five columns wide. One column takes 88ms. */
+  .signature[data-scanning] .word:not(.last-cut) img {
+    mask: linear-gradient(90deg, #0007 43%, black 57%) left / 300% 100% no-repeat;
+    animation: light-ink 880ms 264ms linear both;
+  }
+  .signature[data-scanning] .word.hack-print img { animation-delay: -176ms; }
+  @keyframes light-ink { to { mask-position: right; } }
+  /* One short rise of heat per glyph. The existing mask keeps the
+     irregular ink edges exact as each letter settles. */
+  .signature[data-scanning] .word .scan-layer { opacity: 1; transition: none; }
+  .word .scan-layer { display: flex; }
+  .signature[data-scanning] .word .scan-layer::before { display: none; }
+  :root:not([data-local-file]) .signature[data-scanning] .word .scan-layer > span {
+    flex: 1;
+    background: linear-gradient(transparent, #ff471a 12%, #fff6bf 25%, #ffaf64 46%, #ffbf7800 94%);
+    animation: fire-letter 330ms linear calc(var(--i) * 88ms) both;
+  }
+  @keyframes fire-letter {
+    from { transform: translateY(100%); }
+    to { transform: translateY(-100%); }
+  }
+  .signature[data-scanning]::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -18% -5% -22% auto;
+    width: 20%;
+    background:
+      radial-gradient(ellipse 44% 10% at 50% 85%, #ff632779, transparent),
+      radial-gradient(ellipse 48% 46% at 50% 50%, #ff4d1b38, transparent);
+    animation: desk-light 1090ms linear both;
+  }
+  @keyframes desk-light {
+    from { opacity: 0; transform: translateX(20%); }
+    13%, 84% { opacity: 1; }
+    to { opacity: 0; transform: translateX(-484%); }
   }
   .tool-slide::before {
     content: "";
@@ -1703,7 +1748,7 @@ footer a:is(:hover, :focus-visible) svg {
     from { transform: scaleX(.62); }
     to { transform: scaleX(1.15); opacity: 0; }
   }
-  /* The same beam travels across the ink and the perforated surface beneath it. */
+  /* Pointer light on the print and the perforated surface beneath it. */
   .signature { isolation: isolate; }
   .signature > .scan-layer {
     --lead: 6cqw;
@@ -1727,7 +1772,7 @@ footer a:is(:hover, :focus-visible) svg {
   }
 }
 @media (max-width: 700px) {
-  .signature { margin-top: 8vw; }
+  .signature { --lift: -97%; margin-top: 8vw; }
   /* Widen the housing while keeping the pads on the top stripe. */
   .gripper {
     stroke-width: 2;
@@ -1739,7 +1784,7 @@ footer a:is(:hover, :focus-visible) svg {
     --open-jaw: translateX(8px);
     --closed-jaw: translateX(16.6px);
   }
-  .replay-gripper { height: 230%; }
+  .replay-gripper { height: calc(190% - var(--lift)); }
   .replay-gripper::before { min-width: max(44px, 128%); }
 }
 
@@ -1754,12 +1799,26 @@ footer a:is(:hover, :focus-visible) svg {
   }
   .event-reminder { padding-bottom: 5svh; }
   footer { padding-block: 2.5svh; }
-  .signature { margin-top: min(7.7vw, max(4px, 24svh - 72px)); }
+  .signature { --lift: -50%; margin-top: min(7.7vw, max(4px, 24svh - 72px)); }
   @media (max-width: 700px) {
     .event-reminder, footer { --reach: 2.76; }
   }
   @media (max-height: 340px) {
     #event-dates { font-size: clamp(20px, 6vw, 10svh); }
+  }
+}
+
+/* Leave the last ruler and its bend below the sticky nav at rest. */
+@media (min-width: 761px) {
+  .event-reminder {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(min(100svh, 75vw) - var(--nav-height) - 36px - 45px - 2 * var(--footer-pad));
+  }
+  #event-dates { margin-top: auto; }
+  .event-reminder p, .signature { margin-bottom: auto; }
+  @media (min-aspect-ratio: 6/5) and (max-aspect-ratio: 16/9) {
+    .signature { --lift: -90%; }
   }
 }
 

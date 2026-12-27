@@ -1,4 +1,4 @@
-// Trace the conductors and lettering on a temporary canvas during replay.
+// The opening, the printed title and the contacts on the board share one replay key.
 (() => {
   const hero = document.querySelector(".hero");
   const trigger = hero?.querySelector(".replay");
@@ -14,52 +14,26 @@
   const toBoard = ([x, y]) => [x * cos + y * sin, y * cos - x * sin];
   trigger.dataset.bound = "true";
   const nav = document.querySelector(".site-nav");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
   const { width: boardW, height: boardH } = board.viewBox.baseVal;
   const light = document.createElement("canvas");
   light.className = "etch-light";
   light.setAttribute("aria-hidden", "true");
   const pen = light.getContext("2d");
   if (!pen) {
+    delete document.documentElement.dataset.opening;
     hero.dataset.etched = "";
     return;
   }
 
-  const sheen = board.querySelector("#chip-sheen");
-  if (!sheen) return;
-  // Keep one clock for the chip, the contacts and all 48 lines of type.
-  const end = 2030;
-  const openingMs = 1560;
-  const coolingMs = 194;
-  const heatStops = [
-    [0, "#864a5200"],
-    [.28, "#aa606449"],
-    [.71, "#dc5733ba"],
-    [.92, "#ff5022"],
-    [1, "#fff4cf"],
-  ];
-  const clamp = (x) => Math.max(0, Math.min(x, 1));
-  function progress(time, start, duration) {
-    const t = clamp((time - start) / duration);
-    return t * (0.72 + 0.28 * t * (3 - 2 * t));
-  }
+  const cover = hero.querySelector(".opening-cover");
+  const initials = cover.querySelector("svg");
+  const arm = initials.querySelector(".arm");
+  const leftJaw = initials.querySelector(".fixed-jaw");
+  const rightJaw = initials.querySelector(".swing-jaw");
+  const drawing = mark.closest(".drawing");
+  const clamp = x => Math.max(0, Math.min(x, 1));
 
-  // Cache geometry once. Only conductors feeding the lettering heat up,
-  // so the eye can follow the current from the chip to the first cut.
-  function trace(path) {
-    return {
-      path, route: new Path2D(path.getAttribute("d")),
-      width: parseFloat(getComputedStyle(path).strokeWidth),
-      length: path.getTotalLength(),
-    };
-  }
-  const coreCuts = [...board.querySelectorAll(".pcb-core path")].map(path => ({
-    ...trace(path), start: 0, duration: 302, heat: .48,
-  }));
-  const leads = new Map(
-    [...board.querySelectorAll('path[id^="trace-"]')].map(path => [path.id, trace(path)])
-  );
-  let cuts;
   const links = document.createElementNS(board.namespaceURI, "g");
   links.classList.add("pcb-links");
   const release = document.createElementNS(board.namespaceURI, "g");
@@ -84,7 +58,7 @@
   }
 
   function pulse(fromTitle) {
-    if (reduced.matches || hero.hasAttribute("data-etching") || board.closest("[inert]") || hero.dataset.fuse)
+    if (reduced.matches || hero.hasAttribute("data-etching") || document.documentElement.hasAttribute("data-opening") || socket.inert || hero.dataset.fuse)
       return;
     clearSignals();
     const travel = portrait.matches ? 620 : 530;
@@ -114,11 +88,10 @@
 
   // Each printed line acts like a short spring. Stretch it between the
   // letters, keeping the outer edges fixed where the copper is soldered.
-  const contrast = matchMedia("(forced-colors: active)");
   const stripeY = Array.from({ length: 48 }, (_, i) => i * 10 + (i >= 24 ? 19 : 0));
   let touchTimer, ripple, typeFrame, cursorX, cursorY;
   function canLightType() {
-    return mark.naturalWidth && !reduced.matches && !contrast.matches &&
+    return mark.naturalWidth && !reduced.matches && !document.documentElement.hasAttribute("data-opening") &&
       !hero.hasAttribute("data-etching") && !hero.dataset.fuse;
   }
   function restType() {
@@ -293,7 +266,6 @@
     coolType();
   });
   mark.addEventListener("pointercancel", restType);
-  contrast.addEventListener("change", restType);
   window.addEventListener("blur", restType);
   window.addEventListener("scroll", () => {
     restType();
@@ -304,7 +276,7 @@
   const exposure = board.querySelector(".board-glint");
   trigger.addEventListener("pointerenter", event => {
     if (event.pointerType === "touch") return;
-    if (exposure.dataset.src && !reduced.matches && !contrast.matches && board.querySelector(".controller-photo")) {
+    if (exposure.dataset.src && !reduced.matches && board.querySelector(".controller-photo")) {
       exposure.setAttribute("href", exposure.dataset.src);
       delete exposure.dataset.src;
     }
@@ -353,7 +325,7 @@
   function routeLinks() {
     restType();
     const pcb = socket.getBoundingClientRect();
-    const title = mark.getBoundingClientRect();
+    const title = drawing.getBoundingClientRect();
     if (!pcb.width || !title.width) return;
     const scale = boardW / pcb.width;
     const right = (title.right - pcb.left) * scale - boardW / 2;
@@ -362,17 +334,10 @@
     links.replaceChildren();
     release.replaceChildren();
     pulses.replaceChildren();
-    cuts = [...coreCuts];
     for (const { row, ends, feed, signal } of bundles) {
       if (portrait.matches && feed !== "trace-low") continue;
       const terminal = portrait.matches ? "trace-top" : feed;
       const primary = signal || portrait.matches;
-      const lead = leads.get(terminal);
-      lead.start = primary ? 193 : 278 + Math.abs(row) * 1.67;
-      lead.duration = 193 + lead.length * 1.95;
-      lead.heat = primary ? .92 : .52;
-      lead.tip = primary ? .72 : 0;
-      cuts.push(lead);
       ends.forEach(([x, y], lane) => {
         const tx = right - title.width * (680 - x) / 680 * scale;
         const ty = (title.top + title.height * y / 499 - pcb.top) * scale - boardH / 2;
@@ -406,7 +371,7 @@
         if (lane === 1) {
           const pulsePath = document.createElementNS(board.namespaceURI, "path");
           // Use the same route for the engraving and the returning current.
-          const inner = lead.path.getAttribute("d");
+          const inner = board.querySelector("#" + terminal).getAttribute("d");
           pulsePath.setAttribute("d", inner + "L" + outward);
           pulsePath.setAttribute("pathLength", "100");
           pulsePath.setAttribute("stroke-dasharray", tail + " 110");
@@ -426,19 +391,11 @@
           hot.setAttribute("pathLength", "100");
           release.append(hot);
         }
-        cuts.push({
-          path, route: new Path2D("M" + outward), length, origin: { x, y },
-          width: .8, heat: lane === 1 ? .9 : .42,
-          start: lead.start + lead.duration + (lane - 1) * 22,
-          duration: Math.min(390, 118 + length * 1.55),
-          tip: lane === 1 ? (primary ? .72 : .26) : 0,
-        });
       });
     }
   }
 
-  let frame,
-    current = 0;
+  let frame, resizePrint, current = 0;
 
   let clicks = 0;
   let cooldown;
@@ -453,18 +410,24 @@
     resetFuse();
     cancelAnimationFrame(frame);
     current++;
+    resizePrint = null;
     document.documentElement.removeAttribute("data-opening");
     hero.dataset.etched = reason === "printed" ? "printed" : "";
     hero.removeAttribute("data-etching");
-    core.style.opacity = "";
-    sheen.setAttribute("gradientTransform", "translate(-96)");
+    cover.style.opacity = "";
+    cover.style.pointerEvents = "";
+    initials.style.opacity = "";
+    links.style.opacity = "";
+    for (const el of [arm, leftJaw, rightJaw, mark]) el.style.transform = "";
+    mark.style.clipPath = "";
     light.remove();
     light.width = light.height = 0;
     nav?.removeEventListener("click", finish, true);
     window.removeEventListener("scroll", leavePrint);
     window.removeEventListener("keydown", skipPrint);
-    window.removeEventListener("resize", finish);
+    window.removeEventListener("resize", handleResize);
     window.removeEventListener("pagehide", finish);
+    window.removeEventListener("beforeprint", finish);
     reduced.removeEventListener("change", finish);
     routeLinks();
   }
@@ -503,215 +466,50 @@
     glow(x, y, 11 * focus, 9 * focus, power, white);
   }
 
-  // Let the status light peak with the processor, before the lettering starts.
-  function wake(time, box) {
-    const k = box.width / boardW;
-    pen.save();
-    pen.translate(box.x + box.width / 2, box.y + box.height / 2);
-    pen.scale(k, k);
-    const strike = Math.exp(-(((time - 214) / 100) ** 2));
-    core.style.opacity = strike < .01 ? "" : strike * .88;
-    if (strike > .01) {
-      glow(0, 0, 76, 70, .42 * strike, spill);
-      for (const [x, y] of [[-37, -43], [41, -43], [37, 43], [-41, 43]]) {
-        glow(x, y, 28, 32, .65 * strike);
-        glow(x, y, 35, 1.12, .67 * strike);
-      }
-    }
-    const led = .36 * strike;
-    glow(0, -135, 102, 28, led);
-    glow(0, -135, 125, 2, led);
-    glow(0, -135, 14, 13, led, white);
-    pen.restore();
+  // Ease in and out with a short hold on each initial.
+  function ease(t) {
+    const x = clamp(t);
+    return x * x * x * (10 + x * (6 * x - 15));
   }
 
-  function findDashes() {
-    const probe = document.createElement("canvas");
-    probe.width = 680;
-    probe.height = 499;
-    const ctx = probe.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(mark, 0, 0, probe.width, probe.height);
-    let alpha;
-    try {
-      if (location.protocol !== "file:")
-        alpha = ctx.getImageData(0, 0, probe.width, probe.height).data;
-    } catch (error) {
-      if (error.name !== "SecurityError") throw error;
-    }
-
-    const runs = [];
-    for (let word = 0; word < 2; word++) {
-      for (let row = 0; row < 24; row++) {
-        const y = word * 259 + row * 10;
-        if (!alpha) {
-          // A local file may draw normally but disallow pixel readback.
-          for (let x = 0; x < 680; x += 34)
-            runs.push({ x, y, width: 34 });
-          continue;
-        }
-        const offset = (y + 5) * 680;
-        let left = -1;
-        for (let x = 0; x <= 680; x++) {
-          if (x < 680 && alpha[(offset + x) * 4 + 3] > 32) {
-            if (left < 0) left = x;
-          } else if (left >= 0) {
-            // Extend past the center sample to include the uneven ink edges.
-            const x0 = Math.max(0, left - 2);
-            runs.push({ x: x0, y, width: Math.min(680, x + 2) - x0 });
-            left = -1;
-          }
-        }
-      }
-    }
-    return runs;
-  }
-
-  let dashes;
-  function prepareType(box, scale) {
-    dashes ??= findDashes();
-    // Keep the fractional origin of the actual SVG inside the cached pixels.
-    // Rounding each dash separately blurs the mark at 125% and 150% zoom.
-    const ink = document.createElement("canvas");
-    const dx = box.x * scale % 1;
-    const dy = box.y * scale % 1;
-    ink.width = Math.ceil(dx + box.width * scale);
-    ink.height = Math.ceil(dy + box.height * scale);
-    ink.getContext("2d").drawImage(mark, dx, dy, box.width * scale, box.height * scale);
-    const sx = box.width / 680;
-    const sy = box.height / 499;
-    const rowHeight = 10 * sy;
-
-    // Keep the slight variation in the print identical on replay.
-    let seed = 2027;
-    function random() {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      return seed / 4294967296;
-    }
-    // Each stripe lights from right to left as the closest contact arrives.
-    // On phones the single bundle feeds all 48 stripes from the lower S.
-    const feeds = cuts.filter(cut => cut.origin);
-    const travel = .91;
-    const strokes = dashes.map(({ x, y, width }) => {
-      const nearest = feeds.reduce((a, b) =>
-        Math.abs(a.origin.y - y - 5) <= Math.abs(b.origin.y - y - 5) ? a : b
-      );
-      const gap = Math.abs(nearest.origin.y - y - 5);
-      const start = nearest.start + nearest.duration
-        + (gap * .5 + Math.max(0, nearest.origin.x - x - width)) * travel + (gap ? random() * 34 : 0);
-      const duration = 78 + width * travel + random() * 26;
-      return { x: x * sx, y: y * sy, width: width * sx, start, duration };
-    }).sort((a, b) => a.start - b.start);
-    // Leave a single bright tip among the long strokes.
-    let nextContact = 0;
-    for (const stroke of strokes) {
-      if (stroke.start >= nextContact && stroke.width >= 65 * sx) {
-        stroke.tip = true;
-        nextContact = stroke.start + stroke.duration * .88;
-      }
-    }
-
-    const trail = pen.createLinearGradient(0, 0, 1, 0);
-    for (const [offset, color] of heatStops) trail.addColorStop(offset, color);
-    const hot = [];
-    return (time, focus) => {
-      if (time <= strokes[0].start) return;
-      hot.length = 0;
-      pen.save();
-      pen.translate(box.x, box.y);
-      pen.beginPath();
-      for (const stroke of strokes) {
-        const age = time - stroke.start;
-        if (age <= 0) break;
-        const { x, y, width, duration } = stroke;
-        stroke.cut = width * progress(age, 0, duration);
-        pen.rect(x + width - stroke.cut, y, stroke.cut, rowHeight);
-        if (age < duration + coolingMs) hot.push(stroke);
-      }
-      pen.save();
-      // Paint the mask once so the hot strokes don't each clip against all 364 runs.
-      pen.fill();
-      pen.globalCompositeOperation = "source-in";
-      pen.drawImage(ink, -dx / scale, -dy / scale, ink.width / scale, ink.height / scale);
-      pen.globalCompositeOperation = "source-atop";
-      const fade = clamp((end - time) / coolingMs);
-      pen.globalAlpha = fade;
-      pen.fillStyle = trail;
-      for (const { x, y, width, start, duration, cut } of hot) {
-        // Advance the heat beyond the tip while the cut itself stays put.
-        const speed = width / duration;
-        const head = cut + speed * Math.max(0, time - start - duration);
-        const span = speed * coolingMs;
-        pen.save();
-        pen.translate(x + width - head + span, y);
-        pen.scale(-span, 1);
-        pen.fillRect(1 - head / span, 0, cut / span, rowHeight);
-        pen.restore();
-      }
-      pen.restore();
-      for (const stroke of hot) {
-        const age = time - stroke.start;
-        const power = fade * clamp(Math.min(age, stroke.duration - age) / 32);
-        const y = stroke.y + rowHeight / 2;
-        const x = stroke.x + stroke.width - stroke.cut;
-        if (!stroke.tip) {
-          if (stroke.width < 65 * sx) glow(x, y, 17 * focus, 16 * focus, .27 * power);
-          continue;
-        }
-        flare(x, y, power * .45, focus * .75);
-      }
-      pen.restore();
+  function measureOpening() {
+    const box = drawing.getBoundingClientRect();
+    const icon = initials.getBoundingClientRect();
+    if (!icon.height || !box.width || !box.height) return null;
+    return {
+      dx: icon.left + icon.width / 2 - box.left - box.width / 2,
+      dy: icon.top + icon.height / 2 - box.top - box.height / 2,
+      sx: icon.height * 680 / 499 / box.width,
+      sy: icon.height / box.height,
     };
   }
 
-  function heatTrace(cut, time, distance, box) {
-    const { route, width, heat, start, duration, length } = cut;
-    if (!distance || time >= start + duration + coolingMs) return;
-    pen.save();
-    pen.translate(box.x + box.width / 2, box.y + box.height / 2);
-    pen.scale(box.width / boardW, box.height / boardH);
-    pen.lineWidth = width;
-    pen.globalAlpha = heat * clamp((end - time) / 115);
-    // Layer shorter sections of the same path so heat follows corners and
-    // cools behind the tip without changing the underlying trace color.
-    for (let i = 1; i < heatStops.length; i++) {
-      const age = (1 - heatStops[i - 1][0]) * coolingMs;
-      const from = length * progress(time - age, start, duration);
-      if (from >= distance) break;
-      pen.setLineDash([distance - from, length + 1]);
-      pen.lineDashOffset = -from;
-      pen.strokeStyle = heatStops[i][1];
-      pen.stroke(route);
-    }
-    pen.restore();
+  function openName(time, { dx, dy, sx, sy }) {
+    if (time >= 1325 && hero.dataset.etching === "printing") hero.dataset.etching = "landing";
+    const turn = ease((time - 285) / 371);
+    const travel = clamp((time - 803) / 536);
+    const open = travel * travel * (3 - 2 * travel);
+    arm.style.transform = "rotate(" + (-90 * turn) + "deg)";
+    const shift = 77 * open;
+    const squeeze = 1 - open * .89;
+    leftJaw.style.transform = "translateX(" + -shift + "px) scaleX(" + squeeze + ")";
+    rightJaw.style.transform = "translateX(" + shift + "px) scaleX(" + squeeze + ")";
+    initials.style.opacity = 1 - ease((open - .68) / .32);
+
+    // Keep F and H at the left edge as the jaws open. Carry the same
+    // lettering to its final position so it stays readable throughout.
+    mark.style.clipPath = open === 1 ? "none" : "inset(0 " + (1 - open) * 100 + "% 0 0)";
+    const t = clamp((time - 1465) / 655);
+    const offset = (1 - t) ** 4 * (1 + 4 * t);
+    mark.style.transform = "translate(" + dx * offset + "px, " + dy * offset + "px) " +
+      "scale(" + (1 + (sx - 1) * offset) + "," + (1 + (sy - 1) * offset) + ") translateX(" + (1 - open) * 50 + "%)";
+    // Wait for the mark to clear the date and reach the wire ends.
+    links.style.opacity = ease((time - 1920) / 241);
+    const reveal = portrait.matches ? (time - 1788) / 440 : (time - 1590) / 637;
+    cover.style.opacity = 1 - ease(reveal);
+    if (reveal > .19) cover.style.pointerEvents = "none";
   }
 
-  function plotBoard(time, previous, box, focus) {
-    for (const cut of cuts) {
-      const { path, length, start, duration, tip } = cut;
-      if (time <= start || time >= start + duration + coolingMs) continue;
-      const t = progress(time, start, duration);
-      const distance = length * t;
-      heatTrace(cut, time, distance, box);
-      if (!tip || t >= 1) continue;
-      // Trace a detached path so moving the glint never forces a layout.
-      cut.guide ??= path.cloneNode();
-      const p = cut.guide.getPointAtLength(cut.origin ? length - distance : distance);
-      // Fade at the processor and lettering, never at the shared solder pad.
-      const intensity = clamp((cut.origin ? 1 - t : t) * 11);
-      flare(
-        box.x + (0.5 + p.x / boardW) * box.width,
-        box.y + (0.5 + p.y / boardH) * box.height,
-        intensity * tip, focus * .59,
-      );
-    }
-    if (time > 245 && previous < 735) {
-      const x = 192 * progress(time, 245, 490) - 96;
-      sheen.setAttribute("gradientTransform", `translate(${x}) skewX(-24)`);
-    }
-  }
-
-  // If the visitor starts scrolling, leave the finished copper in the
-  // assembly. Do not keep painting heat at the board's original coordinates.
   function leavePrint() {
     if (window.scrollY > 8) finish();
   }
@@ -723,13 +521,19 @@
     if (event.key === "Tab" || event.key === "Escape" || event.code === "Space") finish();
   }
 
+  function handleResize() {
+    if (resizePrint) resizePrint();
+    else finish();
+  }
+
   function watchInterruptions() {
     // Finish before an About jump moves the controller into BizBot.
     nav?.addEventListener("click", finish, true);
     window.addEventListener("scroll", leavePrint, { passive: true });
     window.addEventListener("keydown", skipPrint);
-    window.addEventListener("resize", finish);
+    window.addEventListener("resize", handleResize);
     window.addEventListener("pagehide", finish);
+    window.addEventListener("beforeprint", finish);
     reduced.addEventListener("change", finish);
   }
 
@@ -742,79 +546,46 @@
     return 1;
   }
 
-  function play() {
+  function play(automatic = false) {
     if (reduced.matches) return finish();
-    const step = pixelStep(devicePixelRatio);
-    hero.style.setProperty("--print-step", `${step}px`);
-    finish();
-    const id = ++current;
-    try {
+    if (!automatic) {
+      finish();
       window.scrollTo({ top: 0, behavior: "instant" });
-      watchInterruptions();
-      const root = hero.getBoundingClientRect();
-      if (root.bottom <= 0 || window.scrollY > 8) return finish();
-      const local = (el) => {
-        const b = el.getBoundingClientRect();
-        return {
-          x: b.left - root.left,
-          y: b.top - root.top,
-          width: b.width,
-          height: b.height,
-        };
-      };
-      const pcb = local(socket);
-      const lens = Math.min(1.1, Math.max(.61, pcb.width / 540));
-      // Snap it to the device grid and cap the bitmap on dense displays.
-      const ceil = n => Math.ceil(n / step) * step;
-      const width = ceil(root.width);
-      const height = ceil(root.height);
-      const scale = Math.min(
-        devicePixelRatio || 1, 2, 4096 / width, 4096 / height,
-        Math.sqrt(6_000_000 / (width * height)),
-      );
-      const letters = prepareType(local(mark), scale);
-      light.width = Math.round(width * scale);
-      light.height = Math.round(height * scale);
-      Object.assign(light.style, {
-        left: "0", top: "0",
-        width: `${width}px`, height: `${height}px`,
-      });
-      pen.scale(scale, scale);
-      hero.append(light);
-      hero.dataset.etching = "printing";
+    }
+    if (window.scrollY > 8) return finish();
+    const id = ++current;
+    watchInterruptions();
+    hero.style.setProperty("--print-step", pixelStep(devicePixelRatio) + "px");
+    hero.dataset.etching = "printing";
+    delete document.documentElement.dataset.opening;
+    let layout, last, time = 0;
+    resizePrint = () => { layout = null; };
 
-      const cx = pcb.x + pcb.width / 2, cy = pcb.y + pcb.height / 2;
-      // Only run the clock once the first frame is visible.
-      let start, previous = 0;
-      function draw() {
-        const now = performance.now();
-        if (id !== current) return;
-        if (!hero.isConnected) return finish();
-        if (start === undefined && document.hidden) {
-          frame = requestAnimationFrame(draw);
-          return;
+    function draw(now) {
+      if (id !== current) return;
+      if (!hero.isConnected || window.scrollY > 8) return finish();
+      if (document.hidden) {
+        last = undefined;
+      } else {
+        if (last != null) time += Math.min(56, now - last);
+        last = now;
+        if (time >= 2250) return finish("printed");
+        if (!layout) {
+          layout = measureOpening();
+          if (!layout) return finish();
+          routeLinks();
         }
-        start ??= now;
-        const time = (now - start) * end / openingMs;
-        if (time >= end) return finish("printed");
-        pen.clearRect(0, 0, width + 1, height + 1);
-        letters(time, lens);
-        pen.save();
-        pen.translate(cx, cy);
-        pen.rotate(lean);
-        pen.translate(-cx, -cy);
-        plotBoard(time, previous, pcb, lens);
-        wake(time, pcb);
-        pen.restore();
-        previous = time;
-        frame = requestAnimationFrame(draw);
+        openName(time, layout);
       }
-      // Paint the seated board before the first pulse, even on a cold canvas.
-      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(draw); });
+      frame = requestAnimationFrame(draw);
+    }
+    try {
+      draw();
     } catch {
       if (id === current) finish();
     }
   }
+
   function syncReplay() {
     if (reduced.matches) {
       clearSignals();
@@ -827,7 +598,8 @@
     trigger.disabled = reduced.matches;
   }
   const layout = new ResizeObserver(() => {
-    if (!hero.hasAttribute("data-etching")) routeLinks();
+    if (resizePrint) resizePrint();
+    else routeLinks();
   });
   layout.observe(hero);
   layout.observe(mark);
@@ -944,6 +716,10 @@
     }
     if (!hero.hasAttribute("data-etching") && !document.documentElement.hasAttribute("data-opening")) return;
     const chip = onProcessor(event);
+    if (event.target === cover) {
+      if (chip && clicks) return activate(event);
+      return finish();
+    }
     if (event.target.closest("a") || (!chip && event.target.closest(".hero-pcb, .replay"))) return finish();
     if (chip && clicks) return;
     event.preventDefault();
@@ -1003,13 +779,13 @@
     mark.style.display = plain ? "none" : "";
     mark.nextElementSibling.hidden = !plain;
   }
-  showTitle();
+  // Leave a readable title if the cover is dismissed before the image arrives.
+  if (!mark.complete) showTitle();
   mark.decode().then(() => {
     showTitle();
     syncReplay();
     reduced.addEventListener("change", syncReplay);
-    if (document.documentElement.hasAttribute("data-opening") && window.scrollY <= 8)
-      play();
+    if (document.documentElement.hasAttribute("data-opening") && (!location.hash || location.hash === "#top")) play(true);
     else finish();
   }, () => {
     showTitle();

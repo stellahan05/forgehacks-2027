@@ -1581,16 +1581,16 @@ if (roster) {
   const replay = signature?.querySelector(".replay-gripper");
   if (replay) {
     const state = signature.dataset;
-    let fixture;
+    let fixture, settle;
+    const contrast = matchMedia("(forced-colors: active)");
     let queued = false;
     let hold;
     let pickedUp = false;
 
     signature.addEventListener("pointermove", event => {
-      if (motion.matches || event.pointerType === "touch" || state.cycle) return;
+      if (motion.matches || event.pointerType === "touch" || state.cycle || "scanning" in state) return;
       const box = signature.getBoundingClientRect();
       if (event.clientY < box.top) return cool();
-      delete state.scanning;
       signature.style.setProperty("--scan", (event.clientX - box.left) / box.width);
       signature.style.setProperty("--heat", ".84");
     });
@@ -1598,16 +1598,46 @@ if (roster) {
     signature.addEventListener("pointerleave", cool);
     signature.addEventListener("pointercancel", cool);
 
+    // Fill one mask per word crop. Each column lights upward from its
+    // contact, starting with the loose S at the right.
+    const layers = signature.querySelectorAll(".word .scan-layer");
+    let index = 9;
+    layers.forEach((layer, i) => {
+      for (let n = 0; n < [5, 4, 1][i]; n++) {
+        const stripe = document.createElement("span");
+        stripe.style.setProperty("--i", index--);
+        layer.append(stripe);
+      }
+    });
+    contrast.addEventListener("change", () => { delete state.scanning; });
+    function stopWaiting() {
+      clearTimeout(settle);
+      window.removeEventListener("scroll", waitForRest);
+      document.removeEventListener("visibilitychange", waitForRest);
+    }
     function place() {
+      stopWaiting();
       fixture?.disconnect();
       state.cycle = "lower";
     }
+    function lift() {
+      cool();
+      state.cycle = "lift";
+    }
+    function waitForRest() {
+      clearTimeout(settle);
+      if (!document.hidden && !hold) settle = setTimeout(place, 130);
+    }
     replay.hidden = motion.matches;
     if (!motion.matches && "IntersectionObserver" in window) {
-      // Wait until the baseline is in view.
+      // A moving page can cancel out the entire downstroke on a phone.
       const threshold = .98;
       fixture = new IntersectionObserver(([entry]) => {
-        if (entry.intersectionRatio >= threshold && state.cycle === "ready") place();
+        if (state.cycle !== "ready") return;
+        if (entry.intersectionRatio < threshold) return stopWaiting();
+        window.addEventListener("scroll", waitForRest, { passive: true });
+        document.addEventListener("visibilitychange", waitForRest);
+        waitForRest();
       }, { threshold });
       state.cycle = "ready";
       fixture.observe(signature);
@@ -1615,13 +1645,18 @@ if (roster) {
     // A tap still clicks. A held press keeps the S in the jaws until release.
     function arm(input = "key") {
       pickedUp = false;
-      if (state.cycle || motion.matches) return;
+      if (motion.matches) return;
+      if (state.cycle === "ready") {
+        stopWaiting();
+        fixture?.disconnect();
+        pickedUp = true;
+      } else if (state.cycle) return;
       replay.dataset.held = input;
+      if (pickedUp) return;
       // Leave a little longer for a touch to become a scroll.
       hold = setTimeout(() => {
         pickedUp = true;
-        cool();
-        state.cycle = "lift";
+        lift();
       }, input === "touch" ? 170 : 90);
     }
     function release() {
@@ -1661,13 +1696,14 @@ if (roster) {
       if (event.detail && (pickedUp || document.elementFromPoint(event.clientX, event.clientY) !== replay)) return;
       cool();
       if (state.cycle === "ready") place();
-      else if (!state.cycle) state.cycle = "lift";
+      else if (!state.cycle) lift();
       else if (state.cycle !== "lift") queued = true;
     });
     // Use the end of each physical stroke to start the next.
     signature.addEventListener("animationend", event => {
       if (motion.matches) return;
-      if (event.animationName === "scan-word") delete state.scanning;
+      if (event.animationName === "light-ink" && event.target.closest(".forge-print"))
+        delete state.scanning;
       if (event.animationName === "lift-letter") {
         if (hold) state.cycle = "ready";
         else place();
@@ -1675,15 +1711,16 @@ if (roster) {
       if (event.animationName === "set-letter") {
         state.cycle = "release";
         signature.style.removeProperty("--scan");
-        state.scanning = "";
+        if (!contrast.matches) state.scanning = "";
       }
       if (event.animationName === "withdraw") {
-        if (queued) state.cycle = "lift";
+        if (queued) lift();
         else delete state.cycle;
         queued = false;
       }
     });
     motion.addEventListener("change", () => {
+      stopWaiting();
       delete state.scanning;
       release();
       cool();

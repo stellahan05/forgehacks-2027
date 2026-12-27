@@ -15,21 +15,23 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=forge-2">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preload" as="image" href="type/stacked.svg?v=forge-6" fetchpriority="high">
+<link rel="preload" as="image" href="controller/fh-27.webp" fetchpriority="high">
 <style>
   @font-face { font-family: "IBM Plex Mono"; src: url("type/PlexMono.woff2") format("woff2"); font-weight: 400; font-display: swap; }
   @font-face { font-family: "Geist Sans"; src: url("type/GeistSans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
   @font-face { font-family: "Funnel Display"; src: url("funnel-display-latin.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
 </style>
-<link rel="stylesheet" media="not print" href="style.css?v=forge-69">
+<link rel="stylesheet" media="not print" href="style.css?v=forge-71">
 <link rel="stylesheet" media="not print" href="sponsors.css?v=forge-22">
 <link rel="stylesheet" media="not print" href="schedule.css?v=forge-29">
-<link rel="stylesheet" media="not print" href="engraving.css?v=forge-28">
+<link rel="stylesheet" media="not print" href="engraving.css?v=forge-40">
 <link rel="stylesheet" media="not print" href="laser.css?v=forge-4">
 <link rel="stylesheet" media="print" href="print.css?v=forge-10">
 <script>
   // Keep the engraved shapes visible if a texture fails before the scripts load.
   document.addEventListener("error", event => {
     if (event.target.matches?.(".etch-board image")) event.target.remove();
+    if (event.target.matches?.('script[src^="engraving.js"]')) delete document.documentElement.dataset.opening;
   }, true);
   // Browsers block external SVG masks when the page opens directly from disk.
   if (location.protocol === "file:") document.documentElement.dataset.localFile = "";
@@ -39,19 +41,28 @@
     // Start the local fonts before the browser measures the linked section.
     Promise.allSettled(Array.from(document.fonts, face => face.load()));
   }
-  if (!returning && !deepLink && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    history.scrollRestoration = "manual";
-    // The page is already visible. Allow slower phones to light the board until the first interaction.
+  if (!returning && !deepLink && !matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)").matches) {
+    // Keep native scroll restoration. A restored position skips the monogram.
     const page = document.documentElement;
     page.dataset.opening = "";
-    const skipOpening = () => page.removeAttribute("data-opening");
-    window.addEventListener("scroll", skipOpening, { once: true });
-    window.addEventListener("keydown", skipOpening, { once: true });
-    window.addEventListener("click", skipOpening, { once: true });
-    setTimeout(skipOpening, 1500);
+    function skipOpening() {
+      delete page.dataset.opening;
+      window.removeEventListener("scroll", leaveTop);
+      window.removeEventListener("keydown", skipOpening);
+      document.removeEventListener("click", skipOpening, true);
+    }
+    function leaveTop() {
+      if (scrollY > 8) skipOpening();
+    }
+    window.addEventListener("scroll", leaveTop, { passive: true });
+    window.addEventListener("keydown", skipOpening);
+    document.addEventListener("click", skipOpening, true);
+    // A stalled script or image must never leave the cover over the page.
+    setTimeout(skipOpening, 2200);
   }
 </script>
-<script defer fetchpriority="high" src="main.js?v=forge-70"></script>
+<script defer fetchpriority="high" src="engraving.js?v=forge-40"></script>
+<script defer fetchpriority="high" src="main.js?v=forge-71"></script>
 <script defer src="program.js?v=forge-10"></script>
 </head>
 <body id="top">
@@ -74,9 +85,19 @@
   </div>
 </nav>
 <main>
-<script defer src="laser.js?v=forge-6"></script>
-<script defer src="engraving.js?v=forge-27"></script>
+<script defer src="laser.js?v=forge-7"></script>
 <section class="hero" aria-label="ForgeHacks 2027">
+<!-- The long arm of F pivots onto the red foot of H. -->
+<div class="opening-cover" hidden aria-hidden="true">
+  <svg viewBox="0 0 100 100" fill="#f3eddf">
+    <path class="fixed-jaw" d="M0 100V13L13 0H24V38H50.45V62H24V87L11 100Z"/>
+    <g class="swing-jaw">
+      <path d="M49.55 38H76.5V62H49.55Z"/>
+      <path class="arm" d="M23.5 0H100V24H23.5Z"/>
+      <path d="M76 76H100V100H76Z" fill="#f43b24"/>
+    </g>
+  </svg>
+</div>
 <div class="drawing">
   <h1><img src="type/stacked.svg?v=forge-6" alt="ForgeHacks" width="680" height="499" fetchpriority="high"><span hidden>FORGE<br>HACKS</span></h1>
 </div>
@@ -200,7 +221,7 @@
     <use class="board-focus" href="#outline" transform="scale(1.05)" visibility="hidden"/>
   </svg>
 </label>
-<button type="button" id="replay" class="replay" aria-label="Replay the circuit lights" disabled></button>
+<button type="button" id="replay" class="replay" aria-label="Replay the opening" disabled></button>
 </div>
 <div class="fuse-outage" aria-hidden="true">
   <div class="fuse-status">

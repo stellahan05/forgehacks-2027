@@ -62,14 +62,6 @@
   overflow: visible;
   display: block;
 }
-@media (prefers-reduced-motion: no-preference) {
-  /* Keep the title on its own layer only while it is near the viewport. */
-  @supports (content-visibility: auto) {
-    .drawing { content-visibility: auto; }
-    .drawing img { will-change: opacity; }
-  }
-  .hero[data-etching] :is(.chip-face, .board-light) { filter: none; }
-}
 .etch-light {
   position: absolute;
   inset: 0;
@@ -84,7 +76,7 @@
 }
 /* About reuses #controller. Keep its hidden copy out of the opening print. */
 .hero[data-etching] ~ #about .board-placement { display: none; }
-/* Align the SVG with the canvas when the last hot line cools. */
+/* Align the print with the copper contacts at fractional widths. */
 @supports (width: round(100%, 1px)) {
   .hero {
     --print-step: 1px;
@@ -96,10 +88,47 @@
     width: round(100%, var(--print-step));
   }
 }
-/* Keep the name readable beneath the heated strokes from first paint. */
-[data-opening] .hero .drawing img,
-.hero[data-etching] .drawing img {
-  opacity: .84;
+
+.opening-cover { display: none; }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :is([data-opening] .hero, .hero[data-etching]) .opening-cover {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: var(--ink);
+    touch-action: manipulation;
+  }
+  .opening-cover svg {
+    position: absolute;
+    top: min(50%, 50svh);
+    left: 50%;
+    translate: -50% -50%;
+    width: min(53vw, 33svh);
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .opening-cover .arm { transform-origin: 88px 12px; }
+  .opening-cover :is(.fixed-jaw, .swing-jaw) { transform-origin: 50px 50px; }
+  /* The opaque cover hides the grid and texture. Paint them during the
+     pause on the full name, before the page starts to show through. */
+  :is([data-opening], body:has(.hero[data-etching="printing"])) .blueprint-field,
+  :is([data-opening] .hero, .hero[data-etching="printing"])::before {
+    visibility: hidden;
+  }
+  body:has(.hero[data-etching]) .blueprint-field { position: absolute; }
+  .hero[data-etching]::before { will-change: opacity; }
+
+  /* Keep the measured box on the page while the actual title moves. */
+  .hero[data-etching] .drawing {
+    z-index: 31;
+    pointer-events: none;
+  }
+  .hero[data-etching] .drawing img { clip-path: inset(0 50%); }
+  :is([data-opening] .hero, .hero[data-etching]) :is(.scroll-arrow, .scroll-echo) {
+    animation-play-state: paused;
+  }
 }
 /* The copper endpoints and footer crops require the original striped artwork. */
 [data-plain-title] :is(.pcb-links, .pcb-pulses, .pcb-release, .signature) { display: none; }
@@ -296,12 +325,13 @@ body:has(.hero[data-fuse="tripped"]) {
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background:
-      url(vault-grain.webp) 0 0 / 192px,
+    --falloff: 76%;
+    --desk:
       linear-gradient(136deg, #08080862 21%, transparent 37% 62%, #0b0909a1 75%),
       radial-gradient(ellipse 62% 67% at 78% 20%, #545450, #2f302d 42%, #131414 83%, #0e0e0e);
+    background: url(vault-grain.webp) 0 0 / 192px, var(--desk);
     background-blend-mode: overlay, normal, normal;
-    mask-image: linear-gradient(black 76%, transparent);
+    mask-image: linear-gradient(black var(--falloff), transparent);
     opacity: .54;
   }
   /* Keep the shadow hollow so the grid shows through as the board lifts. */
@@ -328,9 +358,8 @@ body:has(.hero[data-fuse="tripped"]) {
   .hero .intro { z-index: 1; }
   @media (max-width: 479px), (orientation: portrait) {
     .hero::before {
-      background-image: url(vault-grain.webp),
-        radial-gradient(ellipse 92% 41% at 70% 74%, #4f504c, #2c2d2a 54%, #0d0d0d);
-      mask-image: linear-gradient(black 84%, transparent);
+      --falloff: 84%;
+      --desk: radial-gradient(ellipse 92% 41% at 70% 74%, #4f504c, #2c2d2a 54%, #0d0d0d);
     }
   }
 }

@@ -33,10 +33,13 @@
     const startY = cue ? cue.top + cue.height / 2 - box.top : first;
     const last = top(reminder);
     const height = window.innerHeight;
-    // Finish at the ruler even when the footer fills a landscape screen.
+    // Reach the ruler before the gripper can close the circuit, even if
+    // a tall screen already fits both the FAQ and the entire print.
     const crossing = height * 0.6;
     const maxScroll = document.documentElement.scrollHeight - height;
-    const bottom = Math.max(1, Math.min(last - crossing, maxScroll));
+    const print = reminder.querySelector(".signature").getBoundingClientRect();
+    const arrival = print.height ? print.bottom - box.top - height - 12 : maxScroll;
+    const bottom = Math.max(1, Math.min(last - crossing, maxScroll, arrival));
     const start = Math.max(0, startY - height + 16);
     const enter = Math.min(first - crossing, start + (bottom - start) / 4);
     const stops = [start];
