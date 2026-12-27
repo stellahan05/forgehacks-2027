@@ -2,7 +2,7 @@ const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const answers = [...document.querySelectorAll("#answers details")];
 
 // Holding Enter should download one copy or move a switch once.
-for (const control of document.querySelectorAll("a[download], .save-program, .save-image, .share-event, .assembly, .line-99, .faq-switch, #answers summary")) {
+for (const control of document.querySelectorAll("a[download], .save-program, .save-image, .print-preview, .share-event, .assembly, .line-99, .faq-switch, #answers summary")) {
   control.addEventListener("keydown", event => {
     if (event.key === "Enter" && event.repeat) event.preventDefault();
   });

@@ -159,7 +159,8 @@
   }
 
   const dialog = document.getElementById("save-options");
-  const image = dialog.querySelector(".print-preview img");
+  const preview = dialog.querySelector(".print-preview");
+  const image = preview.querySelector("img");
   const download = dialog.querySelector(".save-image");
   const localFile = location.protocol === "file:" && !mark?.src.startsWith("data:");
 
@@ -202,13 +203,48 @@
   save.addEventListener("click", async () => {
     prepareCalendar();
     const url = await prepareImage();
-    if (url) image.src = url;
-    else {
-      image.parentElement.hidden = true;
+    if (url) {
+      image.src = url;
+      preview.disabled = false;
+    } else {
+      preview.hidden = true;
       download.querySelector("span").textContent = "Print schedule";
       download.querySelector("svg").remove();
     }
   }, { once: true });
+
+  // Keep both download choices within reach while inspecting the actual file.
+  function sizePreview(large) {
+    preview.setAttribute("aria-expanded", large);
+    preview.setAttribute("aria-label", large ? "Shrink schedule image" : "Enlarge schedule image");
+    dialog.scrollTop = 0;
+  }
+  function togglePreview() {
+    const panels = [preview, dialog.querySelector(".save-actions")];
+    const animate = preview.animate && matchMedia("(prefers-reduced-motion: no-preference)").matches;
+    const before = animate && panels.map(panel => panel.getBoundingClientRect());
+    sizePreview(preview.getAttribute("aria-expanded") !== "true");
+    if (!animate) return;
+    const after = panels.map(panel => panel.getBoundingClientRect());
+    panels.forEach((panel, i) => {
+      const a = before[i], b = after[i];
+      if (!b.width) return;
+      const scale = panel === preview ? a.width / b.width : 1;
+      panel.animate([
+        { transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${scale})` },
+        { transform: "none" }
+      ], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" });
+    });
+  }
+  preview.addEventListener("click", togglePreview);
+  dialog.addEventListener("cancel", event => {
+    if (preview.getAttribute("aria-expanded") === "true") {
+      event.preventDefault();
+      togglePreview();
+      preview.focus({ preventScroll: true });
+    }
+  });
+  dialog.addEventListener("close", () => sizePreview(false));
 
   // In landscape the second tap of a double tap can land on the new download.
   // Accept taps on other controls immediately, and leave keyboard input alone.

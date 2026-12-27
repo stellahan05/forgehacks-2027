@@ -22,7 +22,7 @@
 </style>
 <link rel="stylesheet" media="not print" href="style.css?v=forge-60">
 <link rel="stylesheet" media="not print" href="sponsors.css?v=forge-22">
-<link rel="stylesheet" media="not print" href="schedule.css?v=forge-27">
+<link rel="stylesheet" media="not print" href="schedule.css?v=forge-28">
 <link rel="stylesheet" media="not print" href="engraving.css?v=forge-27">
 <link rel="stylesheet" media="not print" href="laser.css?v=forge-4">
 <link rel="stylesheet" media="print" href="print.css?v=forge-10">
@@ -51,8 +51,8 @@
     setTimeout(skipOpening, 1500);
   }
 </script>
-<script defer fetchpriority="high" src="main.js?v=forge-60"></script>
-<script defer src="program.js?v=forge-9"></script>
+<script defer fetchpriority="high" src="main.js?v=forge-61"></script>
+<script defer src="program.js?v=forge-10"></script>
 </head>
 <body id="top">
 <div class="blueprint-field" aria-hidden="true"></div>
@@ -1498,7 +1498,13 @@
 </footer>
 <dialog id="save-options" aria-labelledby="save-heading" closedby="any">
   <div class="takeaway">
-    <div class="print-preview"><img width="1170" height="2532" alt=""></div>
+    <button type="button" class="print-preview" aria-expanded="false" aria-label="Enlarge schedule image" disabled>
+      <img width="1170" height="2532" alt="">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+        <path d="M11 3h6v6m0-6-6 6M9 17H3v-6m0 6 6-6"/>
+        <path d="M17 9h-6V3m0 6 6-6M3 11h6v6m0-6-6 6"/>
+      </svg>
+    </button>
     <div class="save-actions">
       <h2 id="save-heading">Save schedule</h2>
       <button type="button" class="keycap close-options" aria-label="Close">
