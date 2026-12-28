@@ -484,6 +484,15 @@ h2 {
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
+/* The longest title and its action set the size for all three sections. */
+@media (max-width: 540px) {
+  #sponsor-title, #schedule-heading, #faq-heading {
+    font-size: clamp(32px, 12.5vw - 8px, 44px);
+  }
+}
+@media (min-width: 640px) and (max-width: 980px) and (max-height: 450px) {
+  #sponsor-title, #schedule-heading, #faq-heading { font-size: min(5.7vw, 43px); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   :root {
@@ -1149,10 +1158,7 @@ h2:not(#event-dates)::after {
     grid-template-rows: 1fr auto;
     align-items: end;
   }
-  #faq-heading {
-    font-size: clamp(48px, 15vw, 58px);
-    margin-bottom: 2px;
-  }
+  #faq-heading { margin-bottom: 2px; }
   .faq-action { line-height: 18px; }
   .faq-aside .faq-contact {
     align-self: center;
@@ -1360,7 +1366,6 @@ footer a:is(:hover, :focus-visible) {
   .faq-aside { position: sticky; top: calc(var(--nav-height) + 14px); }
 }
 @media (min-width: 761px) and (max-width: 980px) and (orientation: portrait) {
-  #faq-heading { font-size: 58px; }
   #faq summary { font-size: clamp(20px, 2.66vw, 23px); --space: clamp(19px, 2.65vw, 24px); }
   .faq-switch { width: clamp(156px, 21vw, 190px); }
   .faq-list p { font-size: clamp(16px, 2.25vw, 18px); text-wrap: pretty; }
