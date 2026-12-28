@@ -125,13 +125,11 @@ details + details, dt { margin-top: 8pt; }
 details p, dd { margin-top: 1pt; }
 .resources a, #answers a { text-decoration: underline; }
 
-/* The title partner appears in the masthead. Set seven marks across the
-   first line, then six across the second. */
+/* The title partner appears in the masthead. The rest fill two even rows. */
 .title-tier { display: none; }
-.sponsor-roster { display: grid; grid-template-columns: repeat(42, minmax(0, 1fr)); row-gap: 14pt; }
+.sponsor-roster { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 14pt; }
 .sponsor-tier:not(.title-tier) { display: contents; }
-.brand-link { grid-column: span 7; outline: none; }
-.gold-tier .brand-link, .silver-bronze .brand-link:nth-child(-n+3) { grid-column: span 6; }
+.brand-link { outline: none; }
 .sponsor-mark { display: flex; align-items: center; justify-content: center; gap: 2pt; }
 .sponsor-mark img { width: 78%; height: 15pt; object-fit: contain; filter: brightness(0); }
 .ombligo img { width: 85%; }
