@@ -500,10 +500,19 @@ h2 {
   }
 }
 
-/* Let the drafting grid recede behind reading surfaces. */
-main {
-  background: linear-gradient(transparent 80svh, rgb(8 8 8 / .54) 115svh);
+/* Dim the grid behind the text, leaving the sponsor panel on the original grid. */
+main { --grid-shade: rgb(8 8 8 / .54); }
+#about::before {
+  content: "";
+  position: absolute;
+  inset: -20svh 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--grid-shade) 35svh,
+    var(--grid-shade) calc(100% - var(--section-pad)), transparent);
 }
+#schedule { background: linear-gradient(transparent, var(--grid-shade) var(--section-pad)); }
+.closing { background: var(--grid-shade); }
 #about, #sponsors, #schedule, #faq {
   padding: var(--section-pad) var(--gutter);
   scroll-margin-top: calc(var(--jump-gap) - var(--section-pad) - 6px);

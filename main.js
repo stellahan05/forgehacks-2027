@@ -387,6 +387,52 @@ if (roster) {
   });
   window.addEventListener("scroll", follow, { passive: true });
   window.addEventListener("resize", follow);
+
+  // The logos in a row share a single glint as its divider enters view.
+  const enabled = matchMedia("(prefers-reduced-motion: no-preference) and (forced-colors: none)");
+  const ready = new WeakSet();
+  const observer = new IntersectionObserver(records => {
+    if (!enabled.matches) return;
+    let frame;
+    for (const { target, boundingClientRect: rect, isIntersecting, rootBounds } of records) {
+      if (!isIntersecting) {
+        ready.add(target);
+        continue;
+      }
+      if (!rootBounds || !ready.has(target)) continue;
+      const edge = rect.bottom - 1;
+      const distance = Math.min(edge - rootBounds.top, rootBounds.bottom - edge);
+      if (distance < -1) continue;
+      ready.delete(target);
+      if (distance > 160) continue; // Skip jumps past the edge.
+      frame ??= roster.getBoundingClientRect();
+      if (rect.bottom >= frame.bottom - 1) continue;
+      const y = rect.bottom - frame.top;
+      const row = Math.round(y);
+      if (roster.querySelector(`[data-seam="${row}"]`)) continue;
+      const strip = document.createElement("span");
+      strip.setAttribute("aria-hidden", "true");
+      strip.dataset.seam = row;
+      strip.style.setProperty("--row", `${y}px`);
+      roster.append(strip);
+    }
+  }, { rootMargin: "-36px 0px", threshold: [0, .999] });
+  function watchRows() {
+    observer.disconnect();
+    for (const strip of roster.querySelectorAll("[data-seam]")) strip.remove();
+    for (const link of roster.querySelectorAll(".brand-link")) {
+      ready.delete(link);
+      if (enabled.matches) observer.observe(link);
+    }
+  }
+  for (const type of ["animationend", "animationcancel"]) {
+    roster.addEventListener(type, event => {
+      if (event.animationName === "seam-glint") event.target.remove();
+    });
+  }
+  enabled.addEventListener("change", watchRows);
+  window.addEventListener("resize", watchRows);
+  watchRows();
 }
 
 {
