@@ -15,7 +15,8 @@ body, h1, h2, h3, p, dl, dd, ol { margin: 0; padding: 0; }
 p, dd { text-wrap: pretty; }
 a { color: inherit; text-decoration: none; }
 dialog, .site-nav, .apply-update, button, canvas, svg, .board-stage, .fuse-outage, .scroll, .cta, .keycap,
-.build-window, .day-picker, .event-reminder, .sponsor-contact { display: none; }
+.day-picker, .event-reminder, .sponsor-contact { display: none; }
+.closing { display: contents; }
 main {
   display: grid;
   grid-template-columns: 1fr 2fr;
@@ -104,7 +105,7 @@ li {
 }
 .line-99 svg { display: block; width: 100%; overflow: visible; }
 .line-99 .stop-face { stroke: var(--paper); }
-.resources dd { text-wrap: balance; }
+.resources dd, details p { text-wrap: balance; }
 
 /* Reveal the address on paper. In the existing monospace face, mailto: is 7ch. */
 .faq-contact::after {

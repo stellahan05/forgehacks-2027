@@ -84,7 +84,7 @@ const navigation = document.querySelector(".site-nav");
 const bar = navigation.querySelector(".nav-bar");
 const jumps = [...navigation.querySelectorAll(".nav-links a")];
 const destinations = jumps.map(link => document.getElementById(link.hash.slice(1)));
-// Remember which section links are still at their original landing point.
+// Only realign links still at their original landing point after a rotation.
 const anchored = new Map();
 // WebKit can leave :target on the previous fragment after a manual history return.
 function fragmentTarget() {
@@ -125,6 +125,20 @@ function releaseAnchor(event) {
 }
 for (const type of ["pointerdown", "wheel", "touchmove", "keydown"])
   window.addEventListener(type, releaseAnchor, { passive: true });
+// Leave room for the heading and day picker above a linked event.
+function alignDays() {
+  const days = document.querySelector(".day-program");
+  const schedule = days.closest("section");
+  const rows = [...days.querySelectorAll("li[id]")];
+  const top = days.getBoundingClientRect().top - schedule.getBoundingClientRect().top;
+  const start = top + parseFloat(getComputedStyle(schedule).scrollMarginTop);
+  const offsets = rows.map(row => start + row.offsetTop);
+  days.style.setProperty("--day-inset", `${start}px`);
+  rows.forEach((row, i) => {
+    row.style.scrollMarginTop = `min(${offsets[i]}px, 100svh - 140px)`;
+  });
+  days.closest(".timetable").toggleAttribute("data-aligned", true);
+}
 let navOffsets;
 let marked = -1;
 let navFrame = 0;
@@ -132,9 +146,16 @@ function updateNav() {
   navFrame = 0;
   const hash = location.hash;
   const size = anchored.get(hash);
+  const target = fragmentTarget();
+  const item = target?.closest(".schedule-day li, .schedule-day");
   if (size && viewportChanged(size)) {
     anchored.delete(hash);
-    document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+    // WebKit can scroll the new layout before sending its resize event.
+    navOffsets = null;
+    if (item) alignDays();
+    // Keep a manually selected day if the URL still points to a different one.
+    const landing = item && getComputedStyle(item).visibility !== "visible" ? item.closest("section") : target;
+    landing?.scrollIntoView({ behavior: "instant" });
   }
   const docked = bar.getBoundingClientRect().top <= .5;
   const guide = Math.min(innerHeight * .33, 206);
@@ -146,7 +167,6 @@ function updateNav() {
   // Honour the requested section if it is entirely visible there.
   const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
   if (atEnd) {
-    const target = fragmentTarget();
     const requested = destinations.findIndex((section, i) =>
       boxes[i].top >= 0 && section.contains(target));
     current = requested < 0 ? last : requested;
@@ -163,8 +183,12 @@ function updateNav() {
     navOffsets = destinations.map(section => padding + parseFloat(getComputedStyle(section).scrollMarginTop));
   }
   const distance = boxes[current]?.top - navOffsets[current];
+  const atItem = item &&
+    Math.abs(item.getBoundingClientRect().top - parseFloat(getComputedStyle(item).scrollMarginTop)
+      - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) < 2;
   // A short last section can land at the page end below the usual offset.
-  if (jumps[current]?.hash === hash && (Math.abs(distance) < 2 || (atEnd && distance > 0)))
+  const inSection = jumps[current]?.hash === hash || (item && destinations[current]?.contains(item));
+  if (atItem || (inSection && (Math.abs(distance) < 2 || (atEnd && distance > 0))))
     anchored.set(hash, { width: innerWidth, height: innerHeight });
   else
     anchored.delete(hash);
@@ -230,6 +254,7 @@ document.addEventListener("click", event => {
 
 // Reflow after a rotation can move the source link off the saved screen.
 function returnToLink(link, position) {
+  anchored.delete(location.hash);
   window.scrollTo({ top: position.y, behavior: "instant" });
   const rect = link?.getBoundingClientRect();
   if (rect && !navigation.contains(link) &&
@@ -364,68 +389,6 @@ if (roster) {
   window.addEventListener("resize", follow);
 }
 
-// Let the browser track how much of each row has crossed the page edge.
-// Watch the lower edge of sponsor cells and the upper edge of other rows.
-{
-  const enabled = matchMedia("(prefers-reduced-motion: no-preference) and (forced-colors: none)");
-  const lines = document.querySelectorAll(
-    ".resources div, .brand-link, .faq-list details + details",
-  );
-  const ready = new WeakSet();
-  function finish(event) {
-    if (event.animationName === "sweep") delete event.target.dataset.sweep;
-    if (event.animationName === "seam-glint") event.target.remove();
-  }
-  document.addEventListener("animationend", finish);
-  document.addEventListener("animationcancel", finish);
-  const observer = new IntersectionObserver(records => {
-    if (!enabled.matches) return;
-    let frame;
-    for (const { target: line, boundingClientRect: rect, isIntersecting, rootBounds } of records) {
-      if (!rootBounds) continue;
-      if (!isIntersecting) {
-        ready.add(line);
-        continue;
-      }
-      if (!ready.has(line)) continue;
-      const bottom = line.matches(".brand-link");
-      const edge = bottom ? rect.bottom - 1 : rect.top;
-      const distance = Math.min(edge - rootBounds.top, rootBounds.bottom - edge);
-      if (distance < -1) continue;
-      ready.delete(line);
-      // Skip jumps past the edge and trackpad jitter during a sweep.
-      if (distance > 160 || line.dataset.sweep) continue;
-      if (bottom) {
-        // All logos on a row share one pass across the entire frame.
-        frame ??= roster.getBoundingClientRect();
-        if (rect.bottom >= frame.bottom - 1) continue;
-        const y = rect.bottom - frame.top;
-        const row = Math.round(y);
-        if (roster.querySelector(`[data-seam="${row}"]`)) continue;
-        const strip = document.createElement("span");
-        strip.setAttribute("aria-hidden", "true");
-        strip.dataset.seam = row;
-        strip.style.setProperty("--row", `${y}px`);
-        roster.append(strip);
-      } else {
-        line.dataset.sweep = "top";
-      }
-    }
-  }, { rootMargin: "-36px 0px", threshold: [0, .999] });
-  function watch() {
-    observer.disconnect();
-    for (const strip of document.querySelectorAll("[data-seam]")) strip.remove();
-    for (const line of lines) {
-      ready.delete(line);
-      delete line.dataset.sweep;
-      if (enabled.matches) observer.observe(line);
-    }
-  }
-  enabled.addEventListener("change", watch);
-  window.addEventListener("resize", watch);
-  watch();
-}
-
 {
   const assembly = document.querySelector(".assembly");
 
@@ -446,7 +409,7 @@ if (roster) {
   }
 
   // Park the 99 when its stop comes into view. On short screens the
-  // copper road can still be below the fold when the case closes.
+  // bus stop can still be below the fold when the case closes.
   const busStop = document.querySelector(".line-99");
   const pickup = new IntersectionObserver(entries => {
     if (entries.at(-1).intersectionRatio < .65) return;
@@ -1005,128 +968,99 @@ if (roster) {
   updateDrawings();
 }
 
-// Each stop is an event. The physical scale spans 48 hours, including
-// overnight gaps. Leave rows without an exact start time off the scale.
+// One day selection drives tabs, swipes, links and the event weekend.
 (() => {
   const schedule = document.querySelector("#schedule");
-  const graph = schedule?.querySelector(".build-window");
-  const days = schedule?.querySelector(".day-program");
-  const stampLabel = graph?.querySelector(".clock-stamp");
-  const eventLabel = graph?.querySelector(".clock-event");
-  if (!days || !stampLabel || !eventLabel) return;
-
-  const trace = graph.querySelector("svg");
+  const days = schedule.querySelector(".day-program");
   const table = days.closest(".timetable");
-  // Draw the trace as it enters, then stamp the dates once the header is in view.
+  const radios = [...schedule.querySelectorAll(".day-option input")];
+  const zone = schedule.querySelector(".schedule-zone");
+  const campus = days.querySelector(".campus");
+  const events = [...days.querySelectorAll("time.event-time")].map(time => {
+    const [date, local] = time.dateTime.split("T");
+    const [h, m] = local.slice(0, 5).split(":").map(Number);
+    return {
+      row: time.closest("li"),
+      radio: radios.find(el => el.value === date),
+      start: Date.parse(time.dateTime),
+      minutes: h * 60 + m
+    };
+  });
+
+  // Stamp the printed dates once. Never hide the schedule while it loads.
   if (!returning && !motion.matches && !days.contains(fragmentTarget()) && window.IntersectionObserver) {
-    const headerFraction = .23;
-    const feed = new IntersectionObserver(entries => {
-      for (const { target, isIntersecting, boundingClientRect, intersectionRatio } of entries) {
-        if (!isIntersecting) continue;
-        if (location.hash === "#faq" || boundingClientRect.top < 0) return complete();
-        if (target === table && intersectionRatio < headerFraction) continue;
-        feed.unobserve(target);
-        (target === trace ? graph : table).dataset.feed = "run";
-      }
-    }, { rootMargin: "0px 0px -12px", threshold: [0, headerFraction] });
-    // A rotation can swap the three date buttons for the desktop headings.
-    // Clear the trigger after Sunday so the second set can't replay the stamp.
+    const feed = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      if (location.hash === "#faq" || entry.boundingClientRect.top < 0) return complete();
+      if (entry.intersectionRatio < .23) return;
+      feed.disconnect();
+      table.dataset.feed = "run";
+    }, { rootMargin: "0px 0px -12px", threshold: [0, .23] });
     function finishStamp(event) {
       if (event.animationName === "imprint" && event.target.closest(".day-option:last-child, .schedule-day:last-child")) complete();
     }
-    table.addEventListener("animationend", finishStamp);
     function complete() {
       feed.disconnect();
       table.removeEventListener("animationend", finishStamp);
-      delete graph.dataset.feed;
       delete table.dataset.feed;
     }
-    for (const part of [graph, table]) {
-      part.dataset.feed = "ready";
-      feed.observe(part === graph ? trace : table);
-      part.addEventListener("pointerdown", complete, { once: true });
-    }
+    table.dataset.feed = "ready";
+    feed.observe(table);
+    table.addEventListener("animationend", finishStamp);
+    table.addEventListener("pointerdown", complete, { once: true });
     jumps.find(link => link.hash === "#faq")?.addEventListener("click", complete, { once: true });
     schedule.addEventListener("focusin", complete, { once: true });
     motion.addEventListener("change", complete, { once: true });
   }
 
-  const origin = Date.parse(graph.dataset.origin);
-  const campus = days.querySelector(".campus");
-  const radios = [...schedule.querySelectorAll(".day-option input")];
-  const stops = [...days.querySelectorAll("time.event-time")].map(time => {
-    const row = time.closest("li");
-    const day = row.closest("ol").getAttribute("aria-label");
-    const stamp = time.textContent.trim();
-    const start = Date.parse(time.dateTime);
-    const title = row.querySelector(".event-title").textContent.trim();
-    // The clock tower reads the printed Vancouver time, wherever the visitor is.
-    const [hour, minute] = time.dateTime.slice(11, 16).split(":").map(Number);
-    return {
-      row, title, start, minutes: hour * 60 + minute,
-      radio: radios.find(el => el.value === time.dateTime.slice(0, 10)),
-      fraction: (start - origin) / (48 * 3600000),
-      short: day.slice(0, 3) + " " + stamp,
-      full: day + " at " + stamp + ", " + title
-    };
+  let swipe, settle;
+  function endSwipe() {
+    clearTimeout(settle);
+    swipe = null;
+    table.removeAttribute("data-swipe");
+    table.style.removeProperty("--drag");
+  }
+  days.addEventListener("pointerdown", event => {
+    if (event.pointerType !== "touch" || !radios[0].offsetWidth) return;
+    endSwipe();
+    if (!event.isPrimary) return;
+    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY,
+      day: radios.findIndex(radio => radio.checked), width: days.clientWidth, start: event.timeStamp };
   });
-  if (!stops.length || stops.some(s => !s.radio || !(s.fraction >= 0 && s.fraction <= 1))) return;
-
-  // Use the same timestamps for the notches, the handle and keyboard steps.
-  const width = trace.viewBox.baseVal.width;
-  const ticks = stops.map(s => `M${s.fraction * width} 17v8`);
-  trace.querySelector(".clock-stops").setAttribute("d", ticks.join(" "));
-
-  const input = document.createElement("input");
-  input.type = "range";
-  input.className = "clock-input";
-  input.min = "0";
-  input.max = String(stops.length - 1);
-  input.setAttribute("aria-label", "Explore the schedule");
-  input.setAttribute("aria-controls", days.id);
-  graph.append(input);
-
-  // A half-hour can occupy just three pixels. The readout and its buttons
-  // step through events, while the trace stays proportional to elapsed time.
-  function displayedIndex() {
-    return active ? stops.indexOf(active) : input.valueAsNumber;
-  }
-  function stepButton(delta) {
-    const button = document.createElement("button");
-    button.className = "clock-step keycap";
-    button.type = "button";
-    button.tabIndex = -1;
-    button.setAttribute("aria-label", delta < 0 ? "Previous event" : "Next event");
-    button.setAttribute("aria-controls", days.id);
-    button.append(document.createElement("span"));
-    button.addEventListener("mousedown", event => event.preventDefault());
-    button.addEventListener("click", event => {
-      if (event.detail && pressed !== button) return;
-      const index = displayedIndex();
-      commit(!active && delta > 0 ? index : index + delta);
-    });
-    graph.append(button);
-    return button;
-  }
-  const previous = stepButton(-1);
-  const next = stepButton(1);
-
-  let active, drag, pressed, timer, linked, upcoming, wake;
-  function select(index) {
-    const stop = stops[index];
-    input.value = String(index);
-    input.setAttribute("aria-valuetext", stop === upcoming ? phase() + ", " + stop.full : stop.full);
-  }
-  // Use the offset in the schedule, even on devices with old Vancouver
-  // time-zone data. All three days of the event share that offset.
-  function midnight(day) {
-    return Date.parse(day.value + "T00:00" + graph.dataset.origin.slice(-6));
-  }
-  function minutesToday(day) {
-    if (!day) return;
-    const minutes = Math.floor((Date.now() - midnight(day)) / 60000);
-    if (minutes >= 0 && minutes < 1440) return minutes;
-  }
+  days.addEventListener("pointermove", event => {
+    if (swipe?.id !== event.pointerId) return;
+    const dx = event.clientX - swipe.x;
+    if (!swipe.moving) {
+      if (Math.abs(dx) < Math.max(8, 1.2 * Math.abs(event.clientY - swipe.y))) return;
+      swipe.moving = true;
+      if (!motion.matches) table.dataset.swipe = "held";
+    }
+    if (motion.matches) return;
+    const distance = dx / swipe.width;
+    // Give a little resistance at the first and last day.
+    const travel = radios[swipe.day - Math.sign(dx)] ? distance : .15 * Math.tanh(distance);
+    table.style.setProperty("--drag", travel * 100 + "%");
+  });
+  days.addEventListener("pointerup", event => {
+    // A scroll cancels the touch before release and leaves the selection alone.
+    if (event.pointerType !== "touch" || !event.isPrimary) return;
+    if (swipe?.moving && swipe.id === event.pointerId) {
+      const { x, y, day, width, start } = swipe;
+      swipe = null;
+      const dx = event.clientX - x;
+      const flick = Math.abs(dx) > 32 && Math.abs(dx) > (event.timeStamp - start) * .42;
+      if ((flick || Math.abs(dx) > width / 4) && Math.abs(dx) > Math.abs(event.clientY - y))
+        radios[day - Math.sign(dx)]?.click();
+      if (motion.matches) return endSwipe();
+      table.dataset.swipe = "release";
+      table.style.removeProperty("--drag");
+      settle = setTimeout(endSwipe, 190);
+      return;
+    }
+    swipe = null;
+  });
+  days.addEventListener("pointercancel", endSwipe);
+  window.addEventListener("resize", endSwipe);
 
   let hourTurns = 0, minuteTurns = 0;
   function setTower(minutes) {
@@ -1138,125 +1072,92 @@ if (roster) {
     campus.querySelector(".minute-hand").style.transform = `rotate(${minuteTurns}turn)`;
     campus.toggleAttribute("data-night", hours >= 18 || hours < 7);
   }
-  function paint(stop) {
-    clearTimeout(timer);
-    window.removeEventListener("scroll", restore);
-    stampLabel.textContent = stop && stop === upcoming ? phase() + " · " + stop.short : stop?.short ?? "";
-    if (stop && active === stop) return;
-    active?.row.removeAttribute("data-probing");
-    active = stop;
-    eventLabel.textContent = stop?.title ?? "";
-    graph.toggleAttribute("data-instant", !!stop);
-    if (stop) stop.row.setAttribute("data-probing", "");
-    const cursor = stop ?? stops[input.valueAsNumber];
-    if (campus) setTower(stop?.minutes ?? minutesToday(cursor.radio) ?? cursor.minutes);
-    graph.style.setProperty("--instant", cursor.fraction);
-    // The two shoulders of the trace sit at hours 6 and 42.
-    const high = cursor.fraction >= 6 / 48 && cursor.fraction <= 42 / 48;
-    graph.style.setProperty("--level", high ? 8 / 48 : 32 / 48);
-    previous.disabled = cursor === stops[0];
-    next.disabled = stop === stops.at(-1);
+  // The clock tower reads the Vancouver time printed on a pointed or linked row.
+  let linked, current, wake;
+  const defaultZone = zone.textContent;
+  function highlight(event, status = "") {
+    current?.row.removeAttribute("data-highlighted");
+    current = event;
+    if (event) {
+      event.radio.checked = true;
+      event.row.setAttribute("data-highlighted", "");
+    }
+    zone.textContent = status ? defaultZone + " · " + status : defaultZone;
+    resetTower();
   }
-  function showSelected() {
-    if (table.dataset.swipe === "release") endSwipe();
-    linked = null;
-    const stop = stops[input.valueAsNumber];
-    if (stop.radio) stop.radio.checked = true;
-    paint(stop);
+  function resetTower() {
+    if (!campus) return;
+    const first = events.find(event => event.radio.checked);
+    setTower(current?.minutes ?? first?.minutes ?? 0);
   }
-  function restore() {
-    paint(document.activeElement === input ? stops[input.valueAsNumber] : linked ?? upcoming);
-  }
-  function restoreOnScroll() {
-    window.addEventListener("scroll", restore, { once: true, passive: true });
-  }
-  function delayRestore() {
-    clearTimeout(timer);
-    if (active && document.activeElement !== input) timer = setTimeout(restore, 1200);
-  }
-  function followDay() {
-    stopFollowing();
-    if (table.dataset.swipe === "release") endSwipe();
-    linked = null;
-    const index = stops.findIndex(s => s.radio?.checked);
-    select(Math.max(0, index));
-    paint(null);
-  }
-  // Include the date picker and Vancouver time when linking to a day.
-  const linkedStops = stops.filter(stop => stop.row.id);
-  function alignDays() {
-    const top = table.getBoundingClientRect().top - schedule.getBoundingClientRect().top + days.offsetTop;
-    // Leave room for the date and dial above a linked event.
-    const start = top + parseFloat(getComputedStyle(schedule).scrollMarginTop);
-    const offsets = linkedStops.map(({ row }) => start + row.offsetTop);
-    days.style.setProperty("--day-inset", `${top}px`);
-    linkedStops.forEach(({ row }, i) => {
-      row.style.scrollMarginTop = `min(${offsets[i]}px, 100svh - 140px)`;
-    });
-    table.toggleAttribute("data-aligned", true);
-  }
+  days.addEventListener("pointerover", e => {
+    if (!campus || e.pointerType === "touch") return;
+    const event = events.find(item => item.row === e.target.closest("li"));
+    if (event) setTower(event.minutes);
+    else resetTower();
+  });
+  days.addEventListener("pointerleave", resetTower);
+
   new ResizeObserver(alignDays).observe(schedule);
-  // Only explicit links open a particular day or event.
-  function openSchedule() {
-    const target = fragmentTarget();
-    linked = linkedStops.find(stop => stop.row === target);
-    if (linked) {
-      stopFollowing();
-      select(stops.indexOf(linked));
-      linked.radio.checked = true;
-      paint(linked);
-      alignDays();
-      return;
-    }
-    const day = radios.find(radio => radio.getAttribute("aria-controls") === target?.id);
-    (day ?? radios[0]).checked = true;
-    followDay();
-    if (day) alignDays();
-    else {
-      document.addEventListener("visibilitychange", followClock);
-      followClock();
-    }
-  }
-  // Follow the next published time until someone chooses a day or event.
-  // Only wake at a boundary. A workshop has a start time, no assumed duration.
-  const dayLength = 24 * 3600000;
-  const opens = midnight(radios[0]);
-  const closes = midnight(radios.at(-1)) + dayLength;
-  function phase() {
-    return Date.now() < upcoming.start ? "Next" : "Now";
-  }
+  // Follow the published times only during the weekend. A manual choice wins.
+  const dayLength = 86400000;
+  const first = events[0], last = events.at(-1);
+  const opens = first.start - first.minutes * 60000;
+  const closes = last.start - last.minutes * 60000 + dayLength;
   function stopFollowing() {
     clearTimeout(wake);
     document.removeEventListener("visibilitychange", followClock);
-    if (upcoming) {
-      upcoming = null;
-      select(input.valueAsNumber);
-    }
   }
   function followClock() {
     clearTimeout(wake);
     if (document.hidden) return;
     const now = Date.now();
-    if (now < opens) {
-      wake = setTimeout(followClock, Math.min(opens - now, dayLength));
+    if (now < opens || now >= closes) {
+      radios[0].checked = true;
+      highlight(null);
+      if (now < opens) wake = setTimeout(followClock, Math.min(opens - now, dayLength));
+      else stopFollowing();
       return;
     }
-    const previewing = active && active !== upcoming;
-    const index = stops.findIndex(stop => now < stop.start + 60000);
-    upcoming = stops[index];
-    // After equipment return keep Sunday open until midnight.
-    select(index >= 0 ? index : now < closes ? stops.length - 1 : 0);
-    stops[input.valueAsNumber].radio.checked = true;
-    if (!previewing) paint(upcoming);
-    if (now >= closes) return stopFollowing();
-    const boundary = !upcoming ? closes
-      : now < upcoming.start ? upcoming.start : upcoming.start + 60000;
+    // A start time doesn't imply a duration. Show Now for its first minute.
+    const next = events.find(event => now < event.start + 60000);
+    if (!next) {
+      radios.at(-1).checked = true;
+      highlight(null);
+    } else {
+      const tomorrow = next.start - next.minutes * 60000 > now;
+      const time = next.row.querySelector("time").textContent.replace("Noon", "noon");
+      const when = tomorrow ? "tomorrow at " : "at ";
+      highlight(next, now >= next.start ? "Starting now" : "Up next " + when + time);
+    }
+    const boundary = !next ? closes : now < next.start ? next.start : next.start + 60000;
     wake = setTimeout(followClock, boundary - now);
+  }
+  function manualDay() {
+    stopFollowing();
+    if (table.dataset.swipe === "release") endSwipe();
+    linked = null;
+    highlight(null);
+  }
+  for (const radio of radios) radio.addEventListener("change", manualDay);
+  function openSchedule() {
+    manualDay();
+    const target = fragmentTarget();
+    linked = events.find(event => event.row === target);
+    const day = radios.find(radio => radio.getAttribute("aria-controls") === target?.id);
+    if (linked || day) {
+      if (day) day.checked = true;
+      highlight(linked);
+      alignDays();
+    } else {
+      document.addEventListener("visibilitychange", followClock);
+      followClock();
+    }
   }
   // Keep a day someone picked before the script finished loading.
   const untouched = radios.every(r => r.checked === r.defaultChecked && r !== document.activeElement);
   if (untouched || returning || days.contains(fragmentTarget())) openSchedule();
-  else followDay();
+  else manualDay();
   if (!returning && !window.scrollY) linked?.row.scrollIntoView({ behavior: "instant" });
   window.addEventListener("pageshow", event => {
     if (returning || event.persisted) openSchedule();
@@ -1287,20 +1188,6 @@ if (roster) {
     if (y != null) window.scrollTo({ top: y, behavior: "instant" });
     else linked?.row.scrollIntoView({ block: "start" });
   });
-  input.addEventListener("input", () => {
-    stopFollowing();
-    select(input.valueAsNumber);
-    showSelected();
-  });
-  input.addEventListener("focus", showSelected);
-  input.addEventListener("keydown", () => graph.removeAttribute("data-pointer"));
-  input.addEventListener("blur", () => {
-    graph.removeAttribute("data-pointer");
-    // A hovered selection becomes a preview when the range loses focus.
-    if (active?.row.matches(":hover")) restoreOnScroll();
-    else paint(upcoming);
-  });
-  for (const radio of radios) radio.addEventListener("change", followDay);
   // Move focus with the selection, including when wrapping between Fri and Sun.
   schedule.querySelector(".day-picker").addEventListener("keydown", event => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -1315,165 +1202,6 @@ if (roster) {
     target.focus({ preventScroll: true });
     target.click();
   });
-
-  function commit(index) {
-    stopFollowing();
-    const bounded = Math.max(0, Math.min(stops.length - 1, index));
-    if (bounded !== input.valueAsNumber) select(bounded);
-    if (document.activeElement !== input) input.focus({ preventScroll: true });
-    graph.setAttribute("data-pointer", "");
-    showSelected();
-  }
-  // A move or press starts a preview. Scrolling under a parked cursor
-  // should neither select a row nor pin an old preview.
-  function preview(stop) {
-    if (active === stop) return;
-    paint(stop);
-    restoreOnScroll();
-  }
-  function scrub(x, hovering = false) {
-    if (drag?.fine) return commit(drag.start + Math.round((x - drag.x) / drag.fine));
-    const box = graph.getBoundingClientRect();
-    const t = (x - box.left - (drag?.offset ?? 0)) / box.width;
-    const nearest = stops.findIndex((s, i) =>
-      i === stops.length - 1 || t < (s.fraction + stops[i + 1].fraction) / 2);
-    if (hovering) return preview(stops[nearest]);
-    commit(nearest);
-  }
-  // A few pixels can span two workshops. Keep the finger's original place
-  // on the grip while leaving the rest of the scale available for direct taps.
-  function gripOffset(event) {
-    const grip = event.target.closest(".clock-cursor");
-    if (!grip) return null;
-    const box = grip.getBoundingClientRect();
-    const dx = event.clientX - box.left - box.width / 2;
-    if (event.clientY < box.bottom - 10 || Math.abs(dx) > (event.pointerType === "touch" ? 20 : 12))
-      return null;
-    return dx;
-  }
-  graph.addEventListener("pointerdown", event => {
-    if (!event.isPrimary || event.button !== 0) return;
-    if (event.pointerType === "touch") clearTimeout(timer);
-    // A browser may expand a touch target into the nearby clock trace.
-    const key = event.target.closest(".clock-step");
-    pressed = key && event.clientY <= key.getBoundingClientRect().bottom ? key : null;
-    if (pressed) return;
-    event.preventDefault();
-    const fine = event.target.closest(".build-bounds, .clock-readout");
-    graph.setPointerCapture(event.pointerId);
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
-      start: displayedIndex(), offset: gripOffset(event), fine: fine && Math.min(44, graph.clientWidth / 12),
-      moving: event.pointerType !== "touch" };
-    if (drag.moving) scrub(event.clientX);
-  });
-  // A tap or scroll can also produce a synthetic mouse move over the
-  // destination in WebKit. Compare the positions in the viewport.
-  let pointerX, pointerY;
-  function moved(event) {
-    const same = pointerX === event.clientX && pointerY === event.clientY;
-    pointerX = event.clientX;
-    pointerY = event.clientY;
-    return !same;
-  }
-  window.addEventListener("pointerup", moved, { passive: true });
-  window.addEventListener("pointermove", event => {
-    if (event.pointerType === "touch" || !moved(event) || drag) return;
-    if (days.contains(event.target)) return preview(rowAt(event.target));
-    if (!graph.contains(event.target) || radios[0].offsetWidth) return;
-    // Crossing into the controls must not preview the event underneath a key.
-    if (document.activeElement === input || gripOffset(event) !== null) return;
-    if (event.clientY >= trace.getBoundingClientRect().top) scrub(event.clientX, true);
-    else if (active) restore();
-  }, { passive: true });
-  graph.addEventListener("pointermove", event => {
-    if (drag?.id !== event.pointerId) return;
-    if (!drag.moving) {
-      const dx = Math.abs(event.clientX - drag.x);
-      if (dx < 6 || dx <= Math.abs(event.clientY - drag.y)) return;
-      drag.moving = true;
-    }
-    scrub(event.clientX);
-  });
-  graph.addEventListener("pointerup", event => {
-    if (drag?.id !== event.pointerId) return;
-    if (drag.moving) scrub(event.clientX);
-    else if (Math.abs(event.clientY - drag.y) < 6) scrub(drag.x);
-  });
-  graph.addEventListener("pointercancel", restore);
-  graph.addEventListener("pointerleave", event => {
-    // Touch leaves the key before click. Keep the tapped row until the key acts.
-    if (event.pointerType === "touch") delayRestore();
-    else if (!drag) restore();
-  });
-  graph.addEventListener("lostpointercapture", () => { drag = null; });
-  function rowAt(target) {
-    const row = target?.closest("li");
-    return stops.find(s => s.row === row) ?? linked ?? upcoming;
-  }
-  // On a touch display the day strip can follow a finger. Taps, keys and
-  // the time scale all use the same radios and stay independent of the swipe.
-  let swipe, settle;
-  function endSwipe() {
-    clearTimeout(settle);
-    swipe = null;
-    table.removeAttribute("data-swipe");
-    table.style.removeProperty("--drag");
-  }
-  days.addEventListener("pointerdown", event => {
-    // Scrolling a row under a stationary pointer skips its hover preview.
-    if (event.pointerType === "mouse" && event.button === 0) return preview(rowAt(event.target));
-    if (event.pointerType !== "touch" || !radios[0].offsetWidth) return;
-    const settling = table.dataset.swipe === "release";
-    endSwipe();
-    if (!event.isPrimary) return;
-    // Keep the row under the finger, unless it belonged to a day sliding away.
-    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY,
-      target: settling ? document.elementFromPoint(event.clientX, event.clientY) : event.target,
-      day: radios.findIndex(radio => radio.checked), width: days.clientWidth, start: event.timeStamp };
-  });
-  days.addEventListener("pointermove", event => {
-    if (swipe?.id !== event.pointerId) return;
-    const dx = event.clientX - swipe.x;
-    if (!swipe.moving) {
-      if (Math.abs(dx) < Math.max(8, 1.2 * Math.abs(event.clientY - swipe.y))) return;
-      swipe.moving = true;
-      if (active) paint(null);
-      if (!motion.matches) table.dataset.swipe = "held";
-    }
-    if (motion.matches) return;
-    const distance = dx / swipe.width;
-    // Give a little resistance at the first and last day.
-    const travel = radios[swipe.day - Math.sign(dx)] ? distance : .15 * Math.tanh(distance);
-    table.style.setProperty("--drag", travel * 100 + "%");
-  });
-  days.addEventListener("pointerup", event => {
-    // A scroll cancels the touch before release and leaves the selection alone.
-    if (event.pointerType !== "touch" || !event.isPrimary) return;
-    input.blur();
-    if (swipe?.moving && swipe.id === event.pointerId) {
-      const { x, y, day, width, start } = swipe;
-      swipe = null;
-      const dx = event.clientX - x;
-      const flick = Math.abs(dx) > 32 && Math.abs(dx) > (event.timeStamp - start) * .42;
-      if ((flick || Math.abs(dx) > width / 4) && Math.abs(dx) > Math.abs(event.clientY - y))
-        radios[day - Math.sign(dx)]?.click();
-      if (upcoming) paint(upcoming);
-      if (motion.matches) return endSwipe();
-      table.dataset.swipe = "release";
-      table.style.removeProperty("--drag");
-      settle = setTimeout(endSwipe, 190);
-      return;
-    }
-    const target = swipe?.target ?? event.target;
-    swipe = null;
-    paint(rowAt(target));
-    delayRestore();
-  });
-  days.addEventListener("pointerleave", event => {
-    if (event.pointerType !== "touch") restore();
-  });
-  days.addEventListener("pointercancel", () => { endSwipe(); restore(); });
-  window.addEventListener("resize", endSwipe);
 })();
 
 // The key operates the whole bank. Individual questions stay native.

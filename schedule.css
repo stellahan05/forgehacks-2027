@@ -1,190 +1,66 @@
 #schedule {
-  --accent: #ff6c62;
-  --gutter: max(6vw, calc((100% - 1460px) / 2));
   --pad: clamp(16px, 2vw, 36px);
   isolation: isolate;
-  padding: clamp(25px, min(4vw, 20svh - 127px), 72px) var(--gutter) clamp(56px, 5vw, 96px);
-  color: var(--paper);
 }
-.schedule-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 5vw;
-  margin-bottom: clamp(22px, min(2.85vw, 14svh - 80px), 46px);
+.schedule-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-bottom: var(--heading-gap);
 }
-/* Keep the controls clear of the fixed MLH badge. */
-@media (min-width: 1101px) and (orientation: portrait),
-       (min-height: 630px) and (orientation: landscape) {
-  .schedule-head { margin-right: max(0px, 94px - 6vw); }
-}
-.schedule-meta {
-  display: flex;
-  align-items: center;
-  margin-top: 8px;
-}
-.schedule-meta span {
+.schedule-zone {
+  grid-area: 2 / 1 / 3 / -1;
   font: 400 clamp(12px, 1vw, 15px)/1.25 var(--mono);
-  color: #c0bfba;
+  color: var(--muted);
 }
-.save-program:not([hidden]) {
-  display: inline-flex;
-  align-items: center;
-  gap: .4em;
-  min-height: 44px;
-  margin: -11px 0 -11px 1em;
+/* Hold the link's space while the download script loads, even on a direct event URL. */
+.save-program:disabled { visibility: hidden; }
+.save-program {
+  margin-bottom: -.6em;
   font-size: clamp(14px, 1.1vw, 18px);
   font-weight: 500;
   letter-spacing: -.012em;
 }
-.save-program::before {
-  content: "";
-  height: .86em;
-  margin-right: .6em;
-  border-left: 1px solid #ffffff4a;
-}
-.save-program svg { width: 1.1em; color: #ff5944; }
+.save-program svg { width: 1.1em; }
 .save-program svg g { opacity: 0; }
-.save-program:is(:focus-visible, :hover) {
-  text-decoration: underline;
-  text-decoration-color: #ff5944;
-  text-underline-offset: .25em;
-}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .save-program svg > * { transition: transform 190ms ease-out, opacity 140ms; }
   .save-program svg g { transform: translateY(8px); }
   .save-program:not(:hover, :focus-visible) svg g { opacity: 1; transform: none; }
   .save-program:not(:hover, :focus-visible) svg > path { opacity: 0; transform: translateY(-8px); }
 }
-#schedule-heading::after, #save-heading::after {
-  content: "";
-  display: inline-block;
-  width: .115em;
-  height: .115em;
-  margin-left: .055em;
-  background: var(--signal);
-}
-
-/* The build interval is the high state in a two-day clock trace.
-   The two rising/falling edges are at hours 6 and 42 out of 48. */
-.build-window {
-  --lamp: #ff4c32;
-  --trace-height: clamp(42px, 3.55vw, 58px);
-  position: relative;
-  width: 51%;
-  margin-top: .35em;
-  font: 400 clamp(12px, 1vw, 15px)/1.25 var(--mono);
-  letter-spacing: .025em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: #c0bfba;
-}
-.build-bounds {
-  display: grid;
-  grid-template-columns: 25% 1fr 25%;
-  text-align: center;
-  margin-bottom: 5px;
-}
-.build-bounds span:nth-child(2) {
-  color: var(--paper);
-}
-/* Keep the reading in the same place even when the row is below the fold. */
-.clock-readout { display: none; }
-@media screen {
-  .build-window[data-instant] .build-bounds { visibility: hidden; }
-  .build-window[data-instant] .clock-readout {
-    position: absolute;
-    inset: 0 0 auto;
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 3px;
-    justify-content: center;
-    align-items: center;
-  }
-  .clock-stamp { color: var(--accent); }
-  .clock-event { color: var(--paper); }
-}
-.build-window svg {
-  height: var(--trace-height);
-  stroke: currentColor;
-  stroke-width: 1;
-}
-.clock-grid {
-  opacity: .55;
-}
-.clock-stops {
-  opacity: .93;
-}
-.clock-level {
-  stroke: var(--paper);
-}
-.clock-day {
-  stroke: #ff794e;
-  filter: drop-shadow(0 0 3px var(--lamp));
-  clip-path: inset(0 100% 0 0);
-}
-@property --cursor-x {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: .125;
-}
-.clock-cursor {
-  position: absolute;
-  bottom: 0;
-  left: 12.5%;
-  width: 2px;
-  height: var(--trace-height);
-  transform: translateX(-50%);
-  pointer-events: none;
-  background: linear-gradient(var(--accent), var(--lamp) 72%);
-  opacity: 0;
-}
-
-/* Only the paper moves. The slot, its shadow and the space for the
-   fully extended sheet stay put while scrolling in either direction. */
+/* The paper bleeds by one inset. The times stay on the heading edge. */
 .timetable {
   --ink: #242321;
   --paper: #f4f0e9;
   --muted: #c9c6bf;
   --accent: #ff8367;
-  --rule: #f5ebd923;
+  --row-rule: #f5ebd923;
   --seam: #e5dbc733;
-  --rail: 18px;
-  --overhang: clamp(8px, .86vw, 13px);
+  --rail: 6px;
   --tooth: 4px;
   --number: clamp(81px, min(9vw, 16svh), 150px);
   --gap: clamp(12px, 1.37vw, 22px);
   position: relative;
   isolation: isolate;
   overflow: clip;
-  margin-inline: calc(-1 * (var(--pad) + var(--overhang)));
-  padding-inline: var(--overhang);
+  margin-inline: calc(-1 * var(--pad));
   color: var(--paper);
 }
-.timetable::before, .timetable::after, .program-sheet::before, .program-sheet::after {
+.timetable::after, .program-sheet::before, .program-sheet::after {
   content: "";
   position: absolute;
   pointer-events: none;
 }
-.timetable::before {
-  z-index: 1;
-  inset: var(--rail) var(--overhang) auto;
-  height: 28px;
-  background: linear-gradient(#030302a8, #03030218 13px, transparent);
-}
+/* A single feed slot above the folded sheet. */
 .timetable::after {
-  --rivet: radial-gradient(circle closest-side, #080808 35%, #695e55 47%, #958d81 55%, #080808 83%, transparent);
-  --metal: linear-gradient(#a9a496 0 1px, #393733 1px, #272624 36%, #191917 73%, #121210 89%, #635f57);
-  z-index: 2;
+  z-index: 1;
   inset: 0 0 auto;
   height: var(--rail);
-  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%, 0 5px);
-  background:
-    var(--rivet) 3px 50% / 9px 9px no-repeat,
-    var(--rivet) calc(100% - 3px) 50% / 9px 9px no-repeat,
-    linear-gradient(#c9c1af61 0 1px, #161513 1px, #070706 3px, #10100ecf) center bottom / calc(100% - 26px) 7px no-repeat,
-    var(--metal);
-  box-shadow: inset 1px 0 #615e57, inset -1px 0 #615e57;
+  background: #080808;
+  border-top: 1px solid #625e54;
+  box-shadow: 0 1px #161514, 0 4px 10px #0007;
 }
 .program-sheet {
   position: relative;
@@ -192,7 +68,7 @@
   overflow: clip;
 }
 .inked-program {
-  padding: calc(var(--rail) + clamp(16px, 1.3vw, 23px)) var(--pad) clamp(14px, 1.34vw, 24px);
+  padding: calc(var(--rail) + var(--row-pad)) var(--pad) var(--row-pad);
 }
 .program-sheet::before {
   --fold: linear-gradient(90deg, transparent 14%, #00000008 34%, #06040240 49.9%, #fff0d610 50%, transparent 65%);
@@ -204,7 +80,6 @@
     var(--fold) 75% / calc(100% / 3) 100% no-repeat,
     linear-gradient(164deg, #292824f4, #1b1a19f4),
     url("type/grain.svg") 0 0 / 180px 180px, var(--ink);
-  box-shadow: inset 1px 0 #f7e6c133, inset -1px 0 #f7e6c133;
   mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--tooth)) no-repeat,
     conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) 0 100% / calc(2 * var(--tooth)) var(--tooth) repeat-x;
 }
@@ -264,9 +139,8 @@
     width: 1px;
     background: repeating-linear-gradient(to bottom, #050505a6 0 4px, transparent 4px 9px);
   }
-  .build-window:not([data-instant]) .clock-day { display: none; }
-  .schedule-day:has([data-probing]) h3 { border-color: var(--accent); }
-  .schedule-day:has([data-probing]) :is(h3 time, .date-month) { color: var(--accent); }
+  .schedule-day:has([data-highlighted]) h3 { border-color: var(--accent); }
+  .schedule-day:has([data-highlighted]) :is(h3 time, .date-month) { color: var(--accent); }
   /* Keep rows aligned if the longest title spans two lines. */
   @supports (grid-template-rows: subgrid) {
     .day-program {
@@ -343,7 +217,7 @@
   align-items: baseline;
   align-content: center;
   gap: clamp(9px, .88vw, 16px);
-  min-height: 45px;
+  min-height: var(--target);
   /* Leave room for all seven rows on a wide, short display. */
   padding: clamp(9px, min(1vw, 5svh - min(1.92vw, 32px)), 17px) 0;
   font: 450 clamp(15px, 1.36vw, 22px)/1.32 var(--sans);
@@ -354,11 +228,11 @@
   text-wrap: pretty;
 }
 .schedule-day li + li {
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--row-rule);
 }
 .schedule-day .milestone .event-time,
-.schedule-day [data-probing],
-.schedule-day [data-probing] .event-time {
+.schedule-day [data-highlighted],
+.schedule-day [data-highlighted] .event-time {
   color: var(--accent);
 }
 .milestone .event-title {
@@ -385,11 +259,10 @@
   }
 }
 @media (min-width: 901px) and (max-width: 980px) {
-  #schedule { --pad: 14px; --gutter: 5vw; }
+  #schedule { --pad: clamp(11px, 10vw - 79px, 14px); }
   .schedule-day li { grid-template-columns: 56px minmax(0, 1fr); gap: 8px; }
 }
 @media (min-width: 901px) and (max-height: 800px) {
-  #schedule { padding-bottom: 49px; }
   .inked-program { padding-bottom: 13px; }
 }
 @media (max-width: 900px), (max-width: 980px) and (max-height: 450px) {
@@ -397,28 +270,13 @@
     .schedule-day:has(.campus) { grid-template-rows: 5fr 2fr; }
     .campus { grid-row: 2; }
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .build-window:not([data-instant]) .clock-cursor { transition: --cursor-x var(--day-motion); }
-  }
-  #schedule {
-    --pad: clamp(12px, 4vw, 24px);
-    padding-block: clamp(16px, 10svh - 41px, 40px) 40px;
-  }
+  #schedule { --pad: clamp(10px, 6vw - 12px, 24px); }
   .timetable {
-    --rail: 11px;
-    --overhang: 5px;
+    --rail: 4px;
     --tooth: 3px;
     --number: clamp(41px, 13.6vw, 72px);
     --gap: clamp(6px, 1.75vw, 16px);
-    margin-inline: max(calc(7px - var(--pad) - var(--overhang)), calc(19px - 6vw));
   }
-  .timetable::after {
-    background:
-      linear-gradient(#bfbbaf66 0 1px, #161514 1px, #070706 3px, #151311) center bottom / calc(100% - 8px) 6px no-repeat,
-      var(--metal);
-  }
-  .schedule-head { margin-bottom: clamp(13px, 8svh - 33px, 32px); }
-  .build-window { --trace-height: clamp(28px, 7svh - 12px, 42px); }
   .inked-program { padding-block: var(--rail) 9px; }
   .program-sheet::before { --fold: none; }
   .day-program { grid-template-columns: 100%; }
@@ -426,7 +284,7 @@
   .schedule-day li {
     grid-template-columns: clamp(58px, 17.85vw, 88px) minmax(0, 1fr);
     gap: clamp(7px, 2.4vw, 13px);
-    min-height: 44px;
+    min-height: var(--target);
     padding-block: clamp(8px, min(3.8vw, 4svh - 18px), 17px);
     font-size: clamp(16px, min(4.48vw, 2.55svh), 20px);
   }
@@ -517,9 +375,9 @@
     /* Share one grid cell so changing day never moves the section below. */
     .day-program {
       margin-inline: calc(-1 * var(--pad));
+      touch-action: pan-y pinch-zoom;
       overflow: clip;
     }
-    #schedule:has(.clock-input) .day-program { touch-action: pan-y pinch-zoom; }
     .timetable[data-swipe] .schedule-day {
       visibility: visible;
       translate: calc(var(--slot, 0%) - var(--day, 0%) + var(--drag, 0%));
@@ -564,55 +422,10 @@
     .day-program:has(:target) .campus { grid-row: auto; width: 100%; aspect-ratio: 360 / 112; }
   }
 }
-/* The 48 hours cover 8 hours of Friday, 24 of Saturday and 16 of Sunday. */
-#schedule:has(.day-option:nth-child(1) :checked) .build-window:not([data-instant]) .clock-day,
-#schedule:has(.schedule-day:nth-child(1) [data-probing]) .clock-day {
-  clip-path: inset(0 83.333% 0 0);
-}
-#schedule:has(.day-option:nth-child(2) :checked) .build-window:not([data-instant]) .clock-day,
-#schedule:has(.schedule-day:nth-child(2) [data-probing]) .clock-day {
-  clip-path: inset(0 33.333% 0 16.667%);
-}
-#schedule:has(.day-option:nth-child(3) :checked) .build-window:not([data-instant]) .clock-day,
-#schedule:has(.schedule-day:nth-child(3) [data-probing]) .clock-day {
-  clip-path: inset(0 0 0 66.667%);
-}
-@media (max-width: 540px), (max-width: 760px) and (min-height: 451px) {
-  #schedule { padding-top: clamp(16px, 10svh - 55px, 26px); }
-  .schedule-head {
-    align-items: start;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .schedule-title {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 2px 8px;
-  }
-  .schedule-meta { display: contents; }
-  .schedule-meta span {
-    grid-area: 2 / 1;
-    font: 400 13px/1.25 var(--sans);
-  }
-  .save-program:not([hidden]) {
-    grid-area: 1 / 2 / 3 / 3;
-    margin: 0;
-    gap: .45em;
-    font-size: clamp(14px, 4vw, 16px);
-    text-decoration: underline 1px #ffffff83;
-    text-underline-offset: .24em;
-  }
-  .save-program:is(:hover, :focus-visible, :active) { text-decoration-color: var(--signal); }
-  .save-program::before { display: none; }
+@media (max-width: 760px) {
+  .schedule-zone { font: 400 13px/1.25 var(--sans); }
+  .save-program { font-size: clamp(14px, 4vw, 16px); }
   .save-program svg { flex: none; width: .95em; }
-  #schedule-heading { white-space: nowrap; }
-  .build-window {
-    width: 100%;
-    margin: 0;
-    font-size: clamp(11px, 3vw, 13px);
-  }
 }
 @media (max-width: 540px) {
   #schedule-heading { font-size: clamp(34px, 10.6vw, 44px); }
@@ -622,78 +435,18 @@
 }
 @media (max-width: 319px) {
   #schedule-heading { grid-column: 1 / -1; }
-  .save-program:not([hidden]) { grid-area: 2 / 2; }
+  .schedule-zone { grid-area: 2 / 1; }
+  .save-program { grid-area: 2 / 2; }
 }
 @media (min-width: 481px) and (max-width: 900px) and (max-height: 540px),
        (min-width: 901px) and (max-width: 980px) and (max-height: 450px) {
-  #schedule { padding-block: 26px; }
-  .schedule-head { margin-bottom: 18px; }
   .day-name { font-size: clamp(16px, 2.6vw, 22px); }
   .day-option .date-month { font-size: 10px; top: 0; }
   .schedule-day li { font-size: 16px; padding-block: 12px; }
   .schedule-day .event-time { font-size: 13px; }
 }
 
-/* One full-width timeline, with a separate line for precise single steps. */
-.clock-step { display: none; }
-@media screen {
-  .build-window :is(.build-bounds, .clock-readout) {
-    margin: 0 auto 4px;
-    width: calc(100% - 88px);
-    height: 52px;
-    align-content: center;
-    gap: 3px 1.8ch;
-  }
-  .build-window .build-bounds {
-    grid-template-columns: 1fr 1fr;
-  }
-  .build-bounds span:nth-child(2) { grid-area: 1 / 1 / 2 / -1; }
-  .build-bounds span:first-child { text-align: right; }
-  .build-bounds span:last-child { text-align: left; }
-  .build-bounds span:first-child::after {
-    content: "–";
-    position: absolute;
-    margin-left: .4ch;
-  }
-  .clock-event, .build-bounds span:nth-child(2) {
-    text-transform: none;
-    font: 550 clamp(15px, 1.5vw, 21px)/1.08 "Funnel Display", var(--sans);
-    letter-spacing: -.022em;
-    text-align: center;
-  }
-  .clock-event { white-space: normal; text-wrap: balance; }
-  @media (max-width: 540px) {
-    .clock-event, .build-bounds span:nth-child(2) {
-      font-size: clamp(14px, 4.12vw, 18px);
-    }
-  }
-  /* Align with the two terminals while the longest title fits in between. */
-  .clock-step {
-    --inset: clamp(0px, 50% - 188px, 12.5% - 22px);
-    --rim: 5px;
-    position: absolute;
-    top: 4px;
-    left: var(--inset);
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    color: var(--paper);
-  }
-  .clock-step span {
-    width: 8px;
-    height: 14px;
-    background: currentColor;
-    clip-path: polygon(0 50%, 80% 0, 100% 12%, 31% 50%, 100% 88%, 80% 100%);
-  }
-  .clock-step:last-child { left: auto; right: var(--inset); }
-  .clock-step:last-child span { scale: -1 1; }
-  .clock-step:disabled { opacity: .42; cursor: default; }
-}
-/* At shorter heights trade the weekday suffix for a full-sized touch target. */
 @media (max-width: 900px) and (max-height: 855px), (max-width: 980px) and (max-height: 450px) {
-  .build-window :is(.build-bounds, .clock-readout) { height: 46px; margin-bottom: 3px; }
-  .clock-step { top: 1px; }
   .timetable { --number: clamp(41px, min(13.6vw, 7svh), 66px); }
   .day-option {
     gap: 5px;
@@ -702,14 +455,13 @@
   .schedule-day { padding-bottom: 3px; }
 }
 @media (max-width: 540px) and (max-height: 646px) {
-  .day-option { flex-direction: row; gap: 6px; min-height: 44px; }
+  .day-option { flex-direction: row; gap: 6px; min-height: var(--target); }
   .day-name { font-size: 16px; margin-top: 11px; }
   .day-name span { display: none; }
   .day-option time { position: relative; }
   .day-option .date-month { position: absolute; right: calc(100% + 6px); top: 0; }
 }
 @media (max-width: 350px) {
-  .timetable { margin-inline: -10px; --rail: 9px; }
   .schedule-day li { grid-template-columns: 56px minmax(0, 1fr); }
 }
 @media (max-width: 350px) and (max-height: 640px) {
@@ -717,27 +469,12 @@
   .inked-program { padding-bottom: 6px; }
   .day-option { padding-block: 6px; }
 }
-@media (min-width: 541px) and (max-width: 760px) and (max-height: 450px) {
-  #schedule { padding-top: 16px; }
-  .schedule-head { flex-wrap: wrap; gap: 16px; margin-bottom: 14px; }
-  .schedule-title { flex: none; }
-  .schedule-meta span { font: 400 13px/1.25 var(--sans); }
-  .save-program:not([hidden]) {
-    margin-left: .8em;
-    text-decoration: underline 1px #ffffff83;
-    text-underline-offset: .24em;
-  }
-  .save-program::before { display: none; }
-  .build-window { flex: 1 0 44vw; font-size: clamp(11px, 1.9vw, 12px); }
-  .build-window :is(.build-bounds, .clock-readout) { height: 4lh; }
-  .clock-step { top: calc(2lh - 22px); }
-}
 /* Read down each column on short, wide screens. */
 @supports (grid-template-rows: subgrid) and selector(:has(:checked)) {
   @media screen and (scripting: enabled) and (min-width: 541px) and (max-width: 980px) and (max-height: 450px) {
-    .day-program { grid-template-rows: repeat(4, minmax(clamp(44px, 13.5svh, 58px), auto)); }
+    #schedule { --pad: clamp(11px, 8vw - 32px, 20px); }
+    .day-program { grid-template-rows: repeat(4, minmax(clamp(var(--target), 13.5svh, 58px), auto)); }
     .day-program .schedule-day {
-      --pad: clamp(11px, 8vw - 32px, 20px);
       grid-row: 1 / -1;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: subgrid;
@@ -772,27 +509,17 @@
     }
     /* Keep the fourth row in the left column visible alongside the later events. */
     @media (min-width: 640px) {
-      #schedule { padding-top: 14px; }
       #schedule-heading { font-size: min(5.7vw, 43px); }
-      .schedule-head { margin-bottom: 14px; }
-      .schedule-meta { margin-top: 4px; }
-      .build-window { margin-top: 0; --trace-height: 26px; }
-      .build-window :is(.build-bounds, .clock-readout) { height: 44px; margin-bottom: 0; }
-      .clock-step { top: 0; }
-      .build-window .clock-input { scroll-margin-top: 2px; }
-      .day-option { min-height: 44px; padding-block: 6px; }
+      .day-option { min-height: var(--target); padding-block: 6px; }
       .day-name { margin-top: .4em; }
-      .timetable { --rail: 9px; }
-      .day-program { grid-template-rows: repeat(4, minmax(clamp(44px, 25svh - 51px, 58px), auto)); }
-      .day-program .schedule-day { --pad: clamp(11px, 10vw - 51px, 20px); }
+      .day-program { grid-template-rows: repeat(4, minmax(clamp(var(--target), 25svh - 51px, 58px), auto)); }
+      #schedule { --pad: clamp(11px, 10vw - 51px, 20px); }
       .schedule-day { padding-bottom: 0; }
       .inked-program { padding-bottom: 6px; }
     }
   }
 }
 .hot-ink { opacity: 0; }
-/* Removing data-feed must also cancel a running transition. */
-.clock-wave { transition: none; }
 @media (prefers-reduced-motion: no-preference) {
   .campus .night { transition: opacity 220ms ease-out; }
   .campus :is(.hour-hand, .minute-hand) { transition: transform 180ms ease-out; }
@@ -801,21 +528,8 @@
   .timetable[data-aligned] .day-picker::before, .timetable[data-swipe="release"] .schedule-day {
     transition: translate var(--day-motion);
   }
-  .build-window:not([data-instant]) .clock-day { transition: clip-path var(--day-motion); }
-  /* A direct reading moves the date, the probe and the highlighted row together. */
-  .timetable[data-swipe="held"] .day-picker::before,
-  #schedule:has(.build-window[data-instant]) .day-picker::before,
-  #schedule:has(.build-window[data-instant]) .day-option,
-  .build-window[data-instant] .clock-day,
-  .build-window[data-instant] .clock-cursor { transition: none; }
+  .timetable[data-swipe="held"] .day-picker::before { transition: none; }
   @media (forced-colors: none) {
-    .build-window:not([data-instant])[data-feed="ready"] .clock-wave {
-      clip-path: inset(0 100% 0 0);
-    }
-    .build-window:not([data-instant])[data-feed="run"] .clock-wave {
-      clip-path: inset(0);
-      transition: clip-path 230ms cubic-bezier(.18,.16,.43,1);
-    }
     .timetable[data-feed="run"] .hot-ink {
       stroke: #ff9561;
       animation: imprint 280ms linear var(--stamp-delay, 0ms);
@@ -828,257 +542,174 @@
       77% { clip-path: inset(77% 0 0); }
       to { opacity: 1; clip-path: inset(100% 0 0); }
     }
-    .timetable[data-feed="run"]::after {
-      transform-origin: top;
-      animation: seat-rail 180ms ease-in-out;
-    }
-    @keyframes seat-rail {
-      32% { transform: scaleY(1.12); }
-    }
     .timetable[data-feed="ready"] .date-glyphs { transform: translateY(-12%); }
     .timetable[data-feed="run"] .date-glyphs { transition: transform 168ms cubic-bezier(.25, .65, .26, 1) 52ms; }
   }
 }
 @media (forced-colors: active) {
-  .timetable::before, .timetable::after, .program-sheet::before, .program-sheet::after { display: none; }
+  .timetable::after, .program-sheet::before, .program-sheet::after { display: none; }
   .schedule-day .milestone::after { background: CanvasText; forced-color-adjust: none; }
   .date-glyphs { stroke: CanvasText; }
-  .schedule-day [data-probing] { outline: 2px solid Highlight; outline-offset: 2px; }
-  .clock-step span { background: ButtonText; forced-color-adjust: none; }
-  .clock-step:disabled span { background: GrayText; }
-  .clock-step { border: 1px solid ButtonText; }
+  .schedule-day [data-highlighted] { outline: 2px solid Highlight; outline-offset: 2px; }
   .day-option:has(:checked) { outline: 2px solid Highlight; }
   .day-option:has(:focus-visible) { outline-color: CanvasText; }
 }
 
-/* The probe follows actual elapsed time. Its native range represents stops,
-   so keyboard or assistive input moves exactly one scheduled event. */
-.day-picker input { scroll-margin-top: 96px; }
-.clock-input { scroll-margin-top: 8px; }
-.build-window:has(.clock-input) {
-  container-type: inline-size;
-  cursor: ew-resize;
-  touch-action: pan-y pinch-zoom;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.clock-input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  pointer-events: none;
-}
-.build-window:not([data-pointer]):has(.clock-input:focus-visible) {
-  outline: 2px solid var(--paper);
-  outline-offset: 5px;
-}
-/* The probe rests on the selected day's first timed event. The two
-   square terminals keep denoting the start and end of the build. */
-.build-window:has(.clock-input) .clock-cursor {
-  --cursor-x: var(--instant, .125);
-  left: calc(var(--instant, .125) * 100%);
-  translate: calc((var(--cursor-x) - var(--instant, .125)) * 100cqw);
-  opacity: 1;
-}
-/* The grip protrudes past the trace at either end of the scale. */
-.build-window:has(.clock-input) .clock-cursor::before {
-  content: "";
-  position: absolute;
-  inset: 0 -21px -14px;
-  pointer-events: auto;
-  background: radial-gradient(circle 4px at 50% calc(var(--trace-height) * var(--level)),
-    #fff9ed 38%, var(--lamp) 53% 74%, transparent 95%);
-}
-/* While the grip travels, the dot stays on the high or low part of the trace. */
-@supports (opacity: sign(1)) {
-  .clock-cursor::before {
-    --outside: max(.125 - var(--cursor-x), var(--cursor-x) - .875);
-    --level: calc((8 + 24 * max(0, sign(var(--outside)))) / 48);
-  }
-}
-.clock-cursor::after {
-  content: "";
-  position: absolute;
-  bottom: -8px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 22px;
-  height: 18px;
-  clip-path: polygon(50% 0, 100% 5px, 100% 16px, 20px 100%, 2px 100%, 0 16px, 0 5px);
-  background:
-    repeating-linear-gradient(90deg, #fff9e6 0 1px, #5c14099a 1px 2px, transparent 2px 4px)
-      center 71% / 10px 7px no-repeat,
-    linear-gradient(164deg, var(--lamp), var(--signal) 70%);
-  box-shadow: inset 0 -2px #08080855;
-}
-.build-window[data-instant] .clock-cursor::after {
-  filter: brightness(1.18);
-}
-@media (forced-colors: active) {
-  .clock-cursor, .clock-cursor::after { background: Highlight; forced-color-adjust: none; }
-  .clock-level { fill: none; stroke: CanvasText; }
-  .clock-day { fill: none; stroke: Highlight; filter: none; }
-}
+.day-picker input { scroll-margin-top: var(--jump-gap); }
 
-/* Proof of the same file the visitor takes away. */
+/* Show the actual download. Zoom scrolls the print, never the actions. */
 :root:has(#save-options[open]) { overflow: hidden; }
 #save-options {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  --panel-pad: clamp(20px, 4vw, 44px);
+  --room: calc(100dvh - 2 * var(--panel-pad) - 48px);
+  width: min(760px, 100% - 48px);
   max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 30px;
-  border: 0;
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  margin: auto;
+  border: var(--divider);
   color: var(--paper);
-  background: linear-gradient(#09090892, #09090892), url("grid.svg") var(--ink);
+  background: #131312;
   overscroll-behavior: contain;
 }
-#save-options[open] { display: flex; }
+#save-options::backdrop { background: rgb(0 0 0 / .78); }
 .takeaway {
+  display: grid;
+  grid-template-areas: "poster title" "poster actions";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  gap: var(--heading-gap) var(--panel-pad);
+  padding: var(--panel-pad);
+}
+.save-head {
+  grid-area: title;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: clamp(50px, 5.2vw, 82px);
-  width: min(100%, 860px);
-  margin: auto;
-}
-.print-preview, .save-actions { transform-origin: 0 0; }
-.print-preview {
-  position: relative;
-  width: min(35vw, 39svh, 360px);
-  flex: none;
-  cursor: zoom-in;
-}
-.print-preview:disabled { visibility: hidden; }
-.print-preview svg {
-  position: absolute;
-  top: -13px;
-  left: calc(106% - 7px);
-  width: 44px;
-  padding: 13px;
-  color: #ddd9d0;
-}
-.print-preview[aria-expanded="false"] path:last-child,
-.print-preview[aria-expanded="true"] path:first-child { display: none; }
-.print-preview img {
-  display: block;
-  height: auto;
-  aspect-ratio: 1170 / 2532;
-  rotate: -3deg;
-}
-.print-preview img[src] {
-  box-shadow: 0 0 0 1px #f9e4c831, 0 22px 32px #0008;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .print-preview img { transition: rotate 250ms ease-out; }
-  @media (hover: hover) {
-    .print-preview:hover img { rotate: -1deg; }
-  }
-  .print-preview img[src] { animation: lay-down .32s cubic-bezier(.22,.8,.32,1); }
-  @keyframes lay-down {
-    from { transform: translateY(-12px) rotate(3deg); opacity: 0; }
-  }
-}
-.save-actions {
-  position: relative;
-  width: min(100%, 375px);
+  justify-content: space-between;
+  align-self: end;
+  gap: 8px;
 }
 #save-heading {
   font-size: clamp(32px, 4vw, 46px);
   letter-spacing: -.03em;
   line-height: 1.1;
-  padding-right: 46px;
 }
 .close-options {
   --rim: 5px;
-  position: absolute;
-  right: -4px;
-  top: 0;
-  width: 44px;
-  height: 44px;
+  flex: none;
+  position: relative;
+  margin-right: -5px;
+  width: var(--target);
+  height: var(--target);
   display: grid;
   place-items: center;
 }
 .close-options svg { width: 19px; }
+.poster-window {
+  grid-area: poster;
+  position: relative;
+  align-self: center;
+  max-height: min(460px, var(--room));
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+  overscroll-behavior: contain;
+}
+.print-preview {
+  display: block;
+  position: relative;
+  margin: auto;
+  width: min(100%, 204px, var(--room) * .45);
+  cursor: zoom-in;
+}
+.print-preview:focus-visible { outline-offset: -3px; }
+.print-preview:disabled { visibility: hidden; }
+.print-preview :is(canvas, img) {
+  display: block;
+  width: 100%;
+  height: auto;
+  outline: var(--divider);
+  outline-offset: -1px;
+}
+.print-preview svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: clamp(20px, 10%, 32px);
+  padding: clamp(3px, 1.6%, 5px);
+  color: var(--paper);
+  background: var(--ink);
+}
+.print-preview[aria-expanded="false"] svg { right: clamp(-22px, 100% - 180px, 0px); }
+.print-preview[aria-expanded="false"] path:last-child,
+.print-preview[aria-expanded="true"] path:first-child { display: none; }
+.print-preview[aria-expanded="true"] { width: 100%; cursor: zoom-out; }
+.save-actions { grid-area: actions; align-self: start; }
 .save-image {
-  margin-top: 27px;
   width: 100%;
   min-height: 52px;
   font-size: 19px;
   letter-spacing: -.012em;
 }
 .save-actions h3 {
-  color: #cecac1;
+  color: var(--muted);
   font: 400 14px/1.4 var(--mono);
   text-transform: uppercase;
-  margin: 32px 0 10px;
+  margin: var(--heading-gap) 0 8px;
 }
 .save-actions a {
   display: flex;
+  min-height: var(--target);
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 18px 0;
-  border-top: 1px solid #ffffff38;
+  padding-block: var(--row-pad);
+  border-top: var(--divider);
   font-size: 18px;
   font-weight: 550;
   line-height: 1.3;
   letter-spacing: -.012em;
 }
-.save-actions a svg { width: 20px; flex: none; color: #ff7158; }
-.save-actions a:is(:hover,:focus-visible) { color: #ff8263; }
-@media (max-width: 720px) and (orientation: portrait), (max-width: 520px) {
-  #save-options { padding: 18px max(6vw, 18px); }
-  .takeaway { flex-direction: column; gap: 29px; }
-  .print-preview { width: min(44vw, (100svh - 420px) * .46); }
-  #save-heading { font-size: clamp(30px, 9.4vw, 40px); }
-  .close-options { top: -3px; }
-  .save-image { margin-top: 22px; }
-  .save-actions h3 { margin-top: 27px; font-size: 13px; }
-  .save-actions a { padding-block: 15px; font-size: 17px; }
-}
-@media (min-height: 545px) and (max-height: 635px) and (orientation: portrait) {
-  .takeaway { gap: 18px; }
-  .print-preview { width: calc((100svh - 368px) * .46); }
-}
-@media (max-height: 544px) and (max-width: 544px), (max-height: 299px) {
-  .print-preview[aria-expanded="false"] { display: none; }
-}
-@media (max-height: 460px) {
-  #save-options { padding-block: 14px; }
-  .save-image, .save-actions h3 { margin-top: 16px; }
-  .save-actions a { padding-block: 11px; }
-  .close-options { top: -5px; }
-}
-
-/* Unfold the same image in place. The save buttons stay beside or below it. */
-#save-options:has(.print-preview[aria-expanded="true"]) { padding-block: 10px; }
-.print-preview[aria-expanded="true"] {
-  width: min(100%, clamp(414px, 47svh, 540px));
-  cursor: zoom-out;
-}
-.print-preview[aria-expanded="true"] img { rotate: none; }
-.print-preview[aria-expanded="true"] svg { inset: 2% 5% auto auto; width: 5%; padding: 0; }
-.takeaway:has(.print-preview[aria-expanded="true"]) { width: min(100%, 1040px); }
+.save-actions a svg { width: 20px; flex: none; color: var(--action); }
+.save-actions a:is(:hover,:focus-visible) { color: var(--action); }
 @media (min-width: 721px) {
-  .print-preview[aria-expanded="true"] { max-width: 48vw; }
-  .print-preview[aria-expanded="true"] + .save-actions {
-    position: sticky;
-    align-self: flex-start;
-    top: max(0px, 50svh - 174px);
+  #save-options:has([aria-expanded="true"]) { width: min(960px, 100% - 48px); }
+  .takeaway:has([aria-expanded="true"]) { grid-template-columns: minmax(0, 1fr) min(360px, 45%); }
+  .poster-window:has([aria-expanded="true"]) { max-height: var(--room); }
+}
+@media (max-width: 720px) and (orientation: portrait), (max-width: 540px) {
+  #save-options {
+    --panel-pad: max(6vw, 18px);
+    --room: min(48svh, 100dvh - 364px - 2 * var(--panel-pad));
+    width: min(100%, 520px);
+    max-height: 100dvh;
+    border-inline: 0;
   }
+  .takeaway {
+    grid-template-areas: "title" "poster" "actions";
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .print-preview { width: calc(var(--room) * .46); }
+  .poster-window { max-height: var(--room); }
+  #save-heading { font-size: clamp(30px, 9.4vw, 40px); }
+  .save-actions h3 { font-size: 13px; }
+  .save-actions a { font-size: 17px; }
 }
-@media (max-width: 720px) {
-  .takeaway:has(.print-preview[aria-expanded="true"]) { flex-direction: column; gap: 24px; }
+@media (max-width: 540px) and (max-height: 535px), (max-height: 299px) {
+  .poster-window { display: none; }
+  .takeaway { grid-template-areas: "title" "actions"; grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 520px) {
-  .print-preview[aria-expanded="true"] { width: calc(100vw - 20px); }
+@media (max-height: 460px), (max-width: 720px) and (orientation: landscape) {
+  #save-options { --panel-pad: 16px; --heading-gap: 12px; --row-pad: 10px; }
+  #save-options, #save-options:has([aria-expanded="true"]) { max-height: 100dvh; width: min(100%, 720px); }
+  .takeaway { gap: 12px; }
+}
+@media (min-width: 541px) and (max-width: 720px) and (orientation: landscape) {
+  .takeaway { grid-template-columns: minmax(0, 1fr) minmax(270px, 1.25fr); }
+}
+.poster-window:has([hidden]) { display: none; }
+.takeaway:has(.print-preview[hidden]) {
+  grid-template-areas: "title" "actions";
+  grid-template-columns: minmax(0, 375px);
+  justify-content: center;
 }

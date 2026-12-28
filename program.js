@@ -41,9 +41,7 @@
 
   async function program() {
     await document.fonts.ready;
-    const sheet = document.createElement("canvas");
-    sheet.width = 1170;
-    sheet.height = 2532;
+    const sheet = preview.querySelector("canvas");
     const ctx = sheet.getContext("2d");
     ctx.scale(3, 3);
     ctx.fillStyle = ink;
@@ -62,7 +60,7 @@
     label("Vancouver time", 367, 122, '520 14px "Geist Sans", sans-serif', muted);
 
     const dayHeight = 59;
-    let y = 129, lastMark;
+    let y = 129;
     const height = (752 - y - days.length * dayHeight) / document.querySelectorAll(".schedule-day li").length;
     for (const day of days) {
       const list = day.querySelector("ol");
@@ -85,9 +83,7 @@
         // The three solder pads mark the build window and printing cutoff.
         if (hot) {
           ctx.fillStyle = orange;
-          if (lastMark) ctx.fillRect(104, lastMark, 1, center - lastMark);
           ctx.fillRect(101, center - 3.5, 7, 7);
-          lastMark = center;
         }
         ctx.textAlign = "right";
         label(stamp.toUpperCase(), 91, center + 6, '400 16px "IBM Plex Mono", monospace', hot ? orange : muted, 71);
@@ -116,7 +112,16 @@
         ctx.drawImage(image, 125, 766, 245, 48.4);
       } catch { /* Keep the timetable usable without the illustration. */ }
     }
-    return new Promise(resolve => sheet.toBlob(resolve));
+    // Paint immediately, then let the browser resample the PNG at small sizes.
+    preview.disabled = false;
+    const file = await new Promise(resolve => sheet.toBlob(resolve));
+    if (!file) return null;
+    const url = URL.createObjectURL(file);
+    const print = new Image();
+    print.alt = "";
+    print.src = url;
+    print.decode().then(() => sheet.replaceWith(print)).catch(() => {});
+    return url;
   }
 
   // Use the offsets on the printed rows. A milestone is a point in time,
@@ -160,7 +165,6 @@
 
   const dialog = document.getElementById("save-options");
   const preview = dialog.querySelector(".print-preview");
-  const image = preview.querySelector("img");
   const download = dialog.querySelector(".save-image");
   const localFile = location.protocol === "file:" && !mark?.src.startsWith("data:");
 
@@ -178,7 +182,7 @@
   let poster;
   function prepareImage() {
     if (localFile) return Promise.resolve(null);
-    return poster ??= program().then(png => png && URL.createObjectURL(png)).catch(() => null);
+    return poster ??= program().catch(() => null);
   }
   async function saveImage() {
     const url = await prepareImage();
@@ -192,7 +196,7 @@
     link.download = `ForgeHacks-${year}-schedule.png`;
     link.click();
   }
-  save.hidden = false;
+  save.disabled = false;
   if (!dialog.showModal) {
     save.removeAttribute("aria-haspopup");
     save.textContent = localFile ? "Print schedule" : "Download image";
@@ -200,13 +204,12 @@
     return;
   }
 
+  // Begin rendering when the visitor reaches for Save, before opening the dialog.
+  save.addEventListener("pointerenter", prepareImage, { once: true });
+  save.addEventListener("focus", prepareImage, { once: true });
   save.addEventListener("click", async () => {
     prepareCalendar();
-    const url = await prepareImage();
-    if (url) {
-      image.src = url;
-      preview.disabled = false;
-    } else {
+    if (!await prepareImage()) {
       preview.hidden = true;
       download.querySelector("span").textContent = "Print schedule";
       download.querySelector("svg").remove();
@@ -217,24 +220,10 @@
   function sizePreview(large) {
     preview.setAttribute("aria-expanded", large);
     preview.setAttribute("aria-label", large ? "Shrink schedule image" : "Enlarge schedule image");
-    dialog.scrollTop = 0;
+    preview.parentElement.scrollTop = 0;
   }
   function togglePreview() {
-    const panels = [preview, dialog.querySelector(".save-actions")];
-    const animate = preview.animate && matchMedia("(prefers-reduced-motion: no-preference)").matches;
-    const before = animate && panels.map(panel => panel.getBoundingClientRect());
     sizePreview(preview.getAttribute("aria-expanded") !== "true");
-    if (!animate) return;
-    const after = panels.map(panel => panel.getBoundingClientRect());
-    panels.forEach((panel, i) => {
-      const a = before[i], b = after[i];
-      if (!b.width) return;
-      const scale = panel === preview ? a.width / b.width : 1;
-      panel.animate([
-        { transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${scale})` },
-        { transform: "none" }
-      ], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" });
-    });
   }
   preview.addEventListener("click", togglePreview);
   dialog.addEventListener("cancel", event => {
@@ -251,6 +240,8 @@
   let lastTap;
   save.addEventListener("click", event => {
     lastTap = event;
+    // Give the native dialog a return target on browsers that don't focus taps.
+    save.focus({ preventScroll: true });
     dialog.showModal();
   });
   dialog.addEventListener("click", event => {

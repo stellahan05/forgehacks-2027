@@ -139,10 +139,8 @@
 .hero .intro,
 .hero .credits,
 .hero .scroll,
-.hero::after,
 .mlh-corner,
-.site-nav,
-main > .laser-trail {
+.site-nav {
   animation: var(--hero-details, none);
 }
 @keyframes hold-details {
