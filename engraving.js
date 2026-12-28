@@ -688,6 +688,8 @@
       event.preventDefault();
       event.stopPropagation();
     }
+    // Extra taps must not cancel the sparks. Afterward, tap off the board to skip recovery.
+    if (outage && (light.isConnected || event.target === trigger || socket.contains(event.target))) return;
     finish();
   }, true);
 
