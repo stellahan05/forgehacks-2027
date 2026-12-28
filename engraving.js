@@ -1,7 +1,7 @@
-// The opening, the printed title and the contacts on the board share one replay key.
+// The opening runs on entry. The board sends a pulse through the printed title.
 (() => {
   const hero = document.querySelector(".hero");
-  const trigger = hero?.querySelector(".replay");
+  const trigger = hero?.querySelector(".board-switch");
   const mark = hero?.querySelector(".drawing img");
   const board = hero?.querySelector(".etch-board");
   if (!trigger || !mark || !board || trigger.dataset.bound) return;
@@ -272,11 +272,16 @@
     // Once the controller has left the screen, Space should scroll the page.
     if (document.activeElement === trigger && socket.getBoundingClientRect().bottom <= 0) trigger.blur();
   }, { passive: true });
+  // Hover, focus and click can arrive together. Let an existing pulse finish.
+  function signalBoard() {
+    if (ripple?.wave || signals.some(signal => signal.playState === "running")) return;
+    pulse(false);
+  }
   trigger.addEventListener("pointerenter", event => {
-    if (event.pointerType !== "touch") pulse(false);
+    if (event.pointerType !== "touch") signalBoard();
   });
   trigger.addEventListener("focus", () => {
-    if (trigger.matches(":focus-visible")) pulse(false);
+    if (trigger.matches(":focus-visible")) signalBoard();
   });
 
   // Match the scan lines of stacked.svg to contacts on the shared BizBot controller.
@@ -498,7 +503,7 @@
 
   // Restore the normal focus order before the browser chooses a target.
   function skipPrint(event) {
-    // Space on the focused button would otherwise click Replay again on keyup.
+    // Skip with Space without also pressing the board switch on keyup.
     if (event.code === "Space" && event.target === trigger) event.preventDefault();
     if (event.key === "Tab" || event.key === "Escape" || event.code === "Space") finish();
   }
@@ -528,13 +533,8 @@
     return 1;
   }
 
-  function play(automatic = false) {
-    if (reduced.matches) return finish();
-    if (!automatic) {
-      finish();
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }
-    if (window.scrollY > 8) return finish();
+  function playOpening() {
+    if (reduced.matches || window.scrollY > 8) return finish();
     const id = ++current;
     watchInterruptions();
     hero.style.setProperty("--print-step", pixelStep(devicePixelRatio) + "px");
@@ -568,7 +568,7 @@
     }
   }
 
-  function syncReplay() {
+  function syncSwitch() {
     if (reduced.matches) {
       clearSignals();
       restType();
@@ -676,59 +676,41 @@
     frame = requestAnimationFrame(draw);
   }
 
-  // Advance only after each visible stage completes, even on slower devices.
   hero.querySelector(".fuse-status").addEventListener("animationend", event => {
-    if (event.animationName === "restore-power" && hero.dataset.fuse === "tripped") {
-      play();
-    }
+    if (event.animationName === "restore-power" && hero.dataset.fuse === "tripped") finish();
   });
 
-  function primeFuse() {
-    clicks = 1;
-    cooldown = setTimeout(resetFuse, 800);
-  }
-
-  // A visible link or replay key should work on the first tap, even mid-print.
+  // A tap can skip the opening. Leave links usable on that same tap.
   hero.addEventListener("click", event => {
-    // Touch users can dismiss the fuse outage just as Escape does.
-    if (hero.dataset.fuse === "tripped") {
+    const outage = hero.dataset.fuse === "tripped";
+    if (!outage && !hero.hasAttribute("data-etching") && !document.documentElement.hasAttribute("data-opening")) return;
+    if (outage || !event.target.closest("a")) {
       event.preventDefault();
       event.stopPropagation();
-      return finish();
     }
-    if (!hero.hasAttribute("data-etching") && !document.documentElement.hasAttribute("data-opening")) return;
-    const chip = onProcessor(event);
-    if (event.target === cover) {
-      if (chip && clicks) return activate(event);
-      return finish();
-    }
-    if (event.target.closest("a") || (!chip && event.target.closest(".hero-pcb, .replay"))) return finish();
-    if (chip && clicks) return;
-    event.preventDefault();
-    event.stopPropagation();
     finish();
-    if (chip) primeFuse();
   }, true);
 
   function activate(event) {
-    if (trigger.disabled || reduced.matches || hero.dataset.fuse === "tripped") return;
+    if (trigger.disabled || socket.inert || hero.dataset.fuse === "tripped") return;
     if (!onProcessor(event)) {
-      if (!hero.hasAttribute("data-etching")) play();
-      return;
+      if (clicks) finish();
+      return signalBoard();
     }
-    if (!clicks) {
-      play();
-      primeFuse();
-      return;
-    }
+
+    // Only consecutive presses on the processor count toward the fuse.
     clearTimeout(cooldown);
-    if (hero.hasAttribute("data-etching")) {
-      finish();
-      clicks = 1;
-    }
-    // The first tap may already have skipped the opening and removed its listeners.
-    if (clicks === 1) watchInterruptions();
     clicks++;
+    if (clicks === 1) {
+      signalBoard();
+      cooldown = setTimeout(resetFuse, 800);
+      return;
+    }
+    if (clicks === 2) {
+      clearSignals();
+      restType();
+      watchInterruptions();
+    }
     if (clicks === 4) {
       hero.dataset.fuse = "tripped";
       return sparkBurst(true);
@@ -746,15 +728,13 @@
   trigger.addEventListener("keyup", releaseKey);
   trigger.addEventListener("blur", releaseKey);
   trigger.addEventListener("click", activate);
-  // On phones the board is a label. Handle the original tap coordinates
-  // before the browser forwards a synthetic click to the replay icon.
-  board.closest("label").addEventListener("click", event => {
+  // Use the original tap coordinates and suppress the label’s forwarded click.
+  socket.addEventListener("click", event => {
     event.preventDefault();
     activate(event);
   });
 
-  // A late wordmark can enable replay, but must never hide an already
-  // visible page or pull someone back from a section link.
+  // A late wordmark must never cover a page that is already visible.
   function showTitle() {
     const plain = !mark.naturalWidth;
     document.body.toggleAttribute("data-plain-title", plain);
@@ -765,9 +745,9 @@
   if (!mark.complete) showTitle();
   mark.decode().then(() => {
     showTitle();
-    syncReplay();
-    reduced.addEventListener("change", syncReplay);
-    if (document.documentElement.hasAttribute("data-opening") && (!location.hash || location.hash === "#top")) play(true);
+    syncSwitch();
+    reduced.addEventListener("change", syncSwitch);
+    if (document.documentElement.hasAttribute("data-opening") && (!location.hash || location.hash === "#top")) playOpening();
     else finish();
   }, () => {
     showTitle();

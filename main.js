@@ -568,7 +568,7 @@ if (roster) {
     return t * t * (3 - 2 * t);
   }
 
-  // The replay button is the top-down registration mark. Its drawing and
+  // The hero board anchors the animation. Its drawing and
   // BizBot's middle layer both reference #controller. As soon as we scroll,
   // render only the middle layer so the shell can pass behind it and the face
   // can pass in front. Manual scrolling maps directly to these positions.

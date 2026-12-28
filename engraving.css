@@ -4,7 +4,7 @@
   container-type: size;
 }
 .hero-pcb,
-.replay {
+.board-switch {
   position: absolute;
   /* Match the 290 × 272 perimeter inside the 336 × 316 viewBox to the print. */
   --board-size: calc(var(--print-height) * 336 / 272);
@@ -17,17 +17,17 @@
   color: #dbd5ca;
   -webkit-tap-highlight-color: transparent;
 }
-/* Keep the replay target square. The board and its shadow share one angle. */
+/* Keep the switch target upright. The board and its shadow share one angle. */
 .hero-pcb { --lean: -4.5; }
 .etch-board, .hero-pcb::before {
   transform: rotate(calc(var(--lean) * 1deg));
 }
-.hero-pcb:has(+ .replay:enabled) { cursor: pointer; }
-.replay:disabled { display: none; }
+.hero-pcb:has(+ .board-switch:enabled) { cursor: pointer; }
+.board-switch:disabled { display: none; }
 @supports selector(:has(*)) {
   @media (forced-colors: none) {
-    .hero-pcb + .replay:focus-visible { outline: none; }
-    .hero:not([data-etching]) .hero-pcb:has(+ .replay:focus-visible) .board-focus {
+    .hero-pcb + .board-switch:focus-visible { outline: none; }
+    .hero:not([data-etching]) .hero-pcb:has(+ .board-switch:focus-visible) .board-focus {
       visibility: visible;
       stroke: var(--signal);
       stroke-width: 2.5;
@@ -38,10 +38,8 @@
 .chip-face { filter: url(#pulse-light); }
 /* Keep the button patch off the fallback drawing if the render fails. */
 .board-print:not(:has(.controller-photo)) ~ .pressed-key { display: none; }
-.hero-pcb:has(+ .replay:enabled:is(:active, [data-held])),
-.hero-pcb:active:has(+ .replay:enabled) {
-  .pressed-key { opacity: 1; }
-}
+.hero-pcb:has(+ .board-switch:enabled:active, + .board-switch:enabled[data-held]) .pressed-key,
+.hero-pcb:active:has(+ .board-switch:enabled) .pressed-key { opacity: 1; }
 .board-light { filter: var(--pin-shadow, drop-shadow(0 0 2px #ff311b8c)); }
 :is(.pcb-links, .pcb-traces) .signal-line {
   stroke: var(--trace-ink, #cd9970);
@@ -147,7 +145,7 @@ main > .laser-trail {
 }
 
 @media (max-width: 479px), (orientation: portrait) {
-  .hero-pcb, .replay {
+  .hero-pcb, .board-switch {
     /* Leave space for the arrow as the board lifts past it. */
     --board-size: min(107cqh, (100cqw - 100px) * 1.28, 98cqw);
     top: 52%;
@@ -156,8 +154,8 @@ main > .laser-trail {
   .pcb-traces :where(#trace-top) { stroke: var(--trace-ink, #cd9970); }
 }
 
-.hero-pcb[inert] + .replay:not(:focus-visible) { display: none; }
-.hero-pcb[inert] + .replay { pointer-events: none; }
+.hero-pcb[inert] + .board-switch:not(:focus-visible) { display: none; }
+.hero-pcb[inert] + .board-switch { pointer-events: none; }
 /* Paint the responsive rows on top of the same, accessible wordmark. */
 .drawing h1 { position: relative; }
 .drawing h1:has(canvas) img { opacity: 0; }
@@ -211,7 +209,7 @@ main > .laser-trail {
 .hero-pcb[inert] .pcb-pulses { display: none; }
 
 /* Charge the chip in place, then cut power behind the sparks. */
-.hero-pcb, .replay { touch-action: manipulation; }
+.hero-pcb, .board-switch { touch-action: manipulation; }
 .hero[data-fuse] .chip-face {
   opacity: 1;
   fill-opacity: 1;
@@ -336,7 +334,7 @@ body:has(.hero[data-fuse="tripped"]) {
 }
 /* The opposing corners meet the top and bottom of the wordmark. */
 @media (min-width: 940px) and (orientation: landscape) and (min-height: 630px) {
-  .hero .hero-pcb, .hero .replay {
+  .hero .hero-pcb, .hero .board-switch {
     --board-size: calc(var(--print-height) * .935 * 336 / 272);
   }
 }

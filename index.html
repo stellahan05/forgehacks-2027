@@ -21,10 +21,10 @@
   @font-face { font-family: "Geist Sans"; src: url("type/GeistSans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
   @font-face { font-family: "Funnel Display"; src: url("funnel-display-latin.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
 </style>
-<link rel="stylesheet" media="not print" href="style.css?v=forge-71">
+<link rel="stylesheet" media="not print" href="style.css?v=forge-72">
 <link rel="stylesheet" media="not print" href="sponsors.css?v=forge-22">
 <link rel="stylesheet" media="not print" href="schedule.css?v=forge-29">
-<link rel="stylesheet" media="not print" href="engraving.css?v=forge-41">
+<link rel="stylesheet" media="not print" href="engraving.css?v=forge-42">
 <link rel="stylesheet" media="not print" href="laser.css?v=forge-4">
 <link rel="stylesheet" media="print" href="print.css?v=forge-10">
 <script>
@@ -61,8 +61,8 @@
     setTimeout(skipOpening, 2200);
   }
 </script>
-<script defer fetchpriority="high" src="engraving.js?v=forge-41"></script>
-<script defer fetchpriority="high" src="main.js?v=forge-71"></script>
+<script defer fetchpriority="high" src="engraving.js?v=forge-42"></script>
+<script defer fetchpriority="high" src="main.js?v=forge-72"></script>
 <script defer src="program.js?v=forge-10"></script>
 </head>
 <body id="top">
@@ -111,9 +111,9 @@
   </svg>
 </a>
 </div>
-<!-- The board and its replay target share one tab stop. -->
+<!-- The board and its switch share one tab stop. -->
 <div class="board-stage">
-<label class="hero-pcb" for="replay" aria-hidden="true">
+<label class="hero-pcb" for="board-switch" aria-hidden="true">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="-168 -158 336 316" class="etch-board" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">
     <defs>
       <linearGradient id="board-mask" x2=".68" y2=".88">
@@ -204,7 +204,7 @@
     <use class="board-focus" href="#outline" transform="scale(1.05)" visibility="hidden"/>
   </svg>
 </label>
-<button type="button" id="replay" class="replay" aria-label="Replay the opening" disabled></button>
+<button type="button" id="board-switch" class="board-switch" aria-label="Send a pulse through the circuit" disabled></button>
 </div>
 <div class="fuse-outage" aria-hidden="true">
   <div class="fuse-status">

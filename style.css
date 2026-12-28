@@ -371,7 +371,7 @@ svg {
     min-height: clamp(46px, var(--span) * .08, 98px);
     font-size: max(16px, var(--span) * .026);
   }
-  .hero .hero-pcb, .hero .replay {
+  .hero .hero-pcb, .hero .board-switch {
     --board-size: min(116cqh, 115cqw);
     top: 50%;
     left: calc(100% - var(--board-size) * 145 / 336);
