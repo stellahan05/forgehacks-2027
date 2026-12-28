@@ -454,14 +454,23 @@ if (roster) {
     tween = null;
   }
 
-  // Park the 99 when its stop comes into view. On short screens the
-  // bus stop can still be below the fold when the case closes.
+  // On short screens the stop can still be below the fold when BizBot closes.
   const busStop = document.querySelector(".line-99");
+  const visibleStop = .9;
   const pickup = new IntersectionObserver(entries => {
-    if (entries.at(-1).intersectionRatio < .65) return;
-    pickup.disconnect();
+    const entry = entries.at(-1);
+    // A full exit allows another ride without restarting on small scrolls.
+    if (!entry.isIntersecting) {
+      assembly.removeAttribute("data-boarded");
+      return;
+    }
+    if (entry.intersectionRatio < visibleStop || assembly.hasAttribute("data-boarded")) return;
+    // Use this viewport's edge, even when the site is embedded in a preview.
+    // The SVG translates in percentages of the stop's viewBox.
+    const stop = entry.boundingClientRect;
+    busStop.style.setProperty("--drive-from", `${100 * (innerWidth - stop.left) / stop.width}%`);
     assembly.setAttribute("data-boarded", "");
-  }, { threshold: .65 });
+  }, { rootMargin: "-54px 0px 0px", threshold: [0, visibleStop] });
 
   function enableStop() {
     if (!busStop.inert) return;
