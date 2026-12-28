@@ -99,14 +99,6 @@
   }
   .opening-cover .arm { transform-origin: 88px 12px; }
   .opening-cover :is(.fixed-jaw, .swing-jaw) { transform-origin: 50px 50px; }
-  /* The opaque cover hides the grid and texture. Paint them during the
-     pause on the full name, before the page starts to show through. */
-  :is([data-opening], body:has(.hero[data-etching="printing"])) .blueprint-field,
-  :is([data-opening] .hero, .hero[data-etching="printing"])::before {
-    visibility: hidden;
-  }
-  body:has(.hero[data-etching]) .blueprint-field { position: absolute; }
-  .hero[data-etching]::before { will-change: opacity; }
 
   /* Prepare the board behind the cover before bringing the light forward. */
   .hero[data-etching] .board-stage {
@@ -120,7 +112,7 @@
   .hero[data-etching="landing"] .pcb-pulses path:nth-child(even) { stroke-width: 1.8; }
   .hero[data-etching="landing"] .pcb-links path { stroke-dasharray: var(--wire); }
   /* The middle of the mask dims the ink. The wired edge brightens first. */
-  .hero[data-etching="landing"] .drawing img {
+  .hero[data-etching] .drawing img {
     mask-image: linear-gradient(90deg, #000 18%, #000a 34% 66%, #000 82%);
     mask-size: 600% 100%;
   }
