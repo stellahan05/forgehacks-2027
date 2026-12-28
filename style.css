@@ -670,10 +670,11 @@ h2:not(#event-dates)::after {
 .line-99[data-reply] .stop-face { fill: #ffad47; stroke: #ffba56; }
 .line-99[data-reply] .stop-number { display: none; }
 .line-99[data-reply] .stop-reply { display: inline; }
-.line-99[data-reply] .lamp-beam { opacity: .44; }
-.line-99[data-reply] .headlamp { stroke: #ffedaf; stroke-width: 5; }
+.line-99[data-reply] { --beam: .44; --lamp-color: #ffedaf; --lamp-width: 5; }
+.lamp-beam { opacity: var(--beam, 0); }
+.headlamp { stroke: var(--lamp-color, #ffebbb); stroke-width: var(--lamp-width, 3.2); }
 @media (prefers-reduced-motion: no-preference) {
-  .line-99 :is(.lamp-beam, .stop-route) { transition: opacity 150ms ease-out; }
+  .lamp-beam, .stop-route { transition: opacity 150ms ease-out; }
   .line-99 .stop-plate {
     transform-box: fill-box;
     transform-origin: 50% 100%;
@@ -681,12 +682,22 @@ h2:not(#event-dates)::after {
   }
   .line-99[data-reply] .stop-plate { transform: rotate(-4deg) scale(1.11); }
   .assembly:enabled:not([data-boarded]) ~ .line-99 .coach-99 { visibility: hidden; }
-  .assembly[data-boarded] ~ .line-99 .coach-99 {
-    animation: pull-in 2.4s cubic-bezier(.32,.42,.56,1);
+  .line-99[data-ride] .coach-99 {
+    animation: pull-in 2.4s cubic-bezier(.32,.42,.56,1) backwards;
+  }
+  .line-99[data-ride="next"] .coach-99 { animation-delay: 1s; }
+  .line-99[data-ride="next"] .outgoing-99 {
+    display: inline;
+    pointer-events: none;
+    animation: pull-out 2.1s cubic-bezier(.45,0,.75,.65) both;
   }
   @keyframes pull-in {
     from { translate: var(--drive-from) 0; }
     to { translate: 0 0; }
+  }
+  @keyframes pull-out {
+    from { translate: 0 0; }
+    to { translate: var(--drive-to) 0; }
   }
 }
 .assembly {

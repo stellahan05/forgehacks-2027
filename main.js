@@ -457,18 +457,46 @@ if (roster) {
   // On short screens the stop can still be below the fold when BizBot closes.
   const busStop = document.querySelector(".line-99");
   const visibleStop = .9;
+  let departure;
+
+  function driveBus(stop, ride) {
+    if (motion.matches) return;
+    // Percentages translate across the SVG viewBox, measured from the fixed stop.
+    busStop.style.setProperty("--drive-from", `${100 * (innerWidth - stop.left) / stop.width}%`);
+    busStop.style.setProperty("--drive-to", `${-100 * stop.right / stop.width}%`);
+    busStop.dataset.ride = ride;
+  }
+
+  function sendBus() {
+    if (motion.matches || !assembly.hasAttribute("data-boarded")) return;
+    // Honor one early tap without interrupting the first arrival.
+    if (busStop.dataset.ride === "arriving") busStop.dataset.ride = "queued";
+    else if (!busStop.dataset.ride) driveBus(busStop.getBoundingClientRect(), "next");
+  }
+
+  function resetRide() {
+    clearTimeout(departure);
+    delete busStop.dataset.ride;
+  }
+
+  busStop.addEventListener("animationend", event => {
+    if (event.animationName !== "pull-in") return;
+    const queued = busStop.dataset.ride === "queued";
+    resetRide();
+    if (queued) departure = setTimeout(sendBus, 280);
+  });
+  motion.addEventListener("change", resetRide);
+
   const pickup = new IntersectionObserver(entries => {
     const entry = entries.at(-1);
     // A full exit allows another ride without restarting on small scrolls.
     if (!entry.isIntersecting) {
+      resetRide();
       assembly.removeAttribute("data-boarded");
       return;
     }
     if (entry.intersectionRatio < visibleStop || assembly.hasAttribute("data-boarded")) return;
-    // Use this viewport's edge, even when the site is embedded in a preview.
-    // The SVG translates in percentages of the stop's viewBox.
-    const stop = entry.boundingClientRect;
-    busStop.style.setProperty("--drive-from", `${100 * (innerWidth - stop.left) / stop.width}%`);
+    driveBus(entry.boundingClientRect, "arriving");
     assembly.setAttribute("data-boarded", "");
   }, { rootMargin: "-54px 0px 0px", threshold: [0, visibleStop] });
 
@@ -871,6 +899,7 @@ if (roster) {
       const wired = assembly.hasAttribute("data-wired") && !grip;
       const seen = (awake() || wired) && sign.height &&
         sign.top >= bar.getBoundingClientRect().bottom && sign.bottom <= innerHeight;
+      sendBus();
       if (wired && seen) {
         for (const animation of bot.getAnimations({ subtree: true })) {
           if (["send-route", "read-route"].includes(animation.animationName)) animation.currentTime = 0;
