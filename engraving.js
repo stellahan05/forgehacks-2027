@@ -38,7 +38,8 @@
   links.classList.add("pcb-links");
   const release = document.createElementNS(board.namespaceURI, "g");
   release.classList.add("pcb-release");
-  board.querySelector(".board-print").after(links, release);
+  const boardPrint = board.querySelector(".board-print");
+  boardPrint.after(links, release);
   const pulses = document.createElementNS(board.namespaceURI, "g");
   pulses.classList.add("pcb-pulses");
   board.append(pulses);
@@ -48,6 +49,7 @@
   let returnTimer;
   const tail = 12;
   const head = 3;
+  const arrivalTime = travel => travel * 100 / (100 + tail);
   // Fan out from the center contact, with no delay for a single phone cable.
   const laneDelay = (index, count) => Math.abs(index - (count - 1) / 2) * 42;
 
@@ -62,16 +64,21 @@
       return;
     clearSignals();
     const travel = portrait.matches ? 620 : 530;
-    const arrival = travel * 100 / (100 + tail);
-    const timing = { delay: fromTitle ? arrival : 0, duration: 450 };
+    const timing = { delay: fromTitle ? arrivalTime(travel) : 0, duration: 450 };
     signals.push(core.animate([
       { opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0 },
     ], timing));
-    if (!fromTitle) returnTimer = setTimeout(sendCurrent, arrival);
+    if (!fromTitle) returnTimer = setTimeout(sendCurrent, arrivalTime(travel));
+    lightWires(fromTitle, travel);
+  }
 
+  function lightWires(fromTitle, travel, opening = false) {
+    const count = pulses.childElementCount / 2;
     // Both layers share a normalized path. Keep the white tip at the front
     // of the copper tail, including when current runs toward the processor.
     for (const [index, path] of Array.from(pulses.children).entries()) {
+      const bundle = Math.floor(index / 2);
+      const delay = laneDelay(bundle, count) * (opening ? .5 : 1);
       const shift = !fromTitle && index % 2 ? head - tail : 0;
       signals.push(path.animate([
         { strokeDashoffset: String(tail + shift), opacity: 0 },
@@ -80,9 +87,21 @@
         { strokeDashoffset: String(-100 + shift), opacity: 0 },
       ], {
         duration: travel,
-        delay: laneDelay(Math.floor(index / 2), pulses.childElementCount / 2),
+        delay,
         direction: fromTitle ? "reverse" : "normal",
       }));
+      // The pulse starts at the chip. Draw the three wires only once its
+      // tip reaches the edge of the board, using the center wire for timing.
+      if (!opening || index % 2) continue;
+      const first = bundle * 3;
+      const arrival = arrivalTime(travel);
+      const duration = arrival * links.children[first + 1].getTotalLength() / path.getTotalLength();
+      for (let lane = first; lane < first + 3; lane++) {
+        const wire = links.children[lane];
+        signals.push(wire.animate({
+          strokeDashoffset: [-wire.style.getPropertyValue("--wire") + "px", "0px"],
+        }, { duration, delay: delay + arrival - duration, fill: "backwards" }));
+      }
     }
   }
 
@@ -241,13 +260,12 @@
     ripple.active = 0;
     if (!typeFrame) typeFrame = requestAnimationFrame(moveType);
   }
-  mark.addEventListener("pointerenter", event => {
-    if (event.pointerType !== "touch") pulse(true);
-  });
+  // Removing the cover can fire pointerenter under a stationary cursor.
   mark.addEventListener("pointermove", event => {
     // WebKit can dispatch another move at the same point after a scroll.
     if (event.pointerType === "touch" ||
         (event.clientX === cursorX && event.clientY === cursorY)) return;
+    if (cursorX == null) pulse(true);
     cursorX = event.clientX;
     cursorY = event.clientY;
     contact(event);
@@ -277,9 +295,13 @@
     if (ripple?.wave || signals.some(signal => signal.playState === "running")) return;
     pulse(false);
   }
-  trigger.addEventListener("pointerenter", event => {
-    if (event.pointerType !== "touch") signalBoard();
+  let overBoard = false;
+  trigger.addEventListener("pointermove", event => {
+    if (event.pointerType === "touch" || overBoard) return;
+    overBoard = true;
+    signalBoard();
   });
+  trigger.addEventListener("pointerleave", () => { overBoard = false; });
   trigger.addEventListener("focus", () => {
     if (trigger.matches(":focus-visible")) signalBoard();
   });
@@ -380,6 +402,10 @@
         }
       });
     }
+    if (hero.hasAttribute("data-etching")) {
+      lightWires(false, portrait.matches ? 490 : 420, true);
+      for (const signal of signals) signal.pause();
+    }
   }
 
   let frame, resizePrint, current = 0;
@@ -404,7 +430,9 @@
     cover.style.opacity = "";
     cover.style.pointerEvents = "";
     initials.style.opacity = "";
-    links.style.opacity = "";
+    socket.style.opacity = "";
+    boardPrint.style.opacity = "";
+    mark.style.maskPosition = "";
     for (const el of [arm, leftJaw, rightJaw, mark]) el.style.transform = "";
     mark.style.clipPath = "";
     light.remove();
@@ -471,6 +499,23 @@
     };
   }
 
+  let pinsReady = false;
+  function powerOn(time) {
+    socket.style.opacity = ease((time - 1360) / 205);
+    if (pinsReady) boardPrint.style.opacity = ease((time - 1460) / 580);
+
+    // Drive both the light and the copper from the opening clock after any resize.
+    const elapsed = Math.max(0, time - (portrait.matches ? 1490 : 1530));
+    for (const signal of signals) signal.currentTime = elapsed;
+
+    const dim = clamp((time - 1325) / 300);
+    const lit = clamp((time - 1840) / 340);
+    mark.style.maskPosition = 50 * (dim + lit) + "% 0";
+    const reveal = (time - 1720) / 480;
+    cover.style.opacity = 1 - ease(reveal);
+    if (reveal > .19) cover.style.pointerEvents = "none";
+  }
+
   function openName(time, { dx, dy, sx, sy }) {
     if (time >= 1325 && hero.dataset.etching === "printing") hero.dataset.etching = "landing";
     const turn = ease((time - 285) / 371);
@@ -486,15 +531,11 @@
     // Keep F and H at the left edge as the jaws open. Carry the same
     // lettering to its final position so it stays readable throughout.
     mark.style.clipPath = open === 1 ? "none" : "inset(0 " + (1 - open) * 100 + "% 0 0)";
-    const t = clamp((time - 1465) / 655);
+    const t = clamp((time - 1320) / 575);
     const offset = (1 - t) ** 4 * (1 + 4 * t);
     mark.style.transform = "translate(" + dx * offset + "px, " + dy * offset + "px) " +
       "scale(" + (1 + (sx - 1) * offset) + "," + (1 + (sy - 1) * offset) + ") translateX(" + (1 - open) * 50 + "%)";
-    // Wait for the mark to clear the date and reach the wire ends.
-    links.style.opacity = ease((time - 1920) / 241);
-    const reveal = portrait.matches ? (time - 1788) / 440 : (time - 1590) / 637;
-    cover.style.opacity = 1 - ease(reveal);
-    if (reveal > .19) cover.style.pointerEvents = "none";
+    if (time >= 1325) powerOn(time);
   }
 
   function leavePrint() {
@@ -540,6 +581,10 @@
     hero.style.setProperty("--print-step", pixelStep(devicePixelRatio) + "px");
     hero.dataset.etching = "printing";
     delete document.documentElement.dataset.opening;
+    // A slow or missing lighting pass should leave the regular board visible.
+    board.querySelector(".pin-light")?.decode?.().then(() => {
+      pinsReady = hero.dataset.etching === "printing";
+    }, () => {});
     let layout, last, time = 0;
     resizePrint = () => { layout = null; };
 
@@ -552,20 +597,20 @@
         if (last != null) time += Math.min(56, now - last);
         last = now;
         if (time >= 2250) return finish("printed");
-        if (!layout) {
-          layout = measureOpening();
-          if (!layout) return finish();
-          routeLinks();
+        try {
+          if (!layout) {
+            layout = measureOpening();
+            if (!layout) return finish();
+            routeLinks();
+          }
+          openName(time, layout);
+        } catch {
+          return finish();
         }
-        openName(time, layout);
       }
       frame = requestAnimationFrame(draw);
     }
-    try {
-      draw();
-    } catch {
-      if (id === current) finish();
-    }
+    draw();
   }
 
   function syncSwitch() {

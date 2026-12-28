@@ -108,6 +108,23 @@
   body:has(.hero[data-etching]) .blueprint-field { position: absolute; }
   .hero[data-etching]::before { will-change: opacity; }
 
+  /* Prepare the board behind the cover before bringing the light forward. */
+  .hero[data-etching] .board-stage {
+    z-index: 29;
+    pointer-events: none;
+  }
+  .hero[data-etching] :is(.board-stage, .drawing img) { will-change: transform; }
+  .hero[data-etching="landing"] .board-stage { z-index: 30; }
+  .hero[data-etching] .pin-light { opacity: 1; }
+  .hero[data-etching="landing"] .pcb-pulses { stroke-width: 2.4; }
+  .hero[data-etching="landing"] .pcb-pulses path:nth-child(even) { stroke-width: 1.8; }
+  .hero[data-etching="landing"] .pcb-links path { stroke-dasharray: var(--wire); }
+  /* The middle of the mask dims the ink. The wired edge brightens first. */
+  .hero[data-etching="landing"] .drawing img {
+    mask-image: linear-gradient(90deg, #000 18%, #000a 34% 66%, #000 82%);
+    mask-size: 600% 100%;
+  }
+
   /* Keep the measured box on the page while the actual title moves. */
   .hero[data-etching] .drawing {
     z-index: 31;
