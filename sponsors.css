@@ -132,11 +132,11 @@
 }
 .tesla, .modal-lockup-on-dark { --rest: .93; }
 .inkind-tier {
-  --columns: 4;
+  --columns: 5;
   --height: clamp(78px, min(7vw, 13.15svh), 117px);
   --rest: .84;
 }
-.inkind-tier .brand-link { padding-inline: max(14%, 50% - 100px); }
+.inkind-tier .brand-link { padding-inline: max(5%, 50% - 100px); }
 
 .brand-link {
   --corner: calc(100% - 12px) 12px;
@@ -355,10 +355,11 @@
 .modal-lockup-on-dark img, .notability img { filter: grayscale(1); }
 .tech-access { --size: min(78%, 208px); --rest: .96; }
 .dream-labs { --size: min(76%, 194px); }
-.delta-controls { --size: min(43%, 100px); }
-.hitec { --size: min(46%, 106px); }
-.apify-logo { --size: min(53%, 130px); }
+.delta-controls { --size: clamp(56px, 43%, 100px); }
+.hitec { --size: clamp(60px, 46%, 106px); }
+.apify-logo { --size: clamp(70px, 53%, 130px); }
 .no-starch { --size: min(79%, 188px); }
+.supabase { --size: min(73%, 157px); }
 
 @media (forced-colors: active) {
   .qnx-vents, .dial-light, .qnx-mark::before { display: none; }
@@ -393,6 +394,9 @@
 }
 @media (max-width: 760px) {
   .sponsor-contact { font-size: 15px; }
+  .inkind-tier { --columns: 6; }
+  .inkind-tier .brand-link { grid-column: span 2; padding-inline: max(6%, 50% - 82px); }
+  .inkind-tier .brand-link:nth-last-child(-n+2) { grid-column: span 3; }
 }
 @media (max-width: 600px) {
   .sponsor-heading { margin-bottom: clamp(10px, 5svh - 18px, 18px); }
@@ -402,8 +406,7 @@
   .silver-bronze .brand-link { grid-column: span 3; }
   .silver-bronze .brand-link:first-child { grid-column: 1 / -1; }
   .tesla { --size: min(37%, 170px); }
-  .inkind-tier { --columns: 2; --height: clamp(44px, 7.75svh, 76px); }
-  .inkind-tier .brand-link { padding-inline: max(8%, 50% - 82px); }
+  .inkind-tier { --height: clamp(44px, 7.75svh, 76px); }
 }
 @media (max-width: 540px) {
   /* Fit both halves of the signal in the narrow strip beside the dial. */
