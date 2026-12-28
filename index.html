@@ -6,7 +6,7 @@
 <meta property="og:description" content="Build a hardware prototype over 36 hours at UBC Vancouver, February 26–28, 2027.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.forgehacks.ca/">
-<meta property="og:image" content="https://www.forgehacks.ca/forgehacks-2027.png?v=forge-5">
+<meta property="og:image" content="https://www.forgehacks.ca/forgehacks-2027.png?v=forge-6">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=forge-2">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preload" as="image" href="type/stacked.svg?v=forge-6" fetchpriority="high">
-<link rel="preload" as="image" href="controller/fh-27.webp" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" href="controller/fh-27.avif" fetchpriority="high">
 <style>
   @font-face { font-family: "IBM Plex Mono"; src: url("type/PlexMono.woff2") format("woff2"); font-weight: 400; font-display: swap; }
   @font-face { font-family: "Geist Sans"; src: url("type/GeistSans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -24,7 +24,7 @@
 <link rel="stylesheet" media="not print" href="style.css?v=forge-71">
 <link rel="stylesheet" media="not print" href="sponsors.css?v=forge-22">
 <link rel="stylesheet" media="not print" href="schedule.css?v=forge-29">
-<link rel="stylesheet" media="not print" href="engraving.css?v=forge-40">
+<link rel="stylesheet" media="not print" href="engraving.css?v=forge-41">
 <link rel="stylesheet" media="not print" href="laser.css?v=forge-4">
 <link rel="stylesheet" media="print" href="print.css?v=forge-10">
 <script>
@@ -61,7 +61,7 @@
     setTimeout(skipOpening, 2200);
   }
 </script>
-<script defer fetchpriority="high" src="engraving.js?v=forge-40"></script>
+<script defer fetchpriority="high" src="engraving.js?v=forge-41"></script>
 <script defer fetchpriority="high" src="main.js?v=forge-71"></script>
 <script defer src="program.js?v=forge-10"></script>
 </head>
@@ -150,21 +150,6 @@
       <filter id="backlight" x="-50%" y="-50%" width="200%" height="200%">
         <feGaussianBlur stdDeviation="4"/>
       </filter>
-      <linearGradient id="chip-sheen" gradientUnits="userSpaceOnUse" x1="-35" x2="35" gradientTransform="translate(-96)">
-        <stop stop-color="#fff3d1" stop-opacity="0"/>
-        <stop offset=".42" stop-color="#fff3d1" stop-opacity=".13"/>
-        <stop offset=".58" stop-color="#fff7e7" stop-opacity=".26"/>
-        <stop offset=".76" stop-color="#fff6e4" stop-opacity=".06"/>
-        <stop offset="1" stop-color="#fff6e4" stop-opacity="0"/>
-      </linearGradient>
-      <radialGradient id="work-light" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="112" gradientTransform="translate(-320)">
-        <stop stop-color="white"/>
-        <stop offset=".56" stop-color="white" stop-opacity=".36"/>
-        <stop offset="1" stop-color="white" stop-opacity="0"/>
-      </radialGradient>
-      <mask id="lamp-mask" maskUnits="userSpaceOnUse" x="-168" y="-158" width="336" height="316">
-        <rect x="-168" y="-158" width="336" height="316" fill="url(#work-light)" stroke="none"/>
-      </mask>
       <path id="outline" d="M-98-136H98Q102-136 106-133L141-107Q145-104 145-100V100
         Q145 104 141 107L106 133Q102 136 98 136H-98Q-102 136-106 133L-141 107
         Q-145 104-145 100V-100Q-145-104-141-107L-106-133Q-102-136-98-136Z"/>
@@ -196,8 +181,7 @@
           </g>
           <use href="#contacts" stroke="#8d8476"/>
           <use href="#printed-f" fill="#eee5d3"/>
-          <image class="controller-photo" href="controller/fh-27.webp" x="-168" y="-158" width="336" height="316" preserveAspectRatio="none"/>
-          <use href="#processor-cap" fill="url(#chip-sheen)"/>
+          <image class="controller-photo" href="controller/fh-27.avif" x="-168" y="-158" width="336" height="316" preserveAspectRatio="none"/>
           <g class="chip-face" opacity="0" fill="#ff4522" fill-opacity=".04" stroke="#ff9e77">
             <use href="#processor-cap"/>
             <use href="#contacts" stroke="#ff7429" opacity=".26"/>
@@ -208,8 +192,7 @@
         <path class="board-light" d="M-10.5-134.5H10.5" stroke="var(--trace-ink, #ff3d2b)" stroke-width="2"/>
       </g>
     </g>
-    <image class="board-glint" opacity="0" mask="url(#lamp-mask)" data-src="controller/reflection.webp" x="-168" y="-158" width="336" height="316" preserveAspectRatio="none"/>
-    <image class="pressed-key" opacity="0" href="controller/pressed.webp" x="62" y="-128" width="35" height="33" preserveAspectRatio="none"/>
+    <image class="pressed-key" opacity="0" href="controller/pressed.avif" x="62" y="-128" width="35" height="33" preserveAspectRatio="none"/>
     <!-- Leave the mounting template in the drawing when the board lifts out. -->
     <g class="footprint" stroke="#e1dacd" opacity=".32">
       <use href="#outline" stroke-dasharray="4 4"/>
@@ -271,7 +254,11 @@
       <!-- All three planes share the same mounting points. A step along the
        mounting axis projects to (0.86, -0.4) in the drawing. -->
       <defs>
-        <linearGradient id="tilt-light" href="#chip-sheen" gradientTransform="translate(-120)"/>
+        <linearGradient id="tilt-light" gradientUnits="userSpaceOnUse" x1="-35" x2="35" gradientTransform="translate(-120)">
+          <stop stop-color="#fff3d1" stop-opacity="0"/>
+          <stop offset=".5" stop-color="#fff7e7" stop-opacity=".22"/>
+          <stop offset="1" stop-color="#fff6e4" stop-opacity="0"/>
+        </linearGradient>
         <clipPath id="die-clip"><use href="#processor-cap"/></clipPath>
         <linearGradient id="flight-edge" gradientUnits="userSpaceOnUse" x2="0" y1="-124" y2="124">
           <stop stop-color="#423931"/><stop offset=".26" stop-color="#aa885c"/>
@@ -460,13 +447,12 @@
           <g class="board-reflection board-relief" stroke="none">
             <g class="board-lighting">
               <use href="#outline" fill="url(#flight-falloff)"/>
-              <use href="#outline" fill="url(#tilt-light)" fill-opacity=".66"/>
               <use href="#contacts" stroke="url(#tilt-light)"/>
             </g>
             <use href="#processor-cap" fill="url(#sleeve)" stroke="#523629"/>
             <g class="raised-die">
               <use href="#processor-face" clip-path="url(#die-clip)"/>
-              <use href="#processor-cap" fill="url(#tilt-light)" stroke="url(#lip)"/>
+              <use href="#processor-cap" stroke="url(#lip)" stroke-opacity=".5"/>
             </g>
           </g>
           <use class="outgoing" href="#trace-display" stroke-width="3.6" stroke-linecap="round"/>

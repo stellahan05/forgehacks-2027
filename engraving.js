@@ -272,29 +272,11 @@
     // Once the controller has left the screen, Space should scroll the page.
     if (document.activeElement === trigger && socket.getBoundingClientRect().bottom <= 0) trigger.blur();
   }, { passive: true });
-  // Load the second exposure only for pointers that can use it.
-  const exposure = board.querySelector(".board-glint");
   trigger.addEventListener("pointerenter", event => {
-    if (event.pointerType === "touch") return;
-    if (exposure.dataset.src && !reduced.matches && board.querySelector(".controller-photo")) {
-      exposure.setAttribute("href", exposure.dataset.src);
-      delete exposure.dataset.src;
-    }
-    pulse(false);
+    if (event.pointerType !== "touch") pulse(false);
   });
   trigger.addEventListener("focus", () => {
     if (trigger.matches(":focus-visible")) pulse(false);
-  });
-  // Reveal the same board lit from the opposite side at the pointer.
-  const lamp = board.querySelector("#work-light");
-  trigger.addEventListener("pointermove", event => {
-    if (event.pointerType === "touch" || !canLightType() || socket.inert) return;
-    const box = trigger.getBoundingClientRect();
-    const [x, y] = toBoard([
-      ((event.clientX - box.left) / box.width - .5) * boardW,
-      ((event.clientY - box.top) / box.height - .5) * boardH,
-    ]);
-    lamp.setAttribute("gradientTransform", `translate(${x} ${y})`);
   });
 
   // Match the scan lines of stacked.svg to contacts on the shared BizBot controller.

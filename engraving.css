@@ -19,7 +19,7 @@
 }
 /* Keep the replay target square. The board and its shadow share one angle. */
 .hero-pcb { --lean: -4.5; }
-.etch-board, .hero-pcb::before, .hero-pcb::after {
+.etch-board, .hero-pcb::before {
   transform: rotate(calc(var(--lean) * 1deg));
 }
 .hero-pcb:has(+ .replay:enabled) { cursor: pointer; }
@@ -36,23 +36,13 @@
   }
 }
 .chip-face { filter: url(#pulse-light); }
-/* Hover reveals a second exposure of the same board. The red switch
-   and the rest of the board share one pointer and keyboard target. */
-.board-print:not(:has(.controller-photo)) ~ image { display: none; }
-@media (any-hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .hero:not([data-etching], [data-fuse]) .hero-pcb:not([inert]) .board-glint {
-    transition: opacity 170ms ease-out;
-  }
-  .hero:not([data-etching], [data-fuse]) .hero-pcb:not([inert]):has(+ .replay:enabled:hover) .board-glint {
-    opacity: .8;
-  }
-}
+/* Keep the button patch off the fallback drawing if the render fails. */
+.board-print:not(:has(.controller-photo)) ~ .pressed-key { display: none; }
 .hero-pcb:has(+ .replay:enabled:is(:active, [data-held])),
 .hero-pcb:active:has(+ .replay:enabled) {
   .pressed-key { opacity: 1; }
-  .board-glint { display: none; }
 }
-.board-light { filter: var(--pin-shadow, drop-shadow(0 0 3px #ff311ba6)); }
+.board-light { filter: var(--pin-shadow, drop-shadow(0 0 2px #ff311b8c)); }
 :is(.pcb-links, .pcb-traces) .signal-line {
   stroke: var(--trace-ink, #cd9970);
 }
@@ -317,7 +307,7 @@ body:has(.hero[data-fuse="tripped"]) {
   4%, 93% { opacity: 1; }
 }
 
-/* Keep the original drafting plane visible through a grazing light. */
+/* A fine, even grain over the drafting grid. */
 @media (forced-colors: none) {
   .hero::before {
     content: "";
@@ -325,43 +315,24 @@ body:has(.hero[data-fuse="tripped"]) {
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    --falloff: 76%;
-    --desk:
-      linear-gradient(136deg, #08080862 21%, transparent 37% 62%, #0b0909a1 75%),
-      radial-gradient(ellipse 62% 67% at 78% 20%, #545450, #2f302d 42%, #131414 83%, #0e0e0e);
-    background: url(vault-grain.webp) 0 0 / 192px, var(--desk);
-    background-blend-mode: overlay, normal, normal;
-    mask-image: linear-gradient(black var(--falloff), transparent);
-    opacity: .54;
+    background: url("vault-grain.webp") 0 0 / 192px;
+    mask-image: linear-gradient(black 76%, transparent);
+    opacity: .046;
   }
   /* Keep the shadow hollow so the grid shows through as the board lifts. */
-  .hero-pcb::before, .hero-pcb::after {
+  .hero-pcb::before {
     content: "";
     position: absolute;
     pointer-events: none;
-  }
-  .hero-pcb::before {
     z-index: -1;
     inset: 7.2% 7% 6.2%;
     border-radius: 22%;
-    opacity: var(--power, 1);
     box-shadow:
-      0 calc(var(--board-size) * .006) calc(var(--board-size) * .009) #000d,
-      calc(var(--board-size) * .009) calc(var(--board-size) * .023) calc(var(--board-size) * .028) #000a;
+      0 calc(var(--board-size) * .004) calc(var(--board-size) * .009) #000d,
+      calc(var(--board-size) * .005) calc(var(--board-size) * .014) calc(var(--board-size) * .021) #0009;
   }
-  .hero-pcb::after {
-    inset: 0;
-    opacity: calc(.19 * var(--power, 1));
-    background: radial-gradient(ellipse 16% 3% at 50% 7.2%, #ff6a36, transparent);
-  }
-  .hero-pcb[inert] { --power: max(0, 1 - 3 * var(--unplug, 0)); }
+  .hero-pcb[inert]::before { opacity: max(0, 1 - 3 * var(--unplug, 0)); }
   .hero .intro { z-index: 1; }
-  @media (max-width: 479px), (orientation: portrait) {
-    .hero::before {
-      --falloff: 84%;
-      --desk: radial-gradient(ellipse 92% 41% at 70% 74%, #4f504c, #2c2d2a 54%, #0d0d0d);
-    }
-  }
 }
 /* The opposing corners meet the top and bottom of the wordmark. */
 @media (min-width: 940px) and (orientation: landscape) and (min-height: 630px) {
