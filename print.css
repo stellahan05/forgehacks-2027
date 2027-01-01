@@ -125,9 +125,9 @@ details + details, dt { margin-top: 8pt; }
 details p, dd { margin-top: 1pt; }
 .resources a, #answers a { text-decoration: underline; }
 
-/* The title partner appears in the masthead. The rest fill two even rows. */
+/* The title partner appears in the masthead. */
 .title-tier { display: none; }
-.sponsor-roster { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 14pt; }
+.sponsor-roster { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 5pt; }
 .sponsor-tier:not(.title-tier) { display: contents; }
 .brand-link { outline: none; }
 .sponsor-mark { display: flex; align-items: center; justify-content: center; gap: 2pt; }
@@ -157,6 +157,7 @@ footer a:nth-child(2) { order: 2; }
   #answers { columns: 2; column-gap: 16pt; }
   details { break-inside: avoid; }
   details + details, dt { margin-top: 6pt; }
-  .sponsor-roster { row-gap: 8pt; }
+  .sponsor-roster { display: flex; flex-wrap: wrap; justify-content: center; row-gap: 7pt; }
+  .brand-link { width: 12.5%; }
   .sponsor-mark img { height: 13pt; }
 }
